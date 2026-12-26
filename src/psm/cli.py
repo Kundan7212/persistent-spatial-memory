@@ -1,0 +1,201 @@
+"""`psm all` goes from nothing to a results table; `psm replay --small` checks an install."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import platform
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from psm.eval.make_queries import make_queries
+from psm.eval.report import write_report
+from psm.explain import evidence_sheet
+from psm.io import folder_hash, read_jsonl, read_room
+from psm.runner import answer_one, cited_too_late, load_questions, run_room, summary
+from psm.schema import Answer, Question
+from psm.store import AsOfStore
+from psm.synthetic.generate import generate
+from psm.systems import Settings
+
+SMALL = Path("data_small")
+WORKERS = 4
+
+
+def read_config(path: Path) -> dict[str, Any]:
+    config: dict[str, Any] = yaml.safe_load(path.read_text())
+    return config
+
+
+def _git(*args: str) -> str:
+    try:
+        return subprocess.run(
+            ["git", *args], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unavailable"
+
+
+def _room_job(
+    job: tuple[Path, list[Question], list[str], Settings],
+) -> tuple[dict[str, list[Answer]], dict[str, float], list[str]]:
+    folder, questions, names, settings = job
+    answers, cost = run_room(folder, questions, names, settings)
+    log, _ = read_room(folder)
+    late = [x for name in names for x in cited_too_late(log, questions, answers[name])]
+    return answers, cost, late
+
+
+def run(config: dict[str, Any], data: Path, out: Path, workers: int = WORKERS) -> None:
+    """Answer every query with every system and save one line per answer."""
+    names, settings = config["systems"], Settings(**config["matching"])
+    rooms = load_questions(data / "queries.jsonl")
+    jobs = [(data / "obs" / room, qs, names, settings) for room, qs in rooms.items()]
+    start = time.perf_counter()
+    if workers <= 1 or len(jobs) == 1:
+        done = [_room_job(j) for j in jobs]
+    else:
+        with ProcessPoolExecutor(min(workers, len(jobs))) as pool:
+            done = list(pool.map(_room_job, jobs))
+    seconds = time.perf_counter() - start
+    late = [x for _, _, found in done for x in found]
+    if late:
+        raise SystemExit(f"FAILED: answers cite frames from the future: {late[:5]}")
+    out.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        lines = [a.record() + "\n" for answers, _, _ in done for a in answers[name]]
+        (out / f"predictions_{name}.jsonl").write_text("".join(lines), newline="\n")
+    count = sum(map(len, rooms.values()))
+    text = json.dumps(config, sort_keys=True)
+    info = {
+        "config": config,
+        "config_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "observations_sha256": folder_hash(data / "obs"),
+        "queries_sha256": hashlib.sha256((data / "queries.jsonl").read_bytes()).hexdigest(),
+        "commit": _git("rev-parse", "HEAD"),
+        "uncommitted_changes": bool(_git("status", "--porcelain", "--", "src", "configs")),
+        "queries": count,
+        "wall_seconds": round(seconds, 1),
+        "workers": workers,
+        "cost": summary([c for _, c, _ in done], names, count),
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+    }
+    (out / "run.json").write_text(json.dumps(info, indent=1) + "\n", newline="\n")
+    print(
+        f"{count} queries x {len(names)} systems in {seconds:.1f}s; no answer cites a later frame"
+    )
+
+
+def replay_small() -> None:
+    """Rerun the committed clip and compare every answer and table with the committed ones."""
+    config = read_config(SMALL / "config.yaml")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        run(config, SMALL, out, workers=1)
+        write_report(SMALL, out, config["scoring"])
+        for name in [f"predictions_{s}.jsonl" for s in config["systems"]] + ["table.md"]:
+            if (out / name).read_text() != (SMALL / "expected" / name).read_text():
+                raise SystemExit(f"FAILED: {name} differs from {SMALL / 'expected' / name}")
+        print((out / "table.md").read_text())
+    print("replay matches the committed answers and table exactly")
+
+
+def explain(data: Path, run_dir: Path, query_id: str, out: Path) -> None:
+    """Replay one query from nothing with every system, and draw its evidence."""
+    info = json.loads((run_dir / "run.json").read_text())
+    question = next(
+        (
+            q
+            for qs in load_questions(data / "queries.jsonl").values()
+            for q in qs
+            if q.query_id == query_id
+        ),
+        None,
+    )
+    if question is None:
+        raise SystemExit(f"no query {query_id} in {data}")
+    log, _ = read_room(data / "obs" / question.room)
+    view = AsOfStore(log).view(question.t)
+    print(
+        f"{query_id}: {question.type} at t={question.t:g}, {len(view.frames)} frames seen by then"
+    )
+    print(f"  A = {question.box_a}\n  B = {question.box_b}")
+    for name in info["config"]["systems"]:
+        answer = answer_one(name, log, question, Settings(**info["config"]["matching"]))
+        saved = next(
+            r
+            for r in read_jsonl(run_dir / f"predictions_{name}.jsonl")
+            if r["query_id"] == query_id
+        )
+        same = json.loads(answer.record()) == saved
+        print(f"  {name}: {answer.value}  confidence {answer.confidence:.2f}  ({answer.reason})")
+        print(f"    best guess {answer.guess}; evidence {list(answer.evidence)}")
+        print(f"    location status {answer.location_status}; equals the saved answer: {same}")
+        picture = out / f"{query_id}_{name}.png"
+        evidence_sheet(view, question, answer, picture)
+        print(f"    frames drawn in {picture}")
+        if not same:
+            raise SystemExit("FAILED: replayed answer differs from the saved one")
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="psm", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, text in (
+        ("generate", "film synthetic rooms"),
+        ("make-queries", "draw queries and labels"),
+        ("run", "answer every query"),
+        ("score", "judge saved answers and write tables"),
+        ("all", "generate, make-queries, run and score"),
+    ):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("--config", type=Path, required=True)
+        p.add_argument("--data", type=Path, required=True)
+        if name in ("run", "score", "all"):
+            p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("replay", help="rerun the small committed clip on CPU and compare")
+    p.add_argument("--small", action="store_true", required=True)
+    p = sub.add_parser("explain", help="replay one query and draw its evidence frames")
+    p.add_argument("query_id")
+    p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--run", type=Path, required=True)
+    p.add_argument("--out", type=Path, default=Path("runs/explain"))
+    args = parser.parse_args(argv)
+
+    if args.command == "replay":
+        return replay_small()
+    if args.command == "explain":
+        return explain(args.data, args.run, args.query_id, args.out)
+    config = read_config(args.config)
+    if args.command in ("generate", "all"):
+        d = config["data"]
+        if d["split"] == "heldout" and not _git("tag", "--list", "freeze-v1"):
+            sys.exit("held-out rooms cannot be generated before the tag freeze-v1 exists")
+        if (args.data / "obs").exists():
+            sys.exit(f"{args.data} already holds data; choose another folder")
+        for line in generate(args.data, d["split"], d["rooms"], d["scene"], d["seed"], WORKERS):
+            print(line)
+    if args.command in ("make-queries", "all"):
+        found = make_queries(
+            args.data, config["queries"]["per_type_per_room"], config["queries"]["seed"], WORKERS
+        )
+        print(f"{len(found)} queries, {sum(not q['supported'] for q in found)} unanswerable")
+    if args.command in ("run", "all"):
+        run(config, args.data, args.out)
+    if args.command in ("score", "all"):
+        write_report(args.data, args.out, config["scoring"])
+        print((args.out / "table.md").read_text())
+    return None
+
+
+if __name__ == "__main__":
+    main()

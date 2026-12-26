@@ -44,3 +44,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Written by psm explain and the hand-check sheet
+runs/explain/
+runs/hand_check/

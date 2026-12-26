@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --user uv==0.14.0
+      - run: python3 -m uv sync --locked
+      - run: python3 -m uv run ruff check .
+      - run: python3 -m uv run ruff format --check .
+      - run: python3 -m uv run mypy
+      - run: python3 -m uv run pytest
+      - run: python3 -m uv run psm replay --small

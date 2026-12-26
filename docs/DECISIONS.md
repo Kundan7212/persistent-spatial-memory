@@ -57,3 +57,20 @@ Newest last. D3 to D11 were approved by you at Gate 0 on 2026-12-26.
 - **Evidence:** in the room checked, the official list has the two beanbags and one other pair, but none of the three cushions; one object is called "cushion" in one visit and "pillow" in another; one cushion now lies exactly where another used to be; thin objects cannot be shown to be gone when furniture is right behind them (`output_followup.txt`).
 - **Choice:** look-alike = official list, or same label group and similar size. "Seen empty" has a third outcome, "cannot tell".
 - **Consequence:** more queries become unanswerable. The sensitivity table shows results with the official list alone.
+
+## D12. Identity labels use only what the frames show (2026-12-26, **needs your approval at Gate 1**)
+- **Problem found while building:** the approved rule I3 said an object is "distinctive" if no look-alike *has been seen by t*. One bin that moved from P to Q, and two bins at P and Q of which only one was ever in view at a time, give the same pictures. The old rule labelled the first "answerable" and the second "unanswerable". That breaks our own guiding rule.
+- **Choice:** a move is accepted only by elimination: one candidate, and its old spot seen empty since. The old I4, which required every member of the group to be found again, becomes a simpler "stay" rule. Tested in `tests/test_evidence.py`, including the two-worlds case.
+- **Consequence:** more queries are unanswerable, also for objects without a look-alike. This was decided before our method exists, but after the two baselines ran once. The sensitivity table will show the more lenient reading.
+
+## D13. A move during a visit is possible in synthetic data (2026-12-26)
+- **Why:** if nothing ever moved during a visit, "different place in the same visit" would always mean "different object", and the short-gap bin question would be trivial.
+- **Choice:** in about a third of visits one object moves while both spots are out of view.
+
+## D14. Baselines get a graded confidence (2026-12-26)
+- **Problem found:** `last_sighting` gave confidence 1.00 to every "different" whose colours did not match, even when another object partly covered the box. All those ties would have made its 80% coverage result arbitrary.
+- **Choice:** confidence grows smoothly with the difference in looks and place. Calibration by the same procedure for every system comes in Phase 4.
+
+## Dead ends and bugs worth remembering (Phase 1)
+- An object that moved during a visit was put back at its old place in the next visit. Found by tracing every label marked "assumption broken" to the true history.
+- The first renderer tested every pixel against every object and was too slow; it now limits each object to the pixels it can cover.

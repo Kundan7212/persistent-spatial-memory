@@ -45,7 +45,11 @@ def download(url: str, out: Path, pool: cf.ThreadPoolExecutor) -> str:
     """Fetch in pieces into out.part, remembering finished pieces so a restart continues."""
     part, journal = Path(f"{out}.part"), Path(f"{out}.done")
     _, size = fetch(url, 0, 0)
-    done = {int(x) for x in journal.read_text().split()} if journal.exists() and part.exists() else set()
+    done = (
+        {int(x) for x in journal.read_text().split()}
+        if journal.exists() and part.exists()
+        else set()
+    )
     if not done:
         with open(part, "wb") as f:
             f.truncate(size)
@@ -98,7 +102,15 @@ def main() -> None:
                 start = time.time()
                 digest = download(f"{BASE}/{visit}/{name}", out, pool)
                 stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
-                row = [stamp, args.split, visit, name, out.stat().st_size, round(time.time() - start), digest]
+                row = [
+                    stamp,
+                    args.split,
+                    visit,
+                    name,
+                    out.stat().st_size,
+                    round(time.time() - start),
+                    digest,
+                ]
                 with open(LOG, "a", newline="") as f:
                     csv.writer(f, lineterminator="\n").writerow(row)
             print(f"{n}/{len(visits)} visits", flush=True)

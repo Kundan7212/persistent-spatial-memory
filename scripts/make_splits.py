@@ -1,7 +1,7 @@
 """Write the 3RScan room splits. Rule: docs/EVAL_PROTOCOL.md section 3. Reads metadata only.
 
 Prints counts, never the identity or content of a validation room.
-Usage: python scripts/make_splits.py [--check]     (--check fails if the committed files would change)
+Usage: python scripts/make_splits.py [--check]   (--check fails if the files would change)
 """
 
 import argparse
@@ -70,7 +70,9 @@ def main() -> None:
     ]
 
     for name, content in splits.items():
-        text = json.dumps({"split": name, "metadata_sha256": METADATA_SHA256, "rooms": content}, indent=1)
+        text = json.dumps(
+            {"split": name, "metadata_sha256": METADATA_SHA256, "rooms": content}, indent=1
+        )
         data = (text + "\n").encode()
         path = OUT / f"3rscan_{name}.json"
         if check and path.read_bytes().replace(b"\r\n", b"\n") != data:
@@ -79,7 +81,10 @@ def main() -> None:
             OUT.mkdir(exist_ok=True)
             path.write_bytes(data)
         n = sum(len(r["visits"]) for r in content)
-        print(f"{name:8s}{len(content)} rooms, {n} visits, sha256 {hashlib.sha256(data).hexdigest()[:16]}")
+        print(
+            f"{name:8s}{len(content)} rooms, {n} visits, "
+            f"sha256 {hashlib.sha256(data).hexdigest()[:16]}"
+        )
 
 
 if __name__ == "__main__":

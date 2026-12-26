@@ -58,7 +58,7 @@ Split files and their hashes are committed before method development starts. Hel
 
 One JSON line each: `query_id, tier, room, t, type, box_a {frame_id, box_id}, box_b, case_tags`. Both boxes have timestamp <= `t`. Truth and support labels are stored in a separate file that only the scorer opens.
 
-Case tags, one or more per query: `camera_motion, missed_detection, look_alike, moved, appeared, removed`. Queries are drawn at random with a fixed seed inside each (type x case) cell, at most 20 per type per room **[proposed]**. A counts table is printed with every results table. Empty or thin cells are shown, not hidden.
+Case tags, one or more per query: `camera_motion, missed_detection, look_alike, moved, appeared, removed`. Queries are drawn with a fixed seed, at most 20 per type per room **[proposed]**, each pick serving the case picked least so far. "Same object?" pairs are drawn as 30% same object after a move, 30% look-alikes, 25% same object unmoved, 15% different looks, and mostly across a gap. The mix is chosen to be hard; it is not an estimate of how often each situation occurs. A counts table is printed with every results table. Empty or thin cells are shown, not hidden.
 
 ## 5. What counts as correct (world truth)
 
@@ -76,15 +76,18 @@ Case tags, one or more per query: `camera_motion, missed_detection, look_alike, 
 
 Labels are computed by script from true identities plus camera geometry. **Guiding rule: if two different worlds would produce the same frames up to `t`, they must get the same label.**
 
-**Identity link between two boxes** is supported if any of these holds:
+**How identity is judged (changed in Phase 1, see D12).** Each run of sightings is reduced to an *anchor*: one look, staying at one place. Only things visible in the frames are used.
 
 | Code | Rule |
 |---|---|
-| I1 | Unbroken chain: consecutive sightings of the object are never more than 1 s apart **[proposed]**; on 3RScan, never more than 3 frames apart **[proposed]** |
-| I2 | Seen together: both objects appear as separate boxes in one frame, each joined to its query box by I1 (supports "different") |
-| I3 | Distinctive: no look-alike of this object has been seen in the room by `t` |
-| I4 | Place-consistent: every seen member of the look-alike group is found again where it was. This holds only under the **stated assumption that identical objects were not silently swapped** |
-| I5 | Same visit, same place (3RScan only): both boxes are in one visit and cover the same 3D spot. Each 3RScan visit has a single labelled model, so the data itself treats the room as still during a visit |
+| I1 Chain | Sightings of an object at most 1 s apart (3RScan: 3 frames **[proposed]**) are one unbroken chain |
+| I2 Together | Two boxes in one frame are different objects |
+| I3 Looks | Objects with clearly different looks are different objects |
+| I4 Stay | An object found where one with the same look was left is the same object, and it stayed there in between, unless the spot was seen empty meanwhile. This is **assumption S**: identical objects are not silently swapped |
+| I5 Still visit | 3RScan only: nothing moves during a visit, because each visit has a single labelled model |
+| I6 Elimination | An object at a new place is the same as an earlier one only if that is the sole candidate, its old spot has since been seen empty (2 frames), and no other new object competes for it |
+
+If the rules prove neither "same" nor "different", the query is `identity_ambiguous`. In the assignment's own example, a blue bin is lost and a similar bin is found elsewhere: ambiguous until the first spot is looked at again. If that spot still holds a bin, there are two bins. If it is empty, the bin moved.
 
 **Location "now"** is supported if the object was seen in the current visit and its spot has not been seen empty since.
 
@@ -98,7 +101,7 @@ Otherwise the query is unanswerable, with a reason code:
 Q3 is about the last sighting, so staleness does not make it unanswerable. Identity ambiguity does.
 
 **Points a reviewer could dispute, and what we do about them:**
-- I4 and `stale_not_rechecked` are judgement calls. Both are reported as separate rows, and a sensitivity table flips each one.
+- I4, I6 and `stale_not_rechecked` are judgement calls. A sensitivity table flips each one. For I6 the flip is: accept an object with no look-alike in the room as the same one without rechecking its old spot.
 - Synthetic silent swaps cannot be detected by any system. They are counted and shown.
 - The 3RScan `removed` field says an object is gone, **not** that the camera saw the empty spot. We therefore compute "seen empty" from depth and pose and never from that field.
 - Hand check: 30 random queries reviewed by you with the frames, before the labels are used. Agreement is reported.
