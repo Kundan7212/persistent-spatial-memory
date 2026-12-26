@@ -1,0 +1,118 @@
+{
+ "split": "dev",
+ "metadata_sha256": "674a00f50f76b198b9de44efd86c390fea3da37ba8f12cf8ccd00045e265fa64",
+ "rooms": [
+  {
+   "room": "a0905ffc-66f7-2272-9f05-966bab3ce8ad",
+   "stratum": "S1",
+   "visits": [
+    "a0905ffc-66f7-2272-9f05-966bab3ce8ad",
+    "a0905ffe-66f7-2272-9c39-02f47d8bbb0f",
+    "a0906000-66f7-2272-9dcf-c57990d8eab4"
+   ]
+  },
+  {
+   "room": "422885ce-192d-25fc-851a-df2d675a6559",
+   "stratum": "S1",
+   "visits": [
+    "422885ce-192d-25fc-851a-df2d675a6559",
+    "1c211556-f201-2d25-87f8-b0ac6ffb74fe",
+    "1c211554-f201-2d25-8680-513a91547c2f"
+   ]
+  },
+  {
+   "room": "c7895f5f-339c-2d13-82db-e99a08b5f679",
+   "stratum": "S1",
+   "visits": [
+    "c7895f5f-339c-2d13-82db-e99a08b5f679",
+    "c7895f5d-339c-2d13-8003-0763dfb1b23c",
+    "c7895f61-339c-2d13-8004-3cbebf317f21"
+   ]
+  },
+  {
+   "room": "c7895f42-339c-2d13-814f-994062b318b0",
+   "stratum": "S1",
+   "visits": [
+    "c7895f42-339c-2d13-814f-994062b318b0",
+    "c7895f44-339c-2d13-8103-3e9dcc3be375",
+    "c7895f40-339c-2d13-82c7-8a2810cdf02e"
+   ]
+  },
+  {
+   "room": "dbeb4d09-faf9-2324-9b85-dabd70dba4d0",
+   "stratum": "S2",
+   "visits": [
+    "dbeb4d09-faf9-2324-9b85-dabd70dba4d0",
+    "0cac761d-8d6f-2d13-8f35-2364ee20f2a9",
+    "0cac761f-8d6f-2d13-8c29-90f19c5f65c6"
+   ]
+  },
+  {
+   "room": "3b7b33af-1b11-283e-9abd-170c6329c0e6",
+   "stratum": "S2",
+   "visits": [
+    "3b7b33af-1b11-283e-9abd-170c6329c0e6",
+    "80b8588d-4a8d-222f-84c5-8c51b9af1c2f",
+    "80b85893-4a8d-222f-8519-a9d06c205653"
+   ]
+  },
+  {
+   "room": "d7d40d5c-7a5d-2b36-9433-ee98b893988d",
+   "stratum": "S2",
+   "visits": [
+    "d7d40d5c-7a5d-2b36-9433-ee98b893988d",
+    "d7d40d56-7a5d-2b36-970b-9aad70998d20",
+    "0f2f2723-b736-2f71-8c94-f692cca76661"
+   ]
+  },
+  {
+   "room": "569d8f13-72aa-2f24-8b64-3bde3b0603ab",
+   "stratum": "S2",
+   "visits": [
+    "569d8f13-72aa-2f24-8b64-3bde3b0603ab",
+    "569d8f15-72aa-2f24-8b0a-2a9bbe4c9a3d",
+    "569d8f18-72aa-2f24-8bb2-fb8211412783"
+   ]
+  },
+  {
+   "room": "6bde60e6-9162-246f-8d7f-823d12b5e358",
+   "stratum": "S3",
+   "visits": [
+    "6bde60e6-9162-246f-8d7f-823d12b5e358",
+    "6bde60ec-9162-246f-8d34-324b01605c9c",
+    "6bde60e8-9162-246f-8f82-83326a675ee0",
+    "6bde60ea-9162-246f-8e87-899570bd80e6"
+   ]
+  },
+  {
+   "room": "6bde605b-9162-246f-8f73-3a0e3627db01",
+   "stratum": "S3",
+   "visits": [
+    "6bde605b-9162-246f-8f73-3a0e3627db01",
+    "6bde605d-9162-246f-8c75-fb2f7781bc40",
+    "6bde605f-9162-246f-8d03-644a980c1cbb",
+    "6bde6061-9162-246f-8d02-8c10ae9f10aa",
+    "6bde6063-9162-246f-8fea-cf3292226c38",
+    "6bde6065-9162-246f-8d78-827bb6cbd6fe"
+   ]
+  },
+  {
+   "room": "e48c48f4-8b2f-2858-88c2-fd5e4c33f5b8",
+   "stratum": "S4",
+   "visits": [
+    "e48c48f4-8b2f-2858-88c2-fd5e4c33f5b8",
+    "e48c48f8-8b2f-2858-89d1-36e9b49a06b0",
+    "e48c48fb-8b2f-2858-890d-fb49b3db5573"
+   ]
+  },
+  {
+   "room": "5341b7d9-8a66-2cdd-844b-cfdadb69ed63",
+   "stratum": "S4",
+   "visits": [
+    "5341b7d9-8a66-2cdd-844b-cfdadb69ed63",
+    "6a360525-fa53-2915-97f3-1be9b98cddb3",
+    "6a360527-fa53-2915-9649-f5c6c7eeeb01"
+   ]
+  }
+ ]
+}

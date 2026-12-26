@@ -1,4 +1,4 @@
-# Evaluation protocol (DRAFT v2, not yet approved)
+# Evaluation protocol (approved at Gate 0, 2026-12-26)
 
 Written 2026-12-26, before any method code exists. Revised the same day after checking real 3RScan files (`runs/2026-12-26_3rscan_probe/`); changes are in `docs/DECISIONS.md` D7 to D11. It becomes binding when approved. Any later change is logged in `docs/DECISIONS.md` with its reason, and every system is rerun.
 
@@ -32,7 +32,7 @@ Boxes are made by projecting labelled 3D objects into each frame, then degrading
 
 **Time.** Synthetic and ObChange frames have timestamps in seconds. 3RScan has only a frame number within each visit, so there "time" is the pair (visit, frame number), and every rule below that uses seconds has a frame version. Median camera motion was about 10 cm and 10 degrees per frame in the two visits checked.
 
-## 3. Splits and the held-out rule (needs approval)
+## 3. Splits and the held-out rule
 
 **3RScan.** Metadata totals (computed from the public `3RScan.json`, no scan opened): 47 validation rooms. 27 have 3-6 scans, no scan on the official "partial" list, and an alignment for every rescan. Of those 27, 11 have annotated look-alikes and moves, 9 have removals, and only 4 have all three.
 

@@ -1,4 +1,4 @@
-# Plan (DRAFT v2, waiting for approval)
+# Plan (approved at Gate 0, 2026-12-26)
 
 First written 2026-12-26. Revised the same day after two changes from you: 3RScan access is available, and the deadline is 2027-01-30. That is **36 calendar days including today and deadline day**, against the brief's 28. Nothing required is cut any more. Target submission is **28 January**, leaving two spare days.
 

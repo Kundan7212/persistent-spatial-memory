@@ -1,6 +1,6 @@
 # Decision log
 
-Newest last. "Proposed" means waiting for your approval at Gate 0.
+Newest last. D3 to D11 were approved by you at Gate 0 on 2026-12-26.
 
 ## D1. Plan for 16 days, not 28 (2026-12-26, **replaced by D7**)
 - **Why:** the deadline is 2027-01-10. The brief's phases need 28 days.
@@ -13,47 +13,47 @@ Newest last. "Proposed" means waiting for your approval at Gate 0.
 - **Choice:** synthetic first, ObChange (CC-BY-4.0, no approval) as the real-data route, 3RScan if the token arrives by 3 January.
 - **Consequence:** if 3RScan misses the cut-off, real evidence rests on few rooms and has no room-level interval.
 
-## D3. The Poco M2 is not used as a depth device (2026-12-26, proposed)
+## D3. The Poco M2 is not used as a depth device (2026-12-26, approved at Gate 0)
 - **Evidence:** not on the ARCore list; no gyroscope or time-of-flight sensor in published specs.
 - **Rejected:** predicting depth from its RGB video. That is not sensor depth.
 - **Consequence:** Tier B is dropped unless a device with LiDAR or structured-light depth is borrowed.
 
-## D4. Change the reproduction diagnostic (2026-12-26, proposed)
+## D4. Change the reproduction diagnostic (2026-12-26, approved at Gate 0)
 - **Brief's version:** of the instances left unmatched, how many were never observed?
 - **Problem:** the released matcher has no rejection threshold, so "unmatched" only reflects different object counts. Seen in `lib_more/matcher_new.py`, and confirmed by running it: `runs/2026-12-26_ls_install_check/output.txt`.
 - **New version:** how often is an absent object matched to something else anyway, and was its old spot actually seen empty?
 - **Expected use:** decides whether we need an explicit "no match" option and a visibility check.
 
-## D5. Reproduce on FlyingShapes first (2026-12-26, proposed)
+## D5. Reproduce on FlyingShapes first (2026-12-26, approved at Gate 0)
 - **Why:** 100 MB, no approval, and it is the authors' own Table 2 test set.
 - **Consequence:** the reproduced number is on synthetic objects. The report must say so.
 
-## D6. Score world truth and evidence support separately (2026-12-26, proposed)
+## D6. Score world truth and evidence support separately (2026-12-26, approved at Gate 0)
 - **Why:** a lucky guess is right but unsupported. One combined score would hide that.
 - **Consequence:** main accuracy uses world truth, which no labelling rule of ours can influence. Support labels feed the abstention metrics only.
 
-## D7. Plan for 36 days (2026-12-26, proposed)
+## D7. Plan for 36 days (2026-12-26, approved at Gate 0)
 - **Why:** you moved the deadline from 2027-01-10 to 2027-01-30.
 - **Choice:** the brief's five phases at close to full length, target submission 28 January, two spare days.
 - **Consequence:** nothing required is cut. Extras still wait for Gate 4.
 
-## D8. 3RScan is the main real dataset; ObChange shrinks to one clip (2026-12-26, proposed)
+## D8. 3RScan is the main real dataset; ObChange shrinks to one clip (2026-12-26, approved at Gate 0)
 - **Evidence:** you report having completed the access form and received the official script. I read the script before using any of it, and fetched two train visits directly with a hash-logging downloader. The script asks for no token. I have not seen a separate approval email.
 - **Choice:** 3RScan carries the real-data claim. ObChange is used only for a clip that reviewers may legally replay.
 - **Rejected:** ObChange as a second held-out benchmark: 11 to 13 GB for two rooms.
 - **Consequence:** 3RScan data, including images, still stays out of the repository.
 
-## D9. 20 held-out rooms instead of 12 (2026-12-26, proposed)
+## D9. 20 held-out rooms instead of 12 (2026-12-26, approved at Gate 0)
 - **Why:** the first number was set by time and download. Decided before any method exists and without opening any held-out file; only metadata totals and file sizes were used.
 - **Choice:** every eligible room with a look-alike and a move, or with a removal (16), plus 4 ordinary rooms by hash order.
 - **Consequence:** narrower intervals, 1 GB more to download. The set over-represents hard rooms on purpose.
 
-## D10. 3RScan time is (visit, frame number), not seconds (2026-12-26, proposed)
+## D10. 3RScan time is (visit, frame number), not seconds (2026-12-26, approved at Gate 0)
 - **Evidence:** no timestamps in the files, paper or FAQ. Median camera motion of about 10 cm and 10 degrees per frame in two visits (`runs/2026-12-26_3rscan_probe/output.txt`).
 - **Choice:** frame-count versions of the time rules; the short-gap test for bonus B1 uses synthetic data only.
 - **Consequence:** we cannot claim anything about seconds or real-time video on 3RScan.
 
-## D11. Look-alikes and "seen empty" need our own definitions (2026-12-26, proposed)
+## D11. Look-alikes and "seen empty" need our own definitions (2026-12-26, approved at Gate 0)
 - **Evidence:** in the room checked, the official list has the two beanbags and one other pair, but none of the three cushions; one object is called "cushion" in one visit and "pillow" in another; one cushion now lies exactly where another used to be; thin objects cannot be shown to be gone when furniture is right behind them (`output_followup.txt`).
 - **Choice:** look-alike = official list, or same label group and similar size. "Seen empty" has a third outcome, "cannot tell".
 - **Consequence:** more queries become unanswerable. The sensitivity table shows results with the official list alone.
