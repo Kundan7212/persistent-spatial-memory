@@ -1,0 +1,10 @@
+used: {'HOPS': 1, 'FAINT': -3.0, 'ALIKE': -2.5, 'beam': 30}
+as used            answered 52.4%, right 85.9%, right at 80% coverage 73.8%, right 'unknown' 79.5%, AURC 0.174
+{'HOPS': 2}        answered 53.1%, right 85.9%, right at 80% coverage 72.4%, right 'unknown' 79.2%, AURC 0.194
+{'FAINT': -4.0}    answered 52.8%, right 85.8%, right at 80% coverage 72.6%, right 'unknown' 79.5%, AURC 0.184
+{'FAINT': -2.0}    answered 51.5%, right 84.6%, right at 80% coverage 72.9%, right 'unknown' 81.2%, AURC 0.190
+{'ALIKE': -3.5}    answered 50.1%, right 87.0%, right at 80% coverage 73.8%, right 'unknown' 81.6%, AURC 0.167
+{'ALIKE': -1.5}    answered 62.8%, right 76.3%, right at 80% coverage 72.9%, right 'unknown' 63.1%, AURC 0.195
+{'ALIKE': 99.0}    answered 68.6%, right 70.0%, right at 80% coverage 70.7%, right 'unknown' 53.9%, AURC 0.223
+{'beam': 1}        answered 54.3%, right 84.1%, right at 80% coverage 69.3%, right 'unknown' 78.2%, AURC 0.214
+{'beam': 100}      answered 51.7%, right 86.0%, right at 80% coverage 74.0%, right 'unknown' 80.2%, AURC 0.172

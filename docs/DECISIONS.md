@@ -142,17 +142,19 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 ## D24. Identity: three small models and several kept explanations (2026-12-27)
 - **What:** each pair of stays gets log-odds of being one object, from one of three logistic models with 5 inputs each: two pieces in one visit, the same place in another visit, or moved. Weights are fitted on development rooms and stored in `configs/identity_*.json`. The best 30 groupings are kept, always with "a new object" as an option.
 - **How good, on rooms left out of the fit** (`runs/phase3_facts/fit_3rscan.txt`): same place 0.92, pieces 0.89, moved 0.84 (AUC). The moved model looks fine but only 295 of 47,830 such pairs are the same object, so it can rarely prove a move.
+- **Sensitivity on real rooms** (`runs/phase3_facts/sweep_3rscan.txt`): keeping 100 explanations instead of 30 changes nothing that matters (74.0% against 73.8% at 80% coverage); keeping only one gives 69.3%. On synthetic rooms keeping one is no worse (76.6% against 75.5%).
 - **Revision:** the explanations are rebuilt from what was seen by time t, so later evidence can overturn a match without changing earlier answers.
 - **3RScan setting:** nothing moves within a visit, because each visit has one labelled model. The baselines are not told this.
 
 ## D25. One rule for "unknown" (2026-12-27)
 - **Rule:** if something seen later could be the same object, and nothing proves otherwise, the answer is "unknown". Proof is: boxed in the same frame, two places in one still visit, or clearly different looks.
 - **Evidence:** when such a later look-alike exists, the "last seen" time is right for 25% of real queries, against 82% when there is none (synthetic 48% and 96%).
+- **Without the rule** (`ALIKE: 99` in `runs/phase3_facts/sweep_*.txt`), accuracy of answers falls from 85.9% to 70.0% on real rooms and from 94.0% to 80.1% on synthetic ones, while more questions are answered (68.6% against 52.4%, and 70.6% against 48.9%).
 - **Set by hand on development rooms:** the looks limit (-2.5), and how much confidence is kept for a place not rechecked (0.4), seen empty (0.1) or with a look-alike (0.45). Phase 4 replaces these with fitted calibration or justifies them.
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
-- Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now (`HOPS` in the sweeps).
+- Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).
 - Colour for recognising moved objects on real rooms: close to useless in a trial (AUC about 0.65).
 
 ## Dead ends and bugs worth remembering (Phase 2)
