@@ -59,6 +59,12 @@ def test_observations_contain_no_identity(tiny):
             assert set(record) == {"frame_id", "t", "visit", "world_from_camera", "boxes"}
             assert all(set(b) == {"box_id", "xyxy"} for b in record["boxes"])
             assert not {b["box_id"] for b in record["boxes"]} & set(truth.objects)
+        names: dict[str, list[str]] = {}
+        for boxes in truth.boxes.values():
+            for box, obj in boxes.items():
+                names.setdefault(obj, []).append(box)
+        most_seen = max(names.values(), key=len)
+        assert len(most_seen) > 10 and len(set(most_seen)) > 0.8 * len(most_seen)
 
 
 def test_queries_only_use_boxes_seen_by_then(tiny):
