@@ -1,0 +1,13 @@
+date: 2026-12-26T10:41:58+05:30
+Living Scenes commit: f290146d3a70ee8d7648ec3d841a58352331c27a
+weights sha256: 48b86e3cda90a066287aa6ae2acf3b0c92416afc6288b1da6d25f0a370013231
+command: python repro/living_scenes/install_check.py third_party/LivingScenes third_party/dl/LivingScenes_latest.pt
+python 3.13.5 torch 2.16.0+cpu numpy 2.5.5 cuda available False
+--- output
+weights load in safe mode, epoch 114
+encoder vecdgcnn_atten parameters 3255009
+encoded 12 objects on CPU in 6.4 s
+all objects present, matches: [0, 1, 2, 3, 4, 5] (correct is [0, 1, 2, 3, 4, 5])
+three objects replaced, matches: [5, 3, 4, 0, 1, 2] (correct is [-1, -1, -1, 0, 1, 2])
+absent objects given a match anyway: 3 of 3
+exit code: 0
