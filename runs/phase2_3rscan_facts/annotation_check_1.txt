@@ -1,0 +1,33 @@
+scan keys ['nonrigid', 'reference', 'removed', 'rigid', 'transform']
+rigid keys {'instance_reference': 9, 'instance_rescan': 9, 'symmetry': 0, 'transform': [-0.9923945665359497, -0.12184236198663712, -0.017535993829369545, 0, 0.1221274584531784, -0.9923819303512573, -0.016221223399043083, 0, -0.015425970777869225, -0.018239479511976242, 0.9997145533561707, 0, -0.48718956112861633, -0.5941540002822876, -0.042436931282281876, 1]}
+m_versionNumber = 4
+m_sensorName = tangoDevice (calibrated)
+m_colorWidth = 960
+m_colorHeight = 540
+m_depthWidth = 224
+m_depthHeight = 172
+m_depthShift = 1000
+m_calibrationColorIntrinsic = 756.525 0 488.945 0 0 755.581 269.186 0 0 0 1 0 0 0 0 1 
+m_calibrationColorExtrinsic = 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 
+m_calibrationDepthIntrinsic = 176.523 0 113.696 0 0 240.667 85.4004 0 0 0 1 0 0 0 0 1 
+m_calibrationDepthExtrinsic = 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 
+m_frames.size = 403
+
+['_info.txt', 'frame-000119.pose.txt', 'frame-000239.pose.txt', 'frame-000000.color.jpg']
+semseg group keys ['objectId', 'id', 'partId', 'index', 'dominantNormal', 'obb', 'segments', 'label'] {'objectId': 1, 'id': 1, 'partId': 1, 'index': 0, 'dominantNormal': [0, -2.220446049250313e-16, 1], 'obb': {'axesLengths': [8.763019408916833, 0.3681700147352371, 8.798093485776247], 'centroid': [-0.40948960715192206, -0.04455297330636432, -1.2940850412685767], 'normalizedAxes': [-0.22080886363983154, 0.975317120552063, 2.1656390470960196e-16, 0, -2.220446049250313e-16, 1, 0.975317120552063, 0.22080886363983154, 4.9029416890851506e-17]}, 'label': 'floor'}
+format ascii 1.0 [('vertex', 93136, [['float', 'x'], ['float', 'y'], ['float', 'z'], ['uchar', 'red'], ['uchar', 'green'], ['uchar', 'blue'], ['ushort', 'objectId'], ['ushort', 'globalId'], ['uchar', 'NYU40'], ['uchar', 'Eigen13'], ['uchar', 'RIO27']]), ('face', 128904, [['list', 'uchar', 'uint', 'vertex_indices']])]
+floor spread xyz (std) [1.956 2.55  0.025]
+floor spread xyz (std) [1.913 2.662 0.028]
+floor spread xyz (std) [1.299 1.182 0.029]
+floor spread xyz (std) [1.38  1.006 0.064]
+floor spread xyz (std) [1.233 1.268 0.027]
+floor spread xyz (std) [1.165 1.337 0.04 ]
+floor spread xyz (std) [1.125 1.055 0.025]
+floor spread xyz (std) [1.172 0.89  0.031]
+floor spread xyz (std) [0.914 0.731 0.03 ]
+floor spread xyz (std) [1.089 1.126 0.035]
+floor spread xyz (std) [1.204 1.207 0.039]
+floor spread xyz (std) [1.04  1.374 0.045]
+Counter({'same id': 112, 'present': 112, 'ref has': 112}) {'unannotated': 122, 'removed but present': 4, 'nonrigid total': 12, 'removed total': 14, 'removed': 7} label differs 8 appeared 59 ambiguity groups 10
+frames per visit 73 208.0 1472 13125
+{'air conditioner': 3, 'armchair': 9, 'backpack': 11, 'bag': 33, 'ball': 3, 'bath robe': 6, 'bathtub': 6, 'bed': 13, 'bench': 3, 'blackboard': 7, 'blanket': 6, 'blinds': 3, 'book': 9, 'bookshelf': 2, 'bottle': 3, 'bowl': 3, 'box': 21, 'brochure': 3, 'cabinet': 15, 'candle': 1, 'ceiling': 44, 'chair': 109, 'clock': 1, 'closet': 4, 'clothes': 11, 'coffee table': 4, 'commode': 6, 'couch': 3, 'counter': 3, 'curtain': 28, 'cutting board': 3, 'desk': 13, 'dining table': 6, 'dish': 7, 'door': 24, 'door /other room': 2, 'doorframe': 1, 'doorframe /other room': 1, 'exhaust hood': 3, 'extractor fan': 3, 'fan': 3, 'file cabinet': 1, 'floor': 40, 'floor /other room': 4, 'folder': 3, 'frame': 6, 'heater': 31, 'humidifier': 3, 'item': 40, 'items': 3, 'kettle': 2, 'kitchen appliance': 1, 'kitchen cabinet': 34, 'kitchen counter': 5, 'kitchen hood': 1, 'kitchen towel': 4, 'ladder': 3, 'lamp': 43, 'laptop': 8, 'light': 19, 'mirror': 6, 'monitor': 17, 'napkins': 3, 'nightstand': 17, 'notebook': 4, 'object': 22, 'organizer': 3, 'oven': 6, 'paper': 2, 'paper towel dispenser': 2, 'pc': 14, 'picture': 29, 'pile of books': 3, 'pillow': 31, 'plant': 26, 'plate': 2, 'price tag': 3, 'rack': 2, 'refrigerator': 3, 'roll': 6, 'rolling pin': 3, 'rug': 3, 'seat pad': 6, 'shelf': 48, 'shoes': 3, 'shower': 2, 'shower floor': 4, 'shower wall': 4, 'sidetable': 3, 'sink': 15, 'stand': 10, 'stool': 9, 'stove': 5, 'suitcase': 6, 'table': 25, 'telephone': 14, 'toilet': 14, 'toilet brush': 7, 'toilet paper': 7, 'towel': 39, 'trash can': 24, 'tv': 6, 'vase': 3, 'wall': 221, 'wall /other room': 3, 'wall frame': 3, 'wardrobe': 12, 'window': 31, 'windowsill': 9}

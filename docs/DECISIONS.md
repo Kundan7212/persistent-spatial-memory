@@ -1,6 +1,6 @@
 # Decision log
 
-Newest last. D3 to D11 were approved by you at Gate 0 on 2026-12-26.
+Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both on 2026-12-26.
 
 ## D1. Plan for 16 days, not 28 (2026-12-26, **replaced by D7**)
 - **Why:** the deadline is 2027-01-10. The brief's phases need 28 days.
@@ -58,7 +58,7 @@ Newest last. D3 to D11 were approved by you at Gate 0 on 2026-12-26.
 - **Choice:** look-alike = official list, or same label group and similar size. "Seen empty" has a third outcome, "cannot tell".
 - **Consequence:** more queries become unanswerable. The sensitivity table shows results with the official list alone.
 
-## D12. Identity labels use only what the frames show (2026-12-26, **needs your approval at Gate 1**)
+## D12. Identity labels use only what the frames show (2026-12-26, approved at Gate 1)
 - **Problem found while building:** the approved rule I3 said an object is "distinctive" if no look-alike *has been seen by t*. One bin that moved from P to Q, and two bins at P and Q of which only one was ever in view at a time, give the same pictures. The old rule labelled the first "answerable" and the second "unanswerable". That breaks our own guiding rule.
 - **Choice:** a move is accepted only by elimination: one candidate, and its old spot seen empty since. The old I4, which required every member of the group to be found again, becomes a simpler "stay" rule. Tested in `tests/test_evidence.py`, including the two-worlds case.
 - **Consequence:** more queries are unanswerable, also for objects without a look-alike. This was decided before our method exists, but after the two baselines ran once. The sensitivity table will show the more lenient reading.
@@ -70,6 +70,22 @@ Newest last. D3 to D11 were approved by you at Gate 0 on 2026-12-26.
 ## D14. Baselines get a graded confidence (2026-12-26)
 - **Problem found:** `last_sighting` gave confidence 1.00 to every "different" whose colours did not match, even when another object partly covered the box. All those ties would have made its 80% coverage result arbitrary.
 - **Choice:** confidence grows smoothly with the difference in looks and place. Calibration by the same procedure for every system comes in Phase 4.
+
+## D15. What counts as true in 3RScan (2026-12-26, before any 3RScan result existed)
+- **Evidence, 12 development rooms** (`runs/phase2_3rscan_facts/`): annotated motions are accurate (28 mm median, 84 mm worst). But 122 objects of a first visit are missing from a later scan with no annotation, against 7 that are missing and listed as removed. And some objects moved without any annotation; one backpack is 5 m away.
+- **Choice:** an object in the later scan is where its annotated motion puts it, or, without an annotation, where the scan shows it if that is over 15 cm off. Missing and listed: gone. Missing and not listed: **nobody knows**, so no "left or right now?" question is asked about it.
+- **"Appeared"** needs its spot seen empty in the first visit. Being absent from the first scan is not enough.
+- **Rejected:** treating every missing object as removed. It is the very mistake we criticise in others.
+
+## D16. Look-alike size rule loosened from 20% to a factor of 1.5 (2026-12-26, before any 3RScan result existed)
+- **Evidence:** of the 20 pairs that 3RScan itself lists as interchangeable in the development rooms, 7 differ by more than 20% on some side, because scans are incomplete. One differs by more than a factor of 1.5 (1.70); listed pairs are always grouped, so it is still covered.
+- **Why it matters:** too tight a rule calls identical chairs "different looks" and so labels an unanswerable question answerable.
+- **Choice:** same class and every sorted side within a factor of 1.5, or listed by 3RScan. Broader names are grouped by the dataset's 27-class map instead of a list written by us.
+- **Consequence:** more questions become unanswerable. The sensitivity table still shows the official list alone.
+
+## D17. Box size limit for 3RScan is 250 depth pixels (2026-12-26, before any 3RScan result existed)
+- **Why:** the protocol said 400 visible pixels without naming an image. 400 pixels of a synthetic image cover the same viewing angle as 250 pixels of the 224x172 depth image.
+- Walls, floors, ceilings, doors, windows and curtains get no boxes.
 
 ## Dead ends and bugs worth remembering (Phase 1)
 - An object that moved during a visit was put back at its old place in the next visit. Found by tracing every label marked "assumption broken" to the true history.

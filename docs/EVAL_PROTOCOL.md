@@ -28,7 +28,7 @@ Reported separately. Never pooled into one headline number.
 | B | Own captures | Only if a real depth device is borrowed | Yes |
 | C | Synthetic generator | Controlled experiments, bonus B1, CPU replay. **Not evidence about real rooms** | Yes |
 
-Boxes are made by projecting labelled 3D objects into each frame, then degrading them. **[proposed]** defaults: a box needs at least 400 visible pixels and at least 30% of the object unoccluded; each edge gets Gaussian jitter of 5% of the box side; 10% of boxes are dropped, half of them in short bursts. Box IDs are random per frame. The system never sees an instance ID, a class label from ground truth, or a visibility value.
+Boxes are made by projecting labelled 3D objects into each frame, then degrading them. **[proposed]** defaults: a box needs at least 400 visible pixels (3RScan: 250 on its smaller depth image, D17) and at least 30% of the object unoccluded; each edge gets Gaussian jitter of 5% of the box side; 10% of boxes are dropped, half of them in short bursts. Box IDs are random per frame. The system never sees an instance ID, a class label from ground truth, or a visibility value.
 
 **Time.** Synthetic and ObChange frames have timestamps in seconds. 3RScan has only a frame number within each visit, so there "time" is the pair (visit, frame number), and every rule below that uses seconds has a frame version. Median camera motion was about 10 cm and 10 degrees per frame in the two visits checked.
 
@@ -70,13 +70,14 @@ Case tags, one or more per query: `camera_motion, missed_detection, look_alike, 
 
 - `x` is the x-axis of the room frame, fixed by the first visit.
 - Q3 also reports the two parts separately, and the position error in full (median, 90th, 95th percentile).
+- 3RScan does not record what happened to many objects that a later scan misses. No Q2 question is asked about an object while its whereabouts are unrecorded (D15).
 - To stop the tolerance hiding anything, Q3 is always also reported at fixed 0.10, 0.25 and 0.50 m.
 
 ## 6. What counts as supported (answerability)
 
 Labels are computed by script from true identities plus camera geometry. **Guiding rule: if two different worlds would produce the same frames up to `t`, they must get the same label.**
 
-**How identity is judged (changed in Phase 1, see D12).** Each run of sightings is reduced to an *anchor*: one look, staying at one place. Only things visible in the frames are used.
+**How identity is judged (changed in Phase 1, see D12, approved at Gate 1).** Each run of sightings is reduced to an *anchor*: one look, staying at one place. Only things visible in the frames are used.
 
 | Code | Rule |
 |---|---|
@@ -91,7 +92,7 @@ If the rules prove neither "same" nor "different", the query is `identity_ambigu
 
 **Location "now"** is supported if the object was seen in the current visit and its spot has not been seen empty since.
 
-**Look-alike** means: listed together in the `ambiguity` field, **or** same label group and similar size (each sorted box side within 20% **[proposed]**). The field alone is not enough: in the room we checked it lists the two beanbags and one other pair, but none of the three cushions. (Whether those cushions look identical has not been checked; the rule is deliberately cautious.) Label groups merge names such as "cushion" and "pillow", because the same object carried both names in different visits.
+**Look-alike** means: listed together in the `ambiguity` field, **or** same class and similar size (each sorted box side within a factor of 1.5; first written as 20%, see D16). The field alone is not enough: in the room we checked it lists the two beanbags and one other pair, but none of the three cushions. (Whether those cushions look identical has not been checked; the rule is deliberately cautious.) Classes come from the dataset's own 27-class map, which merges names such as "cushion" and "pillow"; the same object carried both names in different visits.
 
 **Seen empty** needs depth readings clearly beyond the old surface. Three outcomes are allowed: seen empty, still occupied, cannot tell. Thin objects resting on furniture often fall in "cannot tell", because the furniture behind them is within the depth margin. An old spot taken by a *different* look-alike is also possible, and we saw one: a cushion now lies where another cushion was.
 

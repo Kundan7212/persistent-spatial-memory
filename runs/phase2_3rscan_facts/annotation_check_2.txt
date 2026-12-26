@@ -1,0 +1,53 @@
+0 {'picture': 29, 'telephone': 14, 'book': 9, 'dish': 7, 'toilet brush': 7, 'toilet paper': 7, 'oven': 6, 'roll': 6, 'mirror': 6, 'bath robe': 6, 'suitcase': 6, 'frame': 6}
+1 {'wall': 221, 'blackboard': 7, 'shower wall': 4, 'wall /other room': 3, 'wall frame': 3}
+2 {'floor': 40, 'floor /other room': 4, 'shower floor': 4}
+3 {'kitchen cabinet': 34, 'cabinet': 15, 'wardrobe': 12, 'commode': 6, 'closet': 4, 'file cabinet': 1}
+4 {'bed': 13}
+5 {'chair': 109, 'armchair': 9, 'stool': 9, 'bench': 3}
+6 {'couch': 3}
+7 {'table': 25, 'desk': 13, 'stand': 10, 'dining table': 6, 'coffee table': 4, 'sidetable': 3}
+8 {'door': 24, 'door /other room': 2, 'doorframe /other room': 1, 'doorframe': 1}
+9 {'window': 31, 'windowsill': 9, 'blinds': 3}
+10 {'kitchen counter': 5, 'counter': 3}
+11 {'shelf': 48, 'bookshelf': 2}
+12 {'curtain': 28}
+13 {'pillow': 31, 'seat pad': 6}
+14 {'clothes': 11}
+15 {'ceiling': 44}
+16 {'refrigerator': 3}
+17 {'tv': 6}
+18 {'towel': 39, 'kitchen towel': 4}
+19 {'plant': 26}
+20 {'box': 21}
+21 {'nightstand': 17}
+22 {'toilet': 14}
+23 {'sink': 15}
+24 {'lamp': 43, 'light': 19}
+25 {'bathtub': 6}
+26 {'item': 40, 'bag': 33, 'heater': 31, 'trash can': 24, 'object': 22, 'monitor': 17, 'pc': 14, 'backpack': 11, 'laptop': 8, 'notebook': 4, 'cutting board': 3, 'items': 3}
+27 {'blanket': 6}
+rigid n 110 after motion median surf dist: med 0.028 p90 0.042 max 0.084 mean displacement <0.05: 19 <0.15 35
+unannotated n 487 med 0.034 p90 0.082 over .15: [('backpack', np.float64(5.1), np.float64(5.15)), ('clothes', np.float64(1.55), np.float64(1.67)), ('stool', np.float64(0.95), np.float64(1.21)), ('rolling pin', np.float64(0.9), np.float64(1.01)), ('shoes', np.float64(0.49), np.float64(0.63)), ('trash can', np.float64(0.46), np.float64(0.56)), ('bath robe', np.float64(0.43), np.float64(0.51)), ('chair', np.float64(0.43), np.float64(0.65)), ('clothes', np.float64(0.41), np.float64(0.61)), ('closet', np.float64(0.41), np.float64(0.71)), ('shoes', np.float64(0.4), np.float64(0.53)), ('bath robe', np.float64(0.36), np.float64(0.54)), ('bath robe', np.float64(0.33), np.float64(0.59)), ('plant', np.float64(0.31), np.float64(0.49)), ('bath robe', np.float64(0.27), np.float64(0.34)), ('ball', np.float64(0.27), np.float64(0.36)), ('oven', np.float64(0.23), np.float64(0.24)), ('item', np.float64(0.23), np.float64(0.37)), ('ball', np.float64(0.22), np.float64(0.31)), ('laptop', np.float64(0.21), np.float64(0.26)), ('plant', np.float64(0.21), np.float64(0.46)), ('closet', np.float64(0.19), np.float64(0.43)), ('plant', np.float64(0.19), np.float64(0.47)), ('monitor', np.float64(0.17), np.float64(0.2)), ('toilet brush', np.float64(0.16), np.float64(0.29)), ('item', np.float64(0.16), np.float64(0.19))]
+{'ref+scan': 595, 'ref-scan': 111, 'ref+scan removed': 3, 'ref-scan removed': 9, 'noref+scan': 47, 'noref-scan': 21, 'noref+scan removed': 1}
+ambiguous pairs
+('chair', [0.48, 0.51, 0.56], [0.47, 0.49, 0.52])
+('chair', [0.56, 0.62, 0.65], [0.63, 0.63, 0.97])
+('chair', [0.63, 0.63, 0.97], [0.6, 0.62, 0.91])
+('chair', [0.57, 0.58, 0.6], [0.49, 0.54, 0.64])
+('chair', [0.49, 0.54, 0.64], [0.37, 0.65, 0.86])
+('chair', [0.37, 0.65, 0.86], [0.62, 0.65, 0.85])
+('chair', [0.57, 0.61, 0.67], [0.54, 0.6, 0.62])
+('chair', [0.54, 0.6, 0.62], [0.62, 0.64, 0.65])
+('chair', [0.62, 0.64, 0.65], [0.57, 0.66, 0.75])
+('chair', [0.77, 0.77, 1.03], [0.77, 0.78, 0.81])
+('pillow', [0.23, 0.41, 0.64], [0.19, 0.39, 0.62])
+('chair', [0.54, 0.57, 0.92], [0.62, 0.66, 1.01])
+('chair', [0.54, 0.64, 0.76], [0.54, 0.57, 0.92])
+('table', [0.75, 1.79, 1.87], [0.79, 2.06, 2.23])
+('chair', [0.5, 0.61, 0.62], [0.5, 0.61, 0.67])
+('chair', [0.51, 0.68, 0.68], [0.51, 0.67, 0.67])
+('chair', [0.51, 0.58, 0.59], [0.37, 0.5, 0.62])
+('chair', [0.37, 0.5, 0.62], [0.5, 0.53, 0.65])
+('chair', [0.6, 0.66, 0.75], [0.57, 0.6, 0.74])
+('chair', [0.56, 0.64, 0.76], [0.6, 0.66, 0.75])
+mesh read s 0.6016116142272949

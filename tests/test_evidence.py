@@ -121,12 +121,12 @@ def test_still_visits_rule_only_applies_when_the_data_says_so():
 def test_seen_past_needs_depth_behind_the_old_surface(depth, expected):
     points = np.random.default_rng(0).uniform([-0.2, -0.2, 1.95], [0.2, 0.2, 2.05], (100, 3))
     frame = make_frame(load=flat_images(depth))
-    assert seen_past(frame, frame.images()[1], points) is expected
+    assert seen_past(frame, frame.images()[1], [points]).tolist() == [expected]
 
 
 def test_seen_past_is_false_outside_the_picture_or_without_depth():
-    points = np.full((50, 3), [9.0, 0, 2.0])
+    outside, centre = np.full((50, 3), [9.0, 0, 2.0]), np.full((50, 3), [0.0, 0, 2.0])
     frame = make_frame(load=flat_images(3.0))
-    assert not seen_past(frame, frame.images()[1], points)
-    centre = np.full((50, 3), [0.0, 0, 2.0])
-    assert not seen_past(frame, np.zeros((80, 100), np.float32), centre)
+    clouds = [outside, centre]
+    assert seen_past(frame, frame.images()[1], clouds).tolist() == [False, True]
+    assert seen_past(frame, np.zeros((80, 100), np.float32), clouds).tolist() == [False, False]

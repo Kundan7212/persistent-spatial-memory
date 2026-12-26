@@ -133,12 +133,13 @@ def imports(path: Path) -> set[str]:
 
 
 def test_only_scoring_and_generation_code_can_reach_ground_truth():
-    allowed = ("eval", "synthetic", "cli.py")  # cli.py only calls them by name
+    allowed = ("eval", "synthetic", "threerscan.py", "cli.py")  # cli.py only calls them by name
     for path in SOURCE.rglob("*.py"):
         part = path.relative_to(SOURCE).parts[0]
         if part in allowed:
             continue
-        reached = {m for m in imports(path) if m.startswith(("psm.eval", "psm.synthetic"))}
+        truth_readers = ("psm.eval", "psm.synthetic", "psm.threerscan")
+        reached = {m for m in imports(path) if m.startswith(truth_readers)}
         assert not reached, f"{path} imports {reached}"
         text = path.read_text(encoding="utf8")
         assert "truth/" not in text and '"truth"' not in text, path

@@ -1,4 +1,7 @@
-"""Read and write rooms on disk: manifest.json, frames.jsonl, color/, depth/ (16-bit mm PNG)."""
+"""Read and write rooms on disk: manifest.json, frames.jsonl, color/, depth/ (16-bit mm PNG).
+
+Calibration may be given once in the manifest or per frame, since visits can use other cameras.
+"""
 
 from __future__ import annotations
 
@@ -38,8 +41,8 @@ def read_room(folder: Path) -> tuple[ObservationLog, dict[str, Any]]:
                 frame_id=name,
                 t=float(r["t"]),
                 visit=int(r["visit"]),
-                k_color=np.array(manifest["k_color"], dtype=float),
-                k_depth=np.array(manifest["k_depth"], dtype=float),
+                k_color=np.array(r.get("k_color", manifest.get("k_color")), dtype=float),
+                k_depth=np.array(r.get("k_depth", manifest.get("k_depth")), dtype=float),
                 world_from_camera=np.array(r["world_from_camera"], dtype=float),
                 boxes=tuple(Box(b["box_id"], tuple(b["xyxy"])) for b in r["boxes"]),
                 load=partial(_load, color, folder / "depth" / f"{name}.png"),

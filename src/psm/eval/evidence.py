@@ -14,9 +14,12 @@ from bisect import bisect_right
 from dataclasses import dataclass, field
 
 import numpy as np
+import numpy.typing as npt
 
 from psm.eval.truth import RoomTruth
 from psm.schema import Array, Frame
+
+Depth = npt.NDArray[np.float32]
 
 SAME_PLACE = 0.15  # metres between centres
 PAST_MARGIN = 0.10  # depth must be this far behind the old surface to count as empty
@@ -58,25 +61,24 @@ class RoomEvidence:
                 self.sightings.append((frame.t, oid, k))
 
     def _find_empty(self) -> None:
-        spots = [
-            (oid, k, np.array(p.points))
-            for oid, o in self.truth.objects.items()
-            for k, p in enumerate(o.placements)
-        ]
-        for spot in spots:
-            self.empty[spot[:2]] = []
+        keys = [(o, k) for o, v in self.truth.objects.items() for k in range(len(v.placements))]
+        self.empty = {key: [] for key in keys}
+        if not keys:
+            return
+        clouds = [np.array(self.truth.objects[o].placements[k].points) for o, k in keys]
         for frame in self.frames:
             _, depth = frame.images()
-            for oid, k, points in spots:
-                if seen_past(frame, depth, points):
-                    self.empty[(oid, k)].append(frame.t)
+            for i in np.flatnonzero(seen_past(frame, depth, clouds)):
+                self.empty[keys[i]].append(frame.t)
 
     def at(self, t: float) -> AsOfEvidence:
         return AsOfEvidence(self, t)
 
 
-def seen_past(frame: Frame, depth: np.ndarray, points: Array) -> bool:  # type: ignore[type-arg]
-    """Does this frame look through the place where these surface points used to be?"""
+def seen_past(frame: Frame, depth: Depth, clouds: list[Array]) -> npt.NDArray[np.bool_]:
+    """For each set of surface points: does this frame look through the place where they were?"""
+    points, sizes = np.concatenate(clouds), np.array([len(c) for c in clouds])
+    owner = np.repeat(np.arange(len(clouds)), sizes)
     pose, k = frame.world_from_camera, frame.k_depth
     c = (points - pose[:3, 3]) @ pose[:3, :3]
     ok = c[:, 2] > 0.2
@@ -85,13 +87,15 @@ def seen_past(frame: Frame, depth: np.ndarray, points: Array) -> bool:  # type: 
     v = np.round(k[1, 1] * c[:, 1] / z + k[1, 2]).astype(int)
     h, w = depth.shape
     ok &= (u >= 0) & (u < w) & (v >= 0) & (v < h)
-    if ok.mean() < 0.6:
-        return False
-    measured = depth[v[ok], u[ok]]
+    measured = np.zeros(len(z))
+    measured[ok] = depth[v[ok], u[ok]]
     valid = measured > 0
-    if valid.mean() < 0.5:
-        return False
-    return bool(np.mean(measured[valid] - z[ok][valid] > PAST_MARGIN) > 0.8)
+    past = valid & (measured - z > PAST_MARGIN)
+    inside, readings, beyond = (
+        np.bincount(owner, weights=x, minlength=len(clouds)) for x in (ok, valid, past)
+    )
+    enough = (inside >= 0.6 * sizes) & (inside > 0) & (readings >= 0.5 * inside)
+    return np.asarray(enough & (beyond > 0.8 * readings))
 
 
 class AsOfEvidence:

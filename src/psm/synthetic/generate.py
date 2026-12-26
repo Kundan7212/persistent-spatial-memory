@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 
+from psm.degrade import Misses, loosen, name_boxes
 from psm.eval.truth import Placement, RoomTruth, TrueObject
 from psm.io import write_images, write_jsonl
 from psm.schema import Array
@@ -163,7 +164,7 @@ def make_room(
     dropped: dict[str, list[str]] = {}
     for v, (ts, path) in enumerate(zip(times, paths, strict=True)):
         shift = _small_motion(cfg["visit_shift_m"], cfg["visit_shift_deg"], rng) if v else np.eye(4)
-        missing_until: dict[int, int] = {}
+        misses = Misses(cfg["miss_rate"], rng)
         for f, (t, step) in enumerate(zip(ts, path, strict=True)):
             name = f"{room}_v{v}_{f:04d}"
             here = [i for i, it in enumerate(items) if it.at(t)]
@@ -178,16 +179,13 @@ def make_room(
                 seen = int(mask.sum())
                 if seen < cfg["min_pixels"] or seen < cfg["min_unoccluded"] * image.alone[j]:
                     continue
-                if f >= missing_until.get(i, -1) and rng.random() < _drop_rate(cfg):
-                    burst = rng.random() < 0.5
-                    missing_until[i] = f + (int(rng.integers(3, 7)) if burst else 1)
-                if f < missing_until.get(i, -1):
+                if misses.lost(i, f):
                     lost.append(f"o{i}")
                     continue
-                found.append((f"o{i}", _loose_box(mask, cfg["box_jitter"], rng)))
-            order = rng.permutation(len(found))
-            ids = rng.choice(np.arange(100, 1000), len(found), replace=False)
-            boxes[name] = {f"b{ids[a]}": found[b][0] for a, b in enumerate(order)}
+                rows, cols = np.flatnonzero(mask.any(1)), np.flatnonzero(mask.any(0))
+                edges = (cols[0], rows[0], cols[-1] + 1, rows[-1] + 1)
+                found.append((f"o{i}", loosen(edges, (h, w), cfg["box_jitter"], rng)))
+            public, boxes[name] = name_boxes(found, rng)
             if lost:
                 dropped[name] = lost
             wobble = _small_motion(cfg["pose_noise_m"], cfg["pose_noise_deg"], rng)
@@ -197,9 +195,7 @@ def make_room(
                     "t": float(t),
                     "visit": v,
                     "world_from_camera": np.round(shift @ pose @ wobble, 7).tolist(),
-                    "boxes": [
-                        {"box_id": f"b{ids[a]}", "xyxy": found[b][1]} for a, b in enumerate(order)
-                    ],
+                    "boxes": public,
                 }
             )
     folder.mkdir(parents=True, exist_ok=True)
@@ -226,21 +222,6 @@ def make_room(
         objects[f"o{i}"] = TrueObject(it.look.shape, it.group, stays)
     RoomTruth(room, "synthetic", 1.0, 1.0, False, objects, boxes, dropped).save(truth_file)
     return log
-
-
-def _drop_rate(cfg: dict[str, Any]) -> float:
-    """Chance of starting a miss so that `miss_rate` of boxes are lost overall."""
-    mean_length = 0.5 * 1 + 0.5 * 4.5
-    return float(cfg["miss_rate"] / (cfg["miss_rate"] + mean_length * (1 - cfg["miss_rate"])))
-
-
-def _loose_box(mask: Any, jitter: float, rng: Rng) -> list[float]:
-    rows, cols = np.flatnonzero(mask.any(1)), np.flatnonzero(mask.any(0))
-    x0, x1, y0, y1 = cols[0], cols[-1] + 1, rows[0], rows[-1] + 1
-    dx, dy = np.clip(rng.normal(0, jitter, (2, 2)), -0.2, 0.2) * [[x1 - x0], [y1 - y0]]
-    h, w = mask.shape
-    edges = [max(0, x0 + dx[0]), max(0, y0 + dy[0]), min(w, x1 + dx[1]), min(h, y1 + dy[1])]
-    return [round(float(e), 2) for e in edges]
 
 
 def _sense(color: Array, depth: Array, cfg: dict[str, Any], rng: Rng) -> tuple[Any, Any]:

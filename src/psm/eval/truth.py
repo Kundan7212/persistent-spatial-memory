@@ -26,10 +26,15 @@ class TrueObject:
     label: str
     look: str  # objects with the same `look` cannot be told apart by appearance
     placements: list[Placement]
+    unknown: list[list[float]] = field(default_factory=list)  # [t0, t1]: the data does not say
 
     def at(self, t: float) -> int | None:
         """Index of the placement in force at time t; None when the object is not in the room."""
         return next((i for i, p in enumerate(self.placements) if p.t0 <= t <= p.t1), None)
+
+    def uncertain(self, t: float) -> bool:
+        """True when nobody recorded whether, or where, the object was at time t."""
+        return any(a <= t <= b for a, b in self.unknown)
 
     def center(self, t: float) -> Array | None:
         i = self.at(t)
@@ -55,7 +60,7 @@ class RoomTruth:
 def load_truth(path: Path) -> RoomTruth:
     raw = json.loads(path.read_text())
     raw["objects"] = {
-        k: TrueObject(o["label"], o["look"], [Placement(**p) for p in o["placements"]])
+        k: TrueObject(**{**o, "placements": [Placement(**p) for p in o["placements"]]})
         for k, o in raw["objects"].items()
     }
     return RoomTruth(**raw)

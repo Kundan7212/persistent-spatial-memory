@@ -25,6 +25,7 @@ from psm.schema import Answer, Question
 from psm.store import AsOfStore
 from psm.synthetic.generate import generate
 from psm.systems import Settings
+from psm.threerscan import adapt
 
 SMALL = Path("data_small")
 WORKERS = 4
@@ -151,7 +152,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="psm", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name, text in (
-        ("generate", "film synthetic rooms"),
+        ("generate", "film synthetic rooms, or convert 3RScan rooms"),
         ("make-queries", "draw queries and labels"),
         ("run", "answer every query"),
         ("score", "judge saved answers and write tables"),
@@ -179,11 +180,14 @@ def main(argv: list[str] | None = None) -> None:
     if args.command in ("generate", "all"):
         d = config["data"]
         if d["split"] == "heldout" and not _git("tag", "--list", "freeze-v1"):
-            sys.exit("held-out rooms cannot be generated before the tag freeze-v1 exists")
+            sys.exit("held-out rooms cannot be prepared before the tag freeze-v1 exists")
         if (args.data / "obs").exists():
             sys.exit(f"{args.data} already holds data; choose another folder")
-        for line in generate(args.data, d["split"], d["rooms"], d["scene"], d["seed"], WORKERS):
-            print(line)
+        if d.get("source") == "3rscan":
+            lines = adapt(args.data, d, WORKERS)
+        else:
+            lines = generate(args.data, d["split"], d["rooms"], d["scene"], d["seed"], WORKERS)
+        print("\n".join(lines))
     if args.command in ("make-queries", "all"):
         found = make_queries(
             args.data, config["queries"]["per_type_per_room"], config["queries"]["seed"], WORKERS

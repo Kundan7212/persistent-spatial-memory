@@ -1,0 +1,27 @@
+# 3RScan development rooms. Needs scripts/download_3rscan.py dev and data/3rscan/meta/3RScan.json.
+data:
+  source: 3rscan
+  split: dev
+  prefix: rio_dev
+  rooms: splits/3rscan_dev.json
+  raw: data/3rscan/raw/dev
+  metadata: data/3rscan/meta/3RScan.json
+  seed: 1
+  color_shrink: 2
+  min_pixels: 250       # on the 224x172 depth image: the same viewing angle as 400 synthetic pixels
+  min_unoccluded: 0.3
+  box_jitter: 0.05      # of box side, per edge
+  miss_rate: 0.10
+queries:
+  seed: 1
+  per_type_per_room: 20
+systems: [latest_view, last_sighting]
+matching:
+  appearance_gate: 0.35
+  distance_scale: 1.0
+  distance_cap: 2.0
+  threshold: 0.5
+scoring:
+  position_tolerance: 0.25   # provisional; chosen properly in Phase 4
+  bootstrap: 10000
+  seed: 0

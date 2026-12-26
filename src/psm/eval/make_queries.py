@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from psm.eval.evidence import SAME_PLACE, TOO_CLOSE, AsOfEvidence, RoomEvidence
+from psm.eval.evidence import EMPTY_FRAMES, SAME_PLACE, TOO_CLOSE, AsOfEvidence, RoomEvidence
 from psm.eval.truth import RoomTruth, load_truth
 from psm.io import read_room, write_jsonl
 from psm.store import AsOfStore
@@ -74,7 +74,8 @@ def cases(truth: RoomTruth, e: AsOfEvidence, a: Sight, b: Sight | None) -> list[
         if s is None:
             continue
         o = truth.objects[s[3]]
-        first, here = o.center(s[0]), o.center(t)
+        unsure = o.uncertain(t)
+        first, here = o.center(s[0]), None if unsure else o.center(t)
         shifted = (
             first is not None and here is not None and np.linalg.norm(first - here) > SAME_PLACE
         )
@@ -84,9 +85,9 @@ def cases(truth: RoomTruth, e: AsOfEvidence, a: Sight, b: Sight | None) -> list[
             tags.add("camera_motion")
         if shifted:
             tags.add("moved")
-        if here is None:
+        if here is None and not unsure:
             tags.add("removed")
-        if e.room.visit[s[1]] > start and o.placements[0].t0 > _end_of_first_visit(e):
+        if e.room.visit[s[1]] > start and _appeared(e, s[3]):
             tags.add("appeared")
         if e.alike_seen(s[3]):
             tags.add("look_alike")
@@ -99,9 +100,15 @@ def cases(truth: RoomTruth, e: AsOfEvidence, a: Sight, b: Sight | None) -> list[
     return [c for c in CASES if c in tags]
 
 
-def _end_of_first_visit(e: AsOfEvidence) -> float:
+def _appeared(e: AsOfEvidence, oid: str) -> bool:
+    """New since the first visit. Real scans miss objects, so there its spot must have been seen
+    empty in the first visit before we call the object new."""
     first = e.room.frames[0].visit
-    return max(f.t for f in e.room.frames if f.visit == first)
+    end = max(f.t for f in e.room.frames if f.visit == first)
+    if e.room.truth.objects[oid].placements[0].t0 <= end:
+        return False
+    empty = sum(t <= end for t in e.room.empty[(oid, 0)])
+    return empty >= EMPTY_FRAMES or not e.room.truth.still_during_visit
 
 
 PAIR_SHARES = ((0.3, "moved"), (0.3, "twin"), (0.25, "unmoved"), (0.15, "other"))
@@ -143,7 +150,10 @@ def draw(
             pool = [s for s in pool if abs(s[0] - a[0]) > 2 * truth.chain_gap] or pool
     if not pool:
         return None
-    return t, kind, a, pool[int(rng.integers(len(pool)))]
+    b = pool[int(rng.integers(len(pool)))]
+    if kind == "left_right" and any(truth.objects[s[3]].uncertain(t) for s in (a, b)):
+        return None  # the data does not say where, or whether, the object was
+    return t, kind, a, b
 
 
 def make_room_queries(

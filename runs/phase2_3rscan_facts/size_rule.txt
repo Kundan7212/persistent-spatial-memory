@@ -1,0 +1,2 @@
+20 listed pairs; 7 differ by more than a factor of 1.2 on some side,
+1 by more than 1.5; largest 1.70
