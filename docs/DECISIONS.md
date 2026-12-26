@@ -71,19 +71,19 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **Problem found:** `last_sighting` gave confidence 1.00 to every "different" whose colours did not match, even when another object partly covered the box. All those ties would have made its 80% coverage result arbitrary.
 - **Choice:** confidence grows smoothly with the difference in looks and place. Calibration by the same procedure for every system comes in Phase 4.
 
-## D15. What counts as true in 3RScan (2026-12-26, before any 3RScan result existed)
+## D15. What counts as true in 3RScan (2026-12-26, before any 3RScan result existed; in force since Gate 2)
 - **Evidence, 12 development rooms** (`runs/phase2_3rscan_facts/`): annotated motions are accurate (28 mm median, 84 mm worst). But 122 objects of a first visit are missing from a later scan with no annotation, against 7 that are missing and listed as removed. And some objects moved without any annotation; one backpack is 5 m away.
 - **Choice:** an object in the later scan is where its annotated motion puts it, or, without an annotation, where the scan shows it if that is over 15 cm off. Missing and listed: gone. Missing and not listed: **nobody knows**, so no "left or right now?" question is asked about it.
 - **"Appeared"** needs its spot seen empty in the first visit. Being absent from the first scan is not enough.
 - **Rejected:** treating every missing object as removed. It is the very mistake we criticise in others.
 
-## D16. Look-alike size rule loosened from 20% to a factor of 1.5 (2026-12-26, before any 3RScan result existed)
+## D16. Look-alike size rule loosened from 20% to a factor of 1.5 (2026-12-26, before any 3RScan result existed; in force since Gate 2)
 - **Evidence:** of the 20 pairs that 3RScan itself lists as interchangeable in the development rooms, 7 differ by more than 20% on some side, because scans are incomplete. One differs by more than a factor of 1.5 (1.70); listed pairs are always grouped, so it is still covered.
 - **Why it matters:** too tight a rule calls identical chairs "different looks" and so labels an unanswerable question answerable.
 - **Choice:** same class and every sorted side within a factor of 1.5, or listed by 3RScan. Broader names are grouped by the dataset's 27-class map instead of a list written by us.
 - **Consequence:** more questions become unanswerable. The sensitivity table still shows the official list alone.
 
-## D17. Box size limit for 3RScan is 250 depth pixels (2026-12-26, before any 3RScan result existed)
+## D17. Box size limit for 3RScan is 250 depth pixels (2026-12-26, before any 3RScan result existed; in force since Gate 2)
 - **Why:** the protocol said 400 visible pixels without naming an image. 400 pixels of a synthetic image cover the same viewing angle as 250 pixels of the 224x172 depth image.
 - Walls, floors, ceilings, doors, windows and curtains get no boxes.
 
@@ -93,7 +93,7 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **Fairness:** our own system gets the same tuning rule and no larger budget. Synthetic settings stay as they were. The first run is kept in the record as the untuned result.
 - **Result:** the original settings (gate 0.35, scale 1 m) have the lowest AURC, 0.515; the other six lie between 0.516 and 0.544 (`runs/phase2_3rscan_facts/matching_sweep.txt`). **So the explanation above was wrong:** loosening the gate does not help. The first run stands as the tuned baseline. A likely reason is that colour is a weak cue here: across visits only 18% of same-object pairs pass the gate, and 13% of different objects pass it too.
 
-## D19. OPEN, needs a decision at Gate 2: "last seen" cannot be scored fairly on real rooms as written
+## D19. "Last seen" is judged against the object's true box (2026-12-26, approved at Gate 2)
 - **Evidence:** give a system perfect identity, and its position is still within 0.25 m of the object's centre for only 37% of 3RScan queries (68% synthetic). For objects over 2 m across it is 5% (`runs/phase2_3rscan_facts/ceiling_3rscan.txt`). The camera sees the front of a bed; the truth is its middle. The protocol's own rule (90th percentile of this error) would give a tolerance so wide that it says nothing.
 - **Proposal:** count the position as right when it is inside the object's true box or within **5 cm** of it. Keep the distance to the centre as a second, reported number. All systems are rerun and both versions shown.
 - **Why 5 cm** (`runs/phase2_3rscan_facts/position_rules_3rscan.txt`), given perfect identity:
@@ -105,14 +105,14 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
   | within 0.25 m of the true box (my first idea) | 80% | 27% |
 
 - **Cost:** things lying on or against a large object can pass for it: 21% for objects over 2 m. Objects under 1 m are therefore also reported on their own.
-- **Not applied yet.** It changes a metric definition, so it needs approval.
+- **Applied 2026-12-26.** The answers of both baselines are byte-identical to before; only the judging changed. Every results table shows the old score beside the new one, and objects under 1 m on their own.
 
-## D20. No ObChange clip (2026-12-26, proposed, for Gate 2)
+## D20. No ObChange clip (2026-12-26, approved at Gate 2)
 - **Evidence** (`runs/phase2_obchange_check/labels.txt`, label files only): the kitchen, the only room within the disk budget, has no repeated object in any recording, so it cannot show look-alikes. Labels sit on separately reconstructed table tops, not on images. Two recordings are 2.2 GB, as ROS bags.
 - **Not checked:** pose quality. The points above already decide it.
 - **Choice:** the replay clip stays synthetic, and the report says so. This is the fallback already in the plan.
 
-## D21. Design decision from the Living Scenes study (2026-12-26, final proposal for Gate 2)
+## D21. Design decision from the Living Scenes study (2026-12-26, approved at Gate 2)
 - **What the paper does:** "We treat unmatched instances as removed or added." Its recall counts only objects present in both visits, so matching an absent object to something else never lowers it.
 - **Measured** on the 27 validation rooms that are not held out (`runs/repro_3rscan/output.txt`; 19 rooms and 44 visit pairs have usable objects), with their weights and matcher:
   - Recall 72.55% (148 of 204). A subset, prepared by our own script: **not** comparable with Table 3.
@@ -131,6 +131,29 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **For our design:** use one-to-one Hungarian matching, and never ask a system to separate identical objects without other evidence.
 - **The Hungarian gain does not clearly carry over to real rooms.** On the validation rooms it finds 151 of 204 against 148 for greedy; on the development rooms 102 of 132 against 105. We use Hungarian because one-to-one matching with a "none" option needs it, not because it was shown to be better there.
 - **Limit:** every object is present in every scan here, so this data cannot show forced matches. See D21 for those.
+
+## D23. Boxes are first grouped into "stays" (2026-12-27)
+- **What:** a stay is one object at one place during one visit. A box joins a stay when its surface points land on the stay's surface and the stay, projected into the frame, fills the same box. One-to-one per frame.
+- **Why not colour or centre distance:** on real rooms the visible centre shifts with the viewing side, and colour hardly separates objects.
+- **Checked** (`runs/phase3_facts/memory_3rscan.txt`): 95.9% of real boxes are in a stay of the right object (synthetic 99.8%). An object falls into 1.43 stays per visit on average, so pieces must be joined later.
+- **"Seen empty" is believed only for stays with 3 or more boxes.** Frames that call a place empty are wrong 327 times against 352 right for stays known from one or two boxes, and 108 against 474 for the others. This costs some true findings.
+- **Boxes without usable depth** (2,314 of 30,306) can still join a stay by outline alone: 959 did, 94% correctly. They tell who and when, never where.
+
+## D24. Identity: three small models and several kept explanations (2026-12-27)
+- **What:** each pair of stays gets log-odds of being one object, from one of three logistic models with 5 inputs each: two pieces in one visit, the same place in another visit, or moved. Weights are fitted on development rooms and stored in `configs/identity_*.json`. The best 30 groupings are kept, always with "a new object" as an option.
+- **How good, on rooms left out of the fit** (`runs/phase3_facts/fit_3rscan.txt`): same place 0.92, pieces 0.89, moved 0.84 (AUC). The moved model looks fine but only 295 of 47,830 such pairs are the same object, so it can rarely prove a move.
+- **Revision:** the explanations are rebuilt from what was seen by time t, so later evidence can overturn a match without changing earlier answers.
+- **3RScan setting:** nothing moves within a visit, because each visit has one labelled model. The baselines are not told this.
+
+## D25. One rule for "unknown" (2026-12-27)
+- **Rule:** if something seen later could be the same object, and nothing proves otherwise, the answer is "unknown". Proof is: boxed in the same frame, two places in one still visit, or clearly different looks.
+- **Evidence:** when such a later look-alike exists, the "last seen" time is right for 25% of real queries, against 82% when there is none (synthetic 48% and 96%).
+- **Set by hand on development rooms:** the looks limit (-2.5), and how much confidence is kept for a place not rechecked (0.4), seen empty (0.1) or with a look-alike (0.45). Phase 4 replaces these with fitted calibration or justifies them.
+
+## Dead ends and bugs worth remembering (Phase 3)
+- Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
+- Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now (`HOPS` in the sweeps).
+- Colour for recognising moved objects on real rooms: close to useless in a trial (AUC about 0.65).
 
 ## Dead ends and bugs worth remembering (Phase 2)
 - A guess that sounded right was wrong: see D18. The sweep was run because the rule had been written first.

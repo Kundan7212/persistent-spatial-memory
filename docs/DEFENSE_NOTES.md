@@ -97,3 +97,29 @@ For 3 of 966 places where the object had not moved. It finds 51 of the 189 place
 10. Why does Living Scenes' recall not show its forced matches?
 11. Why was the tuning rule written down before the sweep?
 12. HiPer already checks visibility. What is your contribution, in one sentence?
+
+## Phase 3
+
+**How does your method work, in four sentences?**
+Boxes are grouped into "stays": one object at one place in one visit. Each pair of stays gets a score for being the same object, and the 30 best ways of grouping them are kept. A remembered place counts as empty only if later frames looked through it. If something seen later could be the same object and nothing rules it out, the answer is "unknown".
+
+**What decides whether two stays are the same object?**
+Mostly place. If the same place holds a similar surface in the next visit, and it was not seen empty in between, it is the same object. For something at a new place only looks and size are left, and on real rooms those are weak.
+
+**Is this machine learning?**
+Only a little: three logistic models with five inputs each, plus one with two. I can read every weight. No images are used for training and no network is involved.
+
+**How do you know the weights did not just memorise your rooms?**
+I answered every room with weights fitted on the other 11. Accuracy stayed at 86%. But I also chose rules by hand while looking at these rooms, so only the held-out run is a real test.
+
+**Is the comparison with the baselines fair?**
+They get the same frames, boxes, positions and colours. My method uses more of the depth data, was fitted on development rooms, and knows that a 3RScan visit is still. That is the point of a method, but I say it openly.
+
+**What changed your design most?**
+Two measurements. Colour hardly helps on real rooms, so I moved to 3D place. And when a later look-alike existed, my "last seen" answers were right only 25% of the time, so that case now gives "unknown".
+
+### Questions to try without looking
+13. Why is a place seen empty only believed for objects seen in three or more boxes?
+14. A box has no depth at all. What can the system still learn from it, and what not?
+15. How can a new frame overturn an old match without changing yesterday's answer?
+16. Why does your method answer only about half of the questions? Is that good or bad?

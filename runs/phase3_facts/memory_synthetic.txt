@@ -1,0 +1,7 @@
+16 rooms, 6955 boxes, 6955 with usable depth
+boxes in a stay of the right object: 99.8%
+stays per object and visit: 1.13
+'place seen empty' frames, stay known from 1-2 boxes: 174 right, 1 wrong
+'place seen empty' frames, stay known from 3+ boxes: 888 right, 0 wrong
+last seen, a later look-alike exists: 155 queries, right time 48%
+last seen, no later look-alike: 165 queries, right time 96%

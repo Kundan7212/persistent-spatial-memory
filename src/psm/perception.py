@@ -6,7 +6,7 @@ reasoning, not from perception.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import numpy.typing as npt
@@ -15,6 +15,8 @@ from psm.schema import Array, Box, Frame
 
 HUES, SATS, GREYS = 12, 2, 5
 MIN_POINTS = 25
+KEEP_POINTS = 80  # surface points kept per box
+THIN = 4  # every 4th depth pixel is kept for looking at remembered places
 
 
 @dataclass(frozen=True, eq=False)
@@ -28,6 +30,8 @@ class Detection:
     height: float
     width: float
     color: Array  # histogram, sums to 1
+    xyxy: Array = field(default_factory=lambda: np.zeros(4))  # the box, colour-image pixels
+    points: Array = field(default_factory=lambda: np.zeros((0, 3)))  # some surface points, world
 
 
 def color_histogram(rgb: npt.NDArray[np.uint8]) -> Array:
@@ -99,7 +103,20 @@ def detect_box(
         height=float(size[2]),
         width=width,
         color=color_histogram(pixels),
+        xyxy=np.array(box.xyxy),
+        points=world[
+            np.linspace(0, len(world) - 1, min(KEEP_POINTS, len(world))).round().astype(int)
+        ],
     )
+
+
+@dataclass(frozen=True, eq=False)
+class Look:
+    """What is kept of a frame besides its boxes: a thinned depth image and the image size."""
+
+    depth: npt.NDArray[np.float32]
+    k: Array  # calibration of the thinned depth image
+    size: tuple[int, int]  # colour image width and height
 
 
 class Perceiver:
@@ -107,15 +124,22 @@ class Perceiver:
 
     def __init__(self) -> None:
         self._done: dict[str, tuple[Detection, ...]] = {}
+        self._look: dict[str, Look] = {}
 
     def __call__(self, frame: Frame) -> tuple[Detection, ...]:
         if frame.frame_id not in self._done:
-            found: list[Detection] = []
-            if frame.boxes:
-                color, depth = frame.images()
-                found = [d for b in frame.boxes if (d := detect_box(frame, b, color, depth))]
+            color, depth = frame.images()
+            found = [d for b in frame.boxes if (d := detect_box(frame, b, color, depth))]
             self._done[frame.frame_id] = tuple(found)
+            k = frame.k_depth.copy()
+            k[:2] /= THIN
+            size = (color.shape[1], color.shape[0])
+            self._look[frame.frame_id] = Look(depth[::THIN, ::THIN].copy(), k, size)
         return self._done[frame.frame_id]
+
+    def look(self, frame: Frame) -> Look:
+        self(frame)
+        return self._look[frame.frame_id]
 
 
 def appearance_distance(a: Detection, b: Detection) -> float:

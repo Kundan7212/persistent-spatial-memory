@@ -32,8 +32,16 @@ WORKERS = 4
 
 
 def read_config(path: Path) -> dict[str, Any]:
+    """Fitted weights are copied into the config, so the recorded hash covers them."""
     config: dict[str, Any] = yaml.safe_load(path.read_text())
+    memory = config.get("memory", {})
+    if isinstance(memory.get("weights"), str):
+        memory["weights"] = json.loads(Path(memory["weights"]).read_text())
     return config
+
+
+def settings_of(config: dict[str, Any]) -> Settings:
+    return Settings(**config["matching"], memory=config.get("memory", {}))
 
 
 def _git(*args: str) -> str:
@@ -57,7 +65,7 @@ def _room_job(
 
 def run(config: dict[str, Any], data: Path, out: Path, workers: int = WORKERS) -> None:
     """Answer every query with every system and save one line per answer."""
-    names, settings = config["systems"], Settings(**config["matching"])
+    names, settings = config["systems"], settings_of(config)
     rooms = load_questions(data / "queries.jsonl")
     jobs = [(data / "obs" / room, qs, names, settings) for room, qs in rooms.items()]
     start = time.perf_counter()
@@ -131,7 +139,7 @@ def explain(data: Path, run_dir: Path, query_id: str, out: Path) -> None:
     )
     print(f"  A = {question.box_a}\n  B = {question.box_b}")
     for name in info["config"]["systems"]:
-        answer = answer_one(name, log, question, Settings(**info["config"]["matching"]))
+        answer = answer_one(name, log, question, settings_of(info["config"]))
         saved = next(
             r
             for r in read_jsonl(run_dir / f"predictions_{name}.jsonl")

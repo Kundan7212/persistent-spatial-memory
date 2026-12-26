@@ -1,30 +1,30 @@
 # Status
 
-Last updated: 2026-12-26, end of Phase 2. **Waiting at Gate 2.** About 12 days ahead of the plan.
+Last updated: 2026-12-27, end of Phase 3. **Waiting at Gate 3.** Gate 2 (with D19, D20, D21) approved 2026-12-26. About 19 days ahead of the plan.
 
-## Phase 2: what is there
+## Phase 3: what is there
 | Item | Result | Evidence |
 |---|---|---|
-| 3RScan rooms in our format | all 12 development rooms, 13,125 frames | `src/psm/threerscan.py`, `tests/test_threerscan.py` |
-| "Seen empty" rule on real rooms | wrong for 3 of 966 unchanged places | `runs/phase2_3rscan_facts/seen_empty.txt` |
-| Both baselines on real rooms | 720 queries scored, provisional | `runs/phase2_3rscan_dev/table.md` |
-| Fair tuning of the baseline | seven settings tried, the original won | D18 |
-| Survey | written | `docs/SURVEY.md` |
-| ObChange check | recommend no-go | D20 |
-| Living Scenes, Table 2 (FlyingShapes) | 88.75% here, 88.75% in the paper; the three scene-level numbers match too | `runs/repro_flyingshapes/`, D22 |
-| Living Scenes on 27 real validation rooms | 72.55% recall (a subset, not comparable with Table 3); 38 of 143 absent objects matched to something else; 53 of 137 unmatched objects were still there | `runs/repro_3rscan/output.txt`, D21 |
-| Design decision | written | D21 |
+| New "last seen" scoring (D19) | applied; both baselines rerun, answers byte-identical, old score shown beside the new | `runs/phase3_3rscan_dev/table.md` |
+| Our method | answers all three question types, with confidence, frames, location status and reason | `src/psm/memory/`, `tests/test_memory.py` |
+| Real development rooms, each left out of the weight fitting | 52.6% answered, 85.8% of answers right; last-sighting: 41.7% and 45.3% | `runs/phase3_3rscan_leave_one_out/table.md` |
+| Same, at 80% coverage | 74.0% against 40.5% | same |
+| Synthetic development rooms, same check | 48.9% answered, 94.2% right; last-sighting: 59.3% and 77.9% | `runs/phase3_synthetic_leave_one_out/table.md` |
+| Building blocks | 95.9% of real boxes grouped with the right object | `runs/phase3_facts/` |
+
+These are development numbers. The rules were chosen on these rooms; only the held-out run can confirm them.
 
 ## Open problems
-- **"Last seen" cannot be scored fairly on real rooms as written.** Even perfect identity gives only 37%. Proposal in D19, needs your decision. All systems are rerun after it.
-- Rules added since Gate 1, all fixed before any real-room result: D15 (what counts as true), D16 (look-alike size), D17 (box size).
-- Later visits often do not look at old places, so on real rooms many questions can only be answered "unknown" (D21).
+- Keeping several explanations beats keeping one on real rooms at 80% coverage (74.0% against 69.3%), but not on synthetic rooms (75.7% against 76.6%). No interval yet. Phase 4 tests it properly.
+- Real objects that moved are rarely recognised, so many of those questions get "unknown".
+- Confidence levels are partly set by hand and not calibrated.
+- "Seen empty" is wrong in about 1 of 5 frames on real rooms for our method's own places.
 
 ## What only you can do
 
 | # | Task | By |
 |---|---|---|
-| 1 | At Gate 2: decide D19 (scoring positions) and D20 (no ObChange clip) | 8 Jan |
+| 1 | At Gate 3: approve the method (D23 to D25) and the start of Phase 4 | 15 Jan |
 | 2 | Open `runs/hand_check/sheet.html`, answer 30 queries, save the text as `runs/hand_check/answers.txt`. About 45 minutes | 2 Jan |
 | 3 | Ask Big Vision: exact time on 30 January; reviewers' GitHub usernames; whether using Claude is fine alongside Codex | 28 Dec |
 | 4 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
@@ -34,4 +34,4 @@ Last updated: 2026-12-26, end of Phase 2. **Waiting at Gate 2.** About 12 days a
 | 8 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-After approval: apply D19 if accepted and rerun both baselines, then Phase 3 (our own method).
+After approval, Phase 4: calibration, ablations, robustness, bonus B1 and B2, the disagreement case, then the freeze tag.

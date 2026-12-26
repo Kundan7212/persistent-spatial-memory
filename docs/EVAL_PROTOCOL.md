@@ -1,4 +1,4 @@
-# Evaluation protocol (approved at Gate 0, 2026-12-26)
+# Evaluation protocol (approved at Gate 0, 2026-12-26; scoring of positions changed at Gate 2, D19)
 
 Written 2026-12-26, before any method code exists. Revised the same day after checking real 3RScan files (`runs/2026-12-26_3rscan_probe/`); changes are in `docs/DECISIONS.md` D7 to D11. It becomes binding when approved. Any later change is logged in `docs/DECISIONS.md` with its reason, and every system is rerun.
 
@@ -66,12 +66,12 @@ Case tags, one or more per query: `camera_motion, missed_detection, look_alike, 
 |---|---|
 | Q1 same object? | Answer equals whether the two boxes come from the same physical object |
 | Q2 left or right now? | Sign of `x_A(t) - x_B(t)` is right. If A or B is no longer in the room at `t`, no answer is correct |
-| Q3 where and when last seen? | Both parts right: the cited last-sighting frame is within 1 s (3RScan: same visit and within 3 frames **[proposed]**) of the true last box of A at or before `t`, **and** the position is within the tolerance of A's true position at that moment |
+| Q3 where and when last seen? | Both parts right: the cited last-sighting frame is within 1 s (3RScan: same visit and within 3 frames **[proposed]**) of the true last box of A at or before `t`, **and** the position is inside A's true box at that moment or at most 5 cm outside it (D19). The old rule, 0.25 m from the centre, is reported beside it |
 
 - `x` is the x-axis of the room frame, fixed by the first visit.
 - Q3 also reports the two parts separately, and the position error in full (median, 90th, 95th percentile).
 - 3RScan does not record what happened to many objects that a later scan misses. No Q2 question is asked about an object while its whereabouts are unrecorded (D15).
-- To stop the tolerance hiding anything, Q3 is always also reported at fixed 0.10, 0.25 and 0.50 m.
+- To stop the tolerance hiding anything, Q3 is always also reported at fixed distances of 0.10, 0.25 and 0.50 m from the centre, and for objects under 1 m on their own.
 
 ## 6. What counts as supported (answerability)
 
@@ -162,7 +162,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 ## 10. Choosing the two settings (development only)
 
-- **Position tolerance.** Run localisation with *true* identities on development rooms, so only geometry matters. Tolerance = 90th percentile of position error, rounded up to the next 0.05 m. It depends on sensor and box noise, not on how well our matching scores.
+- **Position tolerance.** 5 cm outside the true box, chosen in D19 on development rooms with *true* identities, so it does not depend on how well our matching scores. The first version of this rule (90th percentile of the distance to the centre) was dropped: on real rooms it would have accepted almost any position.
 - **Confidence threshold.** The lowest threshold whose leave-one-room-out selective accuracy is at least 90% **[proposed]**. If no threshold reaches that, report it and use the one with the best (correct minus 2 x wrong) per query.
 - Baselines get their own threshold by the same rule.
 - Both values go into `configs/frozen.yaml` before tag `freeze-v1`.

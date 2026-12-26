@@ -9,8 +9,17 @@ import yaml
 from psm.eval.make_queries import make_queries
 from psm.schema import Box, Frame
 from psm.synthetic.generate import generate
+from psm.systems import Settings
 
 ROOT = Path(__file__).parents[1]
+# Fixed copy of plausible weights, so that refitting them cannot change what these tests check.
+WEIGHTS = {
+    "piece": [2.8, 2.1, -3.2, -1.7, -1.1, -0.4],
+    "still": [1.7, 4.5, -0.5, -1.9, -1.6, -2.8],
+    "moved": [-2.9, -0.8, -0.3, -3.1, 1.7, -1.8],
+    "box": [2.3, -1.5, 1.2],
+}
+SETTINGS = Settings(memory={"weights": WEIGHTS})
 K = np.array([[100.0, 0, 50], [0, 100, 40], [0, 0, 1]])
 
 

@@ -2,7 +2,7 @@
 
 Recognises objects across visits to a room, remembers where each was last seen, and answers using only what the camera had seen by the time of the question. If the frames cannot settle it, the answer is "unknown".
 
-**Status: Phase 2.** Data format, causal store, synthetic and 3RScan rooms, labels, scorer, the two required baselines and a reproduction study. Our own method is not built yet.
+**Status: Phase 3.** All three questions are answered by our own method and both required baselines, on synthetic and real development rooms. Confidence is not yet calibrated, and the held-out rooms have not been touched.
 
 ## Try it (CPU, no weights, no download)
 
@@ -45,6 +45,9 @@ This answers the query again from nothing, checks it against the saved answer, a
 | `src/psm/store.py` | The only way to read observations: `AsOfStore.view(t)` |
 | `src/psm/perception.py` | Box and depth to a position and simple descriptors |
 | `src/psm/baselines/` | `latest_view` and `last_sighting` |
+| `src/psm/memory/` | Our method: `stays.py` groups boxes, `identity.py` keeps several explanations, `system.py` answers |
+| `src/psm/visibility.py` | Was a remembered place seen empty? |
+| `configs/identity_*.json` | Fitted weights, written by `scripts/fit_identity.py` |
 | `src/psm/eval/` | Labels, scorer, tables. The only code that reads ground truth |
 | `src/psm/synthetic/` | Synthetic rooms |
 | `src/psm/threerscan.py` | Turns 3RScan rooms into the same format |

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -10,6 +10,7 @@ import numpy as np
 from psm.schema import Array
 
 EPS = 1e-12
+SMALL = 1.0  # metres: objects with a shorter diagonal are also reported on their own
 
 
 @dataclass(frozen=True)
@@ -25,7 +26,10 @@ class Row:
     confidence: float
     supported: bool
     ambiguous: bool
-    position_error: float | None = None
+    position_error: float | None = None  # to the object's centre
+    box_error: float | None = None  # to the object's true box, 0 inside it
+    correct_by_centre: bool = False  # the rule used before D19, still reported
+    small: bool = False
     when_right: bool | None = None
     stale: bool = False
 
@@ -34,17 +38,24 @@ def judge(
     query: dict[str, Any],
     label: dict[str, Any],
     answer: dict[str, Any],
-    tolerance: float,
+    scoring: dict[str, Any],
     when: float,
 ) -> Row:
+    """`label["box"]` holds the low and high corner of A's true box when it was last seen."""
     guess, truth = answer["guess"], label["truth"]
-    error, on_time, correct = None, None, guess is not None and guess == truth
+    error, outside, on_time, small = None, None, None, False
+    correct = by_centre = guess is not None and guess == truth
     if query["type"] == "last_seen":
-        correct = False
+        correct = by_centre = False
+        low, high = np.array(label["box"], dtype=float)
+        small = bool(np.linalg.norm(high - low) < SMALL)
         if guess is not None:
-            error = float(np.linalg.norm(np.array(guess["position"]) - np.array(truth["position"])))
+            x = np.array(guess["position"], dtype=float)
+            error = float(np.linalg.norm(x - np.array(truth["position"])))
+            outside = float(np.linalg.norm(np.maximum(0, np.maximum(low - x, x - high))))
             on_time = abs(guess["t"] - truth["t"]) <= when + EPS
-            correct = bool(on_time and error <= tolerance)
+            correct = bool(on_time and outside <= scoring["box_margin"] + EPS)
+            by_centre = bool(on_time and error <= scoring["position_tolerance"] + EPS)
     answered = answer["value"] != "unknown"
     return Row(
         query_id=query["query_id"],
@@ -57,12 +68,20 @@ def judge(
         supported=bool(label["supported"]),
         ambiguous=bool(label["ambiguous_look"]),
         position_error=error,
+        box_error=outside,
+        correct_by_centre=bool(by_centre),
+        small=small,
         when_right=on_time,
         stale=bool(answered and query["type"] == "left_right" and label["reason"] in STALE),
     )
 
 
 STALE = ("seen_empty",)
+
+
+def by_centre(rows: list[Row]) -> list[Row]:
+    """The same answers judged by the rule used before D19: distance to the centre only."""
+    return [replace(r, correct=r.correct_by_centre) for r in rows]
 
 
 def ratio(top: float, bottom: float) -> float | None:

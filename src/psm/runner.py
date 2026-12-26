@@ -9,12 +9,15 @@ from typing import Any
 
 from psm.baselines import LastSighting, LatestView
 from psm.io import read_jsonl, read_room
+from psm.memory.system import Memory, SingleHypothesis
 from psm.perception import Perceiver
 from psm.schema import Answer, Question, parse_question
 from psm.store import AsOfStore, ObservationLog
 from psm.systems import Settings, System
 
-SYSTEMS: dict[str, type[System]] = {c.name: c for c in (LatestView, LastSighting)}
+SYSTEMS: dict[str, type[System]] = {
+    c.name: c for c in (LatestView, LastSighting, Memory, SingleHypothesis)
+}
 
 
 def answer_all(

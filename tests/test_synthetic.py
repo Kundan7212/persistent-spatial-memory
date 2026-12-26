@@ -11,6 +11,7 @@ from psm.runner import SYSTEMS
 from psm.synthetic.generate import generate
 from psm.synthetic.render import camera_pose, render, surface_points
 from psm.synthetic.world import Look, Part
+from tests.conftest import WEIGHTS
 
 CUBE = Look("box", (Part("box", (0, 0, 0.5), (1, 1, 1)),), (1.0, 0, 0), "plain")
 WALLS = np.array([[-5, -5], [5, -5], [5, 5], [-5, 5.0]])
@@ -85,7 +86,13 @@ def test_labels_are_not_in_the_public_query_file(tiny):
 def test_run_and_score_from_the_command_line(tiny, tmp_path, scene_config, monkeypatch, capsys):
     config = tmp_path / "c.yaml"
     config.write_text(
-        json.dumps(scene_config | {"scoring": {**scene_config["scoring"], "bootstrap": 50}})
+        json.dumps(
+            scene_config
+            | {
+                "memory": {"weights": WEIGHTS},
+                "scoring": {**scene_config["scoring"], "bootstrap": 50},
+            }
+        )
     )
     monkeypatch.setattr("psm.cli.WORKERS", 1)
     base = ["--config", str(config), "--data", str(tiny), "--out", str(tmp_path / "run")]

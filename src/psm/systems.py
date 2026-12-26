@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import erf, sqrt
 from typing import Any, Protocol
 
@@ -24,6 +24,7 @@ class Settings:
     distance_scale: float = 1.0  # metres that cost as much as a full appearance gate
     distance_cap: float = 2.0  # beyond this many scales, distance stops mattering
     threshold: float = 0.5  # answer only at or above this confidence
+    memory: dict[str, Any] = field(default_factory=dict)  # settings of our method only
 
 
 class System(Protocol):

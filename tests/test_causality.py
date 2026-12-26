@@ -13,7 +13,7 @@ import psm
 from psm.io import read_room
 from psm.perception import Perceiver
 from psm.runner import SYSTEMS, answer_all, answer_one, cited_too_late, load_questions
-from psm.systems import Settings
+from tests.conftest import SETTINGS
 
 SOURCE = Path(psm.__file__).parent
 
@@ -24,7 +24,7 @@ def answers(data, room, names=tuple(SYSTEMS), until=float("inf")):
     return {
         (n, a.query_id): a.record()
         for n in names
-        for a in answer_all(n, log, questions, Settings(), Perceiver())
+        for a in answer_all(n, log, questions, SETTINGS, Perceiver())
     }
 
 
@@ -81,9 +81,9 @@ def test_the_damage_is_real(tiny, tmp_path):
     questions = load_questions(tiny / "queries.jsonl")[room]
     log, _ = read_room(tiny / "obs" / room)
     changed, _ = read_room(tmp_path / "obs" / room)
-    a = [x.record() for x in answer_all("last_sighting", log, questions, Settings(), Perceiver())]
+    a = [x.record() for x in answer_all("last_sighting", log, questions, SETTINGS, Perceiver())]
     with pytest.raises(KeyError):  # the boxes asked about no longer exist
-        answer_all("last_sighting", changed, questions, Settings(), Perceiver())
+        answer_all("last_sighting", changed, questions, SETTINGS, Perceiver())
     assert a
 
 
@@ -91,7 +91,7 @@ def test_no_answer_cites_a_future_frame(tiny):
     for room, questions in load_questions(tiny / "queries.jsonl").items():
         log, _ = read_room(tiny / "obs" / room)
         for name in SYSTEMS:
-            found = answer_all(name, log, questions, Settings(), Perceiver())
+            found = answer_all(name, log, questions, SETTINGS, Perceiver())
             assert cited_too_late(log, questions, found) == []
 
 
@@ -101,7 +101,7 @@ def test_the_citation_check_catches_a_future_frame(tiny):
     room, questions = next(iter(load_questions(tiny / "queries.jsonl").items()))
     log, _ = read_room(tiny / "obs" / room)
     q = min(questions, key=lambda q: q.t)
-    a = answer_one("last_sighting", log, q, Settings())
+    a = answer_one("last_sighting", log, q, SETTINGS)
     bad = replace(a, evidence=(log._frames[-1].frame_id,))
     assert cited_too_late(log, [q], [bad]) == [f"{q.query_id}: {log._frames[-1].frame_id}"]
 
@@ -110,9 +110,9 @@ def test_one_query_replayed_alone_equals_the_full_run(tiny):
     room, questions = next(iter(load_questions(tiny / "queries.jsonl").items()))
     log, _ = read_room(tiny / "obs" / room)
     for name in SYSTEMS:
-        full = answer_all(name, log, questions, Settings(), Perceiver())
+        full = answer_all(name, log, questions, SETTINGS, Perceiver())
         for q, a in list(zip(questions, full, strict=True))[::4]:
-            assert answer_one(name, log, q, Settings()).record() == a.record()
+            assert answer_one(name, log, q, SETTINGS).record() == a.record()
 
 
 def test_answers_do_not_need_ground_truth_on_disk(tiny, tmp_path):
@@ -149,7 +149,9 @@ def test_reasoning_code_never_touches_the_raw_log():
     for path in [
         SOURCE / "systems.py",
         SOURCE / "perception.py",
+        SOURCE / "visibility.py",
         *(SOURCE / "baselines").glob("*.py"),
+        *(SOURCE / "memory").glob("*.py"),
     ]:
         text = path.read_text(encoding="utf8")
         assert "ObservationLog" not in text and "AsOfStore" not in text, path

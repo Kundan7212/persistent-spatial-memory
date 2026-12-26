@@ -35,13 +35,18 @@ data:
 queries:
   seed: 1
   per_type_per_room: 10
-systems: [latest_view, last_sighting]
+systems: [latest_view, last_sighting, ours, single_hypothesis]
 matching:
   appearance_gate: 0.35
   distance_scale: 1.0
   distance_cap: 2.0
   threshold: 0.5
+memory:
+  weights: configs/identity_synthetic.json
+  beam: 30
+  moves_within_visit: true
 scoring:
-  position_tolerance: 0.25   # provisional; chosen properly in Phase 4
+  box_margin: 0.05           # metres outside the object's true box that still count (D19)
+  position_tolerance: 0.25   # old rule, distance to the centre; still reported
   bootstrap: 100
   seed: 0
