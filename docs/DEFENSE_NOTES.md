@@ -58,3 +58,30 @@ On synthetic rooms the last-sighting baseline answers most unanswerable identity
 5. A bin's old spot is empty and a similar bin stands elsewhere. Why is one empty frame not enough for us?
 6. Why is "accuracy 71%" meaningless without "answered 59%"?
 7. The baseline did better on rooms *with* look-alikes. Why was that not a sign that look-alikes are easy? (Hint: racks.)
+
+## Phase 2
+
+**What does the literature already do, and what is left for you?**
+Keeping "looked and it was empty" apart from "did not look" is published (Khronos, HiPer, SafeVantage). So is declining to answer. I use both and claim neither. What I add is the test: for every question, a label saying whether the frames could settle it, and proof that no answer used the future.
+
+**What assumption breaks when objects can move out of sight?**
+That whatever has no partner was removed. In the paper's words, unmatched instances are treated "as removed or added". On our development rooms, 16 of 20 objects without a usable partner were still in the scan, only poorly covered.
+
+**Why is your baseline so much worse on real rooms?**
+Two measured reasons. Colour barely separates real objects: across visits, 18% of same-object pairs pass the matching gate and so do 13% of different ones. And the camera often sees only part of an object, so its position is off by 0.3 m (median).
+
+**Did you tune the baseline fairly?**
+Yes. I wrote the rule first, then tried seven settings. The original ones won. I had expected a looser gate to help, and it did not.
+
+**How do you know what really happened to an object in 3RScan?**
+Sometimes nobody knows. The dataset lists annotated moves and removals, but many objects missing from a later scan have no explanation. I ask no "left or right now" question about those instead of guessing.
+
+**How often is "seen empty" wrong?**
+For 3 of 966 places where the object had not moved. It finds 51 of the 189 places an object had left; at the others the camera did not look well enough. That is the safe direction to fail in.
+
+### Questions to try without looking
+8. A scan has no chair where one stood before. Give three explanations. Which ones may a memory call "gone"?
+9. With perfect identity, only 37% of positions are within 0.25 m. Is that a memory problem? How did we find out?
+10. Why does Living Scenes' recall not show its forced matches?
+11. Why was the tuning rule written down before the sweep?
+12. HiPer already checks visibility. What is your contribution, in one sentence?

@@ -2,7 +2,7 @@
 
 Recognises objects across visits to a room, remembers where each was last seen, and answers using only what the camera had seen by the time of the question. If the frames cannot settle it, the answer is "unknown".
 
-**Status: Phase 1.** Data format, causal store, synthetic rooms, labels, scorer and the two required baselines. Our own method is not built yet.
+**Status: Phase 2.** Data format, causal store, synthetic and 3RScan rooms, labels, scorer, the two required baselines and a reproduction study. Our own method is not built yet.
 
 ## Try it (CPU, no weights, no download)
 
@@ -19,6 +19,15 @@ uv run pytest
 
 ```
 uv run psm all --config configs/synthetic_dev.yaml --data data/synthetic/dev --out runs/my_run
+```
+
+## Real rooms (needs 3RScan access; 2.5 GB download, then about 15 minutes)
+
+Put `3RScan.json` in `data/3rscan/meta/`, then:
+
+```
+python scripts/download_3rscan.py dev
+uv run psm all --config configs/3rscan_dev.yaml --data data/3rscan/dev --out runs/my_real_run
 ```
 
 ## Look at one query
@@ -38,6 +47,8 @@ This answers the query again from nothing, checks it against the saved answer, a
 | `src/psm/baselines/` | `latest_view` and `last_sighting` |
 | `src/psm/eval/` | Labels, scorer, tables. The only code that reads ground truth |
 | `src/psm/synthetic/` | Synthetic rooms |
+| `src/psm/threerscan.py` | Turns 3RScan rooms into the same format |
+| `repro/living_scenes/` | Reproduction of a published matcher, and our diagnostic |
 | `splits/` | 3RScan rooms for development, reproduction and the final test |
 | `docs/EVAL_PROTOCOL.md` | What counts as correct, and what counts as answerable |
 

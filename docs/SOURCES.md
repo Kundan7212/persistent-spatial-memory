@@ -31,7 +31,7 @@ Only totals were printed for validation and test rooms, and no validation or tes
 |---|---|
 | Table 3 numbers | **Correct**: 60.32 static, 87.50 dynamic, 71.77 all ([arXiv 2312.09138](https://arxiv.org/abs/2312.09138), read) |
 | Code and weights | Public, MIT. Last commit July 2024. Weights file 88.8 MB is in the repository |
-| Missing pieces | 3RScan preprocessing scripts are not in the repository. The author links them in [issue 2](https://github.com/GradientSpaces/LivingScenes/issues/2) (`gen_pc_scan.py`, `process_rescan.py`, `gen_object_mesh.py`, `utils.py`). Listing seen, files not yet opened |
+| Missing pieces | 3RScan preprocessing scripts are not in the repository. The author links them in [issue 2](https://github.com/GradientSpaces/LivingScenes/issues/2) (`gen_pc_scan.py`, `process_rescan.py`, `gen_object_mesh.py`, `utils.py`). `gen_pc_scan.py` and `process_rescan.py` opened and read on 2026-12-26; the other two not. Ours is a Python version of the same steps: back-project depth, keep every 15th point, take the label of the nearest mesh vertex (theirs: first vertex of the nearest triangle) |
 | Paper versus code | Paper: Hungarian matching. Released evaluation: greedy `sequential_matcher`. Neither rejects a poor match |
 | What recall ignores | Only objects present in both visits are scored, so false matches to absent objects do not count |
 | Old packages | PyTorch 1.13.0 for CUDA 11.6 still on conda. `pytorch3d` 0.7.4 and `nvidiacub`: Linux builds only |
@@ -82,3 +82,10 @@ HiPer's 23 and our metadata count of 96 validation removals differ. I do not kno
 | Depth camera | "2 MP depth", f/2.4. No source describes it as time-of-flight |
 
 You can confirm the gyroscope with any sensor-test app.
+
+## Classic references (bibliographic record checked on Crossref or arXiv, not read)
+
+- Kuhn 1955, Hungarian method, [10.1002/nav.3800020109](https://doi.org/10.1002/nav.3800020109)
+- Reid 1979, multiple-target tracking, [10.1109/tac.1979.1102177](https://doi.org/10.1109/tac.1979.1102177)
+- Rosen, Mason and Leonard 2016, persistence filter, [10.1109/icra.2016.7487237](https://doi.org/10.1109/icra.2016.7487237)
+- Geifman and El-Yaniv 2017, selective classification, [arXiv 1705.08500](https://arxiv.org/abs/1705.08500)
