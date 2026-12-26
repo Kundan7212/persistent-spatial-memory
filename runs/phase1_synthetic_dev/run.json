@@ -1,0 +1,86 @@
+{
+ "config": {
+  "data": {
+   "split": "dev",
+   "rooms": 16,
+   "seed": 1,
+   "scene": {
+    "visits": 3,
+    "seconds": 16,
+    "fps": 3,
+    "width": 320,
+    "height": 240,
+    "focal": 260,
+    "camera_height": 1.4,
+    "stops": 4,
+    "seconds_per_target": 2.6,
+    "groups": [
+     1,
+     2
+    ],
+    "group_size": [
+     2,
+     3
+    ],
+    "singles": [
+     3,
+     5
+    ],
+    "p_move": 0.25,
+    "p_remove": 0.12,
+    "p_appear": 0.15,
+    "p_silent_swap": 0.1,
+    "p_move_during_visit": 0.35,
+    "min_pixels": 400,
+    "min_unoccluded": 0.3,
+    "box_jitter": 0.05,
+    "miss_rate": 0.1,
+    "depth_noise": 1.0,
+    "depth_holes": 0.05,
+    "max_depth": 6.0,
+    "pose_noise_m": 0.01,
+    "pose_noise_deg": 0.3,
+    "visit_shift_m": 0.02,
+    "visit_shift_deg": 0.4
+   }
+  },
+  "queries": {
+   "seed": 1,
+   "per_type_per_room": 20
+  },
+  "systems": [
+   "latest_view",
+   "last_sighting"
+  ],
+  "matching": {
+   "appearance_gate": 0.35,
+   "distance_scale": 1.0,
+   "distance_cap": 2.0,
+   "threshold": 0.5
+  },
+  "scoring": {
+   "position_tolerance": 0.25,
+   "bootstrap": 10000,
+   "seed": 0
+  }
+ },
+ "config_sha256": "60278a0db18459993da2fc5f54f9fb68cb7cfb40d43657db1b646326d7a1d00a",
+ "observations_sha256": "e5e3af187c68a9e70ff09f7c307e45d0f2cd7ba49a123ebb158f3313c53b64b0",
+ "queries_sha256": "6f491646d3e56b6b0fde0efa114de5d502b34eabbe3e73c1e9a0cb10da14ab92",
+ "commit": "7eeb182697799797784004286a45d7bb3e975cdc",
+ "uncommitted_changes": false,
+ "queries": 960,
+ "wall_seconds": 8.9,
+ "workers": 4,
+ "cost": {
+  "perception_ms_per_frame": 9.76927230902902,
+  "query_ms": {
+   "latest_view": 0.12735604166399148,
+   "last_sighting": 1.320331979167122
+  },
+  "peak_python_memory_mb": 10.255579,
+  "peak_gpu_memory_mb": 0
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26300-SP0"
+}

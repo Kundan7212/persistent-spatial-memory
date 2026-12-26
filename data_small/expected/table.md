@@ -60,4 +60,4 @@ Position tolerance 0.25 m. Accuracy is against the true world state.
 | left_right | 4 | 5 | 1 |
 | last_seen | 6 | 4 | 0 |
 
-0 queries contain a change no observer could detect, such as two identical objects silently swapped. They are included in every table above.
+0 queries contain a change no observer could detect: identical objects silently swapped, or one removed while an identical one appeared. They are included in every table.

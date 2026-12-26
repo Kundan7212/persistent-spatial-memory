@@ -1,0 +1,9 @@
+6 rooms; boxes with no usable depth: 0 of 3008
+Appearance distance between random pairs (matching gate 0.35):
+  different look  n= 26907  median 0.84  inside gate 9%
+  look-alike      n=  4557  median 0.23  inside gate 68%
+  same object     n=  4536  median 0.17  inside gate 77%
+Distance from reported position to true object centre (m):
+  bin   n= 1051  median 0.12  90th pct 0.30
+  box   n= 1244  median 0.15  90th pct 0.31
+  rack  n=  713  median 0.25  90th pct 0.55

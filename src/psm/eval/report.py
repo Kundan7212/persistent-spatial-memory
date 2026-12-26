@@ -149,8 +149,9 @@ def write_report(data: Path, run: Path, scoring: dict[str, Any]) -> dict[str, An
     text.append(_table(["Type", *codes], [[k, *(str(why[(k, c)]) for c in codes)] for k in kinds]))
     broken = sum(x["assumption_broken"] for x in labels)
     text.append(
-        f"\n{broken} queries contain a change no observer could detect, such as two identical "
-        "objects silently swapped. They are included in every table above.\n"
+        f"\n{broken} queries contain a change no observer could detect: identical objects "
+        "silently swapped, or one removed while an identical one appeared. They are included in "
+        "every table.\n"
     )
     (run / "table.md").write_text("".join(text), newline="\n")
     saved = {"metrics": result, "intervals": intervals, "scoring": scoring}

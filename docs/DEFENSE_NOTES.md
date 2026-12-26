@@ -36,3 +36,25 @@ No. HiPer, SafeVantage and EvolvingNav (all 2026) use related ideas. Our contrib
 2. Two identical bins are found exactly where they were yesterday. Can you be certain they were not swapped? What do we assume?
 3. Why is the position tolerance chosen using true identities?
 4. A cushion moved, but depth at its old spot still shows a surface 5 cm behind. What can the system say, and why not "still there"?
+
+## Phase 1
+
+**How do you guarantee an answer never uses the future?**
+The reasoning code is handed a `View` that physically contains only frames up to the query time. Tests then change, shuffle and delete the later frames on disk and require the earlier answers to be identical byte for byte. A separate check fails the run if any cited frame is later than the query.
+
+**How do you decide that a question cannot be answered?**
+We ask whether two different stories would give the same pictures. A blue bin is lost and a similar bin turns up elsewhere: one bin that moved, or two bins? Until the first spot is seen again, both fit, so the right answer is "unknown". Bin still there: two bins. Spot empty: it moved.
+
+**What can still fool you?**
+Someone swaps two identical bins, or takes one away and puts an identical one elsewhere. No camera could notice. We count those cases and leave them in the scores.
+
+**Are your baselines weak on purpose?**
+No. They get the same boxes, positions and colours as our method will. When I found one giving full confidence to every colour mismatch, I made its score graded, because that would have made its 80% coverage number arbitrary.
+
+**What did the baselines show?**
+On synthetic rooms the last-sighting baseline answers most unanswerable identity questions anyway. The latest-view baseline is cautious but cannot reach 80% coverage. That gap is what our method has to close. These are provisional development numbers.
+
+### Questions to try without looking
+5. A bin's old spot is empty and a similar bin stands elsewhere. Why is one empty frame not enough for us?
+6. Why is "accuracy 71%" meaningless without "answered 59%"?
+7. The baseline did better on rooms *with* look-alikes. Why was that not a sign that look-alikes are easy? (Hint: racks.)
