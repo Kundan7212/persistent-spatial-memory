@@ -1,0 +1,5 @@
+244 answerable 'last seen' queries; box not found: 0
+object diagonal 0-99 m: n=244  median 0.17 m  within 0.1 m 14%  within 0.25 m 68%  within 0.5 m 90%
+object diagonal 0.5-1 m: n=151  median 0.14 m  within 0.1 m 17%  within 0.25 m 82%  within 0.5 m 97%
+object diagonal 1-2 m: n= 68  median 0.26 m  within 0.1 m 6%  within 0.25 m 47%  within 0.5 m 81%
+object diagonal 2-99 m: n= 25  median 0.30 m  within 0.1 m 20%  within 0.25 m 40%  within 0.5 m 72%

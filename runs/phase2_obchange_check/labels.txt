@@ -1,0 +1,12 @@
+Office {'scene2': 4, 'scene3': 6, 'scene4': 4, 'scene5': 2, 'scene6': 9}
+Kitchen {'scene2': 5, 'scene3': 6, 'scene4': 4, 'scene5': 6, 'scene6': 9}
+LivingArea {'scene2': 11, 'scene3': 12, 'scene4': 11, 'scene5': 9, 'scene6': 13}
+   repeated names in scene2 {'053_mini_soccer_ball': 4}
+   repeated names in scene3 {'053_mini_soccer_ball': 2, '055_baseball': 2, '056_tennis_ball': 2}
+   repeated names in scene6 {'001_chips_can': 3, '065-h_cups': 2, '065-i_cups': 2, '065-j_cups': 2}
+BigRoom {'scene2': 14, 'scene3': 16, 'scene4': 16, 'scene5': 19, 'scene6': 18, 'scene7': 23}
+   repeated names in scene2 {'065-i_cups': 2, '065-h_cups': 2, '065-j_cups': 2}
+   repeated names in scene5 {'053_mini_soccer_ball': 2}
+   repeated names in scene7 {'065-c_cups': 2, '065-d_cups': 2, '065-b_cups': 2, '004_sugar_box': 3}
+SmallRoom {'scene2': 7, 'scene3': 12, 'scene4': 12, 'scene5': 9, 'scene6': 14}
+annotated objects 271 recordings with a repeated object name 6

@@ -1,0 +1,56 @@
+{
+ "config": {
+  "data": {
+   "source": "3rscan",
+   "split": "dev",
+   "prefix": "rio_dev",
+   "rooms": "splits/3rscan_dev.json",
+   "raw": "data/3rscan/raw/dev",
+   "metadata": "data/3rscan/meta/3RScan.json",
+   "seed": 1,
+   "color_shrink": 2,
+   "min_pixels": 250,
+   "min_unoccluded": 0.3,
+   "box_jitter": 0.05,
+   "miss_rate": 0.1
+  },
+  "queries": {
+   "seed": 1,
+   "per_type_per_room": 20
+  },
+  "systems": [
+   "latest_view",
+   "last_sighting"
+  ],
+  "matching": {
+   "appearance_gate": 0.35,
+   "distance_scale": 1.0,
+   "distance_cap": 2.0,
+   "threshold": 0.5
+  },
+  "scoring": {
+   "position_tolerance": 0.25,
+   "bootstrap": 10000,
+   "seed": 0
+  }
+ },
+ "config_sha256": "4356b287916b6c497d665b9109519ea1f2e96e1a5c7e92c7fb9877b37126a63b",
+ "observations_sha256": "1c6daee92299f39800c225b69b9e705c7d7590903e2cb0116c2e490bf36c3900",
+ "queries_sha256": "85c2404e68f8901e728d277b236e50eea5c2e1de63bcfd1031ee7929a8dd20b9",
+ "commit": "0aa583928d51cec721a7a8f1a22ce91f65a651bc",
+ "uncommitted_changes": false,
+ "queries": 720,
+ "wall_seconds": 110.5,
+ "workers": 4,
+ "cost": {
+  "perception_ms_per_frame": 12.640069630475981,
+  "query_ms": {
+   "latest_view": 0.30588416665927476,
+   "last_sighting": 107.06343583333364
+  },
+  "peak_python_memory_mb": 16.667257,
+  "peak_gpu_memory_mb": 0
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26300-SP0"
+}

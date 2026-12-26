@@ -1,0 +1,7 @@
+still there                    spot-visits  966  seen empty 3 (0.3%)
+gone from there                spot-visits  189  seen empty 51 (27.0%)
+not in the scan, unexplained   spot-visits  129  seen empty 10 (7.8%)
+seen empty although still there:
+  rio_dev_01 o41 monitor size [0.31, 0.42, 0.44]: 3 frames
+  rio_dev_08 o55 chair size [0.55, 0.63, 0.72]: 7 frames
+  rio_dev_09 o13 towel size [0.28, 0.34, 0.24]: 6 frames

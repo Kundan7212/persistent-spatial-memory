@@ -87,6 +87,32 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **Why:** the protocol said 400 visible pixels without naming an image. 400 pixels of a synthetic image cover the same viewing angle as 250 pixels of the 224x172 depth image.
 - Walls, floors, ceilings, doors, windows and curtains get no boxes.
 
+## D18. Matching settings are tuned per tier on development rooms (rule fixed 2026-12-26, before the sweep was run)
+- **Evidence:** the first 3RScan run used the settings chosen on synthetic rooms. The gate on looks (0.35) rejects 60% of consecutive sightings of the same real object, against 9% on synthetic rooms (`runs/phase2_3rscan_dev/perception_check.txt`). The baseline then splits one object into many tracks and calls nearly everything "different". Comparing our system against that would be unfair to the baseline.
+- **Rule:** choose the settings with the lowest AURC of `last_sighting` over all development queries. AURC does not depend on the confidence threshold. First the gate from 0.35, 0.5, 0.65, 0.8, 1.0; then the distance scale from 0.5, 1, 2 m at that gate.
+- **Fairness:** our own system gets the same tuning rule and no larger budget. Synthetic settings stay as they were. The first run is kept in the record as the untuned result.
+- **Result:** the original settings (gate 0.35, scale 1 m) have the lowest AURC, 0.515; the other six lie between 0.516 and 0.544 (`runs/phase2_3rscan_facts/matching_sweep.txt`). **So the explanation above was wrong:** loosening the gate does not help. The first run stands as the tuned baseline. A likely reason is that colour is a weak cue here: across visits only 18% of same-object pairs pass the gate, and 13% of different objects pass it too.
+
+## D19. OPEN, needs a decision at Gate 2: "last seen" cannot be scored fairly on real rooms as written
+- **Evidence:** give a system perfect identity, and its position is still within 0.25 m of the object's centre for only 37% of 3RScan queries (68% synthetic). For objects over 2 m across it is 5% (`runs/phase2_3rscan_facts/ceiling_3rscan.txt`). The camera sees the front of a bed; the truth is its middle. The protocol's own rule (90th percentile of this error) would give a tolerance so wide that it says nothing.
+- **Proposal:** count the answer as right when the reported point is inside the object's true box, or within the tolerance of it. Keep the distance to the centre as a second, reported number. Small objects stay as strict as now. All systems are rerun, and both versions are shown.
+- **Not applied yet.** It changes a metric definition, so it needs approval.
+
+## D20. No ObChange clip (2026-12-26, proposed, for Gate 2)
+- **Evidence** (`runs/phase2_obchange_check/labels.txt`, label files only): the kitchen, the only room within the disk budget, has no repeated object in any recording, so it cannot show look-alikes. Labels sit on separately reconstructed table tops, not on images. Two recordings are 2.2 GB, as ROS bags.
+- **Not checked:** pose quality. The points above already decide it.
+- **Choice:** the replay clip stays synthetic, and the report says so. This is the fallback already in the plan.
+
+## D21. Design decision from the Living Scenes study (2026-12-26, draft until the validation rooms are scored)
+- **What the paper does:** every object left unmatched is treated as removed or added.
+- **What we do instead:** (1) every match competes with an explicit "none of these"; (2) an unmatched object is *not seen again*, nothing more; (3) it is called gone only if a later frame looked through its old place. Otherwise the answer is "unknown".
+- **Trial on development rooms** (`runs/repro_3rscan_dev/`): of 20 objects a later visit did not offer, 16 were in the scan but with too few points. Those had not left. Only one was listed as removed.
+- **Test:** each of the three parts is switched off in the Phase 4 ablation.
+
+## Dead ends and bugs worth remembering (Phase 2)
+- A guess that sounded right was wrong: see D18. The sweep was run because the rule had been written first.
+- The "seen empty" check first took three minutes for 12 rooms because it tested one object at a time. Testing all at once gives identical results.
+
 ## Dead ends and bugs worth remembering (Phase 1)
 - An object that moved during a visit was put back at its old place in the next visit. Found by tracing every label marked "assumption broken" to the true history.
 - The first renderer tested every pixel against every object and was too slow; it now limits each object to the pixels it can cover.

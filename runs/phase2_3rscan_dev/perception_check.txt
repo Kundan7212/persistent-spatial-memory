@@ -1,0 +1,14 @@
+{'read': '6972 (92.2%)', 'nothing': '592 (7.8%)', 'nothing, box under 20% depth': '552 (7.3%)', 'nothing, box has depth': '40 (0.5%)'}
+object diagonal, m                             n= 6972  p10 0.53 p25 0.83 p50 1.28 p75 2.29 p90 3.05
+box position to object centre, m               n= 6972  p10 0.08 p25 0.15 p50 0.32 p75 0.60 p90 0.90
+  objects with diagonal 0-0.5 m                n=  550  p10 0.03 p25 0.04 p50 0.08 p75 0.11 p90 0.15
+  objects with diagonal 0.5-1 m                n= 1816  p10 0.06 p25 0.10 p50 0.15 p75 0.22 p90 0.31
+  objects with diagonal 1-2 m                  n= 2100  p10 0.13 p25 0.20 p50 0.30 p75 0.42 p90 0.55
+  objects with diagonal 2-9 m                  n= 2506  p10 0.37 p25 0.50 p50 0.69 p75 0.90 p90 1.14
+same object, shift between its sightings, m    n= 6634  p10 0.05 p25 0.10 p50 0.23 p75 0.46 p90 0.85
+looks: same object, next sighting in the visit n= 6066  p10 0.16 p25 0.26 p50 0.41 p75 0.58 p90 0.74
+looks: same object, across visits              n=  568  p10 0.27 p25 0.41 p50 0.58 p75 0.74 p90 0.85
+looks: different objects in one frame          n=17096  p10 0.32 p25 0.45 p50 0.60 p75 0.74 p90 0.86
+  within the gate of 0.35: same in visit 40%
+  within the gate of 0.35: across visits 18%
+  within the gate of 0.35: different 13%

@@ -1,6 +1,10 @@
 # Limitations
 
-- Everything measured so far is on **synthetic** rooms. It says nothing about real rooms.
+- On real rooms the boxes and their identities within a frame come from 3RScan's labels, with noise added. No detector has been tested.
+- 3RScan does not record what happened to many objects missing from a later scan. We ask no "left or right now" question about them, so the hardest real cases are partly left out (D15).
+- "Seen empty" is wrong for 3 of 966 places where the object had not moved, and finds 51 of 189 places an object had left (`runs/phase2_3rscan_facts/seen_empty.txt`).
+- On real rooms, 7.8% of boxes give no position, mostly because the depth image has holes there.
+- "Last seen" positions on real rooms are limited by partial views, not only by memory (D19).
 - Synthetic rooms are plain: single-colour objects on a grey floor, nothing stacked, no people.
 - The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). To be improved in Phase 3; both baselines share it.
 - The colour descriptor is weak: about a quarter of same-object pairs fall outside the matching gate.
