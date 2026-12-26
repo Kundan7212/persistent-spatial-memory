@@ -17,7 +17,7 @@ Our own method does not exist yet. All results so far are synthetic, on developm
 ## Open problems
 - Label rule changed after approval: `docs/DECISIONS.md` D12 needs your yes.
 - Reported positions are the centre of the visible surface; racks are off by 0.25 m (median). Phase 3.
-- Development download was at 14 of 40 visits when this was written. It resumes with `python scripts/download_3rscan.py dev`.
+- Development rooms downloaded: 40 of 40 visits, 120 files, 2.46 GB. Every file matches the checksum in `runs/download_log.csv`. Not yet used by any code.
 - ObChange not yet checked. Living Scenes 3RScan preprocessing scripts not yet opened.
 
 ## What only you can do
@@ -27,7 +27,7 @@ Our own method does not exist yet. All results so far are synthetic, on developm
 | 1 | Approve Gate 1, including decision D12 | 2 Jan |
 | 2 | Open `runs/hand_check/sheet.html`, answer 30 queries, save the text as `runs/hand_check/answers.txt`. About 45 minutes | 2 Jan |
 | 3 | Ask Big Vision: exact time on 30 January; reviewers' GitHub usernames; whether using Claude is fine alongside Codex | 28 Dec |
-| 4 | Keep the laptop on and the app open until the download finishes | tonight |
+| 4 | Done: development download finished 26 Dec | - |
 | 5 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
 | 6 | Approve tolerance, threshold and the freeze tag | 21 Jan |
 | 7 | Decide whether any 3RScan image goes in the report | 24 Jan |
