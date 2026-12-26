@@ -6,6 +6,7 @@ Paper: [Living Scenes](https://arxiv.org/abs/2312.09138). Code and weights: MIT.
 |---|---|---|
 | `install_check.py` | theirs | Encoder and matcher load and behave |
 | `flyingshapes.py` | theirs | Table 2, instance recall |
+| `flyingshapes_check.py` | ours | Recount by object ID, and the interval on the Hungarian gain |
 | `prepare.py` | ours | Object point clouds from 3RScan, and what the camera saw at each old place |
 | `match.py` | theirs | Encode and match; saves similarities |
 | `score.py` | ours | The authors' recall, then our diagnostic |

@@ -1,0 +1,6 @@
+400 pairs; objects listed in the same order in both scans: 400
+pairs whose first scan contains the same shape twice: 16
+paper      instance 88.75  scene @50 97.50  @75 78.00  @100 72.00
+greedy     instance 2144 of 2400 = 89.33%  scene @50 98.00%  @75 79.25%  @100 72.75%
+hungarian  instance 2194 of 2400 = 91.42%  scene @50 98.25%  @75 83.75%  @100 77.50%
+hungarian minus greedy: 2.08 points, 95% interval 0.60 to 3.59 (bootstrap over 100 scenes)

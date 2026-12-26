@@ -1,0 +1,15 @@
+weights load in safe mode, epoch 114
+encoder vecdgcnn_atten parameters 3255009
+40 pairs after 296 s
+80 pairs after 550 s
+120 pairs after 749 s
+160 pairs after 965 s
+200 pairs after 1192 s
+240 pairs after 1384 s
+280 pairs after 1625 s
+320 pairs after 1893 s
+360 pairs after 2364 s
+400 pairs after 2802 s
+100 scenes, 400 scan pairs, 2802 s on CPU
+greedy     instance recall 88.75  scene recall @25: 99.25 @50: 97.50 @75: 78.00 @100: 72.00
+hungarian  instance recall 90.58  scene recall @25: 99.25 @50: 98.00 @75: 82.25 @100: 75.25

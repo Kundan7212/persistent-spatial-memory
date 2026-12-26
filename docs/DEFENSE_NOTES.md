@@ -64,6 +64,12 @@ On synthetic rooms the last-sighting baseline answers most unanswerable identity
 **What does the literature already do, and what is left for you?**
 Keeping "looked and it was empty" apart from "did not look" is published (Khronos, HiPer, SafeVantage). So is declining to answer. I use both and claim neither. What I add is the test: for every question, a label saying whether the frames could settle it, and proof that no answer used the future.
 
+**Did you reproduce a published number?**
+Yes. Living Scenes, Table 2: 88.75% in the paper, 88.75% here, with their weights and matcher on the full test set, on a CPU. The match is exact because nothing is trained or sampled at random. I recounted it from the saved matches using the dataset's own object IDs.
+
+**Did you find anything the paper does not say?**
+Two things. The table comes from a greedy matcher, while the text describes Hungarian matching; real Hungarian matching is about 2 points better. And swapping two identical shapes is counted as an error, although nobody could tell them apart. Neither is a mistake in their conclusion.
+
 **What assumption breaks when objects can move out of sight?**
 That whatever has no partner was removed. In the paper's words, unmatched instances are treated "as removed or added". On our development rooms, 16 of 20 objects without a usable partner were still in the scan, only poorly covered.
 

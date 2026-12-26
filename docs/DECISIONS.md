@@ -118,6 +118,13 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **Trial on development rooms** (`runs/repro_3rscan_dev/`): of 20 objects a later visit did not offer, 16 were in the scan but with too few points. Those had not left. Only one was listed as removed.
 - **Test:** each of the three parts is switched off in the Phase 4 ablation.
 
+## D22. What the FlyingShapes reproduction showed (2026-12-26)
+- **Result** (`runs/repro_flyingshapes/`, 100 scenes, 400 scan pairs, 47 minutes on CPU): the released weights and matcher give 88.75% instance recall, and 97.50 / 78.00 / 72.00% of pairs with recall of at least 50 / 75 / 100%. All four equal Table 2 of the paper.
+- **The published number is the greedy matcher's.** The paper describes Hungarian matching; the released evaluation is greedy, and greedy is what reproduces the table. Real Hungarian matching gives 90.58%. Counted by object ID the gain is 2.1 points (95% interval 0.6 to 3.6).
+- **Twins are scored as errors.** 16 of 400 pairs contain the same shape twice. The evaluation counts a swap of the two as wrong, though nothing in the shape can tell them apart. By object ID, greedy gets 89.33%.
+- **For our design:** use one-to-one Hungarian matching, and never ask a system to separate identical objects without other evidence.
+- **Limit:** every object is present in every scan here, so this data cannot show forced matches. That needs the 3RScan rooms.
+
 ## Dead ends and bugs worth remembering (Phase 2)
 - A guess that sounded right was wrong: see D18. The sweep was run because the rule had been written first.
 - The "seen empty" check first took three minutes for 12 rooms because it tested one object at a time. Testing all at once gives identical results.

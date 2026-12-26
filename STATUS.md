@@ -11,7 +11,7 @@ Last updated: 2026-12-26, Phase 2 **in progress**. Gate 1 and D12 approved the s
 | Fair tuning of the baseline | seven settings tried, the original won | D18 |
 | Survey | written | `docs/SURVEY.md` |
 | ObChange check | recommend no-go | D20 |
-| Living Scenes, Table 2 (FlyingShapes) | running | `runs/repro_flyingshapes/` |
+| Living Scenes, Table 2 (FlyingShapes) | **done: 88.75% here, 88.75% in the paper**; the three scene-level numbers match too | `runs/repro_flyingshapes/`, D22 |
 | Living Scenes on 27 real validation rooms, with our diagnostic | scripts work on development rooms; validation rooms still downloading | `runs/repro_3rscan_dev/` |
 
 ## Open problems
