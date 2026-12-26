@@ -6,20 +6,24 @@ All checked on 2026-12-26. "Read" means I read the relevant parts of the paper o
 
 | Question | Finding | Source |
 |---|---|---|
-| Access | Google form. Needs name, affiliation, **advisor's name and email**, project description. Manual approval | [Form](https://forms.gle/NvL5dvB4tSFrHfQH6) linked from the [project page](https://waldjohannau.github.io/RIO) |
+| Access | **Available since 2026-12-26.** Google form (name, affiliation, advisor, project description), then a [download script](https://gist.github.com/WaldJohannaU/55f5e35992ea91157b789b15eac4d432), read. It uses no token | [Form](https://forms.gle/NvL5dvB4tSFrHfQH6) linked from the [project page](https://waldjohannau.github.io/RIO) |
 | Access problems | Open issue 29 (2026-04-16): token not received, no reply shown | [Issues](https://github.com/WaldJohannaU/3RScan/issues) |
 | Terms | Non-commercial research and education only. A for-profit employer is also bound. Colleagues may use the data if they accept the terms first. The form does not say whether images may appear in a report | Form text, read |
-| Licence label | A third-party survey lists CC BY-NC-SA 4.0. **Not confirmed** at an official source | [Survey](https://hpicgs.github.io/multi-temporal-point-cloud-datasets-survey/details/3RScan.html) |
+| Licence label | The official download script says CC BY-NC-SA 4.0. The separate [terms PDF](http://campar.in.tum.de/public_datasets/3RScan/3RScanTOU.pdf), read, names no licence and does not mention redistribution. We follow the stricter reading: no redistribution | [Survey](https://hpicgs.github.io/multi-temporal-point-cloud-datasets-survey/details/3RScan.html) |
 | Size | 1,482 scans, 478 rooms, 94 GB (one user measured 85 GB) | README, survey, issue 20 |
 | Layout | Per scan: `sequence.zip` (colour, depth, pose per frame, `_info.txt`), labelled mesh `.ply`, `semseg.v2.json`, textured mesh | README, FAQ, sample zip index |
 | File sizes | Official 2-scan sample zip, 40 MB. Per frame: 0.15 MB colour, 0.08 MB depth (0.03 MB zipped). Labelled mesh 5.4-5.9 MB. The sample has only 51 frames per scan, so it does not give a full `sequence.zip` size | Index of `3RScan.v2.zip`, read by range request |
+| Real file sizes | `sequence.zip` averages 43 MB over all 157 validation visits (largest 213 MB) and 53 MB over 90 sampled train visits. Labelled mesh about 4 MB | Server file sizes, no download |
+| Frames | Numbered, **no timestamps**. 224x172 depth, 960x540 colour. The one frame viewed was stored sideways and blurred. 183 and 186 frames in the two visits checked | Probe, FAQ |
+| Label and depth agreement | Front surfaces: median error 17 mm, about 90% within 10 cm. 26-28% of depth pixels are empty | Probe, 2 visits of 1 train room |
+| Alignment between visits | 42 mm median, 183 mm at the 90th percentile between unchanged surfaces. Transforms are in **metres**, although the FAQ says millimetres | Probe |
 | Splits | 385 train, 47 validation, 46 test rooms | `3RScan.json`, counted by script |
 | Removals | Train 446, validation 96, **test 0**. The test split has no removal labels, and Living Scenes says its ground truth server is no longer maintained | `3RScan.json`; Living Scenes, footnote |
 | `ambiguity` field | Exists. Present in 156 train and 19 validation rooms | `3RScan.json` |
 | Capture dates | None in `3RScan.json`. The reference is "usually the most complete or the first scan" | FAQ, file inspection |
 | Poses | Bundle-adjusted offline with loop closure | [RIO paper](https://arxiv.org/abs/1908.06109), read |
 
-Only totals were printed for validation and test rooms. The one full entry I looked at is a train room.
+Only totals were printed for validation and test rooms, and no validation or test file was downloaded. The full entries I looked at are train rooms. Probe scripts: `repro/threerscan_probe/`. Output: `runs/2026-12-26_3rscan_probe/`.
 
 ## 2. Living Scenes (CVPR 2024)
 

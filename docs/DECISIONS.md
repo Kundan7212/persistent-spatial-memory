@@ -2,13 +2,13 @@
 
 Newest last. "Proposed" means waiting for your approval at Gate 0.
 
-## D1. Plan for 16 days, not 28 (2026-12-26, proposed)
+## D1. Plan for 16 days, not 28 (2026-12-26, **replaced by D7**)
 - **Why:** the deadline is 2027-01-10. The brief's phases need 28 days.
 - **Options:** compress every phase; or cut extras and keep the evaluation intact.
 - **Choice:** cut extras. The cut list is in `docs/PLAN.md` section 7.
 - **Consequence:** no viewer, HTTP API, scaling benchmark or detector test unless we finish early.
 
-## D2. Nothing on the critical path depends on 3RScan (2026-12-26, proposed)
+## D2. Nothing on the critical path depends on 3RScan (2026-12-26, **replaced by D8**)
 - **Why:** access needs an advisor's details and manual approval over a holiday; a public issue reports a token that never arrived.
 - **Choice:** synthetic first, ObChange (CC-BY-4.0, no approval) as the real-data route, 3RScan if the token arrives by 3 January.
 - **Consequence:** if 3RScan misses the cut-off, real evidence rests on few rooms and has no room-level interval.
@@ -31,3 +31,29 @@ Newest last. "Proposed" means waiting for your approval at Gate 0.
 ## D6. Score world truth and evidence support separately (2026-12-26, proposed)
 - **Why:** a lucky guess is right but unsupported. One combined score would hide that.
 - **Consequence:** main accuracy uses world truth, which no labelling rule of ours can influence. Support labels feed the abstention metrics only.
+
+## D7. Plan for 36 days (2026-12-26, proposed)
+- **Why:** you moved the deadline from 2027-01-10 to 2027-01-30.
+- **Choice:** the brief's five phases at close to full length, target submission 28 January, two spare days.
+- **Consequence:** nothing required is cut. Extras still wait for Gate 4.
+
+## D8. 3RScan is the main real dataset; ObChange shrinks to one clip (2026-12-26, proposed)
+- **Evidence:** you report having completed the access form and received the official script. I read the script before using any of it, and fetched two train visits directly with a hash-logging downloader. The script asks for no token. I have not seen a separate approval email.
+- **Choice:** 3RScan carries the real-data claim. ObChange is used only for a clip that reviewers may legally replay.
+- **Rejected:** ObChange as a second held-out benchmark: 11 to 13 GB for two rooms.
+- **Consequence:** 3RScan data, including images, still stays out of the repository.
+
+## D9. 20 held-out rooms instead of 12 (2026-12-26, proposed)
+- **Why:** the first number was set by time and download. Decided before any method exists and without opening any held-out file; only metadata totals and file sizes were used.
+- **Choice:** every eligible room with a look-alike and a move, or with a removal (16), plus 4 ordinary rooms by hash order.
+- **Consequence:** narrower intervals, 1 GB more to download. The set over-represents hard rooms on purpose.
+
+## D10. 3RScan time is (visit, frame number), not seconds (2026-12-26, proposed)
+- **Evidence:** no timestamps in the files, paper or FAQ. Median camera motion of about 10 cm and 10 degrees per frame in two visits (`runs/2026-12-26_3rscan_probe/output.txt`).
+- **Choice:** frame-count versions of the time rules; the short-gap test for bonus B1 uses synthetic data only.
+- **Consequence:** we cannot claim anything about seconds or real-time video on 3RScan.
+
+## D11. Look-alikes and "seen empty" need our own definitions (2026-12-26, proposed)
+- **Evidence:** in the room checked, the official list has the two beanbags and one other pair, but none of the three cushions; one object is called "cushion" in one visit and "pillow" in another; one cushion now lies exactly where another used to be; thin objects cannot be shown to be gone when furniture is right behind them (`output_followup.txt`).
+- **Choice:** look-alike = official list, or same label group and similar size. "Seen empty" has a third outcome, "cannot tell".
+- **Consequence:** more queries become unanswerable. The sensitivity table shows results with the official list alone.

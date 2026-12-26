@@ -1,6 +1,6 @@
-# Evaluation protocol (DRAFT, not yet approved)
+# Evaluation protocol (DRAFT v2, not yet approved)
 
-Written 2026-12-26, before any method code exists. It becomes binding when approved. Any later change is logged in `docs/DECISIONS.md` with its reason, and every system is rerun.
+Written 2026-12-26, before any method code exists. Revised the same day after checking real 3RScan files (`runs/2026-12-26_3rscan_probe/`); changes are in `docs/DECISIONS.md` D7 to D11. It becomes binding when approved. Any later change is logged in `docs/DECISIONS.md` with its reason, and every system is rerun.
 
 Numbers marked **[proposed]** are design choices made now. Nothing in this file is a result.
 
@@ -23,12 +23,14 @@ Reported separately. Never pooled into one headline number.
 
 | Tier | Data | Role | Can we redistribute it? |
 |---|---|---|---|
-| A1 | 3RScan | Main real evidence, **only if access arrives by the cut-off in `PLAN.md`** | No |
-| A2 | ObChange (TU Wien): real robot RGB-D, repeated visits to 5 rooms | Real evidence that needs no approval; source of the real CPU replay clip | Yes, CC-BY-4.0 with credit |
+| A1 | 3RScan | Main real evidence. Still frames with poses, **no timestamps, not video** | No |
+| A2 | ObChange (TU Wien) kitchen: real robot RGB-D with a clock | Source of the real CPU replay clip, if it passes its check. Examples only, no headline number | Yes, CC-BY-4.0 with credit |
 | B | Own captures | Only if a real depth device is borrowed | Yes |
 | C | Synthetic generator | Controlled experiments, bonus B1, CPU replay. **Not evidence about real rooms** | Yes |
 
 Boxes are made by projecting labelled 3D objects into each frame, then degrading them. **[proposed]** defaults: a box needs at least 400 visible pixels and at least 30% of the object unoccluded; each edge gets Gaussian jitter of 5% of the box side; 10% of boxes are dropped, half of them in short bursts. Box IDs are random per frame. The system never sees an instance ID, a class label from ground truth, or a visibility value.
+
+**Time.** Synthetic and ObChange frames have timestamps in seconds. 3RScan has only a frame number within each visit, so there "time" is the pair (visit, frame number), and every rule below that uses seconds has a frame version. Median camera motion was about 10 cm and 10 degrees per frame in the two visits checked.
 
 ## 3. Splits and the held-out rule (needs approval)
 
@@ -38,17 +40,19 @@ Rule **[proposed]**, run by a script nobody edits afterwards:
 1. Eligible: validation rooms meeting the three conditions above.
 2. Strata: (S1) look-alike + moved + removed; (S2) look-alike + moved; (S3) removed, no look-alike; (S4) the rest.
 3. Inside each stratum, sort by `SHA-256("psm-heldout-v1" + reference_scan_id)`.
-4. Take the first 4, 4, 2, 2. That gives **12 held-out rooms**.
-5. Development: the same rule on the train split, salt `psm-dev-v1`, 12 rooms.
-6. Reproduction rooms: validation rooms that are not held out.
+4. Take every room in S1, S2 and S3 (4, 7 and 5) and the first 4 in S4. That gives **20 held-out rooms**: 74 visits, 228 annotated moves, 65 removals, 4.3 GB zipped.
+5. Development: the same eligibility, strata and sorting on the train split, salt `psm-dev-v1`, taking 4, 4, 2, 2: 12 rooms, 40 visits, 2.5 GB.
+6. Reproduction rooms: the 27 validation rooms that are not held out.
+
+Why 20 and not 12: the first draft took 12 because time and download were short. If rooms vary equally, 20 rooms give intervals about 23% narrower (square root of 12/20). Why not all 27: the last 7 have no look-alike with a move and no removal, so they add little to the questions being tested, and the reproduction needs rooms too.
 
 Consequence to state in the report: this over-represents hard rooms on purpose, so results are not an estimate of average performance over 3RScan.
 
-**ObChange.** Kitchen for development; Office and LivingArea held out. With two held-out rooms we give per-room numbers and no room-level interval.
+**ObChange.** Kitchen only, as a replay example. Nothing from it is called held-out.
 
 **Synthetic.** Held-out layouts use a separate room-shape family. Held-out appearances use separate colour, texture and shape families. A test asserts both are disjoint from development.
 
-Split files and their hashes are committed before method development starts. Held-out data is touched only by automated integrity checks (file present, readable, pose valid) until tag `freeze-v1`.
+Split files and their hashes are committed before method development starts. Held-out archives are downloaded in Phase 4 and touched only by an automated check of size and archive integrity, which prints no content, until tag `freeze-v1`.
 
 ## 4. Queries
 
@@ -62,7 +66,7 @@ Case tags, one or more per query: `camera_motion, missed_detection, look_alike, 
 |---|---|
 | Q1 same object? | Answer equals whether the two boxes come from the same physical object |
 | Q2 left or right now? | Sign of `x_A(t) - x_B(t)` is right. If A or B is no longer in the room at `t`, no answer is correct |
-| Q3 where and when last seen? | Both parts right: the cited last-sighting frame is within 1 s of the true last box of A at or before `t`, **and** the position is within the tolerance of A's true position at that moment |
+| Q3 where and when last seen? | Both parts right: the cited last-sighting frame is within 1 s (3RScan: same visit and within 3 frames **[proposed]**) of the true last box of A at or before `t`, **and** the position is within the tolerance of A's true position at that moment |
 
 - `x` is the x-axis of the room frame, fixed by the first visit.
 - Q3 also reports the two parts separately, and the position error in full (median, 90th, 95th percentile).
@@ -76,12 +80,17 @@ Labels are computed by script from true identities plus camera geometry. **Guidi
 
 | Code | Rule |
 |---|---|
-| I1 | Unbroken chain: consecutive sightings of the object are never more than 1 s apart **[proposed]** |
+| I1 | Unbroken chain: consecutive sightings of the object are never more than 1 s apart **[proposed]**; on 3RScan, never more than 3 frames apart **[proposed]** |
 | I2 | Seen together: both objects appear as separate boxes in one frame, each joined to its query box by I1 (supports "different") |
 | I3 | Distinctive: no look-alike of this object has been seen in the room by `t` |
 | I4 | Place-consistent: every seen member of the look-alike group is found again where it was. This holds only under the **stated assumption that identical objects were not silently swapped** |
+| I5 | Same visit, same place (3RScan only): both boxes are in one visit and cover the same 3D spot. Each 3RScan visit has a single labelled model, so the data itself treats the room as still during a visit |
 
 **Location "now"** is supported if the object was seen in the current visit and its spot has not been seen empty since.
+
+**Look-alike** means: listed together in the `ambiguity` field, **or** same label group and similar size (each sorted box side within 20% **[proposed]**). The field alone is not enough: in the room we checked it lists the two beanbags and one other pair, but none of the three cushions. (Whether those cushions look identical has not been checked; the rule is deliberately cautious.) Label groups merge names such as "cushion" and "pillow", because the same object carried both names in different visits.
+
+**Seen empty** needs depth readings clearly beyond the old surface. Three outcomes are allowed: seen empty, still occupied, cannot tell. Thin objects resting on furniture often fall in "cannot tell", because the furniture behind them is within the depth margin. An old spot taken by a *different* look-alike is also possible, and we saw one: a cushion now lies where another cushion was.
 
 Otherwise the query is unanswerable, with a reason code:
 `identity_ambiguous`, `stale_not_rechecked` (seen only in an earlier visit), `seen_empty`, `too_close` (true x-distance below 0.10 m, a fixed constant and not the tuned tolerance).
@@ -116,7 +125,7 @@ For every system, by question type, by tier, and split into ambiguous and not am
 
 **Arithmetic to state openly.** If a share `u` of queries is unanswerable and `u` > 20%, then at 80% coverage at least `(u - 0.20) / 0.80` of the answers are unsupported, whatever the method. At `u` = 30% that is 12.5%. We report `u`, the 80% point, the chosen operating point and the full curve.
 
-**Intervals.** 95% bootstrap over rooms, 10,000 resamples, paired by room when comparing systems. With 12 rooms these will be wide, and we will say so. Fewer than 6 rooms: per-room values only.
+**Intervals.** 95% bootstrap over rooms, 10,000 resamples, paired by room when comparing systems. With 20 rooms these will still be fairly wide, and we will say so. Fewer than 6 rooms: per-room values only.
 
 ## 8. Systems compared
 
@@ -140,7 +149,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 ## 9. Bonus definitions
 
 **B1, identity exchange.** Two bins from one look-alike family are both boxed before a gap, both unseen during it, and both boxed after it. A **swap** is when the system answers, and links each bin to the other. A **half swap** (one wrong link) is counted separately.
-- Short gap: 2-10 s within one visit. Long gap: a new visit. **[proposed]**
+- Short gap: 2-10 s within one visit. Long gap: a new visit. **[proposed]** The short-gap test is synthetic only, since 3RScan has no clock.
 - At least 200 pairs per gap length in synthetic data. At a true rate near 10% that gives roughly +/- 4 points.
 - Same coverage: rank by confidence within each gap length and compare both at 80%, or at the highest coverage both reach.
 - Real look-alike pairs are reported separately, with counts.
@@ -163,7 +172,9 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 **These tests cannot catch leakage already inside the data.** The RIO paper says 3RScan poses were bundle-adjusted offline with loop closure over the whole sequence, and visits are aligned using complete scans. So 3RScan inputs already contain some future information. We disclose this, and measure sensitivity by adding pose and alignment noise. It is recorded in `docs/LEAKAGE.md` in Phase 1.
 
-**Visit order.** `3RScan.json` contains no dates. The reference scan is "usually the most complete or the first" (official FAQ). We assume reference first, then the listed order, and call it an assumed order.
+**Alignment between visits.** `3RScan.json` transforms are column-major and in **metres**; the official FAQ says millimetres. Checked on geometry: 42 mm between unchanged surfaces when read as metres, 285 mm when read as millimetres. A test will guard this.
+
+**Visit order.** `3RScan.json` contains no dates. The reference scan is "usually the most complete or the first" (official FAQ). File dates inside the eight archives we listed are from July and December 2019 and look like processing dates, so we do not use them. We assume reference first, then the listed order, and call it an assumed order.
 
 ## 12. Held-out run
 

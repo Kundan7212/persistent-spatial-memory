@@ -1,0 +1,17 @@
+1. depth offset: is it real, or caused by labelled points hidden behind something?
+  8eabc403 all points: median +25 mm | front surface only: median +7 mm, median |error| 17 mm, within 10 cm 89%
+     front surface by distance: 0.5-1 m +20 mm, 1-1.5 m +13 mm, 1.5-2.5 m +7 mm, 2.5-4 m +1 mm
+  0f2f2719 all points: median +31 mm | front surface only: median +7 mm, median |error| 17 mm, within 10 cm 90%
+     front surface by distance: 0.5-1 m +18 mm, 1-1.5 m +10 mm, 1.5-2.5 m +7 mm, 2.5-4 m +1 mm
+
+2. what occupies the old spot in the later visit (nearest labelled object to each old point, within 10 cm)
+   13 plant        4% of old points have a surface nearby: {'table 19': 18}
+   16 trash can  100% of old points have a surface nearby: {'trash can 16': 327, 'floor 1': 7, 'heater 15': 7}
+   17 beanbag     37% of old points have a surface nearby: {'beanbag 17': 83, 'floor 1': 62}
+   18 beanbag     31% of old points have a surface nearby: {'floor 1': 96, 'beanbag 18': 13}
+   19 table       42% of old points have a surface nearby: {'table 19': 259, 'floor 1': 46}
+   20 cushion     64% of old points have a surface nearby: {'sofa 22': 45, 'cushion 21': 31}
+   23 cushion     98% of old points have a surface nearby: {'pillow 20': 91, 'sofa 22': 86}
+
+3. translation units
+  translation read as metres: 42 mm between unchanged surfaces; read as millimetres: 285 mm

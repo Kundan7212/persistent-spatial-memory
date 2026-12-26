@@ -1,0 +1,29 @@
+room type: train | look-alike groups in metadata: 2
+
+visit 8eabc403: 186 frames, 186 valid poses, 76672 labelled points, 31 objects
+  depth holes: 28.4% of pixels; median valid depth 1.53 m
+  projected label minus sensor depth (62 frames): median +30 mm, median |error| 41 mm, within 10 cm 69%
+  frame numbers 0-185, gaps in numbering 0; camera motion per frame: median 10.1 cm and 11.6 deg, 95th percentile 46.0 cm and 54.9 deg
+  objects visible in at least one sampled frame: 30 of 31; boxes per frame 3.8
+  labels used more than once: {'window': 4, 'wall': 3, 'beanbag': 2, 'cushion': 3, 'plant': 4, 'shades': 3, 'light': 2}
+
+visit 0f2f2719: 183 frames, 183 valid poses, 75083 labelled points, 30 objects
+  depth holes: 26.4% of pixels; median valid depth 1.62 m
+  projected label minus sensor depth (61 frames): median +29 mm, median |error| 39 mm, within 10 cm 68%
+  frame numbers 0-182, gaps in numbering 0; camera motion per frame: median 10.4 cm and 8.8 deg, 95th percentile 53.5 cm and 46.6 deg
+  objects visible in at least one sampled frame: 29 of 30; boxes per frame 4.0
+  labels used more than once: {'cushion': 2, 'light': 2, 'window': 4, 'plant': 4, 'wall': 3, 'shades': 3, 'beanbag': 2}
+
+alignment between the visits, after the official transform to the reference frame
+  column-major (used here): 23 unchanged objects shared; nearest-surface distance median 42 mm, 90th percentile 183 mm
+  row-major (check): 23 unchanged objects shared; nearest-surface distance median 335 mm, 90th percentile 831 mm
+
+objects annotated as moved: what the later visit saw at the OLD spot
+   13 plant          in later visit: True  median shift  2.10 m | frames seeing past old spot  12, frames with surface there   0 -> seen empty
+   16 trash can      in later visit: True  median shift  0.10 m | frames seeing past old spot   0, frames with surface there  10 -> surface still there
+   17 beanbag        in later visit: True  median shift  0.43 m | frames seeing past old spot   5, frames with surface there   0 -> seen empty
+   18 beanbag        in later visit: True  median shift  0.63 m | frames seeing past old spot  10, frames with surface there   0 -> seen empty
+   19 table          in later visit: True  median shift  0.27 m | frames seeing past old spot   3, frames with surface there   0 -> seen empty
+   20 cushion        in later visit: True  median shift  1.60 m | frames seeing past old spot   0, frames with surface there  12 -> surface still there
+   23 cushion        in later visit: True  median shift  0.68 m | frames seeing past old spot   0, frames with surface there  10 -> surface still there
+  totals: {'seen empty': 4, 'surface still there': 3}
