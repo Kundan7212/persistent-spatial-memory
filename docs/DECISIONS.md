@@ -112,18 +112,25 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **Not checked:** pose quality. The points above already decide it.
 - **Choice:** the replay clip stays synthetic, and the report says so. This is the fallback already in the plan.
 
-## D21. Design decision from the Living Scenes study (2026-12-26, draft until the validation rooms are scored)
-- **What the paper does:** every object left unmatched is treated as removed or added.
-- **What we do instead:** (1) every match competes with an explicit "none of these"; (2) an unmatched object is *not seen again*, nothing more; (3) it is called gone only if a later frame looked through its old place. Otherwise the answer is "unknown".
-- **Trial on development rooms** (`runs/repro_3rscan_dev/`): of 20 objects a later visit did not offer, 16 were in the scan but with too few points. Those had not left. Only one was listed as removed.
-- **Test:** each of the three parts is switched off in the Phase 4 ablation.
+## D21. Design decision from the Living Scenes study (2026-12-26, final proposal for Gate 2)
+- **What the paper does:** "We treat unmatched instances as removed or added." Its recall counts only objects present in both visits, so matching an absent object to something else never lowers it.
+- **Measured** on the 27 validation rooms that are not held out (`runs/repro_3rscan/output.txt`; 19 rooms and 44 visit pairs have usable objects), with their weights and matcher:
+  - Recall 72.55% (148 of 204). A subset, prepared by our own script: **not** comparable with Table 3.
+  - **Forced matches:** 143 objects were not offered by the later visit. 38 of them (27%; 95% interval over rooms 19 to 45%) were matched to something else.
+  - **False "removed":** 137 objects were left unmatched. 53 (39%) were still in the later scan (32 with enough points, 21 with fewer than the 1024 the method needs). Another 61 (45%) were not in it, and the camera never had a proper view of their old place (fewer than two frames with 60% of it in the picture and depth there). For 9 (7%) the dataset itself lists a removal. Only 3 (2%) had no listing and an old place seen empty.
+  - **Similarity alone cannot fix it:** a threshold that keeps 80% of the true matches still lets 42% of the forced ones through (AUROC 0.80).
+- **Decision:** (1) every match competes with an explicit "none of these", judged on similarity, position and what was visible, not on similarity alone; (2) an unmatched object is *not seen again*, nothing more; (3) we say it left its old place only if later frames looked through that place. Otherwise the answer is "unknown".
+- **What to expect:** on real rooms the third rule will rarely fire, because later visits often do not look at the old place. The gain should come from fewer wrong answers, not from more answers.
+- **Test:** each part is switched off in the Phase 4 ablation. If a part does not help, the report says so.
+- **Not counted above:** 5 first-visit objects in two visit pairs where the later visit had no usable object. The authors' code skips such pairs too.
 
 ## D22. What the FlyingShapes reproduction showed (2026-12-26)
 - **Result** (`runs/repro_flyingshapes/`, 100 scenes, 400 scan pairs, 47 minutes on CPU): the released weights and matcher give 88.75% instance recall, and 97.50 / 78.00 / 72.00% of pairs with recall of at least 50 / 75 / 100%. All four equal Table 2 of the paper.
 - **The published number is the greedy matcher's.** The paper describes Hungarian matching; the released evaluation is greedy, and greedy is what reproduces the table. Real Hungarian matching gives 90.58%. Counted by object ID the gain is 2.1 points (95% interval 0.6 to 3.6).
 - **Twins are scored as errors.** 16 of 400 pairs contain the same shape twice. The evaluation counts a swap of the two as wrong, though nothing in the shape can tell them apart. By object ID, greedy gets 89.33%.
 - **For our design:** use one-to-one Hungarian matching, and never ask a system to separate identical objects without other evidence.
-- **Limit:** every object is present in every scan here, so this data cannot show forced matches. That needs the 3RScan rooms.
+- **The Hungarian gain does not clearly carry over to real rooms.** On the validation rooms it finds 151 of 204 against 148 for greedy; on the development rooms 102 of 132 against 105. We use Hungarian because one-to-one matching with a "none" option needs it, not because it was shown to be better there.
+- **Limit:** every object is present in every scan here, so this data cannot show forced matches. See D21 for those.
 
 ## Dead ends and bugs worth remembering (Phase 2)
 - A guess that sounded right was wrong: see D18. The sweep was run because the rule had been written first.

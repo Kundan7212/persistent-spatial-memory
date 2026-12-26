@@ -1,0 +1,11 @@
+weights load in safe mode, epoch 114
+encoder vecdgcnn_atten parameters 3255009
+1/9 rooms, 14 s
+2/9 rooms, 106 s
+3/9 rooms, 106 s
+4/9 rooms, 108 s
+5/9 rooms, 119 s
+6/9 rooms, 138 s
+7/9 rooms, 153 s
+8/9 rooms, 153 s
+9/9 rooms, 153 s

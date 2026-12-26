@@ -34,7 +34,7 @@ Foundations. [Hungarian assignment](https://doi.org/10.1002/nav.3800020109) (Kuh
 
 **1. Looks alone over-match.** HiPer reports that appearance linked 60% of *new* 3RScan objects to an old one. Living Scenes names identical and similar shapes as its main difficulty. REMIND handles this with an explicit margin and a "new object" option. We take both: a "none of these" option, and a visible gap between the best and second-best match.
 
-**2. "Not matched" is not "gone".** This is the assumption we test on real data in the reproduction. Panoptic Multi-TSDFs, Khronos, HiPer and SafeVantage each separate "looked and it was empty" from "did not look". We take that separation and apply it per question.
+**2. "Not matched" is not "gone".** We tested this assumption on real rooms: of 137 objects the Living Scenes matcher left unmatched, 53 were still in the later scan, and for 61 more the camera never had a proper view of the old place (`runs/repro_3rscan/output.txt`). Panoptic Multi-TSDFs, Khronos, HiPer and SafeVantage each separate "looked and it was empty" from "did not look". We take that separation and apply it per question.
 
 **3. Real revisits rarely settle the matter.** On 3RScan, HiPer finds that only 7 of 46 later observations of departed objects actually looked at the spot. So a benchmark on this data must contain many questions that cannot be answered, and must score declining them.
 

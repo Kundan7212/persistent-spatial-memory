@@ -71,7 +71,13 @@ Yes. Living Scenes, Table 2: 88.75% in the paper, 88.75% here, with their weight
 Two things. The table comes from a greedy matcher, while the text describes Hungarian matching; real Hungarian matching is about 2 points better. And swapping two identical shapes is counted as an error, although nobody could tell them apart. Neither is a mistake in their conclusion.
 
 **What assumption breaks when objects can move out of sight?**
-That whatever has no partner was removed. In the paper's words, unmatched instances are treated "as removed or added". On our development rooms, 16 of 20 objects without a usable partner were still in the scan, only poorly covered.
+That whatever has no partner was removed. In the paper's words, unmatched instances are treated "as removed or added". On 27 real validation rooms their matcher left 137 objects unmatched. 53 (39%) were still in the later scan, and for another 61 (45%) the camera never had a proper view of the old place. So "removed" was wrong for the first group and unsupported for the second.
+
+**What does the matcher do with an object that is not there?**
+It often pairs it with something else: 38 of 143 times (27%, interval 19 to 45%). The published recall cannot show this, because it only counts objects present in both visits. A similarity threshold does not solve it: keeping 80% of the true matches still lets 42% of the forced ones through.
+
+**Did you reproduce Table 3 as well?**
+No, and I do not claim it. I used 27 of the 47 validation rooms, because the other 20 are my held-out test, and I rewrote their preprocessing in Python. My 72.55% and their 71.77% are close, but they are measured on different rooms.
 
 **Why is your baseline so much worse on real rooms?**
 Two measured reasons. Colour barely separates real objects: across visits, 18% of same-object pairs pass the matching gate and so do 13% of different ones. And the camera often sees only part of an object, so its position is off by 0.3 m (median).

@@ -1,0 +1,46 @@
+10 rooms, 21 visit pairs
+Not scored, as in the authors' code: 2 rooms and 7 visit pairs where a visit has no usable object (0 first-visit objects)
+
+== greedy matching ==
+Recall over objects present in both visits (the paper's metric):
+  static   80.00% (52 of 65)
+  dynamic  79.10% (53 of 67)
+  all      79.55% (105 of 132)
+  visit pairs with recall at least: @25% 100.00, @50% 100.00, @75% 57.14
+Objects of the first visit that the later visit does not offer: 20
+  matched to something else anyway: 40.00% (8 of 20)
+  scanned, but under 1024 points: 16  {'matched to something': 8, 'old place unclear': 13, 'left unmatched': 8, 'old place occupied': 2, 'old place empty': 1}
+  listed as removed: 1  {'left unmatched': 1, 'old place unclear': 1}
+  missing from the scan, no explanation: 3  {'left unmatched': 3, 'old place unclear': 2, 'old place never looked at': 1}
+Left unmatched, so 'removed' in the paper's reading: {'in both visits': 4, 'old place unclear': 13, 'absent': 12, 'old place occupied': 1, 'old place never looked at': 2}
+  still in the later scan, so not removed: 81.25% (13 of 16)
+  not in the scan, old place unclear: 12.50% (2 of 16)
+  not in the scan, old place never looked at: 6.25% (1 of 16)
+95% interval over rooms, recall: 71.6 to 89.6%
+95% interval over rooms, matched although not offered: 11.5 to 76.7%
+Similarity, true match vs forced match: AUROC 0.900
+  a gate keeping 50% of true matches lets 0% of forced through
+  a gate keeping 80% of true matches lets 12% of forced through
+  a gate keeping 95% of true matches lets 62% of forced through
+
+== hungarian matching ==
+Recall over objects present in both visits (the paper's metric):
+  static   72.31% (47 of 65)
+  dynamic  82.09% (55 of 67)
+  all      77.27% (102 of 132)
+  visit pairs with recall at least: @25% 100.00, @50% 90.48, @75% 57.14
+Objects of the first visit that the later visit does not offer: 20
+  matched to something else anyway: 40.00% (8 of 20)
+  scanned, but under 1024 points: 16  {'matched to something': 8, 'old place unclear': 13, 'left unmatched': 8, 'old place occupied': 2, 'old place empty': 1}
+  listed as removed: 1  {'left unmatched': 1, 'old place unclear': 1}
+  missing from the scan, no explanation: 3  {'left unmatched': 3, 'old place unclear': 2, 'old place never looked at': 1}
+Left unmatched, so 'removed' in the paper's reading: {'in both visits': 4, 'old place unclear': 13, 'absent': 12, 'old place occupied': 1, 'old place never looked at': 2}
+  still in the later scan, so not removed: 81.25% (13 of 16)
+  not in the scan, old place unclear: 12.50% (2 of 16)
+  not in the scan, old place never looked at: 6.25% (1 of 16)
+95% interval over rooms, recall: 66.7 to 88.8%
+95% interval over rooms, matched although not offered: 11.5 to 76.7%
+Similarity, true match vs forced match: AUROC 0.801
+  a gate keeping 50% of true matches lets 12% of forced through
+  a gate keeping 80% of true matches lets 25% of forced through
+  a gate keeping 95% of true matches lets 88% of forced through

@@ -1,6 +1,14 @@
 {
  "rooms": 10,
  "visit_pairs": 21,
+ "greedy recall, 95% interval over rooms": [
+  71.62162162162163,
+  89.5525632706035
+ ],
+ "greedy matched although not offered, 95% interval over rooms": [
+  11.538461538461538,
+  76.679487179487
+ ],
  "greedy": {
   "right": {
    "dynamic": 53,
@@ -26,6 +34,11 @@
     "old place occupied": 1,
     "old place never looked at": 2
    },
+   "VERDICT": {
+    "still in the later scan, so not removed": 13,
+    "not in the scan, old place unclear": 2,
+    "not in the scan, old place never looked at": 1
+   },
    "scanned, but under 1024 points": {
     "matched to something": 8,
     "old place unclear": 13,
@@ -45,6 +58,14 @@
   },
   "auroc": 0.9
  },
+ "hungarian recall, 95% interval over rooms": [
+  66.66666666666667,
+  88.77551020408163
+ ],
+ "hungarian matched although not offered, 95% interval over rooms": [
+  11.538461538461538,
+  76.679487179487
+ ],
  "hungarian": {
   "right": {
    "dynamic": 55,
@@ -69,6 +90,11 @@
     "absent": 12,
     "old place occupied": 1,
     "old place never looked at": 2
+   },
+   "VERDICT": {
+    "still in the later scan, so not removed": 13,
+    "not in the scan, old place unclear": 2,
+    "not in the scan, old place never looked at": 1
    },
    "scanned, but under 1024 points": {
     "matched to something": 8,

@@ -1,0 +1,140 @@
+{
+ "rooms": 19,
+ "visit_pairs": 44,
+ "greedy recall, 95% interval over rooms": [
+  59.68552055617543,
+  88.88888888888889
+ ],
+ "greedy matched although not offered, 95% interval over rooms": [
+  19.29793233082707,
+  45.16129032258065
+ ],
+ "greedy": {
+  "right": {
+   "dynamic": 88,
+   "all": 148,
+   "static": 60
+  },
+  "total": {
+   "dynamic": 112,
+   "all": 204,
+   "static": 92
+  },
+  "absent": {
+   "scanned, but under 1024 points": 32,
+   "missing from the scan, no explanation": 98,
+   "listed as removed": 13
+  },
+  "forced": 38,
+  "fate": {
+   "scanned, but under 1024 points": {
+    "matched to something": 11,
+    "old place occupied": 13,
+    "left unmatched": 21,
+    "old place unclear": 6,
+    "old place never looked at": 10,
+    "old place empty": 3
+   },
+   "UNMATCHED": {
+    "in both visits": 32,
+    "old place unclear": 22,
+    "absent": 105,
+    "old place empty": 13,
+    "old place never looked at": 80,
+    "old place occupied": 22
+   },
+   "VERDICT": {
+    "still in the later scan, so not removed": 53,
+    "not in the scan, old place occupied": 4,
+    "listed as removed": 9,
+    "not in the scan, old place empty": 3,
+    "not in the scan, old place never looked at": 61,
+    "not in the scan, old place unclear": 7
+   },
+   "missing from the scan, no explanation": {
+    "matched to something": 23,
+    "old place occupied": 7,
+    "left unmatched": 75,
+    "old place empty": 6,
+    "old place never looked at": 76,
+    "old place unclear": 9
+   },
+   "listed as removed": {
+    "matched to something": 4,
+    "old place never looked at": 1,
+    "old place empty": 5,
+    "left unmatched": 9,
+    "old place unclear": 7
+   }
+  },
+  "auroc": 0.8013869132290184
+ },
+ "hungarian recall, 95% interval over rooms": [
+  59.731498276800295,
+  91.35151818485151
+ ],
+ "hungarian matched although not offered, 95% interval over rooms": [
+  19.23076923076923,
+  45.16129032258065
+ ],
+ "hungarian": {
+  "right": {
+   "dynamic": 93,
+   "all": 151,
+   "static": 58
+  },
+  "total": {
+   "dynamic": 112,
+   "all": 204,
+   "static": 92
+  },
+  "absent": {
+   "scanned, but under 1024 points": 32,
+   "missing from the scan, no explanation": 98,
+   "listed as removed": 13
+  },
+  "forced": 36,
+  "fate": {
+   "scanned, but under 1024 points": {
+    "matched to something": 8,
+    "old place occupied": 13,
+    "left unmatched": 24,
+    "old place unclear": 6,
+    "old place never looked at": 10,
+    "old place empty": 3
+   },
+   "UNMATCHED": {
+    "in both visits": 30,
+    "old place unclear": 22,
+    "absent": 107,
+    "old place occupied": 24,
+    "old place empty": 12,
+    "old place never looked at": 79
+   },
+   "VERDICT": {
+    "still in the later scan, so not removed": 54,
+    "not in the scan, old place occupied": 4,
+    "listed as removed": 10,
+    "not in the scan, old place empty": 3,
+    "not in the scan, old place never looked at": 60,
+    "not in the scan, old place unclear": 6
+   },
+   "missing from the scan, no explanation": {
+    "matched to something": 25,
+    "old place occupied": 7,
+    "left unmatched": 73,
+    "old place empty": 6,
+    "old place never looked at": 76,
+    "old place unclear": 9
+   },
+   "listed as removed": {
+    "matched to something": 3,
+    "old place never looked at": 1,
+    "old place empty": 5,
+    "left unmatched": 10,
+    "old place unclear": 7
+   }
+  },
+  "auroc": 0.7858719646799117
+ }
+}

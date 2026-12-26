@@ -76,9 +76,19 @@ def main():
     )
     saved = {"rooms": len({r["room"] for r in pairs}), "visit_pairs": len(pairs)}
     print(f"{saved['rooms']} rooms, {len(pairs)} visit pairs")
+    rooms = json.loads((Path(prepared) / "rooms.json").read_text())
+    offered = sum(len(r["visits"]) - 1 for r in rooms)
+    scored = {r["visit"] for r in pairs}
+    lost = sum(p["visit"] not in scored for p in places.values())
+    print(
+        f"Not scored, as in the authors' code: {len(rooms) - saved['rooms']} rooms and "
+        f"{offered - len(pairs)} visit pairs where a visit has no usable object "
+        f"({lost} first-visit objects)"
+    )
     for method in ("greedy", "hungarian"):
         right, total, levels = Counter(), Counter(), Counter()
         fate, absent, kept, forced = defaultdict(Counter), Counter(), [], []
+        by_room: dict = defaultdict(lambda: np.zeros(4))
         for r in pairs:
             record = meta[r["room"]]
             scan = next(s for s in record["scans"] if s["reference"] == r["visit"])
@@ -93,6 +103,12 @@ def main():
             for i, o in enumerate(first.tolist()):
                 score = r["similarity"][i][match[i]] if match[i] >= 0 else None
                 place = places[(r["visit"], o)]
+                by_room[r["room"]] += [
+                    both[i] and fixed[i] == o,
+                    both[i],
+                    not both[i] and match[i] >= 0,
+                    not both[i],
+                ]
                 if both[i]:
                     kind = "dynamic" if o in moved else "static"
                     total.update([kind, "all"])
@@ -116,6 +132,13 @@ def main():
                     there = "in both visits" if both[i] else "absent"
                     fate["UNMATCHED"][there] += 1
                     fate["UNMATCHED"]["old place " + place["old_place"]] += 1
+                    if both[i] or place["in_scan"]:
+                        verdict = "still in the later scan, so not removed"
+                    elif place["listed_removed"]:
+                        verdict = "listed as removed"
+                    else:
+                        verdict = "not in the scan, old place " + place["old_place"]
+                    fate["VERDICT"][verdict] += 1
             if both.any():
                 share = (fixed == first)[both].mean()
                 levels.update([x for x in (25, 50, 75) if 100 * share >= x])
@@ -132,6 +155,15 @@ def main():
         for why, count in absent.items():
             print(f"  {why}: {count}  {dict(fate[why])}")
         print(f"Left unmatched, so 'removed' in the paper's reading: {dict(fate['UNMATCHED'])}")
+        for verdict, count in fate["VERDICT"].most_common():
+            print(f"  {verdict}: {percent(count, sum(fate['VERDICT'].values()))}")
+        rows = np.array(list(by_room.values()))
+        draws = rows[np.random.default_rng(0).integers(len(rows), size=(10000, len(rows)))].sum(1)
+        for name, a, b in (("recall", 0, 1), ("matched although not offered", 2, 3)):
+            some = draws[:, b] > 0
+            low, high = np.percentile(100 * draws[some, a] / draws[some, b], [2.5, 97.5])
+            saved[f"{method} {name}, 95% interval over rooms"] = [low, high]
+            print(f"95% interval over rooms, {name}: {low:.1f} to {high:.1f}%")
         print(f"Similarity, true match vs forced match: AUROC {auroc(kept, forced):.3f}")
         if forced:
             for q in (50, 80, 95):
