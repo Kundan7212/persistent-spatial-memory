@@ -95,7 +95,16 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 
 ## D19. OPEN, needs a decision at Gate 2: "last seen" cannot be scored fairly on real rooms as written
 - **Evidence:** give a system perfect identity, and its position is still within 0.25 m of the object's centre for only 37% of 3RScan queries (68% synthetic). For objects over 2 m across it is 5% (`runs/phase2_3rscan_facts/ceiling_3rscan.txt`). The camera sees the front of a bed; the truth is its middle. The protocol's own rule (90th percentile of this error) would give a tolerance so wide that it says nothing.
-- **Proposal:** count the answer as right when the reported point is inside the object's true box, or within the tolerance of it. Keep the distance to the centre as a second, reported number. Small objects stay as strict as now. All systems are rerun, and both versions are shown.
+- **Proposal:** count the position as right when it is inside the object's true box or within **5 cm** of it. Keep the distance to the centre as a second, reported number. All systems are rerun and both versions shown.
+- **Why 5 cm** (`runs/phase2_3rscan_facts/position_rules_3rscan.txt`), given perfect identity:
+
+  | Rule | Right object accepted | A different object in the same frame accepted |
+  |---|---|---|
+  | within 0.25 m of the centre (now) | 37% | 3% |
+  | within 5 cm of the true box | 73% | 11% |
+  | within 0.25 m of the true box (my first idea) | 80% | 27% |
+
+- **Cost:** things lying on or against a large object can pass for it: 21% for objects over 2 m. Objects under 1 m are therefore also reported on their own.
 - **Not applied yet.** It changes a metric definition, so it needs approval.
 
 ## D20. No ObChange clip (2026-12-26, proposed, for Gate 2)

@@ -1,30 +1,29 @@
 # Status
 
-Last updated: 2026-12-26, end of Phase 1. **Waiting at Gate 1 for your approval.** Seven days ahead of the plan's 2 January date.
+Last updated: 2026-12-26, Phase 2 **in progress**. Gate 1 and D12 approved the same day. About a week ahead of the plan.
 
-## Phase 1: done, with evidence
-| Item | Evidence |
-|---|---|
-| 3RScan splits fixed before any method code | commit `70b71ac`, `splits/`, `scripts/make_splits.py --check` |
-| One command from nothing to a results table on CPU | `psm all`, 98 seconds for 16 rooms on this laptop |
-| Earlier answers unchanged when the future is changed, shuffled or deleted | `tests/test_causality.py` |
-| Labels, scorer, two baselines, single-query replay | 64 tests; hand-computed scorer cases; label rules tested on small stories |
-| Small replay matches exactly on Windows and on Linux | `psm replay --small`; GitHub Actions run 1 |
-| First baseline results, provisional | `runs/phase1_synthetic_dev/table.md` |
-
-Our own method does not exist yet. All results so far are synthetic, on development rooms, with an uncalibrated threshold and a provisional tolerance.
+## Phase 2 so far
+| Item | State | Evidence |
+|---|---|---|
+| 3RScan rooms in our format | works on all 12 development rooms, 13,125 frames | `src/psm/threerscan.py`, `tests/test_threerscan.py` |
+| "Seen empty" rule on real rooms | wrong for 3 of 966 unchanged places | `runs/phase2_3rscan_facts/seen_empty.txt` |
+| Both baselines on real rooms | 720 queries scored, provisional | `runs/phase2_3rscan_dev/table.md` |
+| Fair tuning of the baseline | seven settings tried, the original won | D18 |
+| Survey | written | `docs/SURVEY.md` |
+| ObChange check | recommend no-go | D20 |
+| Living Scenes, Table 2 (FlyingShapes) | running | `runs/repro_flyingshapes/` |
+| Living Scenes on 27 real validation rooms, with our diagnostic | scripts work on development rooms; validation rooms still downloading | `runs/repro_3rscan_dev/` |
 
 ## Open problems
-- Label rule changed after approval: `docs/DECISIONS.md` D12 needs your yes.
-- Reported positions are the centre of the visible surface; racks are off by 0.25 m (median). Phase 3.
-- Development rooms downloaded: 40 of 40 visits, 120 files, 2.46 GB. Every file matches the checksum in `runs/download_log.csv`. Not yet used by any code.
-- ObChange not yet checked. Living Scenes 3RScan preprocessing scripts not yet opened.
+- **"Last seen" cannot be scored fairly on real rooms as written.** Even perfect identity gives only 37%. Proposal in D19, needs your decision.
+- Rules added since Gate 1, all fixed before any real-room result: D15 (what counts as true), D16 (look-alike size), D17 (box size).
+- The design decision D21 is a draft until the validation rooms are scored.
 
 ## What only you can do
 
 | # | Task | By |
 |---|---|---|
-| 1 | Approve Gate 1, including decision D12 | 2 Jan |
+| 1 | At Gate 2: decide D19 (scoring positions) and D20 (no ObChange clip) | 8 Jan |
 | 2 | Open `runs/hand_check/sheet.html`, answer 30 queries, save the text as `runs/hand_check/answers.txt`. About 45 minutes | 2 Jan |
 | 3 | Ask Big Vision: exact time on 30 January; reviewers' GitHub usernames; whether using Claude is fine alongside Codex | 28 Dec |
 | 4 | Done: development download finished 26 Dec | - |
@@ -35,4 +34,4 @@ Our own method does not exist yet. All results so far are synthetic, on developm
 | 9 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-Phase 2: 3RScan adapter on development rooms, Living Scenes reproduction and diagnostic, survey, one-day ObChange check.
+Finish the two reproductions, complete D21, stop at Gate 2.

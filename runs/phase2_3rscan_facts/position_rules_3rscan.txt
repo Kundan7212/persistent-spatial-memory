@@ -1,0 +1,41 @@
+157 answerable 'last seen' queries, 426 other boxes in those frames
+object diagonal 0-99 m, 157 queries: accepted if
+  within 0.1  m of the centre    right  10%   other object   0%
+  within 0.25 m of the centre    right  37%   other object   3%
+  within 0.5  m of the centre    right  55%   other object  14%
+  within 0.0  m of the true box  right  66%   other object   8%
+  within 0.05 m of the true box  right  73%   other object  11%
+  within 0.1  m of the true box  right  76%   other object  16%
+  within 0.25 m of the true box  right  80%   other object  27%
+object diagonal 0-0.5 m, 12 queries: accepted if
+  within 0.1  m of the centre    right  58%   other object   0%
+  within 0.25 m of the centre    right  75%   other object  11%
+  within 0.5  m of the centre    right  92%   other object  32%
+  within 0.0  m of the true box  right  75%   other object   5%
+  within 0.05 m of the true box  right  75%   other object   5%
+  within 0.1  m of the true box  right  75%   other object  19%
+  within 0.25 m of the true box  right  92%   other object  27%
+object diagonal 0.5-1 m, 51 queries: accepted if
+  within 0.1  m of the centre    right   8%   other object   1%
+  within 0.25 m of the centre    right  65%   other object   4%
+  within 0.5  m of the centre    right  76%   other object  27%
+  within 0.0  m of the true box  right  59%   other object   4%
+  within 0.05 m of the true box  right  76%   other object   6%
+  within 0.1  m of the true box  right  76%   other object   9%
+  within 0.25 m of the true box  right  78%   other object  26%
+object diagonal 1-2 m, 50 queries: accepted if
+  within 0.1  m of the centre    right  10%   other object   0%
+  within 0.25 m of the centre    right  28%   other object   2%
+  within 0.5  m of the centre    right  60%   other object   9%
+  within 0.0  m of the true box  right  62%   other object   7%
+  within 0.05 m of the true box  right  64%   other object   7%
+  within 0.1  m of the true box  right  66%   other object  10%
+  within 0.25 m of the true box  right  72%   other object  19%
+object diagonal 2-99 m, 44 queries: accepted if
+  within 0.1  m of the centre    right   0%   other object   0%
+  within 0.25 m of the centre    right   5%   other object   0%
+  within 0.5  m of the centre    right  16%   other object   1%
+  within 0.0  m of the true box  right  77%   other object  15%
+  within 0.05 m of the true box  right  80%   other object  21%
+  within 0.1  m of the true box  right  89%   other object  28%
+  within 0.25 m of the true box  right  89%   other object  35%

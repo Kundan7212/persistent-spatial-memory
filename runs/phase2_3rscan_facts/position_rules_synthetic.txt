@@ -1,0 +1,33 @@
+244 answerable 'last seen' queries, 698 other boxes in those frames
+object diagonal 0-99 m, 244 queries: accepted if
+  within 0.1  m of the centre    right  14%   other object   0%
+  within 0.25 m of the centre    right  68%   other object   0%
+  within 0.5  m of the centre    right  90%   other object   1%
+  within 0.0  m of the true box  right  89%   other object   1%
+  within 0.05 m of the true box  right  95%   other object   1%
+  within 0.1  m of the true box  right  97%   other object   1%
+  within 0.25 m of the true box  right  97%   other object   1%
+object diagonal 0.5-1 m, 151 queries: accepted if
+  within 0.1  m of the centre    right  17%   other object   0%
+  within 0.25 m of the centre    right  82%   other object   0%
+  within 0.5  m of the centre    right  97%   other object   0%
+  within 0.0  m of the true box  right  87%   other object   0%
+  within 0.05 m of the true box  right  97%   other object   0%
+  within 0.1  m of the true box  right  97%   other object   0%
+  within 0.25 m of the true box  right  97%   other object   0%
+object diagonal 1-2 m, 68 queries: accepted if
+  within 0.1  m of the centre    right   6%   other object   0%
+  within 0.25 m of the centre    right  47%   other object   0%
+  within 0.5  m of the centre    right  81%   other object   2%
+  within 0.0  m of the true box  right  90%   other object   2%
+  within 0.05 m of the true box  right  91%   other object   2%
+  within 0.1  m of the true box  right  96%   other object   2%
+  within 0.25 m of the true box  right  97%   other object   2%
+object diagonal 2-99 m, 25 queries: accepted if
+  within 0.1  m of the centre    right  20%   other object   0%
+  within 0.25 m of the centre    right  40%   other object   0%
+  within 0.5  m of the centre    right  72%   other object   1%
+  within 0.0  m of the true box  right  96%   other object   2%
+  within 0.05 m of the true box  right 100%   other object   2%
+  within 0.1  m of the true box  right 100%   other object   2%
+  within 0.25 m of the true box  right 100%   other object   3%
