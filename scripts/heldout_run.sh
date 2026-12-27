@@ -7,11 +7,11 @@ set -euo pipefail
 tier=$1
 python=.venv/Scripts/python; [ -x $python ] || python=.venv/bin/python
 config=configs/${tier}_heldout.yaml data=data/$tier/heldout out=runs/heldout_$tier
-git rev-parse -q --verify refs/tags/freeze-v1 > /dev/null || { echo "no tag freeze-v1"; exit 1; }
-git diff --quiet freeze-v1 -- src configs scripts splits uv.lock || { echo "changed since the freeze"; exit 1; }
+git rev-parse -q --verify refs/tags/freeze-v2 > /dev/null || { echo "no tag freeze-v2"; exit 1; }
+git diff --quiet freeze-v2 -- src configs scripts splits uv.lock || { echo "changed since the freeze"; exit 1; }
 [ ! -e $out ] || { echo "$out exists: the held-out rooms are run once"; exit 1; }
 mkdir -p $out
-{ date -u +%FT%TZ; git rev-parse HEAD freeze-v1; } > $out/started.txt
+{ date -u +%FT%TZ; git rev-parse HEAD freeze-v2; } > $out/started.txt
 
 $python -m psm.cli all --config $config --data $data --out $out
 $python scripts/compare_systems.py $config $data $out ours > $out/compare.txt

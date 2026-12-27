@@ -112,4 +112,4 @@ New: at most 0.05 m outside the true box. Old, used before D19: at most 0.25 m f
 | left_right | 4 | 5 | 1 |
 | last_seen | 6 | 4 | 0 |
 
-0 queries contain a change no observer could detect: identical objects silently swapped, or one removed while an identical one appeared. They are included in every table.
+0 queries contain a change no observer could detect: identical objects silently swapped, one removed while an identical one appeared, or an object moved out of view after its last picture. They are included in every table.

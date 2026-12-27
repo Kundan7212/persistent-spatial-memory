@@ -52,9 +52,11 @@ def label(e: AsOfEvidence, kind: str, a: Sight, b: Sight | None) -> dict[str, An
             if r in reasons:
                 support, reason = False, r
                 break
-        if support and not gone and abs(dx) < TOO_CLOSE:
+        # The label may use only what was seen, so the gap is between the places last seen (D35).
+        gap = float(e.last_place(a[0], a[3])[0] - e.last_place(b[0], b[3])[0])
+        broken = support and true != ("left" if gap < 0 else "right")
+        if support and abs(gap) < TOO_CLOSE:
             support, reason = False, "too_close"
-        broken = support and gone
     return {
         "truth": true,
         "supported": support,

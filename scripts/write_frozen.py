@@ -23,7 +23,7 @@ if __name__ == "__main__":
         + [f"configs/{k}_{t}.json" for k in ("decision", "identity") for t in tiers],
     }
     text = (
-        "# Settings chosen on development rooms and fixed by the tag freeze-v1.\n"
+        "# Settings chosen on development rooms and fixed by the tag freeze-v2.\n"
         "# Written by scripts/write_frozen.py. How they were chosen: EVAL_PROTOCOL.md section 10.\n"
         "# Tolerance: metres a 'last seen' position may lie outside the object's true box.\n"
     )

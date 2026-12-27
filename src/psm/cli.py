@@ -245,8 +245,8 @@ def main(argv: list[str] | None = None) -> None:
         return show_cases(config, args.data, args.run, args.out, args.command)
     if args.command in ("generate", "all"):
         d = config["data"]
-        if d["split"] == "heldout" and not _git("tag", "--list", "freeze-v1"):
-            sys.exit("held-out rooms cannot be prepared before the tag freeze-v1 exists")
+        if d["split"] == "heldout" and not _git("tag", "--list", "freeze-v2"):
+            sys.exit("held-out rooms cannot be prepared before the tag freeze-v2 exists")
         if (args.data / "obs").exists():
             sys.exit(f"{args.data} already holds data; choose another folder")
         if d.get("source") == "3rscan":

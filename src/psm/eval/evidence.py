@@ -25,7 +25,7 @@ from psm.visibility import seen_past as through
 Depth = npt.NDArray[np.float32]
 
 SAME_PLACE = 0.15  # metres between centres
-TOO_CLOSE = 0.10  # metres along x
+TOO_CLOSE = 0.10  # metres along x, between the places last seen
 FLIPS = {
     "stay": "an object with a look-alike is not proven to be the same just by standing there still",
     "elimination": "an object without a look-alike is the same one, though its old spot was not "
@@ -226,6 +226,15 @@ class AsOfEvidence:
         last = max(mine, key=lambda i: self.anchors[i].end)
         clear = not any(v.maybe & mine for i, v in enumerate(self.anchors) if i not in mine)
         return last, clear
+
+    def last_place(self, t_a: float, a: str) -> Array:
+        """Where the frames last showed A. A may have moved since without anyone seeing it."""
+        last, _ = self.last_anchor(t_a, a)
+        end = self.anchors[last].end
+        shown = next(o for (t, o), i in self.of.items() if i == last and t == end)
+        center = self.room.truth.objects[shown].center(end)
+        assert center is not None
+        return center
 
     def location_now(self, t_a: float, a: str) -> str:
         """'ok', or the reason the present location is not supported."""

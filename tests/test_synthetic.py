@@ -125,5 +125,5 @@ def test_heldout_generation_is_refused_before_the_freeze(tmp_path, scene_config,
     config.write_text(
         json.dumps(scene_config | {"data": {**scene_config["data"], "split": "heldout"}})
     )
-    with pytest.raises(SystemExit, match="freeze-v1"):
+    with pytest.raises(SystemExit, match="freeze-v2"):
         main(["generate", "--config", str(config), "--data", str(tmp_path / "d")])

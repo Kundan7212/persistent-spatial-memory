@@ -1,4 +1,4 @@
-# Settings chosen on development rooms and fixed by the tag freeze-v1.
+# Settings chosen on development rooms and fixed by the tag freeze-v2.
 # Written by scripts/write_frozen.py. How they were chosen: EVAL_PROTOCOL.md section 10.
 # Tolerance: metres a 'last seen' position may lie outside the object's true box.
 position_tolerance_m: 0.05

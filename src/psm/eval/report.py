@@ -200,8 +200,8 @@ def write_report(data: Path, run: Path, scoring: dict[str, Any]) -> dict[str, An
     broken = sum(x["assumption_broken"] for x in labels)
     text.append(
         f"\n{broken} queries contain a change no observer could detect: identical objects "
-        "silently swapped, or one removed while an identical one appeared. They are included in "
-        "every table.\n"
+        "silently swapped, one removed while an identical one appeared, or an object moved out of "
+        "view after its last picture. They are included in every table.\n"
     )
     (run / "table.md").write_text("".join(text), newline="\n")
     saved = {"metrics": result, "intervals": intervals, "scoring": scoring}
