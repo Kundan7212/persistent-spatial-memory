@@ -190,3 +190,17 @@ A test changes everything the camera did not see and requires the same label. It
 18. Why were the thresholds chosen on left-out rooms, and what small leak remains?
 19. In the overturned match, which single frame proves the two racks are different objects?
 20. After the tag, you find a bug in the labels. What must you do, and what must you not do?
+
+## Held-out synthetic rooms
+
+**What did the synthetic test show?**
+With 80% of the questions answered, my method is right 74.6% of the time. That is 12.5 points above last-sighting and exactly level with the HiPer-style map. I do not claim a win there. On moved objects mine is worse by 7.9 points, as on the development rooms.
+
+**Your threshold promised 90% right answers. Did it hold?**
+No, 86.3%. These rooms have shapes, colours and textures the curves were not fitted on, and all systems were too sure of themselves. That is what a separate test set is for. I did not refit anything afterwards.
+
+**Show me an error that is really your method's fault.**
+A chair was sliding out of the bottom of the image, so at most 43 cm of its height was seen. Later 75 cm was seen in another place. The method compared the two as if both were whole and said "different" with confidence 0.98. A better version would lower the weight of size when the box touches the edge of the image.
+
+**And one that is nobody's fault?**
+A stool moved to exactly the place where an identical one had stood. The pictures look as if nothing had moved there. I count it as an error for every system instead of removing it.

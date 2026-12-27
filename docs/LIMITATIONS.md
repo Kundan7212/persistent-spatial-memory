@@ -14,7 +14,9 @@
 - Calibration does not make answers within one question type better; it helps to choose which types to answer (D33).
 - Development results come from the rooms the method was built on. Only the held-out run can confirm them.
 - `greedy_map` and `persistence_map` follow published rules but are not the original systems: they use colour instead of CLIP or DINOv2 features. Learned features might help them, and our method too (D26).
-- On synthetic rooms our method is not clearly better than `persistence_map` at 80% coverage; its confidence order (AURC) is better.
+- On synthetic rooms our method is not better than `persistence_map` at 80% coverage: 74.6% for both on held-out rooms. The better confidence order (AURC) seen on development rooms is not certain there either (difference -0.015, interval -0.040 to 0.014).
+- On held-out synthetic rooms the confidence of every system is too high, ours by 5.3 points. Our threshold was chosen for 90% right answers and gives 86.3% (`runs/heldout_synthetic_extra/notes.txt`).
+- Looks are compared as measured, without asking whether the whole object was in view. A chair seen only in part was called a different one with confidence 0.98 (held-out question `syn_heldout_04_q000`).
 - On real rooms, keeping several explanations and checking for empty places show no measurable gain in accuracy at 80% coverage (D28).
 - Calibration and thresholds reflect the mix of questions and rooms they were fitted on. Another mix needs new ones (D27).
 - At the chosen threshold our method leaves 50% of the answerable real questions without an answer.
@@ -22,5 +24,5 @@
 - Synthetic rooms are plain: single-colour objects on a grey floor, nothing stacked, no people.
 - The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). All systems share it.
 - The colour descriptor is weak: about a quarter of same-object pairs fall outside the matching gate.
-- The synthetic development set happens to contain no silent swap; only a unit test covers it. Its 12 undetectable queries come from two rooms: in one a bin was removed and an identical one appeared (9), in the other an object moved out of view (3).
+- The synthetic development set happens to contain no silent swap; only a unit test covers it. Its 12 undetectable queries come from two rooms: in one a bin was removed and an identical one appeared (9), in the other an object moved out of view (3). The held-out rooms do contain one: 20 of 960 questions have an undetectable change, 11 of them from that room.
 - Labels rest on rules we wrote, and **no person has checked them**. Claude, which also wrote the label code, answered 29 synthetic and 10 real questions blind to the labels. On whether a question can be answered it agreed with 26 and 10 of them (D34). This uncovered one wrong label rule, corrected before the held-out run (D35).

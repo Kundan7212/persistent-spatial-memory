@@ -1,0 +1,69 @@
+## Confidence against truth, best guesses to all questions
+
+| System | Guesses | Mean confidence | Right | Difference |
+| --- | --- | --- | --- | --- |
+| greedy_map | 953 | 68.6% | 65.1% | +3.5 |
+| last_sighting | 946 | 64.3% | 56.7% | +7.7 |
+| latest_view | 388 | 63.2% | 53.9% | +9.3 |
+| ours | 960 | 70.8% | 65.5% | +5.3 |
+| persistence_map | 949 | 74.5% | 69.4% | +5.0 |
+| single_hypothesis | 959 | 71.2% | 65.5% | +5.7 |
+
+## Guesses of ours turned around by calibration and therefore not given
+
+65 questions; 31 answerable, turned guess right in 16
+needless 'unknown' in all: 80
+
+## Questions with a change no observer could detect
+
+20 of 960: {'syn_heldout_09': 11, 'syn_heldout_07': 3, 'syn_heldout_11': 3, 'syn_heldout_05': 1, 'syn_heldout_08': 1, 'syn_heldout_15': 1}
+
+## syn_heldout_09_q013, t=1010.33: ours says same (linked_stays)
+
+box_a is o0. Where it really stood:
+  t=0 to 15.6667: [2.39, 0.53, 0.28]
+  t=1000 to 1015.67: [1.6, 3.09, 0.28]
+  t=2000 to 2015.67: [1.6, 3.09, 0.28]
+  measured height 0.01 to 0.26 m in 28 boxes
+  24 of these boxes touch the edge of the image
+box_b is o1. Where it really stood:
+  t=0 to 15.6667: [1.6, 3.09, 0.28]
+  t=1000 to 1015.67: [0.91, 2.7, 0.28]
+  t=2000 to 2015.67: [2.82, 0.62, 0.28]
+  measured height 0.01 to 0.51 m in 32 boxes
+  26 of these boxes touch the edge of the image
+looks compared (0 is alike): {'color': -0.04, 'height': -1.26, 'footprint': -0.05, 'base': 0.4}, sum -0.95, limit -2.5
+
+## syn_heldout_04_q000, t=2008.33: ours says different (looks_different)
+
+box_a is o6. Where it really stood:
+  t=0 to 15.6667: [1.7, 0.73, 0.4]
+  t=1000 to 1015.67: [4.13, 1.67, 0.4]
+  t=2000 to 2015.67: [4.13, 1.67, 0.4]
+  measured height 0.41 to 0.75 m in 21 boxes
+  2 of these boxes touch the edge of the image
+box_b is o6. Where it really stood:
+  t=0 to 15.6667: [1.7, 0.73, 0.4]
+  t=1000 to 1015.67: [4.13, 1.67, 0.4]
+  t=2000 to 2015.67: [4.13, 1.67, 0.4]
+  measured height 0.03 to 0.43 m in 5 boxes
+  3 of these boxes touch the edge of the image
+looks compared (0 is alike): {'color': -1.21, 'height': -0.94, 'footprint': -1.57, 'base': 0.65}, sum -3.07, limit -2.5
+
+## syn_heldout_10_q015, t=2003.67: ours says unknown (low_confidence: could_have_moved)
+
+box_a is o4. Where it really stood:
+  t=0 to 12.6667: [3.91, 0.97, 0.66]
+  t=13 to 15.6667: [4.28, 1.43, 0.66]
+  t=1000 to 1015.67: [3.42, 1.75, 0.66]
+  t=2000 to 2015.67: [3.42, 1.75, 0.66]
+  measured height 0.78 to 1.30 m in 4 boxes
+  2 of these boxes touch the edge of the image
+box_b is o4. Where it really stood:
+  t=0 to 12.6667: [3.91, 0.97, 0.66]
+  t=13 to 15.6667: [4.28, 1.43, 0.66]
+  t=1000 to 1015.67: [3.42, 1.75, 0.66]
+  t=2000 to 2015.67: [3.42, 1.75, 0.66]
+  measured height 1.10 to 1.33 m in 4 boxes
+  4 of these boxes touch the edge of the image
+looks compared (0 is alike): {'color': -0.39, 'height': -0.05, 'footprint': -0.32, 'base': 0.0}, sum -0.76, limit -2.5
