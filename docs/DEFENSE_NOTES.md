@@ -132,3 +132,35 @@ No. I used its matching and belief rules with colour features and one fixed surv
 
 **Why are you level on synthetic rooms?**
 My method says "unknown" more often there. That makes its given answers more reliable (94% right against 84%), but it does not gain when everyone must answer 80% of the questions.
+
+## Phase 4
+
+**What does your confidence of 0.85 mean?**
+That about 85% of answers with that confidence were right on development rooms. Each system's own confidence goes through a small fitted curve. I check it on rooms the curve never saw: the average gap between confidence and truth (ECE) is 0.03 for my method on real rooms.
+
+**How did you choose when to say "unknown"?**
+I wrote the rule first: the lowest threshold at which at least 90% of the given answers are right, on rooms left out of the fit. Every system gets its own threshold by the same rule.
+
+**Your method answers only 35% of the real questions. Is that useful?**
+It is the price of being right 90% of the time. 41% of the real development questions cannot be settled from the frames at all. It still leaves half of the answerable ones unanswered, which I report as a weakness.
+
+**Which parts of your design actually matter?**
+On real rooms, two: calibration (+7.5 points at 80% coverage) and the rule that a possible look-alike seen later means "unknown" (+4.2). Keeping several explanations gives +0.9 with an interval that includes zero, and checking for empty places gives nothing measurable.
+
+**You said earlier that several explanations help by 4.7 points. What happened?**
+That was before calibration. The version with one explanation was mostly too sure of itself, and calibration repairs that. I corrected the claim.
+
+**Why keep parts that did not help?**
+Removing them because of these numbers would be tuning on the development rooms. They are also what lets a new frame overturn an old match, which the replay shows. I say openly that they are not shown to improve accuracy.
+
+**What is a "turned guess"?**
+If calibration says a "same" is more likely wrong than right, the better guess is "different". It counts only when every system is forced to answer 80% of the questions. It is never given as an answer, because no frame supports it.
+
+**Show me a mind change.**
+`psm overturn`. A red rack seen from very close, with a green rack visible through it, was first matched to the green rack at 0.97. Frames that show both apart turn the answer to "different". Asking the old question at its old time still gives the old answer.
+
+### Questions to try without looking
+17. Why does each system get its own threshold? What would be unfair about one threshold for all?
+18. Why were the thresholds chosen on left-out rooms, and what small leak remains?
+19. In the overturned match, which single frame proves the two racks are different objects?
+20. After the tag, you find a bug in the labels. What must you do, and what must you not do?

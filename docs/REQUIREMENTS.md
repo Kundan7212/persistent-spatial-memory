@@ -3,7 +3,7 @@
 Source: `docs/assignment.pdf` (3 pages, read in full on 2026-12-26). The PDF is authoritative; the brief is second.
 Status values: `todo`, `in progress`, `done` (only with evidence produced by a command), `at risk`, `not met`.
 
-Rows marked `todo` hold planned names. Others hold real paths. Updated in Phase 2; `in progress` means part of it works and something, usually our own method, is still missing.
+Rows marked `todo` hold planned names. Others hold real paths. Updated in Phase 4; `in progress` means part of it works and something, usually our own method, is still missing.
 
 ## Required items
 
@@ -24,11 +24,11 @@ Rows marked `todo` hold planned names. Others hold real paths. Updated in Phase 
 | R13 | Accuracy by question type, fraction answered, correct abstentions (4) | `src/psm/eval/score.py`, `report.py` | `tests/test_score.py`, hand-computed | `psm score` | `runs/phase3_synthetic_dev/table.md` | in progress |
 | R14 | Comparison at 80% coverage where attainable (4) | `src/psm/eval/score.py` | Tie and "not attainable" tests in `tests/test_score.py` | `psm score` | `runs/phase3_synthetic_dev/table.md` | in progress |
 | R15 | Earlier query unchanged when only future frames change (4) | `src/psm/store.py` | `tests/test_causality.py`: change, shuffle, delete | `pytest tests/test_causality.py` | CI log | in progress |
-| R16 | Comparison with a plausible alternative on a case where they disagree (4) | `eval/disagreements.py` | Case chosen by a written rule, not by hand | `psm disagreements` | Report section with frames | todo |
-| R17 | Four failures explained with frames, including identity swaps or outdated locations where observed (4) | `eval/failures.py` | Cases listed by script | `psm failures` | Report section with frames | todo |
+| R16 | Comparison with a plausible alternative on a case where they disagree (4) | `src/psm/eval/cases.py` | Case chosen by a written rule, not by hand; `tests/test_cases.py` | `psm disagreements` | `runs/phase4_facts/disagreements_*.txt`; report section with frames to write | in progress |
+| R17 | Four failures explained with frames, including identity swaps or outdated locations where observed (4) | `src/psm/eval/cases.py` | Cases listed by script; `tests/test_cases.py` | `psm failures` | Works on development rooms (`runs/phase4_facts/failures_*.txt`); the four cases come from the held-out run | in progress |
 | R18 | Git repo: pinned dependencies, replay and scoring commands, query records, held-out splits (5) | `pyproject.toml`, `uv.lock`, `README.md` | CI installs from the lock file | See README | CI log | in progress |
 | R19 | Small CPU replay, and a check that no answer cites a future frame (5) | `data_small/`, `psm.runner.cited_too_late` | CI runs both; a test shows the check catches a planted future frame | `psm replay --small` | CI log | in progress |
-| R20 | Documented matching assumptions, position tolerance, confidence threshold; last two chosen on development cases (5) | `docs/ASSUMPTIONS.md`, `configs/frozen.yaml` | Freeze tag predates the held-out run (checked from git) | `git show freeze-v1` | Tag, report section | todo |
+| R20 | Documented matching assumptions, position tolerance, confidence threshold; last two chosen on development cases (5) | `docs/ASSUMPTIONS.md`, `configs/frozen.yaml` | `tests/test_frozen.py`; the held-out script refuses to run without the tag | `git show freeze-v1` | `configs/frozen.yaml`, `docs/ASSUMPTIONS.md`, D19, D27 | in progress |
 | R21 | PDF report, per-query predictions, evidence frames, settings, runtime, peak GPU memory if used (submission) | `report/`, `runs/` | Every number traced in `docs/CLAIMS.md` | `make report` | Report PDF, `runs/` | todo |
 
 ## Items in the PDF that the brief's table missed
@@ -36,11 +36,11 @@ Rows marked `todo` hold planned names. Others hold real paths. Updated in Phase 
 | ID | Requirement (where in the PDF) | How it will be shown | Status |
 |----|----|----|----|
 | R22 | The method distinguishes a **remembered** position from a **current** position supported by evidence (System Design criterion) | Status field on every location answer: `observed_now`, `remembered`, `refuted`, `unknown`; accuracy reported per status | in progress |
-| R23 | The reproduced result **informs a design decision or exposes a limitation** (Research Depth criterion) | `docs/DECISIONS.md` D21 links diagnostic -> design choice; the ablation follows in Phase 4 | in progress |
+| R23 | The reproduced result **informs a design decision or exposes a limitation** (Research Depth criterion) | `docs/DECISIONS.md` D21 links diagnostic -> design choice; D28 measures each choice | in progress |
 | R24 | Accuracy and coverage **reported together**, on ambiguous cases and held-out rooms (Evaluation Rigor criterion) | No accuracy is printed without its coverage; table broken down by ambiguous / not ambiguous | in progress |
 | R25 | A reviewer can **replay one query, inspect its evidence**, and regenerate the results table (Reproducibility criterion) | `psm explain <query_id>` writes the answer, reasons and evidence frames | in progress |
 | R26 | Baseline runs on **CPU without weights** (page 3) | CI installs no deep-learning package and runs both baselines | in progress |
-| R27 | One GPU with up to 16 GB; frozen features at most 4 GPU hours (page 3) | `runs/gpu_log.csv`; current plan uses 0 GPU hours | todo |
+| R27 | One GPU with up to 16 GB; frozen features at most 4 GPU hours (page 3) | No GPU used at all; `peak_gpu_memory_mb` is 0 in every `run.json` | in progress |
 | R28 | Repository link **with reviewer access** (submission) | Reviewers invited; needs their GitHub usernames | blocked on you |
 | R29 | Work individually (page 3) | Report states the use of AI tools | todo |
 
@@ -48,8 +48,8 @@ Rows marked `todo` hold planned names. Others hold real paths. Updated in Phase 
 
 | ID | Requirement | Planned evidence | Status |
 |----|----|----|----|
-| B1 | How often two look-alike bins exchange identities after short and long gaps, at the same answer coverage | Swap-rate table with intervals; definitions in `docs/EVAL_PROTOCOL.md` section 9 | todo |
-| B2 | A replay in which new evidence correctly overturns an earlier match | CLI replay: old match, new frame, revised match, old as-of answer unchanged | todo |
+| B1 | How often two look-alike bins exchange identities after short and long gaps, at the same answer coverage | `runs/phase4_facts/exchange_*.txt`, D30; definitions in `docs/EVAL_PROTOCOL.md` section 9 | in progress |
+| B2 | A replay in which new evidence correctly overturns an earlier match | `psm overturn`, `data_small/overturned/`, `tests/test_overturn.py` | done |
 
 ## Our own rules (stricter than the PDF)
 

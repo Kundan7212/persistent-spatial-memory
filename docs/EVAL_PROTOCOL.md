@@ -142,7 +142,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 | `ours` | Multiple hypotheses, visibility reasoning, answerability test, calibrated confidence |
 | `single_hypothesis` | Ours with one hypothesis only; same gates and costs. This is the "plausible alternative" |
 
-**Disagreement case (R16).** Chosen by rule: among queries where `ours` and `single_hypothesis` give different answers, sorted by query ID, take the first where ours is right **and** the first where ours is wrong. If either does not exist, say so.
+**Disagreement case (R16).** Chosen by rule: among queries where `ours` and `single_hypothesis` give different answers, sorted by query ID, take the first where ours is right **and** the first where ours is wrong. If either does not exist, say so. "Right" means a correct answer, or "unknown" to a question the frames cannot settle (D29).
 
 **Four failures (R17).** Listed by script from held-out errors, highest confidence first, one per type where present: identity swap, stale location, wrong answer on an unsupported query, needless "unknown".
 
@@ -150,7 +150,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 **Ablations** (development rooms, one change each): no visibility evidence; no answerability test; no calibration; no position uncertainty; single hypothesis. Reported even if they show no gain.
 
-**Robustness** (synthetic): miss rate, box jitter, pose noise, depth noise, gap length.
+**Robustness** (synthetic): miss rate, box jitter, pose noise, depth noise; on real rooms, pose error added per frame and per visit. Settings stay fixed. Gap length is read from the saved answers of both tiers.
 
 ## 9. Bonus definitions
 
@@ -165,8 +165,9 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 ## 10. Choosing the two settings (development only)
 
 - **Position tolerance.** 5 cm outside the true box, chosen in D19 on development rooms with *true* identities, so it does not depend on how well our matching scores. The first version of this rule (90th percentile of the distance to the centre) was dropped: on real rooms it would have accepted almost any position.
-- **Confidence threshold.** The lowest threshold whose leave-one-room-out selective accuracy is at least 90% **[proposed]**. If no threshold reaches that, report it and use the one with the best (correct minus 2 x wrong) per query.
+- **Confidence threshold.** The lowest threshold whose leave-one-room-out selective accuracy is at least 90%. If no threshold reaches that, report it and use the one with the best (correct minus 2 x wrong) per query.
 - Baselines get their own threshold by the same rule.
+- Confidences are calibrated first, per system and question type, by the same procedure for all (D27). Tables on development rooms always use curves and thresholds fitted on the other rooms.
 - Both values go into `configs/frozen.yaml` before tag `freeze-v1`.
 
 ## 11. Causality checks
@@ -184,4 +185,4 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 ## 12. Held-out run
 
-One run after `freeze-v1`, all systems together. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.
+One run after `freeze-v1`, all systems together, by `scripts/heldout_run.sh`. It was written before the freeze and refuses a second run or changed code. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.

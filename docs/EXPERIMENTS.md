@@ -4,6 +4,12 @@
 |---|---|---|
 | `runs/2026-12-26_ls_install_check` | Living Scenes encoder and matcher on CPU | Behaviour only, not a result |
 | `runs/2026-12-26_3rscan_probe` | Two development visits of 3RScan | Data check |
+| `runs/phase4_raw_{3rscan,synthetic}` | All six systems, each room with identity weights fitted without it, confidences as the systems give them | Input for the calibration |
+| `runs/phase4_{3rscan,synthetic}_leave_one_out` | The same answers with calibration and threshold fitted on the other rooms | **The main development tables** |
+| `runs/phase4_{3rscan,synthetic}_dev` | All six systems with the frozen settings | Fitted on the same rooms, so slightly flattering |
+| `runs/phase4_ablation_{3rscan,synthetic}` | Our method with one part taken out at a time | D28 |
+| `runs/phase4_exchange_{3rscan,synthetic}` | Bonus B1, look-alike pairs across a gap | D30 |
+| `runs/phase4_facts` | Paired intervals, robustness, gap length, label sensitivity, disagreement and failure lists | `scripts/development_tables.sh`, `scripts/exchange.py`, `scripts/robustness.py` |
 | `runs/phase3_rivals` | Settings search for the two extra comparison methods; paired intervals for our method against each system | Development rooms. D26 |
 | `runs/phase3_3rscan_dev` | All six systems, 12 real development rooms, 720 queries | Weights fitted on the same rooms; confidence not yet calibrated |
 | `runs/phase3_3rscan_leave_one_out` | Same, each room answered with weights fitted without it | The fairer development number. Hand-set rules were still chosen on these rooms |

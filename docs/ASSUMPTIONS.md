@@ -7,4 +7,14 @@
 5. **Not seen is not gone.** A missing box can mean a missed detection, an obstacle, or looking elsewhere. Only depth reaching clearly past the old surface counts as "empty".
 6. **Boxes are approximate** and carry no identity or class.
 
-Settings that are still provisional: position tolerance 0.25 m, confidence threshold 0.5, matching gate 0.35. The first two are chosen on development rooms in Phase 4.
+## Settings, chosen on development rooms and fixed by the tag `freeze-v1`
+
+| Setting | Value | Where |
+|---|---|---|
+| Position tolerance for "last seen" | at most 5 cm outside the object's true box, and the right time (D19) | `configs/frozen.yaml` |
+| Confidence threshold | one per system and tier; ours 0.8283 on 3RScan and 0.4944 on synthetic rooms (D27) | `configs/frozen.yaml` |
+| Calibration curves | per system, question type and reason | `configs/decision_*.json` |
+| Identity weights | fitted on development rooms (D24) | `configs/identity_*.json` |
+| Matching gate of the baselines | 0.35 (D18) | `configs/*.yaml` |
+
+The two tiers have different thresholds because confidences mean different things there. The held-out runs use exactly these files; `tests/test_frozen.py` checks that the held-out settings differ from the development ones only in the rooms.

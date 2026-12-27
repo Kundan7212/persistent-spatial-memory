@@ -9,10 +9,14 @@
 - "Last seen" positions on real rooms are limited by partial views, not only by memory (D19).
 - Our method rarely recognises a real object that moved to a new place: without class names or learned features, looks are too weak. It then says "unknown" (D24).
 - On real rooms, 108 of 582 frames in which our method calls a trusted place empty are wrong (`runs/phase3_facts/memory_3rscan.txt`).
-- The method knows that nothing moves during a 3RScan visit; the baselines are not told. The confidence levels are partly set by hand and not yet calibrated.
+- The method knows that nothing moves during a 3RScan visit; the baselines are not told.
 - Development results come from the rooms the method was built on. Only the held-out run can confirm them.
 - `greedy_map` and `persistence_map` follow published rules but are not the original systems: they use colour instead of CLIP or DINOv2 features. Learned features might help them, and our method too (D26).
-- On synthetic rooms our method is not clearly better than `persistence_map`.
+- On synthetic rooms our method is not clearly better than `persistence_map` at 80% coverage; its confidence order (AURC) is better.
+- On real rooms, keeping several explanations and checking for empty places show no measurable gain in accuracy at 80% coverage (D28).
+- Calibration and thresholds reflect the mix of questions and rooms they were fitted on. Another mix needs new ones (D27).
+- At the chosen threshold our method leaves 50% of the answerable real questions without an answer.
+- The labels of what is answerable rest on three judgement calls. Reversing one relabels 41 to 97 of 720 real questions and 69 to 212 of 960 synthetic ones (`runs/phase4_facts/labels_*.txt`).
 - Synthetic rooms are plain: single-colour objects on a grey floor, nothing stacked, no people.
 - The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). To be improved in Phase 3; both baselines share it.
 - The colour descriptor is weak: about a quarter of same-object pairs fall outside the matching gate.

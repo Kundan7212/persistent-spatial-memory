@@ -2,7 +2,7 @@
 
 Recognises objects across visits to a room, remembers where each was last seen, and answers using only what the camera had seen by the time of the question. If the frames cannot settle it, the answer is "unknown".
 
-**Status: Phase 3.** All three questions are answered by our own method and both required baselines, on synthetic and real development rooms. Confidence is not yet calibrated, and the held-out rooms have not been touched.
+**Status: Phase 4, settings frozen by the tag `freeze-v1`.** Our method, both required baselines and two stronger comparison methods answer all three questions on synthetic and real development rooms, with calibrated confidence. The held-out rooms have not been touched.
 
 ## Try it (CPU, no weights, no download)
 
@@ -14,6 +14,14 @@ uv run pytest
 ```
 
 `replay --small` reruns a small committed clip and fails unless every answer and the results table match the committed ones.
+
+## See it change its mind
+
+```
+uv run psm overturn
+```
+
+New frames overturn a match the method was 97% sure of. Asking the old question at its old time still gives the old answer. Explained in `data_small/overturned/README.md`.
 
 ## Regenerate the synthetic development results (about 2 minutes)
 
@@ -36,7 +44,9 @@ uv run psm all --config configs/3rscan_dev.yaml --data data/3rscan/dev --out run
 uv run psm explain syn_dev_00_q006 --data data/synthetic/dev --run runs/my_run
 ```
 
-This answers the query again from nothing, checks it against the saved answer, and draws the frames it relied on in `runs/explain/`.
+`psm explain` answers the query again from nothing, checks it against the saved answer, and draws the frames it relied on in `runs/explain/`.
+
+`psm disagreements` and `psm failures` list cases chosen by fixed rules, with their frames. `scripts/development_tables.sh` rebuilds every development table.
 
 ## Where things are
 
@@ -48,7 +58,9 @@ This answers the query again from nothing, checks it against the saved answer, a
 | `src/psm/rivals.py` | Two more comparison methods, in the style of ConceptGraphs and HiPer |
 | `src/psm/memory/` | Our method: `stays.py` groups boxes, `identity.py` keeps several explanations, `system.py` answers |
 | `src/psm/visibility.py` | Was a remembered place seen empty? |
-| `configs/identity_*.json` | Fitted weights, written by `scripts/fit_identity.py` |
+| `src/psm/calibrate.py` | Confidence to chance of being right, and to "unknown" |
+| `configs/frozen.yaml` | Position tolerance and confidence thresholds fixed before the final test |
+| `configs/identity_*.json`, `configs/decision_*.json` | Fitted values, written by `scripts/fit_identity.py` and `scripts/fit_decision.py` |
 | `src/psm/eval/` | Labels, scorer, tables. The only code that reads ground truth |
 | `src/psm/synthetic/` | Synthetic rooms |
 | `src/psm/threerscan.py` | Turns 3RScan rooms into the same format |

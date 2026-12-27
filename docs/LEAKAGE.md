@@ -10,7 +10,8 @@ Started in Phase 1. "Avoided" needs a test; "disclosed" means it is in the data 
 | Case tags tell a system what kind of query it is | **Avoided** | Tags are stripped before a system sees the query; tested |
 | Box IDs reveal identity | **Avoided** | Box names change from frame to frame, in synthetic data and in 3RScan. Tested for both: a 3RScan object gets many different box names, and the observation file holds no object ID or label (`tests/test_synthetic.py`, `tests/test_threerscan.py`) |
 | Held-out rooms influence design | **Avoided so far** | Splits committed before any method code (`70b71ac`). The downloader and generator refuse held-out data. I drew two throwaway rooms from the held-out synthetic *families* (seed 99) to check that the shapes render; the held-out rooms themselves were not generated |
-| 3RScan poses were refined using the whole recording | **Disclosed** | To be measured with added pose noise in Phase 4 |
-| 3RScan visits are aligned using complete scans | **Disclosed** | Same |
+| 3RScan poses were refined using the whole recording | **Disclosed** | Adding a typical error of 3 cm and 1 degree to every frame lowers our accuracy at 80% coverage by 0.9 points (`runs/phase4_facts/robustness_3rscan.txt`). The results do not depend on perfect poses, but this cannot show that no future information is in them |
+| 3RScan visits are aligned using complete scans | **Disclosed** | Adding a typical 6 cm and 1 degree per visit lowers it by 1.2 points (same file) |
 | 3RScan visit order is assumed | **Disclosed** | No capture dates exist |
-| Thresholds or calibration fitted on test data | Planned | Development rooms only, split by room, frozen by tag |
+| Thresholds or calibration fitted on test data | **Avoided** | Fitted on development rooms only, judged on left-out rooms, frozen by the tag `freeze-v1`. `scripts/heldout_run.sh` refuses changed code or settings and a second run |
+| Development tables: identity weights of other rooms were fitted with the left-out room included | **Disclosed** | Small, and only in development numbers (D27) |

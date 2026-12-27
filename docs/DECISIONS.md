@@ -161,6 +161,61 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - The intervals resample rooms. They do not cover the choices made by hand on these rooms.
 - Found on the way: the interval table compared with whichever system came first in the alphabet. It is now always last-sighting; the earlier tables were right, because it did come first.
 
+## D27. Calibration and thresholds (2026-12-27; Gate 3 taken as approved by the instruction to do Phase 4)
+- **What:** for each system and question type, one small curve turns the system's own confidence into the chance of being right: a slope, a base level and one offset per stated reason. Same procedure for all six systems (`scripts/fit_decision.py`). It replaces the hand-set confidence factors of D25.
+- **How it is judged:** each room uses curves and a threshold fitted on the other rooms. The final values, fitted on all development rooms, are in `configs/decision_*.json`.
+- **Offsets per reason stay:** on real rooms AURC 0.136 against 0.157 without them; at 80% coverage 81.4% against 80.6%.
+- **Turned guesses:** a "same" or "different" guess that calibration finds more likely wrong than right is turned around. It is then only a best guess for the comparison at 80% coverage, never an answer. Reason: on synthetic rooms our best guesses on unanswerable questions were right 27% of the time against 80% for `persistence_map`, purely because of which way each defaults. The rule applies to every system.
+- **Threshold:** the lowest with at least 90% accuracy of answers on left-out rooms, as written in the protocol. On real rooms no threshold reaches this for `greedy_map` and `latest_view`; they get the fallback rule.
+- **Effect on ours, real rooms:** 35.4% answered at 89.8% accuracy (before: 52.6% at 85.8%); at 80% coverage 81.4% (before: 74.0%). Fewer answers, better ordered.
+- **Against the others on real rooms, 80% coverage** (`runs/phase4_facts/compare_3rscan.txt`): 6.9 points above `persistence_map` (3.8 to 10.6), 13.5 above `greedy_map` (9.7 to 17.2), 28.0 above `last_sighting` (22.6 to 32.8). On synthetic rooms -1.6 against `persistence_map` (-6.8 to 3.5): no clear difference, though our AURC is lower (0.104 against 0.139).
+- **Not perfect:** curves learn the mix of questions, so a different mix needs new curves. The identity weights of other rooms were fitted with the left-out room included, a small leak. `last_sighting` lands on a very high threshold on real rooms and answers only 1.9%; its accuracy there rests on 14 answers.
+
+## D28. What the ablations show (2026-12-27)
+Real rooms, accuracy at 80% coverage, ours minus the version without the part (`runs/phase4_facts/ablation_3rscan.txt`):
+
+| Part taken out | Difference, points | Reading |
+|---|---|---|
+| Calibration | +7.5 (+5.0 to +10.2) | clearly helps |
+| Answerability rule (D25) | +4.2 (+1.6 to +6.8) | clearly helps |
+| Several explanations | +0.9 (-0.5 to +2.4) | **not shown to help** |
+| Position spread | 0.0 | no effect here; AURC slightly better with it (0.010) |
+| Visibility ("seen empty") | 0.0 | **not shown to help** on real rooms |
+
+- **Synthetic rooms:** calibration, answerability and visibility improve AURC; at 80% coverage no single part makes a clear difference.
+- **Correction to Phase 3:** the 4.7-point gain from keeping several explanations was measured before calibration. Most of it was the single-explanation version being overconfident, which calibration repairs. We no longer claim that several explanations give better accuracy at equal coverage.
+- **The parts stay** although two show no gain at 80% on real rooms. Removing them now because of development numbers would be tuning, and the replay in D30 needs the revision that comes from rebuilding explanations. The report says plainly what was not shown.
+
+## D29. What "right" means in the disagreement case (2026-12-27)
+- Written before looking at any case: a system is right if it gives a correct answer, or says "unknown" to a question the frames cannot settle.
+- **What we found:** on real rooms `ours` and `single_hypothesis` differ on 109 of 720 questions, but in 96 of them the best guess is the same and only one of them dares to give it. Ours is right in 87, wrong in 22. This says more about confidence than about matching.
+
+## D30. Bonus results (2026-12-27)
+**B1, identity exchange** (`runs/phase4_facts/exchange_*.txt`). Synthetic rooms made for this test: 202 pairs after a gap of 2 to 10 s, 270 after a new visit. The first 80 rooms gave too few pairs (109 and 133), so 80 more were filmed to reach the 200 the protocol asks for; the rule and settings did not change in between.
+
+| Same coverage for all | Swapped: ours | `persistence_map` | `greedy_map` | `last_sighting` | Half swapped, same order |
+|---|---|---|---|---|---|
+| Short gap, 80% | 0.0% | 0.0% | 0.0% | 2.5% | 0.4 / 0.0 / 3.5 / 14.6% |
+| New visit, 72% | 2.6% (0.5 to 5.2) | 10.8% (6.3 to 15.1) | 3.1% | 13.4% | 17.0 / 2.1 / 49.0 / 36.1% |
+
+- **Fair reading:** after a new visit ours exchanges both bins less often than `persistence_map`, but links one of the two wrongly far more often. Counting any mistake, ours is worse: 19.6% of pairs against 12.9%.
+- **Where the method speaks up:** at its own threshold ours gives both links for only 18.5% of the pairs after a new visit, without any swap; `persistence_map` does so for 70.0% and swaps 10.6% of those.
+- The rooms are new, but use the development shapes and colours. This is not a held-out result.
+- When neither bin moved, nobody but `last_sighting` swaps. All the difficulty is in bins moved while unseen.
+- 72% is the highest coverage every system reaches. `single_hypothesis` is level with ours (1.5%).
+- **Real rooms:** 322 look-alike pairs in the 12 development rooms, new visits only. These used values fitted on the same rooms, so they are flattering; the held-out run will give the usable number.
+
+**B2, overturned match** (`psm overturn`, `data_small/overturned/README.md`). A real mistake of our method, found by a search over all synthetic rooms. The same search (`runs/phase4_facts/overturned_synthetic.txt`) finds 6 wrong matches dropped and 8 right ones. So the replay shows that a match can be revised for good reasons, **not** that revising helps on balance.
+
+**Evidence frames, fixed on the way:** when two objects are proven different through other sightings of them, the answer now also cites the frames that link the asked boxes to those sightings. Only cited frames changed; all scores are identical.
+
+## D31. Robustness, gap length and disputed labels (2026-12-27)
+Settings fixed at the values in `configs/`; the same rooms were used to fit them, so compare rows with each other, not with other tables.
+
+- **Synthetic noise** (`runs/phase4_facts/robustness_synthetic.txt`): up to 40% missed boxes, box edges off by up to 20%, six times the pose noise or depth noise. Accuracy of ours at 80% coverage stays between 75.7% and 79.0%. With missed boxes or shaken box edges the questions are drawn again, so differences of a point or two mean nothing.
+- **Extra pose error on real rooms** (`robustness_3rscan.txt`): with 3 cm and 1 degree per frame, or 6 cm and 1 degree per visit, ours goes from 81.6% to 80.7% and 80.4%. `persistence_map` stays between 74.7% and 75.7%. The sizes are typical ones (root mean square), with one random draw per level. So the results do not hang on 3RScan's poses being perfect. This does not prove that the poses carry no information from the future.
+- **Gap length, real rooms** (`gap_3rscan.txt`), ours at 80% coverage: 90.2% within a visit, 79.1% one visit later, 67.8% two or more visits later. In the last group only 32% of the questions can be answered at all. On synthetic rooms: 96.5%, 97.4%, 74.9%, 49.9%.
+- **Disputed labels** (`labels_*.txt`): reversing one of the three judgement calls changes 41 to 97 of 720 real labels. Correct "unknown" of ours moves from 85.7% to between 82.3% and 86.4%, and unsupported wrong answers from 4.1% to between 3.3% and 5.1%. On synthetic rooms the "it stayed there" rule matters more: 212 of 960 labels change and correct "unknown" falls from 83.7% to 61.4%, because our method makes the same assumption.
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).
