@@ -9,7 +9,9 @@
 - "Last seen" positions on real rooms are limited by partial views, not only by memory (D19).
 - Our method rarely recognises a real object that moved to a new place: without class names or learned features, looks are too weak. It then says "unknown" (D24).
 - On real rooms, 108 of 582 frames in which our method calls a trusted place empty are wrong (`runs/phase3_facts/memory_3rscan.txt`).
-- The method knows that nothing moves during a 3RScan visit; the baselines are not told.
+- The method knows that nothing moves during a 3RScan visit; the other systems are not told. Without this knowledge its lead over the HiPer-style map on real development rooms is 2.3 points (-1.4 to 5.6), so not clear (D33).
+- On synthetic questions about moved objects our method is clearly worse than the HiPer-style map: 63.4% against 76.5% at 80% coverage (D33).
+- Calibration does not make answers within one question type better; it helps to choose which types to answer (D33).
 - Development results come from the rooms the method was built on. Only the held-out run can confirm them.
 - `greedy_map` and `persistence_map` follow published rules but are not the original systems: they use colour instead of CLIP or DINOv2 features. Learned features might help them, and our method too (D26).
 - On synthetic rooms our method is not clearly better than `persistence_map` at 80% coverage; its confidence order (AURC) is better.
@@ -18,7 +20,7 @@
 - At the chosen threshold our method leaves 50% of the answerable real questions without an answer.
 - The labels of what is answerable rest on three judgement calls. Reversing one relabels 41 to 97 of 720 real questions and 69 to 212 of 960 synthetic ones (`runs/phase4_facts/labels_*.txt`).
 - Synthetic rooms are plain: single-colour objects on a grey floor, nothing stacked, no people.
-- The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). To be improved in Phase 3; both baselines share it.
+- The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). All systems share it.
 - The colour descriptor is weak: about a quarter of same-object pairs fall outside the matching gate.
 - The synthetic development set happens to contain no silent swap; only a unit test covers it. Its 9 undetectable queries all come from one room where a bin was removed and an identical one appeared.
-- Labels rest on rules we wrote. A hand check by a person is prepared but not yet done.
+- Labels rest on rules we wrote. A hand check by a person is prepared for 30 synthetic and 10 real questions but not yet done.

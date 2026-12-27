@@ -4,7 +4,7 @@ Started in Phase 1. "Avoided" needs a test; "disclosed" means it is in the data 
 
 | Possible leak | Status | How |
 |---|---|---|
-| Code reads frames after the query time | **Avoided** | Reasoning code gets a `View` that holds only frames up to t. `tests/test_causality.py` changes, shuffles and deletes the future on disk; answers stay byte-identical |
+| Code reads frames after the query time | **Avoided** | Reasoning code gets a `View` that holds only frames up to t. `tests/test_causality.py` changes, shuffles and deletes the future on disk; answers stay byte-identical. `tests/test_causality_real.py` does the same on three real rooms with the frozen settings |
 | An answer cites a later frame | **Avoided** | Checked for every answer in every run; the run fails otherwise |
 | A system reads ground truth | **Avoided** | Import test; answers are identical when the truth folder is absent |
 | Case tags tell a system what kind of query it is | **Avoided** | Tags are stripped before a system sees the query; tested |

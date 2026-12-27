@@ -21,8 +21,8 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 
 <div class="box">
 <p><b>The task.</b> A camera visits a room several times. Given one or two boxes it has seen, say whether they show the same object, whether A is left or right of B now, and where and when A was last seen, using only what had been seen by then. If the frames cannot settle it, say “unknown”.</p>
-<p><b>Held-out real rooms</b> (20 rooms, run once, after all settings were frozen). Our method answers {{pct("heldout_3rscan","ours","coverage")}} of the questions and {{pct("heldout_3rscan","ours","selective_accuracy")}} of those answers are right. When every system must answer 80%, ours is right {{pct("heldout_3rscan","ours","accuracy_at_80")}} of the time, against {{pct("heldout_3rscan","persistence_map","accuracy_at_80")}} for the strongest other method and {{pct("heldout_3rscan","last_sighting","accuracy_at_80")}} for the last-sighting baseline.</p>
-<p><b>What made the difference.</b> On development rooms: calibrated confidence, and saying “unknown” whenever a possible look-alike appears later. <b>What did not:</b> keeping several explanations at once and checking whether old places were empty gave no measurable gain in accuracy at equal coverage.</p>
+<p><b>Held-out real rooms</b> (20 rooms, run once, after all settings were frozen). Our method answers {{pct("heldout_3rscan","ours","coverage")}} of the questions and {{pct("heldout_3rscan","ours","selective_accuracy")}} of those answers are right. When every system must answer 80%, ours is right {{pct("heldout_3rscan","ours","accuracy_at_80")}} of the time, against {{pct("heldout_3rscan","persistence_map","accuracy_at_80")}} for the HiPer-style map, the strongest other method during development, and {{pct("heldout_3rscan","last_sighting","accuracy_at_80")}} for the last-sighting baseline. Ours is told that nothing moves during a 3RScan visit and the others are not. Without that knowledge its lead over the HiPer-style map is {{lead("runs/heldout_3rscan_extra/compare_not_told.txt","persistence_map")}}.</p>
+<p><b>What made the difference on development rooms:</b> calibrated confidence, saying “unknown” when a possible look-alike appears later, and knowing that a visit is still. <b>What did not:</b> keeping several explanations at once and checking whether old places were empty gave no measurable gain at equal coverage. <b>Where ours is worse:</b> synthetic questions about objects that moved (section 6).</p>
 </div>
 
 <h2>1. Published approaches</h2>
@@ -63,17 +63,20 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <p><b>When it says “unknown”.</b> If something seen later could be the same object and nothing rules that out (seen together, clearly different looks, two places in one visit), confidence drops. Confidence then goes through a small curve per question type, fitted so that it matches the share of right answers. Below the threshold the answer is “unknown”, with the best guess kept for comparison.</p>
 <h3>Assumptions and settings</h3>
 <ul>
-<li><b>Matching.</b> An object found where one with the same look was left is the same one and stayed there. Two identical objects silently swapped cannot be noticed by anyone; such questions are counted and kept. In 3RScan nothing moves within a visit.</li>
+<li><b>Matching.</b> An object found where one with the same look was left is the same one and stayed there. Two identical objects silently swapped cannot be noticed by anyone; such questions are counted and kept. In 3RScan nothing moves within a visit. The labels use this rule and so does our method; the other systems are not told.</li>
 <li><b>Position tolerance: 5 cm</b> outside the object’s true box, together with the right time. Chosen on development rooms with true identities, so it does not depend on how well my matching does.</li>
 <li><b>Confidence threshold:</b> the lowest at which at least 90% of the given answers are right on left-out development rooms; the same rule for every system. For ours {{seen("0.8283","configs/decision_3rscan.json","0.8283")}} on real and {{seen("0.4944","configs/decision_synthetic.json","0.4944")}} on synthetic rooms.</li>
 <li>All of this was fixed by the git tag <code>freeze-v1</code> before any held-out room was downloaded or generated.</li>
 </ul>
 
 <h2>5. Results on held-out rooms</h2>
-<p>All systems get identical frames, boxes, colours and calibration procedure. Besides the two required baselines there are two stronger ones, built from the published matching rules of ConceptGraphs and HiPer with colour instead of learned features. They are <i>not</i> those systems, and nothing here says how those would do.</p>
+<p>All systems get identical frames, boxes, colours and calibration procedure. <b>One thing is not equal:</b> on real rooms ours knows that nothing moves during a visit, so two things seen in different places in one visit are different. A version of ours without this knowledge is reported below. Besides the two required baselines there are two stronger ones, built from the published matching rules of ConceptGraphs and HiPer with colour instead of learned features. They are <i>not</i> those systems, and nothing here says how those would do.</p>
 <h3>Real rooms</h3>
 {{results("heldout_3rscan")}}
 {{differences("runs/heldout_3rscan/compare.txt")}}
+<p>Without knowing that a visit is still, ours is ahead of the HiPer-style map by {{lead("runs/heldout_3rscan_extra/compare_not_told.txt","persistence_map")}}, and of last sighting by {{lead("runs/heldout_3rscan_extra/compare_not_told.txt","last_sighting")}}.</p>
+<p><b>The required baselines as built.</b> The 90% rule makes them answer almost nothing on real rooms, which hides how they behave. Without calibration and fitted threshold:</p>
+{{as_built("runs/heldout_3rscan_extra/extra.txt")}}
 <h3>Synthetic rooms</h3>
 {{results("heldout_synthetic")}}
 {{differences("runs/heldout_synthetic/compare.txt")}}
@@ -84,6 +87,9 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 {{by_type("heldout_3rscan")}}
 <h3>With and without look-alikes, real rooms</h3>
 {{ambiguity("heldout_3rscan")}}
+<h3>By what happened to the objects: accuracy at 80% coverage, real rooms, then synthetic</h3>
+{{by_case("runs/heldout_3rscan_extra/extra.txt")}}
+{{by_case("runs/heldout_synthetic_extra/extra.txt")}}
 
 <h2>6. What the parts are worth (development rooms)</h2>
 <p>Each room is judged with values fitted on the other rooms. Development numbers are flattering, because the rules were chosen on these rooms; they are used here to compare versions with each other.</p>
@@ -91,8 +97,15 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <div class="pair">{{coverage_plot("phase4_3rscan_leave_one_out","Real, development")}}{{coverage_plot("phase4_synthetic_leave_one_out","Synthetic, development")}}</div>
 {{legend()}}
 <p>On real development rooms ours is ahead of the HiPer-style map by {{lead(FACTS/"compare_3rscan.txt","persistence_map")}} at 80% coverage. On synthetic rooms there is no clear difference ({{pct("phase4_synthetic_leave_one_out","ours","accuracy_at_80")}} against {{pct("phase4_synthetic_leave_one_out","persistence_map","accuracy_at_80")}}).</p>
-<figure>{{forest(FACTS/"ablation_3rscan.txt")}}<figcaption>Points of accuracy at 80% coverage that each part adds on real development rooms, with 95% intervals. Grey: not shown to help. Every version has its own calibration, except the one without it.</figcaption></figure>
-<p><b>Two parts help, three do not measurably.</b> Before calibration, keeping several explanations looked {{seen("4.7 points","runs/phase3_rivals/compare_3rscan.txt","| single_hypothesis | 69.3% | +4.7")}} better than keeping one. Most of that was the simpler version being too sure of itself, which calibration repairs. The parts were kept: dropping them because of development numbers would be tuning, and rebuilding explanations is what allows section 9.</p>
+<p><b>That synthetic average hides a weakness.</b> Accuracy at 80% coverage by case, real development rooms and then synthetic ones:</p>
+{{by_case(MORE/"extra_3rscan.txt")}}
+{{by_case(MORE/"extra_synthetic.txt")}}
+<p>On synthetic questions about objects that moved, ours is clearly worse than the HiPer-style map, and better when objects were removed. A likely reason, not tested: when a similar object appears elsewhere, the HiPer-style map assumes it moved, while ours doubts it. On real rooms the result is the other way round. “Appeared” and “removed” are too rare in the real rooms to conclude anything.</p>
+<figure>{{forest(FACTS/"ablation_3rscan.txt", MORE/"not_told_3rscan.txt")}}<figcaption>Points of accuracy at 80% coverage that each part adds on real development rooms, with 95% intervals. Grey: not shown to help. Every version has its own calibration, except the one without it.</figcaption></figure>
+<p><b>Knowing that a visit is still explains most of the lead on real rooms.</b> Without it, ours is ahead of the HiPer-style map by only {{lead(MORE/"not_told_3rscan.txt","persistence_map")}}, which may be nothing. The lead over last sighting stays at {{lead(MORE/"not_told_3rscan.txt","last_sighting")}}.</p>
+<p><b>Calibration helps by choosing which questions to answer, not by answering them better.</b> Within one question type, accuracy at 80% coverage changes by about one point up or down, and the order (AURC) gets worse for two of the three. The gain comes from making confidences comparable between types, so that the hard “last seen” questions are left out first:</p>
+{{inside_types("phase4_ablation_3rscan", {"no_calibration": "Without calibration", "ours": "<b>Ours</b>"})}}
+<p><b>Three parts do not measurably help.</b> Before calibration, keeping several explanations looked {{seen("4.7 points","runs/phase3_rivals/compare_3rscan.txt","| single_hypothesis | 69.3% | +4.7")}} better than keeping one. Most of that was the simpler version being too sure of itself, which calibration repairs. The parts were kept: dropping them because of development numbers would be tuning, and rebuilding explanations is what allows section 9.</p>
 <h3>Time, noise and disputed labels</h3>
 <p>Accuracy at 80% coverage by how long ago the object was boxed, real development rooms:</p>
 {{gaps(FACTS/"gap_3rscan.txt")}}
@@ -102,19 +115,32 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 {{flips(FACTS/"labels_3rscan.txt")}}
 
 <h2>7. Earlier answers never use the future</h2>
-<p>All reasoning code reads frames through one object, <code>AsOfStore.view(t)</code>, which holds nothing later than t. The tests change, shuffle and delete all later frames on disk and require the earlier answer, with its confidence and frames, to be byte-identical. Every run also checks every cited frame and fails if one is later than its question; another test plants such a frame to show that the check works. These tests run on every push.</p>
+<p>All reasoning code reads frames through one object, <code>AsOfStore.view(t)</code>, which holds nothing later than t. The tests change, shuffle and delete all later frames on disk and require the earlier answer, with its confidence and frames, to be byte-identical. Every run also checks every cited frame and fails if one is later than its question; another test plants such a frame to show that the check works. These tests run on synthetic rooms on every push. The same test on three real rooms with the frozen settings (<code>tests/test_causality_real.py</code>, all six systems) also gives identical answers.</p>
 
 <h2>8. A disagreement, and four failures</h2>
-<p>All cases are picked by rules written beforehand, never by hand. The plausible alternative is the same method keeping only one explanation.</p>
+<p>All cases are picked by rules written beforehand, never by hand. The plausible alternative is the same method keeping only one explanation. On real development rooms the two differ on {{seen("109",MORE/"extra_3rscan.txt","109 questions; in 107 both")}} questions, but in 107 of them they have the same best guess and only one dares to give it. Such a case is about confidence, not about matching. A case where the guesses themselves differ is therefore shown as well.</p>
 <h3>Disagreement: first case where ours is right, first where it is wrong (held-out real rooms)</h3>
 {{listing("runs/heldout_3rscan/disagreements.txt","ours right")}}
 {{listing("runs/heldout_3rscan/disagreements.txt","ours wrong")}}
+<p>Explanation, and the first case where the best guesses differ: {{to_write()}}</p>
 <h3>Failures: the most confident one of each kind (held-out real rooms)</h3>
 {{listing("runs/heldout_3rscan/failures.txt","identity swap")}}
 {{listing("runs/heldout_3rscan/failures.txt","stale location")}}
 {{listing("runs/heldout_3rscan/failures.txt","wrong answer to an unanswerable question")}}
 {{listing("runs/heldout_3rscan/failures.txt","needless unknown")}}
 {{listing("runs/heldout_3rscan/failures.txt","other wrong answer")}}
+<h3>The same kinds in the held-out synthetic rooms, with their frames</h3>
+{{case_picture("runs/heldout_synthetic/failures.txt","identity swap","Identity swap")}}
+{{case_picture("runs/heldout_synthetic/failures.txt","stale location","Stale location")}}
+{{case_picture("runs/heldout_synthetic/failures.txt","wrong answer to an unanswerable question","Wrong answer to an unanswerable question")}}
+{{case_picture("runs/heldout_synthetic/failures.txt","needless unknown","Needless “unknown”")}}
+<p>What went wrong in four of these cases: {{to_write()}}</p>
+<h3>Outdated places</h3>
+<p>The list above counts a location as stale only if the frames had shown the place empty. The wider count, any “left” or “right” given although A or B had moved or left since it was last boxed, on held-out real rooms:</p>
+{{outdated("runs/heldout_3rscan_extra/extra.txt")}}
+<p>On development rooms, real and then synthetic:</p>
+{{outdated(MORE/"extra_3rscan.txt")}}
+{{outdated(MORE/"extra_synthetic.txt")}}
 
 <h2>9. Bonus</h2>
 <h3>How often do two look-alikes exchange identities?</h3>
@@ -123,7 +149,7 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 {{exchange(FACTS/"exchange_synthetic.txt","short")}}
 <h3>New visit</h3>
 {{exchange(FACTS/"exchange_synthetic.txt","long")}}
-<p><b>Reading.</b> After a new visit ours exchanges both bins less often than the HiPer-style map ({{exchange_rate(FACTS/"exchange_synthetic.txt","long","ours","Swapped at")}} against {{exchange_rate(FACTS/"exchange_synthetic.txt","long","persistence_map","Swapped at")}}), but gets one of the two wrong far more often ({{exchange_rate(FACTS/"exchange_synthetic.txt","long","ours","Half swapped")}} against {{exchange_rate(FACTS/"exchange_synthetic.txt","long","persistence_map","Half swapped")}}). Counting any mistake, ours is worse. At its own threshold it links few pairs but swaps none of them.</p>
+<p><b>Reading.</b> After a new visit ours exchanges both bins less often than the HiPer-style map ({{exchange_rate(FACTS/"exchange_synthetic.txt","long","ours","Swapped at")}} against {{exchange_rate(FACTS/"exchange_synthetic.txt","long","persistence_map","Swapped at")}}), but gets one of the two wrong far more often ({{exchange_rate(FACTS/"exchange_synthetic.txt","long","ours","Half swapped")}} against {{exchange_rate(FACTS/"exchange_synthetic.txt","long","persistence_map","Half swapped")}}). Counting any mistake, ours is worse. (Intervals leave out resamples in which a system cannot reach the common coverage. This matters only for the system that sets it, here “ours, one explanation”.) At its own threshold it links few pairs but swaps none of them.</p>
 <p>Look-alike pairs in the held-out real rooms, new visits only:</p>
 {{exchange("runs/heldout_3rscan/exchange.txt","long")}}
 <h3>New evidence overturns an earlier match</h3>
@@ -142,10 +168,11 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <li><b>Hard real cases are partly missing.</b> 3RScan does not say what happened to many objects absent from a later scan; no “left or right now” question is asked about those.</li>
 <li><b>The order of 3RScan visits is assumed.</b> The dataset has no dates.</li>
 <li><b>Few rooms.</b> The intervals cover the choice of rooms, not the choices I made while developing.</li>
+<li><b>An independent review came after the freeze.</b> It was done by an AI reviewer without my context. It found the unequal knowledge, the weakness on moved objects and the narrow stale-location count. No setting changed because of it; the extra tables were declared before the held-out run.</li>
 </ul>
 
 <h2>12. Reproducing this, and use of AI</h2>
-<p><code>uv sync --locked</code>, then <code>psm replay --small</code> reruns a committed clip on CPU and compares every answer. <code>python report/records.py check</code> recomputes every results table from the committed per-question records, without needing 3RScan. <code>psm explain QUERY_ID</code> replays one question and draws its frames. <code>docs/CLAIMS.md</code> links each claim to a command and a file. 3RScan data may not be redistributed; a script downloads it after its terms are accepted.</p>
+<p><code>uv sync --locked</code>, then <code>psm replay --small</code> reruns a committed clip on CPU and compares every answer. <code>python report/records.py check</code> writes the results table of each main run again from the committed per-question records, intervals included, without needing 3RScan. <code>psm explain QUERY_ID</code> replays one question and draws its frames. <code>docs/CLAIMS.md</code> links each claim to a command and a file. 3RScan data may not be redistributed; a script downloads it after its terms are accepted.</p>
 <p><b>AI tools.</b> Claude Code (Anthropic) was used throughout: for the literature search, the code, running the experiments and drafting this report. I set the goals and constraints, approved each phase and its design decisions, and am responsible for the content. The decisions, dead ends and corrected claims are logged in <code>docs/DECISIONS.md</code>.</p>
 
 <h2>References</h2>

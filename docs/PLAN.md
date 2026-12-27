@@ -84,6 +84,8 @@ Sizes marked "measured" come from the server's own file sizes or from disk. Free
 | **Total** | **9.2** | **7.9** | |
 | Reserve | 0.8 | 2.1 | |
 
+**Exceeded with permission (2026-12-27):** the user allowed the 4.3 GB held-out download without deleting the development or reproduction rooms, so the total goes above 10 GB (D32).
+
 **Download volume:** development 2.5 GB, reproduction up to 3.1 GB, held-out 4.3 GB. At 150 KB/s that is about 5, 6 and 8 hours: four nights with a margin. We take `sequence.zip`, the labelled mesh and `semseg.v2.json`, and skip the textured mesh. The full 94 GB set is never downloaded.
 
 ## 7. Risks and fallbacks

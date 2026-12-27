@@ -186,3 +186,5 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 ## 12. Held-out run
 
 One run after `freeze-v1`, all systems together, by `scripts/heldout_run.sh`. It was written before the freeze and refuses a second run or changed code. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.
+
+After it, `report/heldout_extra.sh` adds the tables declared in D33 (by case, baselines as built, wider stale count, ours without the still-visit knowledge). They were added after the freeze and before any held-out room was opened, and change no answer.

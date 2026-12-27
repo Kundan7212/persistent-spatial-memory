@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from records import load
 
 HERE, RUNS = Path("report"), Path("runs")
-FACTS = RUNS / "phase4_facts"
+FACTS, MORE = RUNS / "phase4_facts", RUNS / "phase5_facts"
 NAMES = {
     "ours": "Ours",
     "single_hypothesis": "Ours, one explanation",
@@ -33,6 +33,7 @@ NAMES = {
     "no_answerability": "Look-alike rule for “unknown”",
     "no_position_spread": "Position spread",
     "no_visibility": "Seen-empty check",
+    "told": "Knowing a visit is still",
 }
 MAIN = [
     "latest_view",
@@ -109,7 +110,7 @@ def rows_of(path, heading=None):
 
 
 def lead(path, other):
-    """'6.9 points (3.8 to 10.6)': how far ours is ahead at 80% coverage."""
+    """'6.9 points (3.8 to 10.6)': how far the first system is ahead at 80% coverage."""
     row = next(r for r in rows_of(path) if r["Other system"] == other)
     a, b, c = re.findall(r"[+-]?\d+\.\d+", row["Difference, points"])
     return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
@@ -162,6 +163,66 @@ def by_type(run):
             if s != "latest_view"
         ],
     )
+
+
+CASE = {
+    "moved": "Moved",
+    "appeared": "Appeared",
+    "removed": "Removed",
+    "look_alike": "Look-alike in the room",
+    "missed_detection": "Missed detection",
+}
+
+
+def by_case(path):
+    out = []
+    for r in rows_of(path, "## Accuracy at 80% coverage by case"):
+        cells = [r[s] for s in ("ours", "persistence_map", "greedy_map", "last_sighting")]
+        out.append([CASE[r["Case"]], r["Questions"], *cells, r["ours minus persistence_map"]])
+    names = [NAMES[s] for s in ("ours", "persistence_map", "greedy_map", "last_sighting")]
+    return table(["The question involves", "Questions", *names, "Ours minus HiPer-style"], out)
+
+
+def as_built(path):
+    rows = rows_of(path, "## The required baselines as built")
+    names = {"all": "all", "same_object": "same object?", "left_right": "left or right?"}
+    names["last_seen"] = "last seen?"
+    return table(
+        ["System", "Questions", "Answered", "Right when answering", "Correct “unknown”"],
+        [[NAMES[r["System"]], names[r["Part"]], *list(r.values())[2:]] for r in rows],
+    )
+
+
+def outdated(path):
+    rows = {r["System"]: r for r in rows_of(path, "## Outdated places")}
+    return table(
+        ["System", "Left/right answers given", "A or B had moved or left", "Of these wrong"],
+        [[label(s), *list(rows[s].values())[1:4]] for s in MAIN],
+    )
+
+
+def inside_types(run, systems):
+    """Accuracy at 80% coverage and AURC within each question type."""
+    kinds = (("all", "All"), ("same_object", "Same object?"), ("left_right", "Left or right?"))
+    kinds += (("last_seen", "Last seen?"),)
+    return table(
+        ["At 80% coverage / AURC", *(n for _, n in kinds)],
+        [
+            [
+                w,
+                *(
+                    f"{pct(run, s, 'accuracy_at_80', k)} / {num(run, s, 'aurc', k)}"
+                    for k, _ in kinds
+                ),
+            ]
+            for s, w in systems.items()
+        ],
+    )
+
+
+def to_write():
+    """An explanation that can only be written after the held-out run."""
+    raise Missing
 
 
 def ambiguity(run):
@@ -268,6 +329,14 @@ def listing(path, heading, limit=14):
     return f"<pre>{html.escape(chr(10).join([block[0].strip('# '), *lines]))}</pre>"
 
 
+def case_picture(path, heading, caption):
+    """The frames drawn for that case. Synthetic rooms only: 3RScan images need a decision first."""
+    text = read(path)
+    block = text[text.index(f"## {heading}") :].split("\n## ")[0]
+    drawn = re.search(r"frames drawn in (\S+)", block)
+    return picture(drawn[1].replace("\\", "/"), caption) if drawn else ""
+
+
 def picture(path, caption):
     data = base64.b64encode(Path(path).read_bytes()).decode()
     return (
@@ -327,11 +396,14 @@ def legend():
     )
 
 
-def forest(path):
+def forest(path, not_told):
     """Points at 80% coverage lost when a part is taken out, with 95% intervals."""
     order = ["no_calibration", "no_answerability", "single_hypothesis", "no_position_spread"]
-    order.append("no_visibility")
+    order += ["no_visibility", "told"]
     rows = {r["Other system"]: r["Difference, points"] for r in rows_of(path)}
+    told = next(r for r in rows_of(not_told) if r["Other system"] == "ours")["Difference, points"]
+    mid, low, high = (-float(v) for v in re.findall(r"[+-]?\d+\.\d+", told))
+    rows["told"] = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
     w, h, left = 520, 30 + 24 * len(order), 200
     x = lambda v: left + (v + 5) / 17 * (w - left - 90)  # noqa: E731
     out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">']

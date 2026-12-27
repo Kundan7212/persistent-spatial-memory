@@ -29,7 +29,7 @@ New frames overturn a match the method was 97% sure of. Asking the old question 
 uv run python report/records.py check
 ```
 
-Recomputes every number of each results table from the committed per-question records (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files.
+Writes the results table of each main run again from the committed per-question records, intervals included, and compares (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files.
 
 ## Regenerate the synthetic development results (about 2 minutes)
 

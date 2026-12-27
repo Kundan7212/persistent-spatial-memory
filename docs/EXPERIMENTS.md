@@ -10,6 +10,8 @@
 | `runs/phase4_ablation_{3rscan,synthetic}` | Our method with one part taken out at a time | D28 |
 | `runs/phase4_exchange_{3rscan,synthetic}` | Bonus B1, look-alike pairs across a gap | D30 |
 | `runs/phase4_facts` | Paired intervals, robustness, gap length, label sensitivity, disagreement and failure lists | `scripts/development_tables.sh`, `scripts/exchange.py`, `scripts/robustness.py` |
+| `runs/phase5_not_told_3rscan` | Ours without knowing that a visit is still, 12 real development rooms | D33. Next to the committed answers of the other systems |
+| `runs/phase5_facts` | By case, baselines as built, outdated places, disagreements; intervals for the run above | `report/extra.py`, D33 |
 | `runs/phase3_rivals` | Settings search for the two extra comparison methods; paired intervals for our method against each system | Development rooms. D26 |
 | `runs/phase3_3rscan_dev` | All six systems, 12 real development rooms, 720 queries | Weights fitted on the same rooms; confidence not yet calibrated |
 | `runs/phase3_3rscan_leave_one_out` | Same, each room answered with weights fitted without it | The fairer development number. Hand-set rules were still chosen on these rooms |

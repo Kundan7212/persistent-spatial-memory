@@ -176,7 +176,7 @@ Real rooms, accuracy at 80% coverage, ours minus the version without the part (`
 
 | Part taken out | Difference, points | Reading |
 |---|---|---|
-| Calibration | +7.5 (+5.0 to +10.2) | clearly helps |
+| Calibration | +7.5 (+5.0 to +10.2) | helps, but only by ordering questions of different types (D33) |
 | Answerability rule (D25) | +4.2 (+1.6 to +6.8) | clearly helps |
 | Several explanations | +0.9 (-0.5 to +2.4) | **not shown to help** |
 | Position spread | 0.0 | no effect here; AURC slightly better with it (0.010) |
@@ -220,7 +220,22 @@ Settings fixed at the values in `configs/`; the same rooms were used to fit them
 - **Disk:** the user approved the 4.3 GB held-out download without deleting anything, so the project may exceed 10 GB. The archives are only checked for integrity.
 - **The held-out run waits for the hand check** of 30 labels (synthetic questions). The run happens once. A labelling error found after it could not be repaired without seeing held-out results first.
 - **Query records:** the main development questions and per-question judgements were missing from the repository. They are now beside each run (`queries.jsonl`, `judged.jsonl`), and `report/records.py check` recomputes every results table from them without 3RScan. They hold frame and box names, right or wrong, and position errors, but no image, position or label from 3RScan.
+- **If the held-out run stops halfway** through a crash or power cut, before any results table is written: rename the unfinished folder, keep it, write down the reason here, and start again with the same tagged code. If a table was written, nothing is restarted.
 - **Where new code goes:** `report/`, because the held-out script refuses to run if `src`, `configs`, `scripts` or `splits` differ from the tag.
+
+## D33. Independent review after the freeze: what it found and what we do (2026-12-27)
+An AI reviewer without our context tried to break the work. It found no leak, no scoring error that favours our method, and nothing that needs a new tag. I checked its findings with separate code before accepting them. **No setting, answer or label was changed.** Everything below was written before any held-out room was opened.
+
+1. **Unequal knowledge.** On real rooms only our method (both versions) knows that nothing moves during a visit. Without it, ours has 76.7% at 80% coverage instead of 81.4%, and leads `persistence_map` by 2.3 points (-1.4 to 5.6) instead of 6.9 (`runs/phase5_facts/not_told_3rscan.txt`). So most of that lead comes from this knowledge. The lead over `last_sighting` is 23.3 points (18.4 to 27.6) without it. It was disclosed in LIMITATIONS but not next to the results. The reviewer also gave `persistence_map` a simple form of the rule and saw no gain; I did not repeat that trial.
+2. **Moved objects on synthetic rooms:** ours 63.4% at 80% coverage, `persistence_map` 76.5%, difference -13.2 points (-20.3 to -5.4). Not reported before. When objects were removed, ours is 7.0 points better (2.1 to 12.1). On real rooms ours is 8.4 points better on moved objects (2.0 to 14.0) (`runs/phase5_facts/extra_*.txt`).
+3. **Calibration (correction to D28).** The gain of 7.5 points comes from leaving out the hard "last seen" questions first. Within each question type accuracy at 80% coverage changes by about one point up or down, and AURC gets worse for left/right (0.114 to 0.148) and last seen (0.264 to 0.296).
+4. **Required baselines.** With the frozen thresholds `last_sighting` answers none of the 720 real questions (1.9% in the left-out tables). They are now also reported as built, without calibration or fitted threshold.
+5. **Stale location** was counted only if the frames had shown the place empty, narrower than the protocol's definition. The wider count (any left/right answer although A or B had moved or left since it was last boxed) is 4 of 71 for ours on real rooms and 7 of 78 on synthetic ones. The frozen count stays in the tables, the wider one is added.
+6. **Disagreement case.** In 107 of 109 real disagreements both versions have the same best guess (96 where only ours answers, 11 where only the other does). The report also shows the first case, by query ID, where the best guesses themselves differ.
+7. **Records check** covered only the main numbers. It now writes `table.md` and `metrics.json` again in full, and tests show that it notices a changed table, interval or judgement.
+8. **Small points, disclosed:** intervals of the exchange test leave out resamples in which a system cannot reach the common coverage. The left-out threshold of a room uses confidences whose curves had seen that room; fitted without this, the reviewer got 34.9% answered and 91.2% right for ours, so it does not flatter us.
+
+**Declared before the held-out run:** besides the tables of `scripts/heldout_run.sh`, `report/heldout_extra.sh` adds accuracy by case, the baselines as built, the wider stale count, the best-guess disagreements, and on real rooms ours without the still-visit knowledge, with curves fitted on development rooms (`runs/phase5_not_told_3rscan/decision.json`). All are reported whatever they show. The headline comparison stays the one in the protocol, always next to the version without that knowledge.
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.

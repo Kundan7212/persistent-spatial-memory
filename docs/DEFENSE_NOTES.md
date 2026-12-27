@@ -145,7 +145,7 @@ I wrote the rule first: the lowest threshold at which at least 90% of the given 
 It is the price of being right 90% of the time. 41% of the real development questions cannot be settled from the frames at all. It still leaves half of the answerable ones unanswered, which I report as a weakness.
 
 **Which parts of your design actually matter?**
-On real rooms, two: calibration (+7.5 points at 80% coverage) and the rule that a possible look-alike seen later means "unknown" (+4.2). Keeping several explanations gives +0.9 with an interval that includes zero, and checking for empty places gives nothing measurable.
+On real rooms, three. Knowing that a visit is still (+4.7), calibration (+7.5 points at 80% coverage) and the rule that a possible look-alike seen later means "unknown" (+4.2). Keeping several explanations gives +0.9 with an interval that includes zero, and checking for empty places gives nothing measurable.
 
 **You said earlier that several explanations help by 4.7 points. What happened?**
 That was before calibration. The version with one explanation was mostly too sure of itself, and calibration repairs that. I corrected the claim.
@@ -158,6 +158,20 @@ If calibration says a "same" is more likely wrong than right, the better guess i
 
 **Show me a mind change.**
 `psm overturn`. A red rack seen from very close, with a green rack visible through it, was first matched to the green rack at 0.97. Frames that show both apart turn the answer to "different". Asking the old question at its old time still gives the old answer.
+
+## Phase 5
+
+**Your method knows that nothing moves during a visit. Do the others?**
+No. That is worth 4.7 points on real rooms. Without it my lead over the HiPer-style map is 2.3 points and could be zero. The lead over the required baseline stays at 23 points. I report both next to each other.
+
+**Why does calibration help?**
+It makes confidences comparable between question types. "Last seen" questions are hard, and with calibration they are left out first. Within one type the answers do not get better.
+
+**Where is your method worse than a simpler one?**
+On synthetic questions about objects that moved: 63% against 77% for the HiPer-style map. It often doubts that a similar object elsewhere is the same one. I have not tested whether that is the whole reason.
+
+**Did anyone else check this work?**
+An AI reviewer without my context, after the freeze. It found these points. No setting was changed because of them.
 
 ### Questions to try without looking
 17. Why does each system get its own threshold? What would be unfair about one threshold for all?
