@@ -1,0 +1,22 @@
+
+## ours right: 141
+rio_heldout_00_q033: left_right at t=20813, cases ['camera_motion', 'missed_detection', 'moved']
+  A = BoxRef(frame_id='rio_heldout_00_v0_0106', box_id='b643')
+  B = BoxRef(frame_id='rio_heldout_00_v0_0158', box_id='b441')
+  truth right; answerable: identity_ambiguous
+  ours: right  confidence 0.88  (current_places)
+    best guess right; evidence ['rio_heldout_00_v0_0106', 'rio_heldout_00_v2_0404', 'rio_heldout_00_v0_0158', 'rio_heldout_00_v2_0616']
+  single_hypothesis: unknown  confidence 0.81  (low_confidence: current_places)
+    best guess right; evidence ['rio_heldout_00_v0_0106', 'rio_heldout_00_v2_0404', 'rio_heldout_00_v0_0158', 'rio_heldout_00_v2_0616']
+  frames drawn in runs\heldout_3rscan\cases\disagreements_ours_right_rio_heldout_00_q033.png
+
+## ours wrong: 41
+rio_heldout_00_q043: last_seen at t=30786, cases ['missed_detection', 'look_alike', 'moved']
+  A = BoxRef(frame_id='rio_heldout_00_v0_0505', box_id='b520')
+  B = None
+  truth {'frame_id': 'rio_heldout_00_v3_0786', 't': 30786.0, 'position': [-0.1727, 0.8698, -0.798]}; answerable: yes
+  ours: {'frame_id': 'rio_heldout_00_v3_0761', 'position': [-0.838696, 1.00759, -0.830591], 't': 30761.0}  confidence 0.84  (last_stay)
+    best guess {'frame_id': 'rio_heldout_00_v3_0761', 'position': [-0.838696, 1.00759, -0.830591], 't': 30761.0}; evidence ['rio_heldout_00_v0_0505', 'rio_heldout_00_v3_0761']
+  single_hypothesis: unknown  confidence 0.76  (low_confidence: last_stay)
+    best guess {'frame_id': 'rio_heldout_00_v3_0761', 'position': [-0.838696, 1.00759, -0.830591], 't': 30761.0}; evidence ['rio_heldout_00_v0_0505', 'rio_heldout_00_v3_0761']
+  frames drawn in runs\heldout_3rscan\cases\disagreements_ours_wrong_rio_heldout_00_q043.png

@@ -1,0 +1,17 @@
+| Gap | Questions | Answerable | System | Answered | Accuracy of answers | At 80% |
+| --- | --- | --- | --- | --- | --- | --- |
+| same visit | 366 | 98% | last_sighting | 0.8% | 100.0% | 66.9% |
+| same visit | 366 | 98% | greedy_map | 56.0% | 92.2% | 80.2% |
+| same visit | 366 | 98% | persistence_map | 37.2% | 96.3% | 89.4% |
+| same visit | 366 | 98% | ours | 71.3% | 92.7% | 91.2% |
+| same visit | 366 | 98% | single_hypothesis | 45.6% | 97.6% | 90.8% |
+| 1 visit later | 466 | 54% | last_sighting | 0.0% | - | 49.1% |
+| 1 visit later | 466 | 54% | greedy_map | 48.5% | 82.3% | 68.7% |
+| 1 visit later | 466 | 54% | persistence_map | 23.6% | 81.8% | 74.0% |
+| 1 visit later | 466 | 54% | ours | 22.5% | 82.9% | 74.8% |
+| 1 visit later | 466 | 54% | single_hypothesis | 15.5% | 90.3% | 71.6% |
+| 2 or more visits later | 368 | 38% | last_sighting | 0.0% | - | 43.8% |
+| 2 or more visits later | 368 | 38% | greedy_map | 54.3% | 76.5% | 64.5% |
+| 2 or more visits later | 368 | 38% | persistence_map | 14.4% | 90.6% | 63.3% |
+| 2 or more visits later | 368 | 38% | ours | 22.6% | 88.0% | 71.5% |
+| 2 or more visits later | 368 | 38% | single_hypothesis | 16.6% | 93.4% | 70.7% |

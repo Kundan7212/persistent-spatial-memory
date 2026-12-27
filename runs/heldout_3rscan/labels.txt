@@ -1,0 +1,24 @@
+| Rule reversed | Labels changed | System | Correct 'unknown' | Unsupported and wrong |
+| --- | --- | --- | --- | --- |
+| none | 0 of 1200 | last_sighting | 100.0% | 0.0% |
+| none | 0 of 1200 | persistence_map | 76.2% | 4.9% |
+| none | 0 of 1200 | ours | 85.2% | 4.6% |
+| none | 0 of 1200 | single_hypothesis | 89.0% | 2.0% |
+| stay | 173 of 1200 | last_sighting | 100.0% | 0.0% |
+| stay | 173 of 1200 | persistence_map | 77.5% | 4.0% |
+| stay | 173 of 1200 | ours | 79.1% | 4.6% |
+| stay | 173 of 1200 | single_hypothesis | 85.5% | 1.8% |
+| elimination | 82 of 1200 | last_sighting | 100.0% | 0.0% |
+| elimination | 82 of 1200 | persistence_map | 75.2% | 5.1% |
+| elimination | 82 of 1200 | ours | 87.3% | 4.0% |
+| elimination | 82 of 1200 | single_hypothesis | 90.3% | 1.9% |
+| stale | 104 of 1200 | last_sighting | 100.0% | 0.0% |
+| stale | 104 of 1200 | persistence_map | 81.1% | 4.6% |
+| stale | 104 of 1200 | ours | 83.7% | 5.7% |
+| stale | 104 of 1200 | single_hypothesis | 88.8% | 2.3% |
+
+stay: an object with a look-alike is not proven to be the same just by standing there still
+
+elimination: an object without a look-alike is the same one, though its old spot was not rechecked
+
+stale: a place seen only in an earlier visit still counts as known now
