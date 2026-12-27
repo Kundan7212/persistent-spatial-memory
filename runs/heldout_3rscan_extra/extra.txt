@@ -1,0 +1,47 @@
+20 rooms, 1200 questions, 10000 resamples of whole rooms
+
+## Accuracy at 80% coverage by case (a question can have several)
+
+| Case | Questions | ours | persistence_map | greedy_map | last_sighting | ours minus persistence_map |
+| --- | --- | --- | --- | --- | --- | --- |
+| moved | 524 | 78.2% | 76.6% | 74.9% | 57.5% | +1.7 (-2.5 to +6.0) |
+| appeared | 45 | 58.3% | 58.3% | 58.3% | 66.7% | +0.0 (-6.2 to +2.3) |
+| removed | 133 | 32.0% | 32.9% | 34.2% | 24.4% | -0.9 (-9.3 to +7.3) |
+| look_alike | 804 | 79.0% | 76.6% | 74.0% | 54.4% | +2.4 (-0.8 to +5.1) |
+| missed_detection | 947 | 79.1% | 75.6% | 72.7% | 52.5% | +3.5 (+0.9 to +6.5) |
+
+## The required baselines as built, without calibration or fitted threshold
+
+| System | Part | Answered | Accuracy of answers | Correct 'unknown' |
+| --- | --- | --- | --- | --- |
+| last_sighting | all | 43.2% | 44.8% | 78.8% |
+| last_sighting | same_object | 84.0% | 51.2% | 14.3% |
+| last_sighting | left_right | 6.0% | 100.0% | 95.0% |
+| last_sighting | last_seen | 39.5% | 22.8% | 70.9% |
+| latest_view | all | 1.9% | 60.9% | 97.8% |
+| latest_view | same_object | 1.0% | 75.0% | 96.4% |
+| latest_view | left_right | 0.0% | - | 100.0% |
+| latest_view | last_seen | 4.8% | 57.9% | 93.2% |
+
+## Outdated places: answered left/right questions where A or B had moved or left
+
+| System | Answered | Outdated | Of these wrong | First wrong ones |
+| --- | --- | --- | --- | --- |
+| greedy_map | 313 | 85 | 50 | rio_heldout_14_q021, rio_heldout_01_q022, rio_heldout_12_q021 |
+| last_sighting | 2 | 0 | 0 | - |
+| latest_view | 4 | 1 | 0 | - |
+| ours | 134 | 6 | 6 | rio_heldout_12_q021, rio_heldout_00_q026, rio_heldout_12_q027 |
+| persistence_map | 140 | 34 | 14 | rio_heldout_01_q034, rio_heldout_02_q034, rio_heldout_15_q025 |
+| single_hypothesis | 109 | 4 | 4 | rio_heldout_12_q024, rio_heldout_12_q027, rio_heldout_12_q021 |
+
+109 left/right questions are of this kind.
+
+## Disagreements between ours and single_hypothesis
+
+182 questions; in 177 both have the same best guess and only one gives it.
+Questions where the best guesses themselves differ, first of each kind by query ID:
+
+- guesses differ: 32
+- only ours right: 15, first rio_heldout_00_q013
+- only the other right: 8, first rio_heldout_00_q056
+- of the 182 different answers, ours is right in 141

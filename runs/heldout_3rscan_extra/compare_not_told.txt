@@ -1,0 +1,7 @@
+ours_not_told minus the other system, 20 rooms, 10000 resamples, 95% intervals
+| Other system | Its accuracy at 80% | Difference, points | Its AURC | Difference |
+| --- | --- | --- | --- | --- |
+| greedy_map | 71.2% | +5.3 (+0.8 to +9.8) | 0.185 | -0.022 (-0.054 to +0.011) |
+| last_sighting | 53.1% | +23.4 (+18.6 to +28.1) | 0.309 | -0.146 (-0.183 to -0.108) |
+| ours | 79.1% | -2.5 (-4.3 to -1.0) | 0.139 | +0.024 (+0.009 to +0.040) |
+| persistence_map | 76.0% | +0.5 (-2.8 to +3.7) | 0.177 | -0.014 (-0.040 to +0.016) |
