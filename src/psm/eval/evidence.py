@@ -26,6 +26,12 @@ Depth = npt.NDArray[np.float32]
 
 SAME_PLACE = 0.15  # metres between centres
 TOO_CLOSE = 0.10  # metres along x
+FLIPS = {
+    "stay": "an object with a look-alike is not proven to be the same just by standing there still",
+    "elimination": "an object without a look-alike is the same one, though its old spot was not "
+    "rechecked",
+    "stale": "a place seen only in an earlier visit still counts as known now",
+}
 
 
 @dataclass
@@ -72,8 +78,8 @@ class RoomEvidence:
             for i in np.flatnonzero(seen_past(frame, depth, clouds)):
                 self.empty[keys[i]].append(frame.t)
 
-    def at(self, t: float) -> AsOfEvidence:
-        return AsOfEvidence(self, t)
+    def at(self, t: float, flips: frozenset[str] = frozenset()) -> AsOfEvidence:
+        return AsOfEvidence(self, t, flips)
 
 
 def seen_past(frame: Frame, depth: Depth, clouds: list[Array]) -> npt.NDArray[np.bool_]:
@@ -84,8 +90,9 @@ def seen_past(frame: Frame, depth: Depth, clouds: list[Array]) -> npt.NDArray[np
 class AsOfEvidence:
     """Links between sightings that the frames up to t can justify."""
 
-    def __init__(self, room: RoomEvidence, t: float) -> None:
-        self.room, self.t = room, t
+    def __init__(self, room: RoomEvidence, t: float, flips: frozenset[str] = frozenset()) -> None:
+        """`flips` names judgement calls to reverse, for the sensitivity table only (FLIPS)."""
+        self.room, self.t, self.flips = room, t, flips
         self.anchors: list[Anchor] = []
         self.of: dict[tuple[float, str], int] = {}  # (time, object) -> anchor
         self._stay_links()
@@ -114,6 +121,8 @@ class AsOfEvidence:
                 center = np.array(truth.objects[oid].placements[k].center)
                 for j, a in enumerate(self.anchors):
                     near = a.look == look and np.linalg.norm(a.center - center) < SAME_PLACE
+                    if near and "stay" in self.flips and self._twin_exists(oid):
+                        near = False
                     if near and not self._seen_empty(*spot[j], a.end, t):
                         i = j
                 if i is None:
@@ -127,6 +136,11 @@ class AsOfEvidence:
             latest[(oid, k)] = i
             self.of[(t, oid)] = i
         self.spot = spot
+
+    def _twin_exists(self, oid: str) -> bool:
+        """Does the room ever hold a second object with this look? (True identities.)"""
+        objects = self.room.truth.objects
+        return sum(o.look == objects[oid].look for o in objects.values()) > 1
 
     def _elimination_links(self) -> None:
         """An object at a new place continues an old one only if that is the sole possibility."""
@@ -150,7 +164,10 @@ class AsOfEvidence:
             if (
                 sole is not None
                 and not rivals
-                and self._seen_empty(*self.spot[sole], self.anchors[sole].end, self.t + 1e-9)
+                and (
+                    self._seen_empty(*self.spot[sole], self.anchors[sole].end, self.t + 1e-9)
+                    or ("elimination" in self.flips and not self._twin_exists(self.spot[sole][0]))
+                )
             ):
                 a.before = sole
                 group.discard(sole)
@@ -218,7 +235,7 @@ class AsOfEvidence:
         anchor = self.anchors[last]
         if self._seen_empty(*self.spot[last], anchor.end, self.t + 1e-9):
             return "seen_empty"
-        if self._visit(anchor.end) != self._visit(self.t):
+        if "stale" not in self.flips and self._visit(anchor.end) != self._visit(self.t):
             return "stale_not_rechecked"
         return "ok"
 

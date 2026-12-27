@@ -14,7 +14,7 @@ from psm.cli import read_config
 from psm.eval.report import judge_run
 from psm.eval.score import accuracy_at, aurc
 
-SAMPLES = 2000
+SAMPLES = 10_000  # EVAL_PROTOCOL section 7
 
 
 def scores(job):

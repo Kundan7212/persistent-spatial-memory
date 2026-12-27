@@ -163,7 +163,7 @@ def make_room(
     boxes: dict[str, dict[str, str]] = {}
     dropped: dict[str, list[str]] = {}
     for v, (ts, path) in enumerate(zip(times, paths, strict=True)):
-        shift = _small_motion(cfg["visit_shift_m"], cfg["visit_shift_deg"], rng) if v else np.eye(4)
+        shift = small_motion(cfg["visit_shift_m"], cfg["visit_shift_deg"], rng) if v else np.eye(4)
         misses = Misses(cfg["miss_rate"], rng)
         for f, (t, step) in enumerate(zip(ts, path, strict=True)):
             name = f"{room}_v{v}_{f:04d}"
@@ -188,7 +188,7 @@ def make_room(
             public, boxes[name] = name_boxes(found, rng)
             if lost:
                 dropped[name] = lost
-            wobble = _small_motion(cfg["pose_noise_m"], cfg["pose_noise_deg"], rng)
+            wobble = small_motion(cfg["pose_noise_m"], cfg["pose_noise_deg"], rng)
             records.append(
                 {
                     "frame_id": name,
@@ -237,7 +237,7 @@ def _sense(color: Array, depth: Array, cfg: dict[str, Any], rng: Rng) -> tuple[A
     return (rgb * 255).round().astype(np.uint8), np.maximum(noisy, 0).astype(np.float32)
 
 
-def _small_motion(metres: float, degrees: float, rng: Rng) -> Array:
+def small_motion(metres: float, degrees: float, rng: Rng) -> Array:
     a, b, c = np.radians(rng.normal(0, degrees / np.sqrt(3), 3))
     out = np.eye(4)
     rx = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
