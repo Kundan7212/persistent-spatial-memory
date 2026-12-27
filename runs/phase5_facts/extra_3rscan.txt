@@ -1,0 +1,47 @@
+12 rooms, 720 questions, 10000 resamples of whole rooms
+
+## Accuracy at 80% coverage by case (a question can have several)
+
+| Case | Questions | ours | persistence_map | greedy_map | last_sighting | ours minus persistence_map |
+| --- | --- | --- | --- | --- | --- | --- |
+| moved | 386 | 80.0% | 71.6% | 69.0% | 59.9% | +8.4 (+2.0 to +14.0) |
+| appeared | 22 | 83.0% | 88.6% | 77.3% | 73.9% | -5.7 (-50.0 to +0.0) |
+| removed | 47 | 46.8% | 34.6% | 33.5% | 26.6% | +12.2 (-1.4 to +27.2) |
+| look_alike | 497 | 84.5% | 77.7% | 73.4% | 56.8% | +6.8 (+2.1 to +11.3) |
+| missed_detection | 540 | 80.6% | 73.4% | 68.1% | 54.2% | +7.2 (+2.7 to +12.1) |
+
+## The required baselines as built, without calibration or fitted threshold
+
+| System | Part | Answered | Accuracy of answers | Correct 'unknown' |
+| --- | --- | --- | --- | --- |
+| last_sighting | all | 41.7% | 45.3% | 78.2% |
+| last_sighting | same_object | 87.1% | 54.1% | 3.1% |
+| last_sighting | left_right | 6.2% | 66.7% | 94.4% |
+| last_sighting | last_seen | 31.7% | 17.1% | 72.3% |
+| latest_view | all | 1.8% | 30.8% | 98.3% |
+| latest_view | same_object | 0.0% | - | 100.0% |
+| latest_view | left_right | 0.0% | - | 100.0% |
+| latest_view | last_seen | 5.4% | 30.8% | 94.0% |
+
+## Outdated places: answered left/right questions where A or B had moved or left
+
+| System | Answered | Outdated | Of these wrong | First wrong ones |
+| --- | --- | --- | --- | --- |
+| greedy_map | 184 | 34 | 18 | rio_dev_09_q036, rio_dev_09_q030, rio_dev_09_q038 |
+| last_sighting | 4 | 0 | 0 | - |
+| latest_view | 0 | 0 | 0 | - |
+| ours | 71 | 4 | 4 | rio_dev_01_q025, rio_dev_09_q034, rio_dev_01_q036 |
+| persistence_map | 71 | 9 | 3 | rio_dev_02_q025, rio_dev_08_q022, rio_dev_02_q028 |
+| single_hypothesis | 53 | 0 | 0 | - |
+
+48 left/right questions are of this kind.
+
+## Disagreements between ours and single_hypothesis
+
+109 questions; in 107 both have the same best guess and only one gives it.
+Questions where the best guesses themselves differ, first of each kind by query ID:
+
+- guesses differ: 17
+- only ours right: 9, first rio_dev_00_q001
+- only the other right: 4, first rio_dev_05_q019
+- of the 109 different answers, ours is right in 87

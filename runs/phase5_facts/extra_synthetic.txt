@@ -1,0 +1,47 @@
+16 rooms, 960 questions, 10000 resamples of whole rooms
+
+## Accuracy at 80% coverage by case (a question can have several)
+
+| Case | Questions | ours | persistence_map | greedy_map | last_sighting | ours minus persistence_map |
+| --- | --- | --- | --- | --- | --- | --- |
+| moved | 437 | 63.4% | 76.5% | 56.4% | 68.1% | -13.2 (-20.3 to -5.4) |
+| appeared | 222 | 85.0% | 85.9% | 83.3% | 75.2% | -0.9 (-9.7 to +6.2) |
+| removed | 321 | 65.8% | 58.8% | 67.8% | 54.5% | +7.0 (+2.1 to +12.1) |
+| look_alike | 548 | 74.4% | 75.8% | 76.7% | 68.2% | -1.5 (-7.3 to +5.5) |
+| missed_detection | 685 | 73.4% | 76.3% | 71.2% | 68.8% | -2.9 (-7.1 to +2.5) |
+
+## The required baselines as built, without calibration or fitted threshold
+
+| System | Part | Answered | Accuracy of answers | Correct 'unknown' |
+| --- | --- | --- | --- | --- |
+| last_sighting | all | 59.3% | 77.9% | 68.7% |
+| last_sighting | same_object | 94.1% | 81.1% | 12.7% |
+| last_sighting | left_right | 23.8% | 64.5% | 82.6% |
+| last_sighting | last_seen | 60.0% | 78.1% | 68.4% |
+| latest_view | all | 22.5% | 72.7% | 82.5% |
+| latest_view | same_object | 19.4% | 83.9% | 69.1% |
+| latest_view | left_right | 7.8% | 88.0% | 97.3% |
+| latest_view | last_seen | 40.3% | 64.3% | 48.7% |
+
+## Outdated places: answered left/right questions where A or B had moved or left
+
+| System | Answered | Outdated | Of these wrong | First wrong ones |
+| --- | --- | --- | --- | --- |
+| greedy_map | 6 | 1 | 1 | syn_dev_05_q032 |
+| last_sighting | 7 | 0 | 0 | - |
+| latest_view | 21 | 1 | 1 | syn_dev_05_q036 |
+| ours | 78 | 7 | 6 | syn_dev_12_q038, syn_dev_12_q029, syn_dev_12_q021 |
+| persistence_map | 10 | 5 | 4 | syn_dev_06_q025, syn_dev_06_q028, syn_dev_08_q034 |
+| single_hypothesis | 77 | 7 | 6 | syn_dev_07_q022, syn_dev_05_q032, syn_dev_12_q038 |
+
+160 left/right questions are of this kind.
+
+## Disagreements between ours and single_hypothesis
+
+83 questions; in 80 both have the same best guess and only one gives it.
+Questions where the best guesses themselves differ, first of each kind by query ID:
+
+- guesses differ: 7
+- only ours right: 0, first none
+- only the other right: 3, first syn_dev_00_q059
+- of the 83 different answers, ours is right in 47
