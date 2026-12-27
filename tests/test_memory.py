@@ -91,7 +91,7 @@ def test_a_lookalike_elsewhere_is_unknown_until_the_old_place_is_checked():
     after = ask(log, "same_object", ("f0", "a"), ("f3", "b"))
     assert before.value == "unknown"
     assert after.confidence != before.confidence  # the new evidence was used
-    assert ask(log, "last_seen", ("f0", "a"), at=5).reason in ("later_lookalike", "low_confidence")
+    assert ask(log, "last_seen", ("f0", "a"), at=5).reason.endswith("later_lookalike")
 
 
 def test_new_evidence_revises_a_match_without_touching_the_earlier_answer():

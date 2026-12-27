@@ -48,3 +48,6 @@ desktop.ini
 # Written by psm explain and the hand-check sheet
 runs/explain/
 runs/hand_check/
+
+# Pictures of cases contain 3RScan frames, which may not be redistributed
+runs/**/*.png

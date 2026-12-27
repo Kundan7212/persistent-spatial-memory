@@ -28,6 +28,7 @@ memory:                       # our method only
 rivals:                       # best of scripts/tune_rivals.py on the development rooms
   greedy_map: {near: 0.05, similar: 0.9}
   persistence_map: {place: 2.0, similar: 0.3, survive: 0.99}
+decision: configs/decision_3rscan.json   # calibration and threshold per system, by scripts/fit_decision.py
 scoring:
   box_margin: 0.05           # metres outside the object's true box that still count (D19)
   position_tolerance: 0.25   # old rule, distance to the centre; still reported

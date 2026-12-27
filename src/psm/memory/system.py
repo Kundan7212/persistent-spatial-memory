@@ -40,7 +40,7 @@ class Memory:
     def __init__(self, settings: Settings, perceive: Perceiver) -> None:
         self.s, self.perceive = settings, perceive
         self.m = MemorySettings(**settings.memory)
-        self.book, self.linker = StayBook(), Linker(self.m)
+        self.book, self.linker = StayBook(self.m.visibility), Linker(self.m)
         self.read, self.t = 0, float("-inf")
 
     def answer(self, view: View, question: Question) -> Answer:
@@ -89,14 +89,15 @@ class Memory:
             return finish(q, self.s, "same", 0.5 + trust * (p - 0.5), frames, "linked_stays")
         why, proof = self._apart(a, b, kept[0])
         p_apart = 0.5 + trust * (0.5 - p)
-        if why is None:
+        if why is None and self.m.answerability:
             return finish(q, self.s, "different", UNPROVEN * p_apart, frames, "could_have_moved")
-        return finish(q, self.s, "different", p_apart, frames + proof, why)
+        return finish(q, self.s, "different", p_apart, frames + proof, why or "not_linked")
 
     def _chain(self, group: tuple[int, ...], a: Stay, b: Stay) -> list[str]:
         """Frames on both sides of each link between two stays, and any that saw a place empty."""
         stays = [self.book.stays[i] for i in group]
-        stays = stays[stays.index(a) : stays.index(b) + 1]
+        ends = sorted((stays.index(a), stays.index(b)))
+        stays = stays[ends[0] : ends[1] + 1]
         out = []
         for x, y in itertools.pairwise(stays):
             out += [x.last_frame, y.first_frame]
@@ -105,29 +106,36 @@ class Memory:
         return out
 
     def _apart(self, a: Stay, b: Stay, best: Hypothesis) -> tuple[str | None, list[str]]:
-        """Evidence that two stays are different objects, beyond not having been linked."""
+        """Evidence that two stays are different objects, beyond not having been linked.
+
+        The proof may lie between other stays of the two objects. The frames then also show how
+        each asked stay is linked to the stay in the proof.
+        """
         ours, theirs = best.group(a.index), best.group(b.index)
-        return self._groups_apart(ours, theirs)
+        why, proof, pair = self._groups_apart(ours, theirs)
+        if pair is None:
+            return why, proof
+        i, j = (self.book.stays[x] for x in pair)
+        return why, self._chain(ours, a, i) + self._chain(theirs, b, j) + proof
 
     def _groups_apart(
         self, ours: tuple[int, ...], theirs: tuple[int, ...]
-    ) -> tuple[str | None, list[str]]:
+    ) -> tuple[str | None, list[str], tuple[int, int] | None]:
+        """Reason, frames, and the two stays that give the proof, one of each object."""
         for i in ours:
             for j in theirs:
                 if j in self.book.stays[i].together:
-                    return "seen_together", [self.book.stays[i].together[j]]
+                    return "seen_together", [self.book.stays[i].together[j]], (i, j)
         visits = {self.book.stays[i].visit: i for i in ours}
         shared = [(visits[v], j) for j in theirs if (v := self.book.stays[j].visit) in visits]
         if shared and not self.m.moves_within_visit:
             i, j = shared[0]
-            return "two_places_in_one_visit", [
-                self.book.stays[i].last_frame,
-                self.book.stays[j].last_frame,
-            ]
+            proof = [self.book.stays[i].last_frame, self.book.stays[j].last_frame]
+            return "two_places_in_one_visit", proof, (i, j)
         stays = self.book.stays
         if max(self.linker.alike(stays[i], stays[j]) for i in ours for j in theirs) < ALIKE:
-            return "looks_different", []
-        return None, []
+            return "looks_different", [], None
+        return None, [], None
 
     # -- where? ------------------------------------------------------------------------------
 
@@ -143,7 +151,8 @@ class Memory:
         else:
             status = "refuted" if was_left(last_stay) else "remembered"
         group = next(g for h in kept if top in (g := h.group(stay.index)))
-        rival = None if status == "observed_now" else self._rival(group, last_stay)
+        settled = status == "observed_now" or not self.m.answerability
+        rival = None if settled else self._rival(group, last_stay)
         return Whereabouts(last_stay, share[top] / sum(share.values()), status, rival)
 
     def _rival(self, group: tuple[int, ...], last: Stay) -> Stay | None:
@@ -191,12 +200,14 @@ class Memory:
         spread = sqrt(sum(blur(w.stay) ** 2 for w in found))
         p = 0.5 * (1 + erf(gap / spread / sqrt(2)))
         guess, p = ("left", p) if p >= 0.5 else ("right", 1 - p)
+        if not self.m.position_spread:
+            p = 1.0
         trust = sure[0] * sure[1] * found[0].sure * found[1].sure
         confidence, reason = 0.5 + trust * (p - 0.5), "current_places"
         visit = view.frames[-1].visit
         if any(w.status == "refuted" for w in found):
             confidence, reason = confidence * REFUTED, "place_seen_empty"
-        elif any(w.stay.visit != visit for w in found):
+        elif self.m.answerability and any(w.stay.visit != visit for w in found):
             confidence, reason = confidence * STALE, "not_rechecked_this_visit"
         elif any(w.rival for w in found):
             confidence, reason = confidence * UNPROVEN, "later_lookalike"

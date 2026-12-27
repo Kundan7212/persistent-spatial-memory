@@ -1,0 +1,28 @@
+[
+ {
+  "confidence": 0.967273,
+  "evidence": [
+   "syn_dev_74_v0_0016",
+   "syn_dev_74_v1_0000",
+   "syn_dev_74_v0_0047"
+  ],
+  "guess": "same",
+  "location_status": {},
+  "query_id": "at_syn_dev_74_v1_0005",
+  "reason": "linked_stays",
+  "value": "same"
+ },
+ {
+  "confidence": 0.563267,
+  "evidence": [
+   "syn_dev_74_v0_0016",
+   "syn_dev_74_v1_0000",
+   "syn_dev_74_v0_0047"
+  ],
+  "guess": "different",
+  "location_status": {},
+  "query_id": "at_syn_dev_74_v1_0019",
+  "reason": "seen_together",
+  "value": "different"
+ }
+]

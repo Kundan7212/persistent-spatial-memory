@@ -2,6 +2,7 @@
 
 The thresholds and rules were still chosen while looking at all development rooms, so this removes
 one kind of self-flattery and not all of it. Only the held-out rooms can do that.
+Confidences are the systems' own, without calibration: scripts/fit_decision.py starts from them.
 Usage: python scripts/leave_one_room_out.py CONFIG DATA_DIR LEFT_OUT_JSON OUTPUT_DIR
 """
 
@@ -23,6 +24,7 @@ def one(job):
 if __name__ == "__main__":
     config, data = read_config(Path(sys.argv[1])), Path(sys.argv[2])
     left_out, out = json.loads(Path(sys.argv[3]).read_text()), Path(sys.argv[4])
+    config.pop("decision", None)
     names, jobs = config["systems"], []
     for room, questions in load_questions(data / "queries.jsonl").items():
         mine = config | {"memory": config["memory"] | {"weights": left_out[room]}}

@@ -30,14 +30,16 @@ def answer_all(
     perceive: Perceiver,
 ) -> list[Answer]:
     """Answer in time order, so a system's memory can never contain a frame later than the query."""
-    system, store = SYSTEMS[name](settings, perceive), AsOfStore(log)
+    system, store = SYSTEMS[name](settings.of(name), perceive), AsOfStore(log)
     answers = {q.query_id: system.answer(store.view(q.t), q) for q in sorted(questions, key=_when)}
     return [answers[q.query_id] for q in questions]
 
 
 def answer_one(name: str, log: ObservationLog, question: Question, settings: Settings) -> Answer:
     """Replay a single query from nothing. Must equal the answer given in a full run."""
-    return SYSTEMS[name](settings, Perceiver()).answer(AsOfStore(log).view(question.t), question)
+    return SYSTEMS[name](settings.of(name), Perceiver()).answer(
+        AsOfStore(log).view(question.t), question
+    )
 
 
 def _when(q: Question) -> tuple[float, str]:

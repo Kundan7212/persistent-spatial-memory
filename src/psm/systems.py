@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from math import erf, sqrt
 from typing import Any, Protocol
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
+from psm.calibrate import Curve, decide
 from psm.perception import Detection, Perceiver, appearance_distance
 from psm.schema import Answer, BoxRef, Question
 from psm.store import View
 
 UNKNOWN = "unknown"
+UNSURE = "low_confidence: "  # put before the reason of a guess that was not given as an answer
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,12 @@ class Settings:
     threshold: float = 0.5  # answer only at or above this confidence
     memory: dict[str, Any] = field(default_factory=dict)  # settings of our method only
     rivals: dict[str, dict[str, Any]] = field(default_factory=dict)  # of rivals.py, by system
+    curves: dict[str, Curve] = field(default_factory=dict)  # calibration, by question type
+    decision: dict[str, dict[str, Any]] = field(default_factory=dict)  # threshold, curves by system
+
+    def of(self, system: str) -> Settings:
+        """The same settings with this system's own threshold and calibration."""
+        return replace(self, **self.decision.get(system, {}))
 
 
 class System(Protocol):
@@ -90,17 +98,19 @@ def finish(
     reason: str,
     status: dict[str, str] | None = None,
 ) -> Answer:
-    """Apply the confidence threshold. With no guess, the answer is always unknown."""
+    """Calibrate, then apply the threshold. With no guess, the answer is always unknown."""
     if guess is None:
         return Answer(q.query_id, UNKNOWN, 0.0, (), None, reason, status or {})
-    said = confidence >= s.threshold
+    guess, confidence, said = decide(
+        s.curves, q.type, reason, guess, float(confidence), s.threshold
+    )
     return Answer(
         query_id=q.query_id,
         value=guess if said else UNKNOWN,
         confidence=float(confidence),
         evidence=tuple(dict.fromkeys(evidence)),
         guess=guess,
-        reason=reason if said else "low_confidence",
+        reason=reason if said else f"{UNSURE}{reason}",
         location_status=status or {},
     )
 

@@ -1,0 +1,15 @@
+# Bonus B2: the settings of our method on synthetic rooms. The clip is room 74 of
+# configs/bonus_exchange.yaml up to t=1009, found by scripts/find_overturned.py.
+matching:
+  appearance_gate: 0.35
+  distance_scale: 1.0
+  distance_cap: 2.0
+  threshold: 0.5
+memory:
+  weights: configs/identity_synthetic.json
+  beam: 30
+  moves_within_visit: true
+rivals:                       # best of scripts/tune_rivals.py on the development rooms
+  greedy_map: {near: 0.05, similar: 0.9}
+  persistence_map: {place: 2.0, similar: 0.5, survive: 0.95}
+decision: configs/decision_synthetic.json

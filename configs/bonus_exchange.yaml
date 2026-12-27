@@ -1,0 +1,15 @@
+# Bonus B1: rooms full of look-alike pairs. scripts/exchange.py takes the gaps from here.
+base: configs/synthetic_dev.yaml   # everything not named below
+data:
+  rooms: 160          # the first 80 gave 109 short and 133 long pairs; the protocol asks for 200 of each
+  seed: 7
+  scene:
+    visits: 2
+    groups: [2, 2]
+    group_size: [2, 2]
+    singles: [2, 3]
+    p_move: 0.5
+    p_remove: 0.0        # both bins must be there after the gap
+    p_appear: 0.0
+    p_silent_swap: 0.0   # nobody could notice one; it would only add a constant to every system
+    p_move_during_visit: 1.0

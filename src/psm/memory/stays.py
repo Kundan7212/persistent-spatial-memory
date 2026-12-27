@@ -135,14 +135,16 @@ def overlap(a: Array, b: Array) -> float:
 class StayBook:
     """All stays so far, updated one frame at a time."""
 
-    def __init__(self) -> None:
+    def __init__(self, visibility: bool = True) -> None:
+        self.visibility = visibility
         self.stays: list[Stay] = []
         self.of: dict[tuple[str, str], int] = {}  # (frame, box) -> stay
         self.outline_only: set[tuple[str, str]] = set()  # boxes joined without depth
         self.fit: dict[tuple[str, str], tuple[float, float]] = {}  # its fit, and the runner-up's
 
     def add(self, frame: Frame, found: tuple[Detection, ...], look: Look) -> None:
-        self._look_at_places(frame, look)
+        if self.visibility:
+            self._look_at_places(frame, look)
         here = [
             s for s in self.stays if s.visit == frame.visit and len(s.empty_since()) < EMPTY_FRAMES
         ]

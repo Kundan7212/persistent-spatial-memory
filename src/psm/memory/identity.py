@@ -38,6 +38,10 @@ class MemorySettings:
     weights: dict[str, list[float]]  # one weight per feature, then the bias
     beam: int = 30
     moves_within_visit: bool = True  # False for 3RScan, whose visits are single still scans
+    # Switches for the ablations (docs/EVAL_PROTOCOL.md section 8). All on in our method.
+    visibility: bool = True  # notice that a remembered place was seen empty
+    answerability: bool = True  # doubt an answer that nothing seen has settled
+    position_spread: bool = True  # allow for error in the two positions of a left/right question
 
 
 def summary(s: Stay) -> tuple[Array, Array, Array]:

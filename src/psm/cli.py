@@ -16,34 +16,38 @@ from typing import Any
 
 import yaml
 
+from psm.eval.cases import disagreements, failures
 from psm.eval.make_queries import make_queries
-from psm.eval.report import write_report
+from psm.eval.report import judge_run, write_report
 from psm.explain import evidence_sheet
 from psm.io import folder_hash, read_jsonl, read_room
+from psm.overturn import replay as replay_overturn
 from psm.runner import answer_one, cited_too_late, load_questions, run_room, summary
-from psm.schema import Answer, Question
+from psm.schema import Answer, Question, parse_question
 from psm.store import AsOfStore
 from psm.synthetic.generate import generate
 from psm.systems import Settings
 from psm.threerscan import adapt
 
 SMALL = Path("data_small")
+OVERTURNED = SMALL / "overturned"
 WORKERS = 4
 
 
 def read_config(path: Path) -> dict[str, Any]:
-    """Fitted weights are copied into the config, so the recorded hash covers them."""
+    """Fitted values are copied into the config, so the recorded hash covers them."""
     config: dict[str, Any] = yaml.safe_load(path.read_text())
     memory = config.get("memory", {})
     if isinstance(memory.get("weights"), str):
         memory["weights"] = json.loads(Path(memory["weights"]).read_text())
+    if isinstance(config.get("decision"), str):
+        config["decision"] = json.loads(Path(config["decision"]).read_text())
     return config
 
 
 def settings_of(config: dict[str, Any]) -> Settings:
-    return Settings(
-        **config["matching"], memory=config.get("memory", {}), rivals=config.get("rivals", {})
-    )
+    own = {name: config.get(name, {}) for name in ("memory", "rivals", "decision")}
+    return Settings(**config["matching"], **own)
 
 
 def _git(*args: str) -> str:
@@ -158,6 +162,43 @@ def explain(data: Path, run_dir: Path, query_id: str, out: Path) -> None:
             raise SystemExit("FAILED: replayed answer differs from the saved one")
 
 
+def show_cases(config: dict[str, Any], data: Path, run_dir: Path, out: Path, kind: str) -> None:
+    """List disagreements with `single_hypothesis`, or failures of `ours`, and draw the first."""
+    judged = judge_run(data, run_dir, config["scoring"])
+    saved = {
+        n: {a["query_id"]: a for a in read_jsonl(run_dir / f"predictions_{n}.jsonl")}
+        for n in ("ours", "single_hypothesis")
+    }
+    ours, other = judged["ours"], judged["single_hypothesis"]
+    if kind == "disagreements":
+        found = disagreements(ours, other, saved["ours"], saved["single_hypothesis"])
+    else:
+        found = failures(ours, saved["ours"])
+    records = {q["query_id"]: q for q in read_jsonl(data / "queries.jsonl")}
+    labels = {x["query_id"]: x for x in read_jsonl(data / "truth" / "labels.jsonl")}
+    for name, rows in found.items():
+        print(f"\n## {name}: {len(rows)}")
+        if not rows:
+            print("none")
+            continue
+        i = rows[0].query_id
+        question, label = parse_question(records[i]), labels[i]
+        print(f"{i}: {question.type} at t={question.t:g}, cases {records[i]['case_tags']}")
+        print(f"  A = {question.box_a}\n  B = {question.box_b}")
+        why = label["reason"] or "yes"
+        print(f"  truth {label['truth']}; answerable: {why}")
+        for system, answers in saved.items():
+            a = answers[i]
+            print(f"  {system}: {a['value']}  confidence {a['confidence']:.2f}  ({a['reason']})")
+            print(f"    best guess {a['guess']}; evidence {a['evidence']}")
+        a = saved["ours"][i]
+        answer = Answer(**{**a, "evidence": tuple(a["evidence"])})
+        view = AsOfStore(read_room(data / "obs" / question.room)[0]).view(question.t)
+        picture = out / f"{kind}_{name.replace(' ', '_')}_{i}.png"
+        evidence_sheet(view, question, answer, picture)
+        print(f"  frames drawn in {picture}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="psm", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -166,6 +207,8 @@ def main(argv: list[str] | None = None) -> None:
         ("make-queries", "draw queries and labels"),
         ("run", "answer every query"),
         ("score", "judge saved answers and write tables"),
+        ("disagreements", "where our method and its single-hypothesis version differ"),
+        ("failures", "wrong answers and needless unknowns of our method, by kind"),
         ("all", "generate, make-queries, run and score"),
     ):
         p = sub.add_parser(name, help=text)
@@ -173,8 +216,15 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--data", type=Path, required=True)
         if name in ("run", "score", "all"):
             p.add_argument("--out", type=Path, required=True)
+        if name in ("disagreements", "failures"):
+            p.add_argument("--run", type=Path, required=True)
+            p.add_argument("--out", type=Path, default=Path("runs/explain"))
     p = sub.add_parser("replay", help="rerun the small committed clip on CPU and compare")
     p.add_argument("--small", action="store_true", required=True)
+    p = sub.add_parser("overturn", help="replay a clip in which new frames overturn a match")
+    p.add_argument("--config", type=Path, default=OVERTURNED / "config.yaml")
+    p.add_argument("--data", type=Path, default=OVERTURNED)
+    p.add_argument("--out", type=Path, default=Path("runs/explain"))
     p = sub.add_parser("explain", help="replay one query and draw its evidence frames")
     p.add_argument("query_id")
     p.add_argument("--data", type=Path, required=True)
@@ -184,9 +234,15 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.command == "replay":
         return replay_small()
+    if args.command == "overturn":
+        for line in replay_overturn(args.data, settings_of(read_config(args.config)), args.out):
+            print(line)
+        return None
     if args.command == "explain":
         return explain(args.data, args.run, args.query_id, args.out)
     config = read_config(args.config)
+    if args.command in ("disagreements", "failures"):
+        return show_cases(config, args.data, args.run, args.out, args.command)
     if args.command in ("generate", "all"):
         d = config["data"]
         if d["split"] == "heldout" and not _git("tag", "--list", "freeze-v1"):
