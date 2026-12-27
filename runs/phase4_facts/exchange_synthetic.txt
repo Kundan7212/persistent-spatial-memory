@@ -1,0 +1,59 @@
+## short gap, all pairs: 202 pairs in 114 rooms
+
+| System | Swapped at 80% coverage | 95% interval | Half swapped | Pairs answered | Swapped among those | Half among those |
+| --- | --- | --- | --- | --- | --- | --- |
+| last_sighting | 2.5% | 0.6 to 5.2 | 14.6% | 55.4% | 2.7% | 13.4% |
+| greedy_map | 0.0% | 0.0 to 0.0 | 3.5% | 77.7% | 0.0% | 0.6% |
+| persistence_map | 0.0% | 0.0 to 0.0 | 0.0% | 86.1% | 0.0% | 0.0% |
+| single_hypothesis | 0.0% | 0.0 to 0.0 | 0.0% | 85.1% | 0.0% | 0.0% |
+| ours | 0.0% | 0.0 to 0.0 | 0.4% | 82.2% | 0.0% | 0.0% |
+
+## short gap, a bin moved unseen: 29 pairs in 26 rooms
+
+| System | Swapped at 80% coverage | 95% interval | Half swapped | Pairs answered | Swapped among those | Half among those |
+| --- | --- | --- | --- | --- | --- | --- |
+| last_sighting | 8.6% | 0.0 to 22.3 | 31.0% | 51.7% | 13.3% | 20.0% |
+| greedy_map | 0.0% | 0.0 to 0.0 | 52.6% | 17.2% | 0.0% | 20.0% |
+| persistence_map | 0.0% | 0.0 to 0.0 | 4.3% | 44.8% | 0.0% | 0.0% |
+| single_hypothesis | 0.0% | 0.0 to 0.0 | 4.3% | 37.9% | 0.0% | 0.0% |
+| ours | 0.0% | 0.0 to 0.0 | 4.3% | 24.1% | 0.0% | 0.0% |
+
+## short gap, neither moved: 173 pairs in 108 rooms
+
+| System | Swapped at 80% coverage | 95% interval | Half swapped | Pairs answered | Swapped among those | Half among those |
+| --- | --- | --- | --- | --- | --- | --- |
+| last_sighting | 1.4% | 0.0 to 3.7 | 11.8% | 56.1% | 1.0% | 12.4% |
+| greedy_map | 0.0% | 0.0 to 0.0 | 0.0% | 87.9% | 0.0% | 0.0% |
+| persistence_map | 0.0% | 0.0 to 0.0 | 0.0% | 93.1% | 0.0% | 0.0% |
+| single_hypothesis | 0.0% | 0.0 to 0.0 | 0.0% | 93.1% | 0.0% | 0.0% |
+| ours | 0.0% | 0.0 to 0.0 | 0.0% | 91.9% | 0.0% | 0.0% |
+
+## long gap, all pairs: 270 pairs in 156 rooms
+
+| System | Swapped at 72% coverage | 95% interval | Half swapped | Pairs answered | Swapped among those | Half among those |
+| --- | --- | --- | --- | --- | --- | --- |
+| last_sighting | 13.4% | 8.9 to 18.6 | 36.1% | 23.0% | 8.1% | 22.6% |
+| greedy_map | 3.1% | 1.0 to 6.0 | 49.0% | 22.2% | 0.0% | 1.7% |
+| persistence_map | 10.8% | 6.3 to 15.1 | 2.1% | 70.0% | 10.6% | 0.5% |
+| single_hypothesis | 1.5% | 0.0 to 3.5 | 18.6% | 19.3% | 0.0% | 1.9% |
+| ours | 2.6% | 0.5 to 5.2 | 17.0% | 18.5% | 0.0% | 0.0% |
+
+## long gap, a bin moved unseen: 210 pairs in 142 rooms
+
+| System | Swapped at 66% coverage | 95% interval | Half swapped | Pairs answered | Swapped among those | Half among those |
+| --- | --- | --- | --- | --- | --- | --- |
+| last_sighting | 17.4% | 11.1 to 23.8 | 41.3% | 18.1% | 10.5% | 31.6% |
+| greedy_map | 4.3% | 1.4 to 8.6 | 65.9% | 4.3% | 0.0% | 11.1% |
+| persistence_map | 14.5% | 8.7 to 20.4 | 2.2% | 64.8% | 14.7% | 0.7% |
+| single_hypothesis | 2.2% | 0.0 to 5.0 | 25.4% | 1.4% | 0.0% | 33.3% |
+| ours | 3.6% | 0.7 to 7.5 | 24.6% | 1.0% | 0.0% | 0.0% |
+
+## long gap, neither moved: 60 pairs in 56 rooms
+
+| System | Swapped at 80% coverage | 95% interval | Half swapped | Pairs answered | Swapped among those | Half among those |
+| --- | --- | --- | --- | --- | --- | --- |
+| last_sighting | 4.2% | 0.0 to 10.6 | 12.5% | 40.0% | 4.2% | 8.3% |
+| greedy_map | 0.0% | 0.0 to 0.0 | 0.0% | 85.0% | 0.0% | 0.0% |
+| persistence_map | 0.0% | 0.0 to 0.0 | 0.0% | 88.3% | 0.0% | 0.0% |
+| single_hypothesis | 0.0% | 0.0 to 0.0 | 2.1% | 81.7% | 0.0% | 0.0% |
+| ours | 0.0% | 0.0 to 0.0 | 2.1% | 80.0% | 0.0% | 0.0% |

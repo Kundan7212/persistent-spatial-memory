@@ -1,0 +1,288 @@
+{
+ "config": {
+  "data": {
+   "source": "3rscan",
+   "split": "dev",
+   "prefix": "rio_dev",
+   "rooms": "splits/3rscan_dev.json",
+   "raw": "data/3rscan/raw/dev",
+   "metadata": "data/3rscan/meta/3RScan.json",
+   "seed": 1,
+   "color_shrink": 2,
+   "min_pixels": 250,
+   "min_unoccluded": 0.3,
+   "box_jitter": 0.05,
+   "miss_rate": 0.1
+  },
+  "queries": {
+   "seed": 1,
+   "per_type_per_room": 20
+  },
+  "systems": [
+   "latest_view",
+   "last_sighting",
+   "greedy_map",
+   "persistence_map",
+   "ours",
+   "single_hypothesis"
+  ],
+  "matching": {
+   "appearance_gate": 0.35,
+   "distance_scale": 1.0,
+   "distance_cap": 2.0,
+   "threshold": 0.5
+  },
+  "memory": {
+   "weights": {
+    "piece": [
+     2.914,
+     1.823,
+     -3.119,
+     -1.643,
+     -1.183,
+     -0.403
+    ],
+    "still": [
+     1.649,
+     4.697,
+     0.501,
+     -1.743,
+     -1.656,
+     -2.897
+    ],
+    "moved": [
+     -3.038,
+     -0.744,
+     -0.353,
+     -3.118,
+     1.744,
+     -1.776
+    ],
+    "box": [
+     2.231,
+     -1.695,
+     1.357
+    ]
+   },
+   "beam": 30,
+   "moves_within_visit": false
+  },
+  "rivals": {
+   "greedy_map": {
+    "near": 0.05,
+    "similar": 0.9
+   },
+   "persistence_map": {
+    "place": 2.0,
+    "similar": 0.3,
+    "survive": 0.99
+   }
+  },
+  "decision": {
+   "latest_view": {
+    "threshold": 0.8729,
+    "curves": {
+     "last_seen": {
+      "slope": 1.346,
+      "bias": -1.9893,
+      "reasons": {
+       "matched_in_latest_view": -0.0199
+      }
+     },
+     "left_right": {
+      "slope": 0.8585,
+      "bias": 4.7577,
+      "reasons": {
+       "matched_in_latest_view": 0.0476
+      }
+     },
+     "same_object": {
+      "slope": 1.1546,
+      "bias": 0.7391,
+      "reasons": {
+       "matched_in_latest_view": 0.0074
+      }
+     }
+    }
+   },
+   "last_sighting": {
+    "threshold": 0.9167,
+    "curves": {
+     "last_seen": {
+      "slope": 0.4438,
+      "bias": -2.2593,
+      "reasons": {
+       "last_position": -0.0226
+      }
+     },
+     "left_right": {
+      "slope": 0.3383,
+      "bias": 1.1341,
+      "reasons": {
+       "last_positions": 0.0113
+      }
+     },
+     "same_object": {
+      "slope": 0.9563,
+      "bias": -1.5001,
+      "reasons": {
+       "different_tracks": -1.4544,
+       "same_track": 1.4393
+      }
+     }
+    }
+   },
+   "greedy_map": {
+    "threshold": 0.6315,
+    "curves": {
+     "last_seen": {
+      "slope": 0.3532,
+      "bias": -0.8028,
+      "reasons": {
+       "last_mapped_place": -0.008
+      }
+     },
+     "left_right": {
+      "slope": 0.5783,
+      "bias": 1.2831,
+      "reasons": {
+       "mapped_places": 0.0128
+      }
+     },
+     "same_object": {
+      "slope": 0.4163,
+      "bias": 0.4761,
+      "reasons": {
+       "different_mapped_objects": -0.6992,
+       "same_mapped_object": 0.704
+      }
+     }
+    }
+   },
+   "persistence_map": {
+    "threshold": 0.8218,
+    "curves": {
+     "last_seen": {
+      "slope": 0.5328,
+      "bias": -0.0266,
+      "reasons": {
+       "last_mapped_place": -0.0002
+      }
+     },
+     "left_right": {
+      "slope": 0.6311,
+      "bias": 2.111,
+      "reasons": {
+       "mapped_places": 0.0211
+      }
+     },
+     "same_object": {
+      "slope": 0.0,
+      "bias": 2.0884,
+      "reasons": {
+       "different_mapped_objects": -1.007,
+       "same_mapped_object": 1.0279
+      }
+     }
+    }
+   },
+   "ours": {
+    "threshold": 0.8283,
+    "curves": {
+     "last_seen": {
+      "slope": 0.2904,
+      "bias": -0.2092,
+      "reasons": {
+       "last_stay": 0.8709,
+       "later_lookalike": -0.8731
+      }
+     },
+     "left_right": {
+      "slope": 0.7435,
+      "bias": 1.9552,
+      "reasons": {
+       "current_places": -0.5061,
+       "not_rechecked_this_visit": -0.2106,
+       "place_seen_empty": 0.7363
+      }
+     },
+     "same_object": {
+      "slope": 0.7133,
+      "bias": -0.4919,
+      "reasons": {
+       "could_have_moved": -0.861,
+       "linked_stays": 0.9,
+       "looks_different": -1.0443,
+       "same_stay": 1.0547,
+       "seen_together": -0.4629,
+       "two_places_in_one_visit": 0.4085
+      }
+     }
+    }
+   },
+   "single_hypothesis": {
+    "threshold": 0.8669,
+    "curves": {
+     "last_seen": {
+      "slope": 0.3009,
+      "bias": -0.5731,
+      "reasons": {
+       "last_stay": 0.6931,
+       "later_lookalike": -0.6988
+      }
+     },
+     "left_right": {
+      "slope": 0.5019,
+      "bias": 1.5324,
+      "reasons": {
+       "current_places": -0.5819,
+       "not_rechecked_this_visit": -0.0843,
+       "place_seen_empty": 0.6816
+      }
+     },
+     "same_object": {
+      "slope": 0.572,
+      "bias": -0.4392,
+      "reasons": {
+       "could_have_moved": -0.9699,
+       "linked_stays": 0.2127,
+       "looks_different": -0.9433,
+       "same_stay": 1.2674,
+       "seen_together": -0.1705,
+       "two_places_in_one_visit": 0.5993
+      }
+     }
+    }
+   }
+  },
+  "scoring": {
+   "box_margin": 0.05,
+   "position_tolerance": 0.25,
+   "bootstrap": 10000,
+   "seed": 0
+  }
+ },
+ "config_sha256": "9cf8128fda97745e74f4fd45c0683454e9e6bbab7001bd84f5f08914135a921a",
+ "observations_sha256": "1c6daee92299f39800c225b69b9e705c7d7590903e2cb0116c2e490bf36c3900",
+ "queries_sha256": "85c2404e68f8901e728d277b236e50eea5c2e1de63bcfd1031ee7929a8dd20b9",
+ "commit": "bc66cc64eae72fff48f8f34de67d40b8192521a8",
+ "uncommitted_changes": false,
+ "queries": 720,
+ "wall_seconds": 248.7,
+ "workers": 4,
+ "cost": {
+  "perception_ms_per_frame": 8.74892758857348,
+  "query_ms": {
+   "latest_view": 0.13286263888908756,
+   "last_sighting": 56.76976138891203,
+   "greedy_map": 95.88231819440504,
+   "persistence_map": 156.8326991666254,
+   "ours": 161.2345979166801,
+   "single_hypothesis": 136.16291722222135
+  },
+  "peak_python_memory_mb": 77.966107,
+  "peak_gpu_memory_mb": 0
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26300-SP0"
+}

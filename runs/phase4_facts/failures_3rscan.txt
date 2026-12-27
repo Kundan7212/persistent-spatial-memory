@@ -1,0 +1,47 @@
+
+## identity swap: 0
+none
+
+## stale location: 1
+rio_dev_09_q034: left_right at t=40071, cases ['camera_motion', 'missed_detection', 'look_alike', 'removed']
+  A = BoxRef(frame_id='rio_dev_09_v0_0079', box_id='b744')
+  B = BoxRef(frame_id='rio_dev_09_v2_0103', box_id='b581')
+  truth none; answerable: seen_empty
+  ours: left  confidence 0.83  (not_rechecked_this_visit)
+    best guess left; evidence ['rio_dev_09_v0_0079', 'rio_dev_09_v4_0025', 'rio_dev_09_v2_0103', 'rio_dev_09_v2_0105', 'rio_dev_09_v4_0000']
+  single_hypothesis: unknown  confidence 0.81  (low_confidence: not_rechecked_this_visit)
+    best guess left; evidence ['rio_dev_09_v0_0079', 'rio_dev_09_v4_0025', 'rio_dev_09_v2_0103', 'rio_dev_09_v2_0105', 'rio_dev_09_v4_0000']
+  frames drawn in runs\phase4_cases\3rscan\failures_stale_location_rio_dev_09_q034.png
+
+## wrong answer to an unanswerable question: 11
+rio_dev_08_q039: left_right at t=30315, cases ['camera_motion', 'missed_detection', 'look_alike', 'moved']
+  A = BoxRef(frame_id='rio_dev_08_v1_0393', box_id='b167')
+  B = BoxRef(frame_id='rio_dev_08_v0_0173', box_id='b291')
+  truth right; answerable: identity_ambiguous
+  ours: left  confidence 0.95  (current_places)
+    best guess left; evidence ['rio_dev_08_v1_0393', 'rio_dev_08_v3_0237', 'rio_dev_08_v0_0173', 'rio_dev_08_v3_0273']
+  single_hypothesis: left  confidence 0.91  (current_places)
+    best guess left; evidence ['rio_dev_08_v1_0393', 'rio_dev_08_v3_0237', 'rio_dev_08_v0_0173', 'rio_dev_08_v3_0273']
+  frames drawn in runs\phase4_cases\3rscan\failures_wrong_answer_to_an_unanswerable_question_rio_dev_08_q039.png
+
+## needless unknown: 214
+rio_dev_03_q007: same_object at t=20028, cases ['camera_motion']
+  A = BoxRef(frame_id='rio_dev_03_v2_0007', box_id='b437')
+  B = BoxRef(frame_id='rio_dev_03_v1_0078', box_id='b839')
+  truth same; answerable: yes
+  ours: unknown  confidence 0.85  (low_confidence: could_have_moved)
+    best guess same; evidence ['rio_dev_03_v2_0007', 'rio_dev_03_v1_0078']
+  single_hypothesis: unknown  confidence 0.85  (low_confidence: could_have_moved)
+    best guess same; evidence ['rio_dev_03_v2_0007', 'rio_dev_03_v1_0078']
+  frames drawn in runs\phase4_cases\3rscan\failures_needless_unknown_rio_dev_03_q007.png
+
+## other wrong answer: 14
+rio_dev_06_q020: left_right at t=20212, cases ['camera_motion', 'missed_detection', 'look_alike']
+  A = BoxRef(frame_id='rio_dev_06_v2_0112', box_id='b483')
+  B = BoxRef(frame_id='rio_dev_06_v2_0193', box_id='b326')
+  truth left; answerable: yes
+  ours: right  confidence 0.98  (current_places)
+    best guess right; evidence ['rio_dev_06_v2_0112', 'rio_dev_06_v2_0197', 'rio_dev_06_v2_0193', 'rio_dev_06_v2_0198']
+  single_hypothesis: right  confidence 0.92  (current_places)
+    best guess right; evidence ['rio_dev_06_v2_0112', 'rio_dev_06_v2_0197', 'rio_dev_06_v2_0193', 'rio_dev_06_v2_0198']
+  frames drawn in runs\phase4_cases\3rscan\failures_other_wrong_answer_rio_dev_06_q020.png

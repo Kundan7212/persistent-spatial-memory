@@ -1,0 +1,16 @@
+# rooms of configs/bonus_exchange.yaml
+right match dropped: syn_dev_00 o0 at syn_dev_00_v0_0017 with o0 at syn_dev_00_v1_0016; believed 0.97 at t=1005.33, 0.39 at t=1012 (syn_dev_00_v1_0036)
+right match dropped: syn_dev_122 o4 at syn_dev_122_v0_0012 with o4 at syn_dev_122_v1_0006; believed 0.84 at t=1002, 0.29 at t=1004.67 (syn_dev_122_v1_0014)
+right match dropped: syn_dev_18 o6 at syn_dev_18_v0_0016 with o6 at syn_dev_18_v1_0000; believed 0.78 at t=1008.67, 0.36 at t=1009.33 (syn_dev_18_v1_0028)
+right match dropped: syn_dev_46 o6 at syn_dev_46_v0_0027 with o6 at syn_dev_46_v1_0005; believed 0.71 at t=1002, 0.35 at t=1003.33 (syn_dev_46_v1_0010)
+right match dropped: syn_dev_55 o4 at syn_dev_55_v0_0014 with o4 at syn_dev_55_v1_0022; believed 0.66 at t=1008.67, 0.36 at t=1010.67 (syn_dev_55_v1_0032)
+right match dropped: syn_dev_74 o6 at syn_dev_74_v0_0016 with o6 at syn_dev_74_v1_0004; believed 0.72 at t=1008, 0.35 at t=1010.67 (syn_dev_74_v1_0032)
+wrong match dropped: syn_dev_120 o3 at syn_dev_120_v0_0002 with o4 at syn_dev_120_v1_0000; believed 0.61 at t=1000.67, 0.40 at t=1004 (syn_dev_120_v1_0012)
+wrong match dropped: syn_dev_46 o4 at syn_dev_46_v0_0000 with o6 at syn_dev_46_v1_0005; believed 0.60 at t=1007.33, 0.38 at t=1008.67 (syn_dev_46_v1_0026)
+wrong match dropped: syn_dev_56 o5 at syn_dev_56_v0_0024 with o0 at syn_dev_56_v1_0000; believed 0.66 at t=1000, 0.05 at t=1000.67 (syn_dev_56_v1_0002)
+wrong match dropped: syn_dev_74 o6 at syn_dev_74_v0_0016 with o4 at syn_dev_74_v1_0000; believed 0.74 at t=1000, 0.38 at t=1008 (syn_dev_74_v1_0024)
+wrong match dropped: syn_dev_87 o0 at syn_dev_87_v0_0030 with o2 at syn_dev_87_v1_0000; believed 0.67 at t=1000, 0.28 at t=1006 (syn_dev_87_v1_0018)
+# synthetic development rooms
+right match dropped: syn_dev_00 o10 at syn_dev_00_v0_0000 with o10 at syn_dev_00_v0_0018; believed 0.62 at t=6.66667, 0.37 at t=10 (syn_dev_00_v0_0030)
+right match dropped: syn_dev_09 o3 at syn_dev_09_v1_0016 with o3 at syn_dev_09_v2_0006; believed 0.82 at t=2002.67, 0.31 at t=2008.67 (syn_dev_09_v2_0026)
+wrong match dropped: syn_dev_07 o0 at syn_dev_07_v2_0000 with o7 at syn_dev_07_v2_0007; believed 0.70 at t=2002.67, 0.00 at t=2004 (syn_dev_07_v2_0012)

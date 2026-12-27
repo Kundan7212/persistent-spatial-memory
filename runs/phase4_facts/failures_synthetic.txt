@@ -1,0 +1,39 @@
+
+## identity swap: 0
+none
+
+## stale location: 0
+none
+
+## wrong answer to an unanswerable question: 27
+syn_dev_14_q000: same_object at t=2015, cases ['camera_motion', 'missed_detection', 'look_alike', 'moved']
+  A = BoxRef(frame_id='syn_dev_14_v2_0005', box_id='b977')
+  B = BoxRef(frame_id='syn_dev_14_v1_0014', box_id='b945')
+  truth same; answerable: identity_ambiguous
+  ours: different  confidence 1.00  (seen_together)
+    best guess different; evidence ['syn_dev_14_v2_0005', 'syn_dev_14_v1_0014', 'syn_dev_14_v0_0010', 'syn_dev_14_v2_0033', 'syn_dev_14_v2_0034', 'syn_dev_14_v0_0047', 'syn_dev_14_v1_0000', 'syn_dev_14_v1_0047', 'syn_dev_14_v2_0000']
+  single_hypothesis: different  confidence 0.99  (seen_together)
+    best guess different; evidence ['syn_dev_14_v2_0005', 'syn_dev_14_v1_0014', 'syn_dev_14_v0_0010', 'syn_dev_14_v2_0033', 'syn_dev_14_v2_0034', 'syn_dev_14_v0_0047', 'syn_dev_14_v1_0000', 'syn_dev_14_v1_0047', 'syn_dev_14_v2_0000']
+  frames drawn in runs\phase4_cases\synthetic\failures_wrong_answer_to_an_unanswerable_question_syn_dev_14_q000.png
+
+## needless unknown: 110
+syn_dev_08_q004: same_object at t=1008, cases ['camera_motion', 'missed_detection', 'look_alike', 'appeared', 'removed']
+  A = BoxRef(frame_id='syn_dev_08_v0_0016', box_id='b917')
+  B = BoxRef(frame_id='syn_dev_08_v1_0004', box_id='b220')
+  truth different; answerable: yes
+  ours: unknown  confidence 0.80  (low_confidence: could_have_moved)
+    best guess same; evidence ['syn_dev_08_v0_0016', 'syn_dev_08_v1_0004']
+  single_hypothesis: unknown  confidence 0.76  (low_confidence: could_have_moved)
+    best guess same; evidence ['syn_dev_08_v0_0016', 'syn_dev_08_v1_0004']
+  frames drawn in runs\phase4_cases\synthetic\failures_needless_unknown_syn_dev_08_q004.png
+
+## other wrong answer: 28
+syn_dev_01_q013: same_object at t=2008, cases ['camera_motion', 'missed_detection', 'look_alike']
+  A = BoxRef(frame_id='syn_dev_01_v2_0006', box_id='b221')
+  B = BoxRef(frame_id='syn_dev_01_v1_0008', box_id='b867')
+  truth same; answerable: yes
+  ours: different  confidence 0.99  (looks_different)
+    best guess different; evidence ['syn_dev_01_v2_0006', 'syn_dev_01_v1_0008']
+  single_hypothesis: different  confidence 0.96  (looks_different)
+    best guess different; evidence ['syn_dev_01_v2_0006', 'syn_dev_01_v1_0008']
+  frames drawn in runs\phase4_cases\synthetic\failures_other_wrong_answer_syn_dev_01_q013.png

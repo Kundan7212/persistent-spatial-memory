@@ -1,0 +1,22 @@
+
+## ours right: 87
+rio_dev_00_q000: same_object at t=20057, cases ['camera_motion', 'missed_detection']
+  A = BoxRef(frame_id='rio_dev_00_v0_0294', box_id='b494')
+  B = BoxRef(frame_id='rio_dev_00_v1_0105', box_id='b671')
+  truth same; answerable: yes
+  ours: same  confidence 0.86  (linked_stays)
+    best guess same; evidence ['rio_dev_00_v0_0294', 'rio_dev_00_v1_0105', 'rio_dev_00_v0_0313', 'rio_dev_00_v0_0068', 'rio_dev_00_v0_0070', 'rio_dev_00_v1_0005']
+  single_hypothesis: unknown  confidence 0.77  (low_confidence: linked_stays)
+    best guess same; evidence ['rio_dev_00_v0_0294', 'rio_dev_00_v1_0105', 'rio_dev_00_v0_0313', 'rio_dev_00_v0_0068', 'rio_dev_00_v0_0070', 'rio_dev_00_v1_0005']
+  frames drawn in runs\phase4_cases\3rscan\disagreements_ours_right_rio_dev_00_q000.png
+
+## ours wrong: 22
+rio_dev_00_q042: last_seen at t=20090, cases ['look_alike']
+  A = BoxRef(frame_id='rio_dev_00_v0_0301', box_id='b729')
+  B = None
+  truth {'frame_id': 'rio_dev_00_v1_0153', 't': 10153.0, 'position': [-1.81, -1.8763, -0.6523]}; answerable: yes
+  ours: {'frame_id': 'rio_dev_00_v2_0022', 'position': [-1.558975, -1.3472, -0.860082], 't': 20022.0}  confidence 0.84  (last_stay)
+    best guess {'frame_id': 'rio_dev_00_v2_0022', 'position': [-1.558975, -1.3472, -0.860082], 't': 20022.0}; evidence ['rio_dev_00_v0_0301', 'rio_dev_00_v2_0022']
+  single_hypothesis: unknown  confidence 0.75  (low_confidence: last_stay)
+    best guess {'frame_id': 'rio_dev_00_v2_0022', 'position': [-1.558975, -1.3472, -0.860082], 't': 20022.0}; evidence ['rio_dev_00_v0_0301', 'rio_dev_00_v2_0022']
+  frames drawn in runs\phase4_cases\3rscan\disagreements_ours_wrong_rio_dev_00_q042.png

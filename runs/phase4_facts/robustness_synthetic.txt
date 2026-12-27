@@ -1,0 +1,52 @@
+| Input | System | Answered | Accuracy of answers | At 80% | Correct 'unknown' | AURC |
+| --- | --- | --- | --- | --- | --- | --- |
+| as developed | greedy_map | 19.9% | 95.3% | 75.3% | 95.2% | 0.156 |
+| as developed | last_sighting | 34.5% | 90.6% | 72.3% | 92.1% | 0.177 |
+| as developed | ours | 59.0% | 90.5% | 78.5% | 84.2% | 0.095 |
+| as developed | persistence_map | 55.4% | 90.4% | 79.9% | 79.7% | 0.113 |
+| as developed | single_hypothesis | 51.7% | 94.4% | 80.2% | 89.0% | 0.093 |
+| no missed boxes | greedy_map | 20.6% | 96.0% | 75.9% | 96.2% | 0.157 |
+| no missed boxes | last_sighting | 35.3% | 88.2% | 69.1% | 92.9% | 0.185 |
+| no missed boxes | ours | 59.8% | 91.3% | 77.3% | 81.7% | 0.099 |
+| no missed boxes | persistence_map | 55.0% | 88.3% | 78.4% | 83.5% | 0.129 |
+| no missed boxes | single_hypothesis | 53.2% | 94.5% | 78.0% | 87.3% | 0.096 |
+| 25% missed boxes | greedy_map | 20.3% | 96.9% | 74.5% | 95.9% | 0.170 |
+| 25% missed boxes | last_sighting | 37.1% | 88.5% | 72.0% | 89.0% | 0.188 |
+| 25% missed boxes | ours | 57.4% | 88.9% | 75.7% | 83.0% | 0.115 |
+| 25% missed boxes | persistence_map | 55.2% | 88.5% | 78.4% | 81.1% | 0.121 |
+| 25% missed boxes | single_hypothesis | 51.7% | 94.0% | 76.3% | 89.6% | 0.108 |
+| 40% missed boxes | greedy_map | 20.2% | 95.4% | 77.0% | 96.2% | 0.152 |
+| 40% missed boxes | last_sighting | 35.8% | 87.5% | 70.1% | 92.3% | 0.195 |
+| 40% missed boxes | ours | 57.3% | 91.1% | 77.2% | 84.1% | 0.116 |
+| 40% missed boxes | persistence_map | 54.7% | 88.8% | 77.3% | 83.0% | 0.134 |
+| 40% missed boxes | single_hypothesis | 50.6% | 94.2% | 78.0% | 88.5% | 0.108 |
+| box edges off by 10% | greedy_map | 20.0% | 93.8% | 74.9% | 94.6% | 0.167 |
+| box edges off by 10% | last_sighting | 30.0% | 86.8% | 66.9% | 93.2% | 0.210 |
+| box edges off by 10% | ours | 59.5% | 90.9% | 78.5% | 84.5% | 0.095 |
+| box edges off by 10% | persistence_map | 54.9% | 90.3% | 79.9% | 79.4% | 0.118 |
+| box edges off by 10% | single_hypothesis | 52.4% | 94.2% | 80.1% | 89.0% | 0.093 |
+| box edges off by 20% | greedy_map | 20.0% | 94.3% | 75.0% | 95.5% | 0.164 |
+| box edges off by 20% | last_sighting | 25.0% | 83.8% | 65.5% | 93.5% | 0.229 |
+| box edges off by 20% | ours | 59.4% | 88.9% | 77.6% | 83.1% | 0.103 |
+| box edges off by 20% | persistence_map | 54.0% | 88.8% | 78.9% | 80.3% | 0.136 |
+| box edges off by 20% | single_hypothesis | 52.1% | 92.4% | 78.9% | 88.5% | 0.103 |
+| pose noise x3 | greedy_map | 19.6% | 95.2% | 74.2% | 95.3% | 0.166 |
+| pose noise x3 | last_sighting | 34.2% | 91.2% | 72.3% | 92.4% | 0.176 |
+| pose noise x3 | ours | 58.5% | 90.7% | 79.0% | 84.3% | 0.094 |
+| pose noise x3 | persistence_map | 55.7% | 90.7% | 80.6% | 79.9% | 0.114 |
+| pose noise x3 | single_hypothesis | 51.8% | 94.6% | 80.1% | 88.0% | 0.093 |
+| pose noise x6 | greedy_map | 19.5% | 95.2% | 74.0% | 94.9% | 0.172 |
+| pose noise x6 | last_sighting | 33.0% | 90.5% | 70.8% | 92.2% | 0.182 |
+| pose noise x6 | ours | 58.2% | 91.1% | 78.6% | 86.3% | 0.094 |
+| pose noise x6 | persistence_map | 55.1% | 91.3% | 80.7% | 81.2% | 0.111 |
+| pose noise x6 | single_hypothesis | 51.6% | 94.5% | 79.8% | 89.0% | 0.093 |
+| depth noise x3 | greedy_map | 19.7% | 95.2% | 75.0% | 94.8% | 0.167 |
+| depth noise x3 | last_sighting | 33.9% | 90.5% | 70.7% | 92.5% | 0.183 |
+| depth noise x3 | ours | 59.3% | 90.2% | 78.4% | 84.4% | 0.096 |
+| depth noise x3 | persistence_map | 55.5% | 90.2% | 80.2% | 78.6% | 0.115 |
+| depth noise x3 | single_hypothesis | 52.1% | 94.0% | 79.6% | 88.2% | 0.095 |
+| depth noise x6 | greedy_map | 19.5% | 95.2% | 74.0% | 94.8% | 0.174 |
+| depth noise x6 | last_sighting | 34.1% | 89.9% | 69.4% | 93.1% | 0.188 |
+| depth noise x6 | ours | 59.7% | 89.7% | 78.3% | 83.0% | 0.098 |
+| depth noise x6 | persistence_map | 55.6% | 90.6% | 80.6% | 81.0% | 0.115 |
+| depth noise x6 | single_hypothesis | 51.9% | 94.0% | 79.4% | 87.9% | 0.097 |
