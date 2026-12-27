@@ -1,0 +1,47 @@
+
+## identity swap: 1
+syn_heldout_09_q013: same_object at t=1010.33, cases ['camera_motion', 'missed_detection', 'look_alike', 'moved']
+  A = BoxRef(frame_id='syn_heldout_09_v1_0023', box_id='b747')
+  B = BoxRef(frame_id='syn_heldout_09_v0_0024', box_id='b663')
+  truth different; answerable: yes
+  ours: same  confidence 0.95  (linked_stays)
+    best guess same; evidence ['syn_heldout_09_v1_0023', 'syn_heldout_09_v0_0024', 'syn_heldout_09_v0_0047', 'syn_heldout_09_v1_0004']
+  single_hypothesis: same  confidence 0.99  (linked_stays)
+    best guess same; evidence ['syn_heldout_09_v1_0023', 'syn_heldout_09_v0_0024', 'syn_heldout_09_v0_0047', 'syn_heldout_09_v1_0004']
+  frames drawn in runs\heldout_synthetic\cases\failures_identity_swap_syn_heldout_09_q013.png
+
+## stale location: 0
+none
+
+## wrong answer to an unanswerable question: 16
+syn_heldout_04_q000: same_object at t=2008.33, cases ['camera_motion', 'missed_detection', 'moved']
+  A = BoxRef(frame_id='syn_heldout_04_v1_0008', box_id='b297')
+  B = BoxRef(frame_id='syn_heldout_04_v0_0000', box_id='b180')
+  truth same; answerable: identity_ambiguous
+  ours: different  confidence 0.98  (looks_different)
+    best guess different; evidence ['syn_heldout_04_v1_0008', 'syn_heldout_04_v0_0000']
+  single_hypothesis: different  confidence 0.99  (seen_together)
+    best guess different; evidence ['syn_heldout_04_v1_0008', 'syn_heldout_04_v0_0000', 'syn_heldout_04_v0_0047', 'syn_heldout_04_v1_0000', 'syn_heldout_04_v0_0004']
+  frames drawn in runs\heldout_synthetic\cases\failures_wrong_answer_to_an_unanswerable_question_syn_heldout_04_q000.png
+
+## needless unknown: 80
+syn_heldout_10_q015: same_object at t=2003.67, cases ['missed_detection', 'moved']
+  A = BoxRef(frame_id='syn_heldout_10_v2_0011', box_id='b519')
+  B = BoxRef(frame_id='syn_heldout_10_v0_0021', box_id='b929')
+  truth same; answerable: yes
+  ours: unknown  confidence 0.81  (low_confidence: could_have_moved)
+    best guess same; evidence ['syn_heldout_10_v2_0011', 'syn_heldout_10_v0_0021']
+  single_hypothesis: same  confidence 0.95  (linked_stays)
+    best guess same; evidence ['syn_heldout_10_v2_0011', 'syn_heldout_10_v0_0021', 'syn_heldout_10_v0_0047', 'syn_heldout_10_v1_0000', 'syn_heldout_10_v1_0043', 'syn_heldout_10_v2_0008']
+  frames drawn in runs\heldout_synthetic\cases\failures_needless_unknown_syn_heldout_10_q015.png
+
+## other wrong answer: 61
+syn_heldout_09_q004: same_object at t=2007.33, cases ['camera_motion', 'missed_detection', 'look_alike', 'moved']
+  A = BoxRef(frame_id='syn_heldout_09_v1_0034', box_id='b116')
+  B = BoxRef(frame_id='syn_heldout_09_v0_0005', box_id='b371')
+  truth same; answerable: yes
+  ours: different  confidence 0.99  (seen_together)
+    best guess different; evidence ['syn_heldout_09_v1_0034', 'syn_heldout_09_v0_0005', 'syn_heldout_09_v0_0047', 'syn_heldout_09_v1_0004', 'syn_heldout_09_v0_0046']
+  single_hypothesis: different  confidence 0.99  (seen_together)
+    best guess different; evidence ['syn_heldout_09_v1_0034', 'syn_heldout_09_v0_0005', 'syn_heldout_09_v0_0047', 'syn_heldout_09_v1_0004', 'syn_heldout_09_v0_0046']
+  frames drawn in runs\heldout_synthetic\cases\failures_other_wrong_answer_syn_heldout_09_q004.png

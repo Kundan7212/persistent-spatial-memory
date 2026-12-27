@@ -1,0 +1,318 @@
+{
+ "config": {
+  "data": {
+   "split": "heldout",
+   "rooms": 16,
+   "seed": 2,
+   "scene": {
+    "visits": 3,
+    "seconds": 16,
+    "fps": 3,
+    "width": 320,
+    "height": 240,
+    "focal": 260,
+    "camera_height": 1.4,
+    "stops": 4,
+    "seconds_per_target": 2.6,
+    "groups": [
+     1,
+     2
+    ],
+    "group_size": [
+     2,
+     3
+    ],
+    "singles": [
+     3,
+     5
+    ],
+    "p_move": 0.25,
+    "p_remove": 0.12,
+    "p_appear": 0.15,
+    "p_silent_swap": 0.1,
+    "p_move_during_visit": 0.35,
+    "min_pixels": 400,
+    "min_unoccluded": 0.3,
+    "box_jitter": 0.05,
+    "miss_rate": 0.1,
+    "depth_noise": 1.0,
+    "depth_holes": 0.05,
+    "max_depth": 6.0,
+    "pose_noise_m": 0.01,
+    "pose_noise_deg": 0.3,
+    "visit_shift_m": 0.02,
+    "visit_shift_deg": 0.4
+   }
+  },
+  "queries": {
+   "seed": 1,
+   "per_type_per_room": 20
+  },
+  "systems": [
+   "latest_view",
+   "last_sighting",
+   "greedy_map",
+   "persistence_map",
+   "ours",
+   "single_hypothesis"
+  ],
+  "matching": {
+   "appearance_gate": 0.35,
+   "distance_scale": 1.0,
+   "distance_cap": 2.0,
+   "threshold": 0.5
+  },
+  "memory": {
+   "weights": {
+    "piece": [
+     0.716,
+     0.087,
+     -0.823,
+     -0.59,
+     -0.327,
+     0.238
+    ],
+    "still": [
+     2.546,
+     3.141,
+     -1.308,
+     -0.632,
+     -1.306,
+     -1.426
+    ],
+    "moved": [
+     -2.882,
+     -1.0,
+     -0.583,
+     1.552,
+     0.397,
+     -0.768
+    ],
+    "box": [
+     2.089,
+     -1.689,
+     3.092
+    ]
+   },
+   "beam": 30,
+   "moves_within_visit": true
+  },
+  "rivals": {
+   "greedy_map": {
+    "near": 0.05,
+    "similar": 0.9
+   },
+   "persistence_map": {
+    "place": 2.0,
+    "similar": 0.5,
+    "survive": 0.95
+   }
+  },
+  "decision": {
+   "latest_view": {
+    "threshold": 0.791,
+    "curves": {
+     "last_seen": {
+      "slope": 1.9859,
+      "bias": -1.0921,
+      "reasons": {
+       "matched_in_latest_view": -0.0109
+      }
+     },
+     "left_right": {
+      "slope": 1.3316,
+      "bias": 1.1729,
+      "reasons": {
+       "matched_in_latest_view": 0.0117
+      }
+     },
+     "same_object": {
+      "slope": 0.8767,
+      "bias": 1.0969,
+      "reasons": {
+       "matched_in_latest_view": 0.011
+      }
+     }
+    }
+   },
+   "last_sighting": {
+    "threshold": 0.7496,
+    "curves": {
+     "last_seen": {
+      "slope": 0.957,
+      "bias": 0.0743,
+      "reasons": {
+       "last_position": 0.0007
+      }
+     },
+     "left_right": {
+      "slope": 0.7005,
+      "bias": 0.3201,
+      "reasons": {
+       "last_positions": 0.0032
+      }
+     },
+     "same_object": {
+      "slope": 0.9594,
+      "bias": -0.3758,
+      "reasons": {
+       "different_tracks": -1.6424,
+       "same_track": 1.6386
+      }
+     }
+    }
+   },
+   "greedy_map": {
+    "threshold": 0.8015,
+    "curves": {
+     "last_seen": {
+      "slope": 0.6641,
+      "bias": -0.5519,
+      "reasons": {
+       "last_mapped_place": -0.0055
+      }
+     },
+     "left_right": {
+      "slope": 1.3566,
+      "bias": -1.4127,
+      "reasons": {
+       "mapped_places": -0.0141
+      }
+     },
+     "same_object": {
+      "slope": 0.7279,
+      "bias": 0.5011,
+      "reasons": {
+       "different_mapped_objects": -1.4335,
+       "same_mapped_object": 1.4385
+      }
+     }
+    }
+   },
+   "persistence_map": {
+    "threshold": 0.6736,
+    "curves": {
+     "last_seen": {
+      "slope": 0.5118,
+      "bias": 0.738,
+      "reasons": {
+       "last_mapped_place": 0.0074
+      }
+     },
+     "left_right": {
+      "slope": 0.2373,
+      "bias": 0.2127,
+      "reasons": {
+       "mapped_places": 0.0021
+      }
+     },
+     "same_object": {
+      "slope": 0.0722,
+      "bias": 2.426,
+      "reasons": {
+       "different_mapped_objects": -0.5996,
+       "same_mapped_object": 0.6238
+      }
+     }
+    }
+   },
+   "ours": {
+    "threshold": 0.4944,
+    "curves": {
+     "last_seen": {
+      "slope": 0.3125,
+      "bias": 0.6665,
+      "reasons": {
+       "last_stay": 0.4613,
+       "later_lookalike": -0.4547
+      }
+     },
+     "left_right": {
+      "slope": 0.5434,
+      "bias": 0.5991,
+      "reasons": {
+       "current_places": -0.1369,
+       "later_lookalike": 1.2524,
+       "not_rechecked_this_visit": -0.611,
+       "place_seen_empty": -0.4982
+      }
+     },
+     "same_object": {
+      "slope": 0.742,
+      "bias": -0.2004,
+      "reasons": {
+       "could_have_moved": -0.3573,
+       "linked_stays": 0.6453,
+       "looks_different": -0.9953,
+       "same_stay": 0.307,
+       "seen_together": 0.3983
+      }
+     }
+    }
+   },
+   "single_hypothesis": {
+    "threshold": 0.5016,
+    "curves": {
+     "last_seen": {
+      "slope": 0.4609,
+      "bias": -0.3321,
+      "reasons": {
+       "last_stay": -0.3717,
+       "later_lookalike": 0.3684
+      }
+     },
+     "left_right": {
+      "slope": 0.5429,
+      "bias": 0.2454,
+      "reasons": {
+       "current_places": -0.6231,
+       "later_lookalike": 1.3685,
+       "not_rechecked_this_visit": -0.4179,
+       "place_seen_empty": -0.325
+      }
+     },
+     "same_object": {
+      "slope": 0.792,
+      "bias": -1.0232,
+      "reasons": {
+       "could_have_moved": 0.243,
+       "linked_stays": 0.1799,
+       "looks_different": -1.2837,
+       "same_stay": 0.4445,
+       "seen_together": 0.4063
+      }
+     }
+    }
+   }
+  },
+  "scoring": {
+   "box_margin": 0.05,
+   "position_tolerance": 0.25,
+   "bootstrap": 10000,
+   "seed": 0
+  }
+ },
+ "config_sha256": "d4f27991ad691c1c743574b051393b80d5605889257a5750be2a29e0d03c2bf5",
+ "observations_sha256": "598eb341503389e40aaf448d3fe6e1df93e0966e10a8d5b19578f29dfc6a9bbc",
+ "queries_sha256": "1dcff209ae2795419312ffd179cfb76e1a66a1cdbda919816dc15b09eeb29ec7",
+ "commit": "6af50116fc0195de1bc25a78275f1979f81d1003",
+ "uncommitted_changes": false,
+ "queries": 960,
+ "wall_seconds": 19.1,
+ "workers": 4,
+ "cost": {
+  "perception_ms_per_frame": 8.646756249984517,
+  "query_ms": {
+   "latest_view": 0.13315218746659715,
+   "last_sighting": 1.2273497916946023,
+   "greedy_map": 6.731110520847021,
+   "persistence_map": 11.157398333337673,
+   "ours": 14.949723645804625,
+   "single_hypothesis": 12.430693437515098
+  },
+  "peak_python_memory_mb": 8.687297,
+  "peak_gpu_memory_mb": 0
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26300-SP0"
+}
