@@ -150,6 +150,7 @@ def test_reasoning_code_never_touches_the_raw_log():
         SOURCE / "systems.py",
         SOURCE / "perception.py",
         SOURCE / "visibility.py",
+        SOURCE / "rivals.py",
         *(SOURCE / "baselines").glob("*.py"),
         *(SOURCE / "memory").glob("*.py"),
     ]:

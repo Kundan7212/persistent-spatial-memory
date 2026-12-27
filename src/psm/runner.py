@@ -11,12 +11,14 @@ from psm.baselines import LastSighting, LatestView
 from psm.io import read_jsonl, read_room
 from psm.memory.system import Memory, SingleHypothesis
 from psm.perception import Perceiver
+from psm.rivals import GreedyMap, PersistenceMap
 from psm.schema import Answer, Question, parse_question
 from psm.store import AsOfStore, ObservationLog
 from psm.systems import Settings, System
 
 SYSTEMS: dict[str, type[System]] = {
-    c.name: c for c in (LatestView, LastSighting, Memory, SingleHypothesis)
+    c.name: c
+    for c in (LatestView, LastSighting, GreedyMap, PersistenceMap, Memory, SingleHypothesis)
 }
 
 

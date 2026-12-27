@@ -5,49 +5,61 @@ A 'last seen' position is right inside the object's true box or within 0.05 m of
 ## all
 | System | Queries | Answered | Accuracy of answers | Accuracy at 80% coverage | Correct 'unknown' | Unsupported and wrong | Unsupported, lucky | Needless 'unknown' | AURC | ECE | Brier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy_map | 960 | 97.5% | 67.9% | 74.5% | 4.8% | 63.1% | 32.1% | 1.2% | 0.207 | 0.160 | 0.226 |
 | last_sighting | 960 | 59.3% | 77.9% | 69.8% | 68.7% | 17.5% | 13.8% | 24.3% | 0.219 | 0.087 | 0.199 |
 | latest_view | 960 | 22.5% | 72.7% | not attainable (max 39%) | 82.5% | 5.4% | 12.1% | 74.5% | 0.456 | 0.120 | 0.211 |
 | ours | 960 | 48.9% | 94.0% | 75.5% | 91.5% | 2.0% | 6.5% | 27.4% | 0.122 | 0.068 | 0.147 |
+| persistence_map | 960 | 61.3% | 84.2% | 78.3% | 72.1% | 18.9% | 9.0% | 19.2% | 0.144 | 0.149 | 0.209 |
 | single_hypothesis | 960 | 50.2% | 94.0% | 76.6% | 90.1% | 2.0% | 7.9% | 26.1% | 0.124 | 0.054 | 0.145 |
 
 ## same_object
 | System | Queries | Answered | Accuracy of answers | Accuracy at 80% coverage | Correct 'unknown' | Unsupported and wrong | Unsupported, lucky | Needless 'unknown' | AURC | ECE | Brier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy_map | 320 | 97.8% | 82.7% | 79.3% | 3.6% | 61.8% | 34.5% | 1.9% | 0.145 | 0.190 | 0.169 |
 | last_sighting | 320 | 94.1% | 81.1% | 82.0% | 12.7% | 54.5% | 32.7% | 4.5% | 0.130 | 0.133 | 0.177 |
 | latest_view | 320 | 19.4% | 83.9% | not attainable (max 46%) | 69.1% | 5.5% | 25.5% | 83.0% | 0.353 | 0.234 | 0.245 |
 | ours | 320 | 77.8% | 98.0% | 96.9% | 80.0% | 5.5% | 14.5% | 10.2% | 0.025 | 0.036 | 0.061 |
+| persistence_map | 320 | 83.4% | 93.6% | 93.4% | 63.6% | 18.2% | 18.2% | 6.8% | 0.077 | 0.199 | 0.145 |
 | single_hypothesis | 320 | 79.4% | 98.0% | 97.7% | 72.7% | 5.5% | 21.8% | 9.8% | 0.021 | 0.049 | 0.063 |
 
 ## left_right
 | System | Queries | Answered | Accuracy of answers | Accuracy at 80% coverage | Correct 'unknown' | Unsupported and wrong | Unsupported, lucky | Needless 'unknown' | AURC | ECE | Brier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy_map | 320 | 94.7% | 48.5% | 50.4% | 6.7% | 62.9% | 30.4% | 2.1% | 0.345 | 0.254 | 0.283 |
 | last_sighting | 320 | 23.8% | 64.5% | 48.8% | 82.6% | 10.7% | 6.7% | 61.5% | 0.395 | 0.109 | 0.238 |
 | latest_view | 320 | 7.8% | 88.0% | not attainable (max 23%) | 97.3% | 0.4% | 2.2% | 80.2% | 0.607 | 0.202 | 0.205 |
 | ours | 320 | 19.7% | 85.7% | 52.7% | 96.0% | 1.8% | 2.2% | 43.8% | 0.335 | 0.105 | 0.211 |
+| persistence_map | 320 | 35.6% | 57.9% | 53.9% | 71.9% | 20.5% | 7.6% | 46.9% | 0.384 | 0.237 | 0.299 |
 | single_hypothesis | 320 | 19.4% | 87.1% | 53.1% | 96.4% | 1.3% | 2.2% | 43.8% | 0.302 | 0.109 | 0.201 |
 
 ## last_seen
 | System | Queries | Answered | Accuracy of answers | Accuracy at 80% coverage | Correct 'unknown' | Unsupported and wrong | Unsupported, lucky | Needless 'unknown' | AURC | ECE | Brier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy_map | 320 | 100.0% | 71.9% | 74.6% | 0.0% | 64.5% | 35.5% | 0.0% | 0.232 | 0.176 | 0.226 |
 | last_sighting | 320 | 60.0% | 78.1% | 69.1% | 68.4% | 10.5% | 21.1% | 31.1% | 0.221 | 0.071 | 0.183 |
 | latest_view | 320 | 40.3% | 64.3% | not attainable (max 48%) | 48.7% | 19.7% | 31.6% | 63.1% | 0.411 | 0.158 | 0.183 |
 | ours | 320 | 49.1% | 91.1% | 80.5% | 86.8% | 0.0% | 13.2% | 39.8% | 0.126 | 0.141 | 0.171 |
+| persistence_map | 320 | 64.7% | 86.5% | 81.6% | 78.9% | 14.5% | 6.6% | 21.7% | 0.147 | 0.139 | 0.187 |
 | single_hypothesis | 320 | 51.9% | 90.4% | 77.7% | 84.2% | 1.3% | 14.5% | 36.9% | 0.142 | 0.099 | 0.170 |
 
 ## look-alike seen
 | System | Queries | Answered | Accuracy of answers | Accuracy at 80% coverage | Correct 'unknown' | Unsupported and wrong | Unsupported, lucky | Needless 'unknown' | AURC | ECE | Brier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy_map | 548 | 98.7% | 69.9% | 77.2% | 2.7% | 59.5% | 37.7% | 0.3% | 0.177 | 0.150 | 0.209 |
 | last_sighting | 548 | 55.5% | 78.9% | 66.4% | 74.5% | 15.5% | 10.0% | 24.4% | 0.206 | 0.076 | 0.188 |
 | latest_view | 548 | 24.5% | 70.1% | not attainable (max 43%) | 83.6% | 7.3% | 9.1% | 70.1% | 0.441 | 0.134 | 0.216 |
 | ours | 548 | 45.8% | 94.4% | 78.2% | 94.5% | 1.4% | 4.1% | 27.1% | 0.126 | 0.113 | 0.166 |
+| persistence_map | 548 | 60.6% | 83.1% | 76.4% | 68.6% | 18.6% | 12.7% | 19.8% | 0.148 | 0.148 | 0.213 |
 | single_hypothesis | 548 | 46.2% | 93.7% | 76.7% | 94.1% | 1.8% | 4.1% | 26.8% | 0.136 | 0.078 | 0.161 |
 
 ## no look-alike seen
 | System | Queries | Answered | Accuracy of answers | Accuracy at 80% coverage | Correct 'unknown' | Unsupported and wrong | Unsupported, lucky | Needless 'unknown' | AURC | ECE | Brier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy_map | 412 | 95.9% | 65.3% | 70.3% | 8.1% | 68.9% | 23.0% | 2.2% | 0.253 | 0.170 | 0.249 |
 | last_sighting | 412 | 64.3% | 76.6% | 73.4% | 59.3% | 20.7% | 20.0% | 24.2% | 0.254 | 0.130 | 0.212 |
 | latest_view | 412 | 19.9% | 76.8% | not attainable (max 34%) | 80.7% | 2.2% | 17.0% | 79.8% | 0.480 | 0.109 | 0.203 |
 | ours | 412 | 52.9% | 93.6% | 74.2% | 86.7% | 3.0% | 10.4% | 27.8% | 0.113 | 0.062 | 0.123 |
+| persistence_map | 412 | 62.1% | 85.5% | 81.8% | 77.8% | 19.3% | 3.0% | 18.4% | 0.143 | 0.168 | 0.205 |
 | single_hypothesis | 412 | 55.6% | 94.3% | 77.1% | 83.7% | 2.2% | 14.1% | 25.3% | 0.106 | 0.074 | 0.124 |
 
 37.0% of queries cannot be answered from the frames. At 80% coverage at least 21.2% of answers are therefore unsupported, whatever the system.
@@ -56,11 +68,15 @@ A 'last seen' position is right inside the object's true box or within 0.05 m of
 | System | coverage | selective_accuracy | correct_abstention | missed_answers |
 | --- | --- | --- | --- | --- |
 | last_sighting | 55.1 to 63.5% | 73.6 to 82.2% | 62.1 to 75.3% | 20.7 to 28.1% |
+| greedy_map | 96.5 to 98.4% | 64.3 to 71.4% | 2.6 to 7.0% | 0.3 to 2.1% |
 | latest_view | 18.5 to 27.6% | 64.7 to 79.3% | 78.6 to 86.2% | 68.4 to 79.7% |
 | ours | 45.3 to 52.6% | 91.6 to 96.3% | 86.5 to 96.1% | 21.7 to 34.4% |
+| persistence_map | 54.5 to 68.0% | 80.7 to 87.7% | 61.2 to 81.3% | 12.6 to 27.7% |
 | single_hypothesis | 46.2 to 54.2% | 91.8 to 96.2% | 84.2 to 95.8% | 19.9 to 33.5% |
+| greedy_map minus last_sighting | 34.1 to 42.2% | -15.2 to -5.0% | -70.6 to -57.7% | -26.8 to -19.8% |
 | latest_view minus last_sighting | -42.5 to -30.7% | -14.8 to 3.3% | 7.9 to 20.1% | 40.9 to 57.5% |
 | ours minus last_sighting | -14.0 to -6.6% | 12.4 to 19.5% | 15.8 to 31.2% | -1.0 to 7.4% |
+| persistence_map minus last_sighting | -3.9 to 7.4% | 0.9 to 12.3% | -6.2 to 12.8% | -10.3 to 0.8% |
 | single_hypothesis minus last_sighting | -12.5 to -5.4% | 11.9 to 19.8% | 14.3 to 30.1% | -2.9 to 6.6% |
 
 ## 'Last seen' judged by the new and the old rule
@@ -68,25 +84,33 @@ New: at most 0.05 m outside the true box. Old, used before D19: at most 0.25 m f
 
 | Part | System | Queries | Answered | Accuracy, new | Accuracy, old | At 80%, new | At 80%, old | AURC, new | AURC, old |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all questions | greedy_map | 960 | 97.5% | 67.9% | 65.5% | 74.5% | 71.9% | 0.207 | 0.224 |
 | all questions | last_sighting | 960 | 59.3% | 77.9% | 70.8% | 69.8% | 62.2% | 0.219 | 0.269 |
 | all questions | latest_view | 960 | 22.5% | 72.7% | 67.6% | not attainable (max 39%) | not attainable (max 39%) | 0.456 | 0.491 |
 | all questions | ours | 960 | 48.9% | 94.0% | 90.8% | 75.5% | 72.8% | 0.122 | 0.153 |
+| all questions | persistence_map | 960 | 61.3% | 84.2% | 81.3% | 78.3% | 74.3% | 0.144 | 0.169 |
 | all questions | single_hypothesis | 960 | 50.2% | 94.0% | 90.5% | 76.6% | 73.3% | 0.124 | 0.157 |
+| last_seen | greedy_map | 320 | 100.0% | 71.9% | 64.7% | 74.6% | 71.1% | 0.232 | 0.272 |
 | last_seen | last_sighting | 320 | 60.0% | 78.1% | 57.3% | 69.1% | 48.0% | 0.221 | 0.416 |
 | last_seen | latest_view | 320 | 40.3% | 64.3% | 55.8% | not attainable (max 48%) | not attainable (max 48%) | 0.411 | 0.487 |
 | last_seen | ours | 320 | 49.1% | 91.1% | 81.5% | 80.5% | 72.3% | 0.126 | 0.220 |
+| last_seen | persistence_map | 320 | 64.7% | 86.5% | 78.3% | 81.6% | 71.1% | 0.147 | 0.239 |
 | last_seen | single_hypothesis | 320 | 51.9% | 90.4% | 80.1% | 77.7% | 69.1% | 0.142 | 0.225 |
+| last_seen, objects under 1 m | greedy_map | 193 | 100.0% | 75.6% | 74.1% | 78.0% | 76.0% | 0.225 | 0.258 |
 | last_seen, objects under 1 m | last_sighting | 193 | 62.2% | 82.5% | 70.8% | 67.4% | 57.6% | 0.194 | 0.281 |
 | last_seen, objects under 1 m | latest_view | 193 | 43.5% | 60.7% | 58.3% | not attainable (max 53%) | not attainable (max 53%) | 0.406 | 0.440 |
 | last_seen, objects under 1 m | ours | 193 | 50.3% | 91.8% | 87.6% | 87.0% | 84.5% | 0.121 | 0.153 |
+| last_seen, objects under 1 m | persistence_map | 193 | 70.5% | 83.8% | 82.4% | 79.7% | 77.7% | 0.170 | 0.193 |
 | last_seen, objects under 1 m | single_hypothesis | 193 | 52.8% | 90.2% | 86.3% | 79.3% | 76.7% | 0.137 | 0.164 |
 
 ## Position error of answered 'last seen' queries (metres)
 | System | Median | 90th pct | 95th pct | Within 0.10 | 0.25 | 0.50 | Within 0.05 of the true box |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy_map | 0.113 | 2.011 | 2.858 | 45.0% | 66.6% | 75.9% | 74.7% |
 | last_sighting | 0.203 | 0.817 | 1.280 | 15.6% | 60.9% | 81.2% | 88.5% |
 | latest_view | 0.214 | 2.206 | 2.621 | 13.2% | 55.8% | 61.2% | 64.3% |
 | ours | 0.095 | 0.359 | 0.399 | 55.4% | 82.8% | 96.2% | 93.6% |
+| persistence_map | 0.092 | 0.504 | 1.514 | 56.0% | 80.2% | 89.4% | 88.4% |
 | single_hypothesis | 0.096 | 0.373 | 0.428 | 54.2% | 81.3% | 95.2% | 92.8% |
 
 ## Query counts by case (a query can contain several)

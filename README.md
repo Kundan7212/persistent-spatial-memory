@@ -45,6 +45,7 @@ This answers the query again from nothing, checks it against the saved answer, a
 | `src/psm/store.py` | The only way to read observations: `AsOfStore.view(t)` |
 | `src/psm/perception.py` | Box and depth to a position and simple descriptors |
 | `src/psm/baselines/` | `latest_view` and `last_sighting` |
+| `src/psm/rivals.py` | Two more comparison methods, in the style of ConceptGraphs and HiPer |
 | `src/psm/memory/` | Our method: `stays.py` groups boxes, `identity.py` keeps several explanations, `system.py` answers |
 | `src/psm/visibility.py` | Was a remembered place seen empty? |
 | `configs/identity_*.json` | Fitted weights, written by `scripts/fit_identity.py` |

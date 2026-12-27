@@ -25,6 +25,7 @@ class Settings:
     distance_cap: float = 2.0  # beyond this many scales, distance stops mattering
     threshold: float = 0.5  # answer only at or above this confidence
     memory: dict[str, Any] = field(default_factory=dict)  # settings of our method only
+    rivals: dict[str, dict[str, Any]] = field(default_factory=dict)  # of rivals.py, by system
 
 
 class System(Protocol):

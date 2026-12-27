@@ -51,6 +51,8 @@
   "systems": [
    "latest_view",
    "last_sighting",
+   "greedy_map",
+   "persistence_map",
    "ours",
    "single_hypothesis"
   ],
@@ -95,6 +97,17 @@
    "beam": 30,
    "moves_within_visit": true
   },
+  "rivals": {
+   "greedy_map": {
+    "near": 0.05,
+    "similar": 0.9
+   },
+   "persistence_map": {
+    "place": 2.0,
+    "similar": 0.5,
+    "survive": 0.95
+   }
+  },
   "scoring": {
    "box_margin": 0.05,
    "position_tolerance": 0.25,
@@ -102,23 +115,25 @@
    "seed": 0
   }
  },
- "config_sha256": "27b49d79ab3979a57bffdc5ca718c3fe9cb538972cb6b663651df1e1dcb9ab9c",
+ "config_sha256": "11e8253724c3b69928ef556b6f2043d2a7b84109ecdc1fb00415110d0d595b98",
  "observations_sha256": "e5e3af187c68a9e70ff09f7c307e45d0f2cd7ba49a123ebb158f3313c53b64b0",
  "queries_sha256": "6f491646d3e56b6b0fde0efa114de5d502b34eabbe3e73c1e9a0cb10da14ab92",
- "commit": "f9bba17a9b707a6365b00d1d307db7225f250b9d",
+ "commit": "63b1a04a00e9da6160f6ae0d78ed52c2fa49c960",
  "uncommitted_changes": true,
  "queries": 960,
- "wall_seconds": 21.8,
+ "wall_seconds": 28.6,
  "workers": 4,
  "cost": {
-  "perception_ms_per_frame": 12.30248541666078,
+  "perception_ms_per_frame": 12.601823524316083,
   "query_ms": {
-   "latest_view": 0.17912739582849704,
-   "last_sighting": 1.7870228124896432,
-   "ours": 21.877044999996542,
-   "single_hypothesis": 17.48379364584404
+   "latest_view": 0.1852381249894582,
+   "last_sighting": 1.7170722917095798,
+   "greedy_map": 9.316177395824829,
+   "persistence_map": 16.10471885417913,
+   "ours": 21.201367083313016,
+   "single_hypothesis": 17.498888333360203
   },
-  "peak_python_memory_mb": 12.286509,
+  "peak_python_memory_mb": 12.288101,
   "peak_gpu_memory_mb": 0
  },
  "python": "3.13.5",

@@ -146,6 +146,8 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 **Four failures (R17).** Listed by script from held-out errors, highest confidence first, one per type where present: identity swap, stale location, wrong answer on an unsupported query, needless "unknown".
 
+**Extra comparison methods** (D26, added after Gate 3 was first shown): `greedy_map` and `persistence_map`. They are run and reported everywhere the baselines are, including held-out rooms.
+
 **Ablations** (development rooms, one change each): no visibility evidence; no answerability test; no calibration; no position uncertainty; single hypothesis. Reported even if they show no gain.
 
 **Robustness** (synthetic): miss rate, box jitter, pose noise, depth noise, gap length.

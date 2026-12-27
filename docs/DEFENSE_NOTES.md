@@ -123,3 +123,12 @@ Two measurements. Colour hardly helps on real rooms, so I moved to 3D place. And
 14. A box has no depth at all. What can the system still learn from it, and what not?
 15. How can a new frame overturn an old match without changing yesterday's answer?
 16. Why does your method answer only about half of the questions? Is that good or bad?
+
+**Did you compare with anything stronger than the required baselines?**
+Yes, two methods built from the rules of ConceptGraphs and HiPer. On real rooms mine is ahead at 80% coverage by 9.0 and 5.6 points. On synthetic rooms the HiPer-style one is level with mine.
+
+**So you beat HiPer?**
+No. I used its matching and belief rules with colour features and one fixed survival rate. The real system uses DINOv2 and learns survival per object. My claim is only about the rules, on the same inputs.
+
+**Why are you level on synthetic rooms?**
+My method says "unknown" more often there. That makes its given answers more reliable (94% right against 84%), but it does not gain when everyone must answer 80% of the questions.

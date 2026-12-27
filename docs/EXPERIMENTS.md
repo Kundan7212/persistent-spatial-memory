@@ -4,7 +4,8 @@
 |---|---|---|
 | `runs/2026-12-26_ls_install_check` | Living Scenes encoder and matcher on CPU | Behaviour only, not a result |
 | `runs/2026-12-26_3rscan_probe` | Two development visits of 3RScan | Data check |
-| `runs/phase3_3rscan_dev` | All four systems, 12 real development rooms, 720 queries | Weights fitted on the same rooms; confidence not yet calibrated |
+| `runs/phase3_rivals` | Settings search for the two extra comparison methods; paired intervals for our method against each system | Development rooms. D26 |
+| `runs/phase3_3rscan_dev` | All six systems, 12 real development rooms, 720 queries | Weights fitted on the same rooms; confidence not yet calibrated |
 | `runs/phase3_3rscan_leave_one_out` | Same, each room answered with weights fitted without it | The fairer development number. Hand-set rules were still chosen on these rooms |
 | `runs/phase3_synthetic_dev`, `runs/phase3_synthetic_leave_one_out` | The same two runs on 16 synthetic rooms, 960 queries | Not evidence about real rooms |
 | `runs/phase3_facts` | Weight fits, checks of the memory's parts, sweeps of the hand-set rules | Development rooms, reads truth |

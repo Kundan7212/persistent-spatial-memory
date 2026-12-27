@@ -1,0 +1,19 @@
+
+greedy_map, best first
+AURC 0.343, answered 76.9%, right 64.6%, at 80% coverage 64.9%  {'near': 0.05, 'similar': 0.9}
+AURC 0.344, answered 79.3%, right 66.2%, at 80% coverage 66.3%  {'near': 0.05, 'similar': 0.75}
+AURC 0.353, answered 80.0%, right 65.5%, at 80% coverage 65.5%  {'near': 0.05, 'similar': 0.6}
+
+persistence_map, best first
+AURC 0.272, answered 43.1%, right 77.4%, at 80% coverage 68.4%  {'place': 2.0, 'similar': 0.3, 'survive': 0.99}
+AURC 0.273, answered 43.2%, right 77.2%, at 80% coverage 68.4%  {'place': 2.0, 'similar': 0.3, 'survive': 0.95}
+AURC 0.276, answered 43.3%, right 76.6%, at 80% coverage 67.9%  {'place': 2.0, 'similar': 0.5, 'survive': 0.99}
+AURC 0.277, answered 43.3%, right 76.6%, at 80% coverage 67.9%  {'place': 2.0, 'similar': 0.5, 'survive': 0.95}
+AURC 0.284, answered 42.8%, right 76.9%, at 80% coverage 67.9%  {'place': 1.0, 'similar': 0.3, 'survive': 0.99}
+AURC 0.285, answered 41.7%, right 74.7%, at 80% coverage 67.0%  {'place': 4.0, 'similar': 0.5, 'survive': 0.99}
+AURC 0.285, answered 41.0%, right 75.6%, at 80% coverage 66.8%  {'place': 4.0, 'similar': 0.3, 'survive': 0.99}
+AURC 0.285, answered 41.0%, right 75.6%, at 80% coverage 66.8%  {'place': 4.0, 'similar': 0.3, 'survive': 0.95}
+AURC 0.285, answered 42.8%, right 76.6%, at 80% coverage 67.7%  {'place': 1.0, 'similar': 0.3, 'survive': 0.95}
+AURC 0.287, answered 41.5%, right 74.9%, at 80% coverage 67.0%  {'place': 4.0, 'similar': 0.5, 'survive': 0.95}
+AURC 0.295, answered 43.3%, right 76.0%, at 80% coverage 66.8%  {'place': 1.0, 'similar': 0.5, 'survive': 0.99}
+AURC 0.296, answered 43.2%, right 75.9%, at 80% coverage 66.8%  {'place': 1.0, 'similar': 0.5, 'survive': 0.95}

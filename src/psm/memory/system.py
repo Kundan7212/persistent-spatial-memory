@@ -188,7 +188,7 @@ class Memory:
             return finish(q, self.s, None, 0.0, [], "both_boxes_on_one_object")
         found = [self._where(view, s, apart) for s in asked]
         gap = float(found[1].stay.center[0] - found[0].stay.center[0])
-        spread = sqrt(sum(_blur(w.stay) ** 2 for w in found))
+        spread = sqrt(sum(blur(w.stay) ** 2 for w in found))
         p = 0.5 * (1 + erf(gap / spread / sqrt(2)))
         guess, p = ("left", p) if p >= 0.5 else ("right", 1 - p)
         trust = sure[0] * sure[1] * found[0].sure * found[1].sure
@@ -206,7 +206,7 @@ class Memory:
         return finish(q, self.s, guess, confidence, frames, reason, status)
 
 
-def _blur(s: Stay) -> float:
+def blur(s: Stay) -> float:
     """Rough 1-sigma error of a stay's centre along x: larger for big, briefly seen objects."""
     low, high = s.corners()
     return float(0.04 + 0.25 * (high[0] - low[0]) / sqrt(min(len(s.frames), 6)))

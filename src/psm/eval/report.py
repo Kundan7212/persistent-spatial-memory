@@ -112,9 +112,8 @@ def write_report(data: Path, run: Path, scoring: dict[str, Any]) -> dict[str, An
         for name, rows in judged.items()
     }
     rooms = sorted({q["room"] for q in queries})
-    by_room = {
-        n: [[r for r in rows if r.room == room] for room in rooms] for n, rows in judged.items()
-    }
+    order = sorted(judged, key=lambda n: (n != "last_sighting", n))  # differences are to the first
+    by_room = {n: [[r for r in judged[n] if r.room == room] for room in rooms] for n in order}
     intervals = bootstrap(by_room, list(RATIOS), scoring["bootstrap"], scoring["seed"])
 
     text = [f"# Results: {tiers[0]} data, {len(rooms)} rooms\n"]

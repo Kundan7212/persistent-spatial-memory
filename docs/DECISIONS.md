@@ -152,6 +152,15 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **Without the rule** (`ALIKE: 99` in `runs/phase3_facts/sweep_*.txt`), accuracy of answers falls from 85.9% to 70.0% on real rooms and from 94.0% to 80.1% on synthetic ones, while more questions are answered (68.6% against 52.4%, and 70.6% against 48.9%).
 - **Set by hand on development rooms:** the looks limit (-2.5), and how much confidence is kept for a place not rechecked (0.4), seen empty (0.1) or with a look-alike (0.45). Phase 4 replaces these with fitted calibration or justifies them.
 
+## D26. Two stronger comparison methods (2026-12-27, asked for by the user before Phase 4)
+- **Why:** beating last-sighting alone says little. These two cover the main published approaches: a map that assumes things stay (`greedy_map`, matching rule of ConceptGraphs) and one that tracks belief using visibility (`persistence_map`, rules of HiPer). Both papers were read at source for the rules used.
+- **What they are not:** the original systems. Colour histograms replace CLIP and DINOv2, HiPer's learned survival prior is one fixed number, and confidence and "unknown" are added by us. Never write "we beat ConceptGraphs" or "we beat HiPer".
+- **Made as strong as is fair:** same boxes and colours; settings searched on the same development rooms, beyond the papers' values and past the edge of the first grid (`runs/phase3_rivals/tune_*.txt`), while our own weights are fitted without the room being answered. `persistence_map` also gets our box grouping and visibility test, so it differs only in linking and reasoning.
+- **Result on real rooms** (`runs/phase3_rivals/compare_3rscan.txt`): accuracy at 80% coverage 74.0% against 68.4% (`persistence_map`, difference 5.6 points, 95% interval 1.6 to 9.4) and 64.9% (`greedy_map`, 9.0 points, 4.5 to 13.5).
+- **Result on synthetic rooms:** no clear winner. `persistence_map` has 78.3% against our 75.7% (difference -2.6 points, interval -6.6 to 0.8). AURC favours ours, 0.122 against 0.144, but that interval also includes zero.
+- The intervals resample rooms. They do not cover the choices made by hand on these rooms.
+- Found on the way: the interval table compared with whichever system came first in the alphabet. It is now always last-sighting; the earlier tables were right, because it did come first.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

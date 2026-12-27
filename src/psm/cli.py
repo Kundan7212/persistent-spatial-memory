@@ -41,7 +41,9 @@ def read_config(path: Path) -> dict[str, Any]:
 
 
 def settings_of(config: dict[str, Any]) -> Settings:
-    return Settings(**config["matching"], memory=config.get("memory", {}))
+    return Settings(
+        **config["matching"], memory=config.get("memory", {}), rivals=config.get("rivals", {})
+    )
 
 
 def _git(*args: str) -> str:
