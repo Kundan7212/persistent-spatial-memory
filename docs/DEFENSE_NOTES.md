@@ -177,7 +177,13 @@ An AI reviewer without my context, after the freeze. It found these points. No s
 No. Claude, which also wrote the label code, answered 39 questions from the pictures before it opened any label. On whether the pictures can settle the question it agreed with 26 of 29 synthetic labels and all 10 real ones. I say in the report that this was done by an AI.
 
 **What did that check find?**
-One wrong rule. "Too close to call" was measured between the true places, even when something had changed unseen after the last picture. Nobody could know that from the pictures. It affects 7 of 960 synthetic questions and no real one, and it had made my method look slightly better. It was found before any held-out room was opened.
+One wrong rule. "Too close to call" was measured between the true places, even when something had changed unseen after the last picture. Nobody could know that from the pictures. It affected 7 of 960 synthetic questions and no real one, and it had made my method look slightly better.
+
+**You changed the evaluation after the freeze. Is that allowed?**
+Before the test rooms are opened, yes, if it is done in the open. The rule was corrected for all systems, every development run was made again, and a new tag was set. No answer and no threshold changed, and my own number got worse. After seeing held-out results I could not have done it cleanly.
+
+**How do you know no other label has this fault?**
+A test changes everything the camera did not see and requires the same label. It runs on all 1,680 development questions and fails on the old rule. It does not prove that the rules are the right ones, only that they never use unseen facts.
 
 ### Questions to try without looking
 17. Why does each system get its own threshold? What would be unfair about one threshold for all?

@@ -1,0 +1,51 @@
+runs/phase4_synthetic_leave_one_out: 7 of 960 labels changed
+  syn_dev_08_q021 (too_close), syn_dev_08_q024 (too_close), syn_dev_08_q026 (too_close), syn_dev_08_q038 (too_close), syn_dev_12_q021 (too_close), syn_dev_12_q029 (too_close), syn_dev_12_q038 (too_close)
+
+| System | Correct “unknown” | Unsupported and wrong | Unsupported, lucky | Missed answers | Cannot be answered |
+| --- | --- | --- | --- | --- | --- |
+| greedy_map | 92.4 → 92.5 | 3.7 → 3.6 | 3.9 → 3.9 | 67.8 → 67.4 | 37.0 → 37.7 |
+| last_sighting | 92.4 → 92.5 | 2.3 → 2.2 | 5.4 → 5.2 | 53.1 → 52.5 | 37.0 → 37.7 |
+| latest_view | 94.1 → 94.2 | 1.1 → 1.1 | 4.8 → 4.7 | 83.5 → 83.3 | 37.0 → 37.7 |
+| ours | 83.7 → 83.1 | 7.6 → 8.3 | 8.7 → 8.6 | 18.2 → 17.7 | 37.0 → 37.7 |
+| persistence_map | 76.3 → 76.8 | 8.5 → 8.3 | 15.2 → 14.9 | 23.8 → 22.9 | 37.0 → 37.7 |
+| single_hypothesis | 84.2 → 83.7 | 6.5 → 7.2 | 9.3 → 9.1 | 21.2 → 20.7 | 37.0 → 37.7 |
+
+In %. Answers, coverage, accuracy, AURC, ECE, Brier and positions are the same.
+
+runs/phase4_synthetic_dev: 7 of 960 labels changed
+  syn_dev_08_q021 (too_close), syn_dev_08_q024 (too_close), syn_dev_08_q026 (too_close), syn_dev_08_q038 (too_close), syn_dev_12_q021 (too_close), syn_dev_12_q029 (too_close), syn_dev_12_q038 (too_close)
+
+| System | Correct “unknown” | Unsupported and wrong | Unsupported, lucky | Missed answers | Cannot be answered |
+| --- | --- | --- | --- | --- | --- |
+| greedy_map | 95.2 → 95.3 | 0.8 → 0.8 | 3.9 → 3.9 | 71.2 → 70.9 | 37.0 → 37.7 |
+| last_sighting | 92.1 → 92.3 | 2.3 → 2.2 | 5.6 → 5.5 | 49.9 → 49.3 | 37.0 → 37.7 |
+| latest_view | 94.9 → 95.0 | 1.1 → 1.1 | 3.9 → 3.9 | 84.0 → 83.8 | 37.0 → 37.7 |
+| ours | 84.2 → 83.7 | 7.0 → 7.7 | 8.7 → 8.6 | 15.7 → 15.2 | 37.0 → 37.7 |
+| persistence_map | 79.7 → 80.1 | 6.5 → 6.4 | 13.8 → 13.5 | 24.0 → 23.1 | 37.0 → 37.7 |
+| single_hypothesis | 89.0 → 88.4 | 2.0 → 2.8 | 9.0 → 8.8 | 24.5 → 24.1 | 37.0 → 37.7 |
+
+In %. Answers, coverage, accuracy, AURC, ECE, Brier and positions are the same.
+
+runs/phase4_ablation_synthetic: 7 of 960 labels changed
+  syn_dev_08_q021 (too_close), syn_dev_08_q024 (too_close), syn_dev_08_q026 (too_close), syn_dev_08_q038 (too_close), syn_dev_12_q021 (too_close), syn_dev_12_q029 (too_close), syn_dev_12_q038 (too_close)
+
+| System | Correct “unknown” | Unsupported and wrong | Unsupported, lucky | Missed answers | Cannot be answered |
+| --- | --- | --- | --- | --- | --- |
+| no_answerability | 83.7 → 84.0 | 9.9 → 9.7 | 6.5 → 6.4 | 26.8 → 25.9 | 37.0 → 37.7 |
+| no_calibration | 91.5 → 90.9 | 1.7 → 2.5 | 6.8 → 6.6 | 27.4 → 27.1 | 37.0 → 37.7 |
+| no_position_spread | 83.7 → 83.1 | 7.6 → 8.3 | 8.7 → 8.6 | 18.2 → 17.7 | 37.0 → 37.7 |
+| no_visibility | 84.2 → 83.7 | 7.3 → 8.0 | 8.5 → 8.3 | 18.5 → 18.1 | 37.0 → 37.7 |
+| ours | 83.7 → 83.1 | 7.6 → 8.3 | 8.7 → 8.6 | 18.2 → 17.7 | 37.0 → 37.7 |
+| single_hypothesis | 84.2 → 83.7 | 6.5 → 7.2 | 9.3 → 9.1 | 21.2 → 20.7 | 37.0 → 37.7 |
+
+In %. Answers, coverage, accuracy, AURC, ECE, Brier and positions are the same.
+
+runs/phase4_3rscan_leave_one_out: 0 of 720 labels changed
+No figure changed.
+
+runs/phase4_3rscan_dev: 0 of 720 labels changed
+No figure changed.
+
+runs/phase4_ablation_3rscan: 0 of 720 labels changed
+No figure changed.
+

@@ -15,8 +15,8 @@
 | 1 visit later | 454 | 60% | persistence_map | 56.8% | 84.1% | 74.7% |
 | 1 visit later | 454 | 60% | ours | 50.9% | 87.9% | 74.9% |
 | 1 visit later | 454 | 60% | single_hypothesis | 48.9% | 86.9% | 74.9% |
-| 2 or more visits later | 243 | 30% | last_sighting | 7.8% | 68.4% | 43.2% |
-| 2 or more visits later | 243 | 30% | greedy_map | 7.4% | 55.6% | 43.4% |
-| 2 or more visits later | 243 | 30% | persistence_map | 23.9% | 84.5% | 52.5% |
-| 2 or more visits later | 243 | 30% | ours | 28.4% | 75.4% | 49.9% |
-| 2 or more visits later | 243 | 30% | single_hypothesis | 23.9% | 69.0% | 50.4% |
+| 2 or more visits later | 243 | 28% | last_sighting | 7.8% | 68.4% | 43.2% |
+| 2 or more visits later | 243 | 28% | greedy_map | 7.4% | 55.6% | 43.4% |
+| 2 or more visits later | 243 | 28% | persistence_map | 23.9% | 84.5% | 52.5% |
+| 2 or more visits later | 243 | 28% | ours | 28.4% | 75.4% | 49.9% |
+| 2 or more visits later | 243 | 28% | single_hypothesis | 23.9% | 69.0% | 50.4% |

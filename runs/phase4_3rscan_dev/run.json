@@ -265,22 +265,22 @@
  "config_sha256": "9cf8128fda97745e74f4fd45c0683454e9e6bbab7001bd84f5f08914135a921a",
  "observations_sha256": "1c6daee92299f39800c225b69b9e705c7d7590903e2cb0116c2e490bf36c3900",
  "queries_sha256": "85c2404e68f8901e728d277b236e50eea5c2e1de63bcfd1031ee7929a8dd20b9",
- "commit": "bc66cc64eae72fff48f8f34de67d40b8192521a8",
+ "commit": "df1e4d1396d06886b23b08fc0404efa8e6d53bf8",
  "uncommitted_changes": false,
  "queries": 720,
- "wall_seconds": 248.7,
+ "wall_seconds": 228.0,
  "workers": 4,
  "cost": {
-  "perception_ms_per_frame": 8.74892758857348,
+  "perception_ms_per_frame": 8.040070118094306,
   "query_ms": {
-   "latest_view": 0.13286263888908756,
-   "last_sighting": 56.76976138891203,
-   "greedy_map": 95.88231819440504,
-   "persistence_map": 156.8326991666254,
-   "ours": 161.2345979166801,
-   "single_hypothesis": 136.16291722222135
+   "latest_view": 0.13848888886261396,
+   "last_sighting": 55.27385194440689,
+   "greedy_map": 89.4222666666691,
+   "persistence_map": 137.49719041665634,
+   "ours": 163.0398731944903,
+   "single_hypothesis": 130.3688180555279
   },
-  "peak_python_memory_mb": 77.966107,
+  "peak_python_memory_mb": 77.895421,
   "peak_gpu_memory_mb": 0
  },
  "python": "3.13.5",

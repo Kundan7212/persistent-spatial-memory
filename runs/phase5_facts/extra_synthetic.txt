@@ -14,13 +14,13 @@
 
 | System | Part | Answered | Accuracy of answers | Correct 'unknown' |
 | --- | --- | --- | --- | --- |
-| last_sighting | all | 59.3% | 77.9% | 68.7% |
+| last_sighting | all | 59.3% | 77.9% | 69.3% |
 | last_sighting | same_object | 94.1% | 81.1% | 12.7% |
-| last_sighting | left_right | 23.8% | 64.5% | 82.6% |
+| last_sighting | left_right | 23.8% | 64.5% | 83.1% |
 | last_sighting | last_seen | 60.0% | 78.1% | 68.4% |
-| latest_view | all | 22.5% | 72.7% | 82.5% |
+| latest_view | all | 22.5% | 72.7% | 82.9% |
 | latest_view | same_object | 19.4% | 83.9% | 69.1% |
-| latest_view | left_right | 7.8% | 88.0% | 97.3% |
+| latest_view | left_right | 7.8% | 88.0% | 97.4% |
 | latest_view | last_seen | 40.3% | 64.3% | 48.7% |
 
 ## Outdated places: answered left/right questions where A or B had moved or left

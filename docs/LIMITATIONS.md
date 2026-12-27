@@ -18,10 +18,9 @@
 - On real rooms, keeping several explanations and checking for empty places show no measurable gain in accuracy at 80% coverage (D28).
 - Calibration and thresholds reflect the mix of questions and rooms they were fitted on. Another mix needs new ones (D27).
 - At the chosen threshold our method leaves 50% of the answerable real questions without an answer.
-- The labels of what is answerable rest on three judgement calls. Reversing one relabels 41 to 97 of 720 real questions and 69 to 212 of 960 synthetic ones (`runs/phase4_facts/labels_*.txt`).
+- The labels of what is answerable rest on three judgement calls. Reversing one relabels 42 to 97 of 720 real questions and 68 to 210 of 960 synthetic ones (`runs/phase4_facts/labels_*.txt`).
 - Synthetic rooms are plain: single-colour objects on a grey floor, nothing stacked, no people.
 - The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). All systems share it.
 - The colour descriptor is weak: about a quarter of same-object pairs fall outside the matching gate.
-- The synthetic development set happens to contain no silent swap; only a unit test covers it. Its 9 undetectable queries all come from one room where a bin was removed and an identical one appeared. In 3 more left/right questions, from another room, an object moved out of view; the tables do not count these (D35).
-- Labels rest on rules we wrote, and **no person has checked them**. Claude, which also wrote the label code, answered 29 synthetic and 10 real questions blind to the labels. On whether a question can be answered it agreed with 26 and 10 of them (D34).
-- One label rule uses a place that no picture showed. This affects 7 of 960 synthetic development questions and no real one (D35).
+- The synthetic development set happens to contain no silent swap; only a unit test covers it. Its 12 undetectable queries come from two rooms: in one a bin was removed and an identical one appeared (9), in the other an object moved out of view (3).
+- Labels rest on rules we wrote, and **no person has checked them**. Claude, which also wrote the label code, answered 29 synthetic and 10 real questions blind to the labels. On whether a question can be answered it agreed with 26 and 10 of them (D34). This uncovered one wrong label rule, corrected before the held-out run (D35).

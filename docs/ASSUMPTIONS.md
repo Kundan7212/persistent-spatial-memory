@@ -7,7 +7,7 @@
 5. **Not seen is not gone.** A missing box can mean a missed detection, an obstacle, or looking elsewhere. Only depth reaching clearly past the old surface counts as "empty".
 6. **Boxes are approximate** and carry no identity or class.
 
-## Settings, chosen on development rooms and fixed by the tag `freeze-v1`
+## Settings, chosen on development rooms and fixed by the tag `freeze-v1`, unchanged in `freeze-v2`
 
 | Setting | Value | Where |
 |---|---|---|

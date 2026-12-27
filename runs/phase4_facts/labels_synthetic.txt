@@ -1,21 +1,21 @@
 | Rule reversed | Labels changed | System | Correct 'unknown' | Unsupported and wrong |
 | --- | --- | --- | --- | --- |
-| none | 0 of 960 | last_sighting | 92.4% | 2.3% |
-| none | 0 of 960 | persistence_map | 76.3% | 8.5% |
-| none | 0 of 960 | ours | 83.7% | 7.6% |
-| none | 0 of 960 | single_hypothesis | 84.2% | 6.5% |
-| stay | 212 of 960 | last_sighting | 84.3% | 2.6% |
-| stay | 212 of 960 | persistence_map | 60.8% | 7.6% |
-| stay | 212 of 960 | ours | 61.4% | 6.3% |
-| stay | 212 of 960 | single_hypothesis | 63.0% | 7.1% |
-| elimination | 79 of 960 | last_sighting | 96.7% | 1.4% |
-| elimination | 79 of 960 | persistence_map | 82.2% | 8.0% |
-| elimination | 79 of 960 | ours | 90.9% | 4.0% |
-| elimination | 79 of 960 | single_hypothesis | 90.6% | 5.4% |
-| stale | 69 of 960 | last_sighting | 90.6% | 2.8% |
-| stale | 69 of 960 | persistence_map | 72.0% | 9.4% |
-| stale | 69 of 960 | ours | 80.8% | 8.7% |
-| stale | 69 of 960 | single_hypothesis | 81.5% | 7.3% |
+| none | 0 of 960 | last_sighting | 92.5% | 2.2% |
+| none | 0 of 960 | persistence_map | 76.8% | 8.3% |
+| none | 0 of 960 | ours | 83.1% | 8.3% |
+| none | 0 of 960 | single_hypothesis | 83.7% | 7.2% |
+| stay | 210 of 960 | last_sighting | 84.4% | 2.6% |
+| stay | 210 of 960 | persistence_map | 61.2% | 7.5% |
+| stay | 210 of 960 | ours | 61.2% | 6.8% |
+| stay | 210 of 960 | single_hypothesis | 62.8% | 7.5% |
+| elimination | 79 of 960 | last_sighting | 96.8% | 1.4% |
+| elimination | 79 of 960 | persistence_map | 82.7% | 7.8% |
+| elimination | 79 of 960 | ours | 90.1% | 4.9% |
+| elimination | 79 of 960 | single_hypothesis | 89.8% | 6.4% |
+| stale | 68 of 960 | last_sighting | 90.8% | 2.7% |
+| stale | 68 of 960 | persistence_map | 72.8% | 9.2% |
+| stale | 68 of 960 | ours | 79.9% | 9.9% |
+| stale | 68 of 960 | single_hypothesis | 80.6% | 8.5% |
 
 stay: an object with a look-alike is not proven to be the same just by standing there still
 

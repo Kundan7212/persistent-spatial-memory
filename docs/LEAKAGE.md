@@ -13,5 +13,5 @@ Started in Phase 1. "Avoided" needs a test; "disclosed" means it is in the data 
 | 3RScan poses were refined using the whole recording | **Disclosed** | Adding a typical error of 3 cm and 1 degree to every frame lowers our accuracy at 80% coverage by 0.9 points (`runs/phase4_facts/robustness_3rscan.txt`). The results do not depend on perfect poses, but this cannot show that no future information is in them |
 | 3RScan visits are aligned using complete scans | **Disclosed** | Adding a typical 6 cm and 1 degree per visit lowers it by 1.2 points (same file) |
 | 3RScan visit order is assumed | **Disclosed** | No capture dates exist |
-| Thresholds or calibration fitted on test data | **Avoided** | Fitted on development rooms only, judged on left-out rooms, frozen by the tag `freeze-v1`. `scripts/heldout_run.sh` refuses changed code or settings and a second run |
+| Thresholds or calibration fitted on test data | **Avoided** | Fitted on development rooms only, judged on left-out rooms, frozen by the tag `freeze-v1` and unchanged in `freeze-v2`. `scripts/heldout_run.sh` refuses changed code or settings and a second run |
 | Development tables: identity weights of other rooms were fitted with the left-out room included | **Disclosed** | Small, and only in development numbers (D27) |

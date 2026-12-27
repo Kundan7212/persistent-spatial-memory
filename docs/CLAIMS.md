@@ -13,7 +13,8 @@
 | On synthetic questions about moved objects ours is 13.2 points (5.4 to 20.3) below the HiPer-style map at 80% coverage | `python report/extra.py tables ...` | `runs/phase5_facts/extra_synthetic.txt` |
 | Earlier answers on real rooms are the same when later frames are removed or replaced by nonsense | `uv run pytest tests/test_causality_real.py` (needs 3RScan) | the test; skipped in CI |
 | Answered from the pictures by Claude, blind to the labels and not by a person, 26 of 29 synthetic and 10 of 10 real questions agree with the label on whether they can be answered | `python report/hand_check/compare.py` (needs the rooms) | `report/hand_check/result.txt` |
-| One label rule uses a place no picture showed. This affects 7 of 960 synthetic development questions and none of 720 real ones | `python report/unseen.py DATA RUN` | `runs/phase5_facts/unseen_*.txt` |
+| Whether a question counts as answerable depends only on what the pictures up to then show | `uv run pytest tests/test_labels.py` | CI log; on all 1,680 development questions where the rooms are present |
+| Correcting one label rule after the first freeze changed 7 of 960 synthetic development labels, no real one, and no answer | `python report/label_change.py runs/phase4_synthetic_leave_one_out` | `runs/phase5_facts/label_change.txt` |
 | The results tables follow from the committed per-question records | `python report/records.py check` | CI log |
 | After a new visit our method exchanges both look-alikes in 2.6% of synthetic pairs, the HiPer-style map in 10.8%; one wrong link happens in 17.0% and 2.1% | `python scripts/exchange.py ...` | `runs/phase4_facts/exchange_synthetic.txt` |
 | Calibration and the answerability rule each improve accuracy at 80% coverage on real rooms, calibration by ordering questions of different types and not within a type; keeping several explanations and checking for empty places are not shown to | same | `runs/phase4_facts/ablation_3rscan.txt` |

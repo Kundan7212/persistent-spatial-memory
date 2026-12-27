@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `freeze-v1`. The labels were checked blind by Claude, not by a person (D34). That found one wrong label rule (D35). **The held-out run has not been done and waits for your decision on it.** Held-out rooms are being downloaded and only checked for damage. About 19 days ahead of the plan.
+Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `freeze-v2`: the settings of `freeze-v1` with one label rule corrected (D35). **The held-out run has not been done yet.** The real held-out rooms are being downloaded and only checked for damage. About 19 days ahead of the plan.
 
 ## Phase 5 so far
 | Item | State | Evidence |
@@ -9,7 +9,9 @@ Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `f
 | Records for every question, tables checkable without 3RScan | done | `python report/records.py check` |
 | Fresh clone, new environment, CPU only | replay, overturn, records check and report all ran | 2026-12-27, commit `a8126c8` |
 | Independent review | no leak found, no new tag needed; ten findings, all fixed or disclosed | D33 |
-| Blind check of 39 labels, by Claude and not by a person | agrees on 26 of 29 synthetic and 10 of 10 real questions; one label rule is wrong | `report/hand_check/`, D34, D35 |
+| Blind check of 39 labels, by Claude and not by a person | agrees on 26 of 29 synthetic and 10 of 10 real questions; it uncovered one wrong label rule | `report/hand_check/`, D34 |
+| Label rule corrected before any held-out room was opened | 7 of 960 synthetic labels changed, no real one, no answer; a test now covers all 1,680 questions | D35, `runs/phase5_facts/label_change.txt`, `tests/test_labels.py` |
+| Rehearsal of the complete held-out scripts on development rooms | finished; refuses changed code and a second run | D35 |
 | Causality test on real rooms | identical answers | `tests/test_causality_real.py` |
 | Held-out download, 4.3 GB | running; nothing deleted | `runs/download_log.csv` |
 
@@ -35,25 +37,24 @@ All numbers are from development rooms. Each room is decided by values fitted on
 - Keeping several explanations was reported as 4.7 points better than keeping one. After calibration the difference is 0.9 points and may be zero (D28).
 - The lead over the HiPer-style map on real rooms comes mostly from knowledge that only our method has (D33).
 - Calibration helps by choosing which question types to answer, not by better answers within a type (D33).
+- One label rule used places that no picture had shown. It had made our method look slightly better on synthetic rooms: unsupported wrong answers are 8.3%, not 7.6% (D35).
 
 ## Open problems
 - Our method leaves half of the answerable real questions without an answer.
 - With the frozen threshold the last-sighting baseline answers none of the real development questions. It is therefore also shown as built.
 - After a new visit, our method links one of two look-alikes wrongly more often than the HiPer-style map (B1).
-- One label rule uses a place that no picture showed. It affects 7 of 960 synthetic development questions and no real one, and made our method look slightly better. It is measured but not yet corrected, because the correction changes frozen files (D35).
 - No person has checked the labels.
 
 ## What only you can do
 
 | # | Task | By |
 |---|---|---|
-| 1 | Decide D35: correct the label rule and set a new tag `freeze-v2` (recommended), or keep `freeze-v1` and print corrected figures beside it. **Before the held-out run** | 2 Jan |
-| 2 | Only if the report should say that a person checked labels: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/` | 2 Jan |
-| 3 | Ask Big Vision: exact time on 30 January; reviewers' GitHub usernames; whether using Claude is fine alongside Codex | 28 Dec |
-| 4 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
-| 5 | Decide whether any 3RScan image goes in the report | 24 Jan |
-| 6 | Read the report draft; answer the practice questions | 25-27 Jan |
-| 7 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
+| 1 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
+| 2 | Ask Big Vision: exact time on 30 January; reviewers' GitHub usernames; whether using Claude is fine alongside Codex | 28 Dec |
+| 3 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
+| 4 | Decide whether any 3RScan image goes in the report | 24 Jan |
+| 5 | Read the report draft; answer the practice questions | 25-27 Jan |
+| 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-Your decision on D35. Then `scripts/heldout_run.sh` and `report/heldout_extra.sh`, once per tier; explain the disagreement and four failures; final report.
+`scripts/heldout_run.sh` and `report/heldout_extra.sh`, once per tier; explain the disagreement and four failures; final report.

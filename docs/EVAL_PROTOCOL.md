@@ -52,7 +52,7 @@ Consequence to state in the report: this over-represents hard rooms on purpose, 
 
 **Synthetic.** Held-out layouts use a separate room-shape family. Held-out appearances use separate colour, texture and shape families. A test asserts both are disjoint from development.
 
-Split files and their hashes are committed before method development starts. Held-out archives are downloaded in Phase 4 and touched only by an automated check of size and archive integrity, which prints no content, until tag `freeze-v1`.
+Split files and their hashes are committed before method development starts. Held-out archives are downloaded in Phase 4 and touched only by an automated check of size and archive integrity, which prints no content, until the freeze tag (`freeze-v1`, replaced by `freeze-v2` before any of them was opened, D35).
 
 ## 4. Queries
 
@@ -97,7 +97,7 @@ If the rules prove neither "same" nor "different", the query is `identity_ambigu
 **Seen empty** needs depth readings clearly beyond the old surface. Three outcomes are allowed: seen empty, still occupied, cannot tell. Thin objects resting on furniture often fall in "cannot tell", because the furniture behind them is within the depth margin. An old spot taken by a *different* look-alike is also possible, and we saw one: a cushion now lies where another cushion was.
 
 Otherwise the query is unanswerable, with a reason code:
-`identity_ambiguous`, `stale_not_rechecked` (seen only in an earlier visit), `seen_empty`, `too_close` (true x-distance below 0.10 m, a fixed constant and not the tuned tolerance). **Known fault:** with the true places at `t`, an unseen change after the last picture breaks the guiding rule above. It affects 7 of 960 synthetic development questions and no real one (D35).
+`identity_ambiguous`, `stale_not_rechecked` (seen only in an earlier visit), `seen_empty`, `too_close` (less than 0.10 m apart in x, between the places where A and B were last seen; a fixed constant and not the tuned tolerance). Until `freeze-v2` this used the true places at `t`, which broke the guiding rule above when something changed unseen (D35). `tests/test_labels.py` now tests the guiding rule itself.
 
 Q3 is about the last sighting, so staleness does not make it unanswerable. Identity ambiguity does.
 
@@ -168,7 +168,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 - **Confidence threshold.** The lowest threshold whose leave-one-room-out selective accuracy is at least 90%. If no threshold reaches that, report it and use the one with the best (correct minus 2 x wrong) per query.
 - Baselines get their own threshold by the same rule.
 - Confidences are calibrated first, per system and question type, by the same procedure for all (D27). Tables on development rooms always use curves and thresholds fitted on the other rooms.
-- Both values go into `configs/frozen.yaml` before tag `freeze-v1`.
+- Both values go into `configs/frozen.yaml` before tag `freeze-v1`. They are unchanged in `freeze-v2`.
 
 ## 11. Causality checks
 
@@ -185,6 +185,6 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 ## 12. Held-out run
 
-One run after `freeze-v1`, all systems together, by `scripts/heldout_run.sh`. It was written before the freeze and refuses a second run or changed code. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.
+One run after `freeze-v2`, all systems together, by `scripts/heldout_run.sh`. It was written before the freeze and refuses a second run or changed code. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.
 
 After it, `report/heldout_extra.sh` adds the tables declared in D33 (by case, baselines as built, wider stale count, ours without the still-visit knowledge). They were added after the freeze and before any held-out room was opened, and change no answer.

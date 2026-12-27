@@ -4,6 +4,7 @@ Whether a question can be answered may depend on what was seen, never on what ch
 """
 
 import random
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
@@ -107,51 +108,61 @@ def test_worlds_with_the_same_pictures_get_the_same_label(objects, looked):
                 assert (x["supported"], x["reason"]) == (y["supported"], y["reason"]), (kind, a, b)
 
 
-@pytest.mark.parametrize("tier", ["synthetic", "3rscan"])
-def test_labels_of_the_development_rooms_do_not_depend_on_unseen_changes(tier):
-    """For every question: after its last box, each object jumps elsewhere or vanishes."""
-    data = Path("data") / tier / "dev"
-    if not (data / "truth" / "labels.jsonl").exists():
-        pytest.skip("needs the development rooms")
-    saved = {x["query_id"]: x for x in read_jsonl(data / "truth" / "labels.jsonl")}
-    rooms, rng, moved = {}, random.Random(0), 0
-    for q in read_jsonl(data / "queries.jsonl"):
-        rooms.setdefault(q["room"], []).append(q)
-    for room, queries in rooms.items():
-        truth = load_truth(data / "truth" / f"{room}.json")
-        frames = AsOfStore(read_room(data / "obs" / room)[0]).view(1e18).frames
-        known = RoomEvidence(truth, frames).empty
+def alter_unseen(truth, frames, rng):
+    """The same frames, but after its last box each object is somewhere else, or gone."""
+    last = {o: f.t for f in frames for o in truth.boxes.get(f.frame_id, {}).values()}
+    objects, kept = {}, {}
+    for name, o in truth.objects.items():
+        seen = last.get(name, -1.0)
+        k = o.at(seen) if name in last else -1
+        old = [replace(p, t1=min(p.t1, seen)) for p in o.placements[: k + 1]]
+        place = [rng.uniform(-9, 9) for _ in range(3)]
+        new = rng.choice([[Placement(seen + 1e-6, 1e18, place, [place])], []])
+        kept[name], objects[name] = len(old), replace(o, placements=old + new)
+    return replace(truth, objects=objects), kept
 
-        class Changed(RoomEvidence):
-            def _find_empty(self, known=known):  # same pictures, so the same places seen empty
+
+def check_room(job):
+    """How many true answers changed; the question if a label did."""
+    data, room, queries = job
+    saved = {x["query_id"]: x for x in read_jsonl(data / "truth" / "labels.jsonl")}
+    truth, rng = load_truth(data / "truth" / f"{room}.json"), random.Random(room)
+    frames = AsOfStore(read_room(data / "obs" / room)[0]).view(1e18).frames
+    known, moved = RoomEvidence(truth, frames).empty, 0
+    for q in queries:
+        past = tuple(f for f in frames if f.t <= q["t"])
+        world, kept = alter_unseen(truth, past, rng)
+
+        class Told(RoomEvidence):  # same pictures, so the same places were seen empty
+            def _find_empty(self, kept=kept):
                 self.empty = {
-                    (o, k): known.get((o, k), []) if k < self.truth.kept[o] else []
+                    (o, k): known[o, k] if k < kept[o] else []
                     for o, v in self.truth.objects.items()
                     for k in range(len(v.placements))
                 }
 
-        for q in queries:
-            past = tuple(f for f in frames if f.t <= q["t"])
-            last = {o: f.t for f in past for o in truth.boxes.get(f.frame_id, {}).values()}
-            objects, kept = {}, {}
-            for name, o in truth.objects.items():
-                k = -1 if name not in last else o.at(last[name])
-                old = [replace(p, t1=min(p.t1, last.get(name, 0))) for p in o.placements[: k + 1]]
-                place = [rng.uniform(-9, 9) for _ in range(3)]
-                new = [Placement(last.get(name, -1) + 1e-6, 1e18, place, [place])]
-                kept[name], objects[name] = (
-                    len(old),
-                    replace(o, placements=old + rng.choice([new, []])),
-                )
-            world = replace(truth, objects=objects)
-            world.kept = kept
-            e = Changed(world, past).at(q["t"])
-            a, b = (
-                ref and (e.room.t[ref["frame_id"]], ref["frame_id"], ref["box_id"],
-                         truth.boxes[ref["frame_id"]][ref["box_id"]])
-                for ref in (q["box_a"], q["box_b"])
-            )  # fmt: skip
-            x, y = label(e, q["type"], a, b), saved[q["query_id"]]
-            assert (x["supported"], x["reason"]) == (y["supported"], y["reason"]), q["query_id"]
-            moved += x["truth"] != y["truth"]
-    assert moved > 50  # the changes did alter many true answers
+        e = Told(world, past).at(q["t"])
+        a, b = (
+            ref
+            and (e.room.t[f := ref["frame_id"]], f, ref["box_id"], truth.boxes[f][ref["box_id"]])
+            for ref in (q["box_a"], q["box_b"])
+        )
+        x, y = label(e, q["type"], a, b), saved[q["query_id"]]
+        if (x["supported"], x["reason"]) != (y["supported"], y["reason"]):
+            return moved, q["query_id"]
+        moved += x["truth"] != y["truth"]
+    return moved, None
+
+
+@pytest.mark.parametrize("tier", ["synthetic", "3rscan"])
+def test_labels_of_the_development_rooms_do_not_depend_on_unseen_changes(tier):
+    data = Path("data") / tier / "dev"
+    if not (data / "truth" / "labels.jsonl").exists():
+        pytest.skip("needs the development rooms")
+    rooms = {}
+    for q in read_jsonl(data / "queries.jsonl"):
+        rooms.setdefault(q["room"], []).append(q)
+    with ProcessPoolExecutor(4) as pool:
+        found = list(pool.map(check_room, [(data, r, qs) for r, qs in rooms.items()]))
+    assert [bad for _, bad in found if bad] == []
+    assert sum(moved for moved, _ in found) > 50  # the changes did alter many true answers
