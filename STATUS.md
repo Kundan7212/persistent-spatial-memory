@@ -5,7 +5,7 @@ Last updated: 2026-12-27, Phase 5 in progress. **The held-out run is done, once 
 ## Phase 5 so far
 | Item | State | Evidence |
 |---|---|---|
-| Report | 16-page draft from saved outputs, nothing pending | `python report/build.py` |
+| Report | 17-page draft from saved outputs, nothing pending | `python report/build.py` |
 | Records for every question, tables checkable without 3RScan | done | `python report/records.py check` |
 | Fresh clone, new environment, CPU only | replay, overturn, records check and report all ran | 2026-12-27, commit `a8126c8` |
 | Independent review | no leak found, no new tag needed; ten findings, all fixed or disclosed | D33 |
@@ -15,6 +15,10 @@ Last updated: 2026-12-27, Phase 5 in progress. **The held-out run is done, once 
 | **Held-out synthetic rooms, run once** | at 80% coverage ours 74.6%, HiPer-style map 74.6%, last-sighting 62.1%; our threshold gives 86.3% right answers instead of 90% | `runs/heldout_synthetic/`, `runs/heldout_synthetic_extra/` |
 | **Held-out real rooms, run once** | at 80% coverage ours 79.1%, HiPer-style map 76.0%, last-sighting 53.1%; without knowing that a visit is still, ours is level with the HiPer-style map | `runs/heldout_3rscan/`, `runs/heldout_3rscan_extra/`, D36 |
 | Causality test on real rooms | identical answers | `tests/test_causality_real.py` |
+| Remembered, in view now or seen empty, against the truth | "seen empty" is right in 14 of 17 real and 48 of 48 synthetic cases; "in view now" is hardly better than "remembered" on real rooms | `runs/heldout_*_extra/places.txt`, D37 |
+| What learned features could add at most | +1.2 points at 80% coverage (-2.4 to 5.4) on development rooms, so none were added | `runs/phase5_facts/feature_ceiling.txt`, D37 |
+| Page per question, and growth with the length of a recording | done; no HTTP API, the assignment does not ask for one | `report/viewer.py`, `report/scaling.py`, D37 |
+| Every requirement checked against the PDF | all done but reviewer access | `docs/REQUIREMENTS.md` |
 | Held-out download, 4.3 GB | complete, 74 visits; nothing deleted | `runs/download_log.csv` |
 
 ## Phase 4: what is there
@@ -55,11 +59,11 @@ All numbers are from development rooms. Each room is decided by values fitted on
 | # | Task | By |
 |---|---|---|
 | 1 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
-| 2 | Ask Big Vision: exact time on 30 January; reviewers' GitHub usernames; whether using Claude is fine alongside Codex | 28 Dec |
+| 2 | Ask Big Vision: exact time on 30 January, and reviewers' GitHub usernames. (You confirmed on 27 Dec that using Claude is allowed) | 28 Dec |
 | 3 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
 | 4 | Decide whether any 3RScan image goes in the report | 24 Jan |
 | 5 | Read the report draft; answer the practice questions | 25-27 Jan |
 | 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-Check every requirement of the PDF once more against the finished work, try everything from a fresh copy, then prepare the practice questions.
+Practice questions for the defence, then your reading of the report.

@@ -266,6 +266,15 @@ An AI reviewer without our context tried to break the work. It found no leak, no
 - **Labels:** the test of D35 also passes on all 2,160 held-out questions.
 - **What the four failures show:** real ones are described without pictures until the 3RScan terms are settled. The four with frames are synthetic: the three most confident of their kind, and the first outdated place in the list.
 
+## D37. Four additions after the held-out run, none of which changes a result (2026-12-27)
+Going through the assignment once more showed that some work was not visible. Method, settings, labels and held-out answers are as before (`git diff freeze-v2 -- src configs scripts splits uv.lock` is empty).
+- **What a state is worth** (`report/places.py`, both held-out sets). The assignment asks that a remembered place be told from a current one, and the report only described this. "Seen empty" is right in 14 of 17 recorded real cases and 48 of 48 synthetic ones, and ours then never answers left or right. On real rooms "in view now" is hardly better than "remembered" (73.9% against 69.1% really there).
+- **Corrected before use:** the first version of this table asked whether an object had moved since its last true picture. By that, "seen empty" looked wrong for 27 of 40 real places. The question was wrong: the state speaks about the place the method remembers, and most of these objects had already left it. The table now uses the reported place and the scorer's own 5 cm rule, on "last seen" questions, whose saved answers contain that place.
+- **What better looks could add at most** (`report/feature_ceiling.py`, development rooms, reads the truth on purpose). Knowing the true class of everything gives +1.2 points at 80% coverage (-2.4 to 5.4), and the exact look +0.7 (-3.5 to 5.2). "Last seen" gains about 10 points. **Choice:** no learned features. They would need weights, a new freeze and new test rooms, for a gain that may be zero in this design.
+- **Growth** (`report/scaling.py`): finding explanations grows with the number of remembered places, from under 1 ms at 18 places to a median of 12 to 24 ms at 85 to 93, slowest 283 ms. The laptop's speed varied almost threefold, so these are rough.
+- **A page per question** (`report/viewer.py`): no server, no library, observations only. Pages of 3RScan rooms contain its images and stay in `runs/explain/`, which git ignores.
+- **Rejected:** an HTTP API. The assignment does not ask for one, and `psm explain` and `answer_one` already answer a single question.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

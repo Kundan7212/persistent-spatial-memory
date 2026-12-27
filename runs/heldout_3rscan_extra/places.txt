@@ -1,0 +1,45 @@
+20 rooms, 1200 questions
+
+## Is the object really at the reported place at the time of the question?
+
+All 'last seen' questions with a place, best guesses included.
+
+| System | Status | Places | there | elsewhere or gone | not recorded | Share there |
+| --- | --- | --- | --- | --- | --- | --- |
+| ours | observed_now | 46 | 34 | 12 | 0 | 73.9% |
+| ours | remembered | 320 | 208 | 93 | 19 | 69.1% |
+| ours | refuted | 19 | 3 | 14 | 2 | 17.6% |
+| persistence_map | observed_now | 55 | 39 | 16 | 0 | 70.9% |
+| persistence_map | remembered | 330 | 199 | 110 | 21 | 64.4% |
+| greedy_map | observed_now | 70 | 37 | 32 | 1 | 53.6% |
+| greedy_map | remembered | 310 | 171 | 119 | 20 | 59.0% |
+| last_sighting | observed_now | 13 | 6 | 6 | 1 | 50.0% |
+| last_sighting | remembered | 367 | 141 | 206 | 20 | 40.6% |
+| latest_view | observed_now | 33 | 12 | 20 | 1 | 37.5% |
+
+ours, observed_now but not there: 12. In 5 of them the object was boxed in
+that frame and the place was off; in 7 another object was taken for it.
+
+## Left or right now, by the status our method gives
+
+The same questions for every system. A pair takes the weaker of its two statuses.
+
+| Status | System | Questions | Can be answered | Answers given | Of these right |
+| --- | --- | --- | --- | --- | --- |
+| observed_now | ours | 9 | 5 | 9 | 7 |
+| observed_now | persistence_map | 9 | 5 | 4 | 3 |
+| observed_now | greedy_map | 9 | 5 | 8 | 7 |
+| observed_now | last_sighting | 9 | 5 | 0 | 0 |
+| observed_now | latest_view | 9 | 5 | 1 | 1 |
+| remembered | ours | 326 | 99 | 125 | 110 |
+| remembered | persistence_map | 326 | 99 | 129 | 114 |
+| remembered | greedy_map | 326 | 99 | 287 | 235 |
+| remembered | last_sighting | 326 | 99 | 2 | 2 |
+| remembered | latest_view | 326 | 99 | 2 | 1 |
+| refuted | ours | 23 | 0 | 0 | 0 |
+| refuted | persistence_map | 23 | 0 | 7 | 5 |
+| refuted | greedy_map | 23 | 0 | 18 | 14 |
+| refuted | last_sighting | 23 | 0 | 0 | 0 |
+| refuted | latest_view | 23 | 0 | 1 | 1 |
+
+42 left/right questions have no status, because no place was found for a box.

@@ -1,0 +1,8 @@
+12 development rooms, 720 questions, 10000 resamples
+Ours with one true hint added to its matching models. Upper bounds, not results.
+
+| Version | Answered | Right when answering | At 80% | Minus ours | Needless unknown | AURC | same_object at 80% | left_right at 80% | last_seen at 80% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ours | 35.4% | 89.8% | 81.4% | +0.0 (+0.0 to +0.0) | 50.1% | 0.136 | 89.6% | 81.8% | 57.8% |
+| knows_kind | 38.3% | 89.5% | 82.6% | +1.2 (-2.4 to +5.4) | 45.4% | 0.123 | 88.0% | 81.8% | 67.2% |
+| knows_look | 36.7% | 89.0% | 82.1% | +0.7 (-3.5 to +5.2) | 48.5% | 0.129 | 89.6% | 80.2% | 68.2% |

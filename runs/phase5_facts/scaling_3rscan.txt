@@ -1,0 +1,13 @@
+rio_dev_10: 3931 frames, 3 visits, one CPU core.
+Shortest of 3 passes at every point.
+
+| Frames | Remembered places | Read, ms/frame | Update, ms/frame | Explain one object, median ms | Slowest ms | Memory, MB |
+| --- | --- | --- | --- | --- | --- | --- |
+| 491 | 18 | 12.5 | 5.8 | 0 | 5 | 0.30 |
+| 982 | 34 | 4.8 | 2.9 | 0 | 4 | 0.59 |
+| 1473 | 35 | 7.5 | 7.7 | 3 | 15 | 0.80 |
+| 1964 | 63 | 11.3 | 6.7 | 11 | 86 | 1.29 |
+| 2455 | 64 | 13.7 | 8.9 | 12 | 90 | 1.47 |
+| 2946 | 85 | 12.0 | 9.9 | 24 | 257 | 1.81 |
+| 3437 | 91 | 14.1 | 11.2 | 22 | 283 | 2.16 |
+| 3928 | 93 | 10.7 | 8.8 | 12 | 114 | 2.33 |

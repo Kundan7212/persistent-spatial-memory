@@ -201,6 +201,38 @@ def outdated(path):
     )
 
 
+def place_states():
+    """What a reported state is worth: real and synthetic held-out rooms side by side."""
+    words = {"observed_now": "in view now", "remembered": "remembered", "refuted": "seen empty"}
+    find = [
+        {(r["System"], r["Status"]): r for r in rows_of(RUNS / f"heldout_{tier}_extra/places.txt")}
+        for tier in ("3rscan", "synthetic")
+    ]
+    out = []
+    for s in ("ours", "persistence_map", "last_sighting"):
+        for state, name in words.items():
+            rows = [f.get((s, state)) for f in find]
+            if any(rows):
+                cells = [(r["Places"], r["Share there"]) if r else ("–", "–") for r in rows]
+                out.append([label(s), name, *cells[0], *cells[1]])
+    head = ["System", "It says", "Real: places", "really there", "Synthetic: places"]
+    return table([*head, "really there"], out)
+
+
+def growth(path):
+    rows = rows_of(path)[1::2]
+    keys = ["Read, ms/frame", "Update, ms/frame", "Explain one object, median ms", "Slowest ms"]
+    head = ["Frames", "Remembered places", "Read a frame, ms", "Store it, ms"]
+    head += ["Explain one object, ms", "slowest", "Memory, MB"]
+    return table(
+        head,
+        [
+            [r["Frames"], r["Remembered places"], *(r[k] for k in keys), r["Memory, MB"]]
+            for r in rows
+        ],
+    )
+
+
 def inside_types(run, systems):
     """Accuracy at 80% coverage and AURC within each question type."""
     kinds = (("all", "All"), ("same_object", "Same object?"), ("left_right", "Left or right?"))

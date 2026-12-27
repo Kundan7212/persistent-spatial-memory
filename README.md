@@ -33,6 +33,19 @@ uv run psm overturn
 
 New frames overturn a match the method was 97% sure of. Asking the old question at its old time still gives the old answer. Explained in `data_small/overturned/README.md`.
 
+## Look at one query (no download needed)
+
+```
+uv run psm explain syn_dev_00_q015 --data data_small --run data_small/expected
+uv run python report/viewer.py
+```
+
+`psm explain` answers the query again from nothing, checks it against the saved answer, and draws the frames it relied on in `runs/explain/`.
+
+`report/viewer.py` writes two pages to the same folder: this query and the overturned match. Open them in a browser. A slider steps through the frames. The page shows the answer after each one, its evidence, and what is remembered. For any other query: `uv run python report/viewer.py CONFIG DATA_DIR QUERY_ID`.
+
+![B was seen in the first visit. Its place has since been seen empty, so the answer is "unknown"](report/figures/viewer.png)
+
 ## Check the results tables without 3RScan
 
 ```
@@ -56,13 +69,6 @@ python scripts/download_3rscan.py dev
 uv run psm all --config configs/3rscan_dev.yaml --data data/3rscan/dev --out runs/my_real_run
 ```
 
-## Look at one query
-
-```
-uv run psm explain syn_dev_00_q006 --data data/synthetic/dev --run runs/my_run
-```
-
-`psm explain` answers the query again from nothing, checks it against the saved answer, and draws the frames it relied on in `runs/explain/`.
 
 `psm disagreements` and `psm failures` list cases chosen by fixed rules, with their frames. `scripts/development_tables.sh` rebuilds every development table.
 
@@ -82,6 +88,7 @@ uv run psm explain syn_dev_00_q006 --data data/synthetic/dev --run runs/my_run
 | `src/psm/eval/` | Labels, scorer, tables. The only code that reads ground truth |
 | `src/psm/synthetic/` | Synthetic rooms |
 | `src/psm/threerscan.py` | Turns 3RScan rooms into the same format |
+| `report/` | Builds the report, checks the records, and the viewer |
 | `repro/living_scenes/` | Reproduction of a published matcher, and our diagnostic |
 | `splits/` | 3RScan rooms for development, reproduction and the final test |
 | `docs/EVAL_PROTOCOL.md` | What counts as correct, and what counts as answerable |
