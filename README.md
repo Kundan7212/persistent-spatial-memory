@@ -2,7 +2,17 @@
 
 Recognises objects across visits to a room, remembers where each was last seen, and answers using only what the camera had seen by the time of the question. If the frames cannot settle it, the answer is "unknown".
 
-**Status: Phase 5, settings frozen by the tag `freeze-v2`.** Our method, both required baselines and two stronger comparison methods answer all three questions on synthetic and real development rooms, with calibrated confidence. The held-out test on synthetic rooms has been run, once (`runs/heldout_synthetic/table.md`). The real held-out rooms have not been opened yet.
+**Status: Phase 5, settings frozen by the tag `freeze-v2`.** The held-out test has been run once on 20 real and 16 synthetic rooms.
+
+| Right answers when 80% of the questions must be answered | Real rooms | Synthetic rooms |
+|---|---|---|
+| Ours | 79.1% | 74.6% |
+| Map built from HiPer's published rules | 76.0% | 74.6% |
+| Map built from ConceptGraphs' published rules | 71.2% | 73.2% |
+| Last sighting (required baseline) | 53.1% | 62.1% |
+| Latest view (required baseline) | not reached | not reached |
+
+On real rooms only ours is told that nothing moves during a visit. Without that it has 76.6%, level with the HiPer-style map. Tables: `runs/heldout_3rscan/table.md`, `runs/heldout_synthetic/table.md`. Reading and limits: `docs/DECISIONS.md` D36.
 
 ## Try it (CPU, no weights, no download)
 

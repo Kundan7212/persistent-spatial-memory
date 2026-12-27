@@ -12,14 +12,17 @@
 - The method knows that nothing moves during a 3RScan visit; the other systems are not told. Without this knowledge its lead over the HiPer-style map on real development rooms is 2.3 points (-1.4 to 5.6), so not clear (D33).
 - On synthetic questions about moved objects our method is clearly worse than the HiPer-style map: 63.4% against 76.5% at 80% coverage (D33).
 - Calibration does not make answers within one question type better; it helps to choose which types to answer (D33).
-- Development results come from the rooms the method was built on. Only the held-out run can confirm them.
+- Development results come from the rooms the method was built on. The held-out run confirmed the lead over the required baselines, but not every detail (D36).
+- On real rooms the lead over `persistence_map` comes from knowing that a visit is still. Without it the difference is 0.5 points (-2.8 to 3.7).
+- If another object stands where one used to be, our method can take it for the old one. Three of the six held-out real cases in the report show this.
+- Real boxes are drawn from the scanned model without comparing with the measured depth. In 2.9% of the held-out boxes, what is seen lies more than 0.5 m from the object (`runs/heldout_3rscan_extra/boxes.txt`). All systems get the same boxes.
 - `greedy_map` and `persistence_map` follow published rules but are not the original systems: they use colour instead of CLIP or DINOv2 features. Learned features might help them, and our method too (D26).
 - On synthetic rooms our method is not better than `persistence_map` at 80% coverage: 74.6% for both on held-out rooms. The better confidence order (AURC) seen on development rooms is not certain there either (difference -0.015, interval -0.040 to 0.014).
 - On held-out synthetic rooms the confidence of every system is too high, ours by 5.3 points. Our threshold was chosen for 90% right answers and gives 86.3% (`runs/heldout_synthetic_extra/notes.txt`).
 - Looks are compared as measured, without asking whether the whole object was in view. A chair seen only in part was called a different one with confidence 0.98 (held-out question `syn_heldout_04_q000`).
 - On real rooms, keeping several explanations and checking for empty places show no measurable gain in accuracy at 80% coverage (D28).
 - Calibration and thresholds reflect the mix of questions and rooms they were fitted on. Another mix needs new ones (D27).
-- At the chosen threshold our method leaves 50% of the answerable real questions without an answer.
+- At the chosen threshold our method leaves half of the answerable real questions without an answer (50.1% on development, 48.9% on held-out rooms).
 - The labels of what is answerable rest on three judgement calls. Reversing one relabels 42 to 97 of 720 real questions and 68 to 210 of 960 synthetic ones (`runs/phase4_facts/labels_*.txt`).
 - Synthetic rooms are plain: single-colour objects on a grey floor, nothing stacked, no people.
 - The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). All systems share it.

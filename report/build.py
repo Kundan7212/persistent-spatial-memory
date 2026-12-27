@@ -321,20 +321,16 @@ def cost(run, key, system=None):
     return f"{c[key][system] if system else c[key]:.0f}"
 
 
-def listing(path, heading, limit=14):
-    """The first case under a heading of `psm failures` or `psm disagreements`, as printed."""
+def listing(path, heading, limit=14, both=True):
+    """The first case under a heading of `psm failures` or `psm disagreements`, as printed.
+    `both=False` leaves out what the one-explanation version said."""
     text = read(path)
     block = text[text.index(f"## {heading}") :].split("\n## ")[0].strip().splitlines()
     lines = [x for x in block[1:] if "frames drawn in" not in x][:limit]
+    if not both:
+        cut = [i for i, x in enumerate(lines) if x.strip().startswith("single_hypothesis:")]
+        lines = lines[: cut[0]] if cut else lines
     return f"<pre>{html.escape(chr(10).join([block[0].strip('# '), *lines]))}</pre>"
-
-
-def case_picture(path, heading, caption):
-    """The frames drawn for that case. Synthetic rooms only: 3RScan images need a decision first."""
-    text = read(path)
-    block = text[text.index(f"## {heading}") :].split("\n## ")[0]
-    drawn = re.search(r"frames drawn in (\S+)", block)
-    return picture(drawn[1].replace("\\", "/"), caption) if drawn else ""
 
 
 def picture(path, caption):

@@ -256,6 +256,16 @@ An AI reviewer without our context tried to break the work. It found no leak, no
 - **Tag:** `freeze-v2` replaces `freeze-v1`, which stays in the history. Between them only the label rule, one sentence of the tables and the name of the tag differ in `src`, `configs` and `scripts`. The archives of the real held-out rooms were being downloaded at the time. No held-out room had been opened or generated.
 - **Rehearsal:** the complete held-out scripts were run once in a separate copy, on development rooms, before the tag. They finished, refused a changed file, and refused a second run.
 
+## D36. The held-out run, once per tier, and how we read it (2026-12-27)
+- **Run:** `scripts/heldout_run.sh` once on 16 synthetic and once on 20 real rooms, with code equal to `freeze-v2`. Both finished on the first try. Nothing was tuned, refitted or rerun afterwards. The raw outputs were committed before anything was explained. Then `report/heldout_extra.sh` made the tables declared in D33.
+- **Real rooms, 80% coverage:** ours 79.1%, `persistence_map` 76.0% (+3.0, 0.5 to 5.7), `greedy_map` 71.2% (+7.8, 4.3 to 11.7), `last_sighting` 53.1% (+25.9, 21.3 to 30.8). At its own threshold ours answers 37.4% with 89.5% right.
+- **Without knowing that a visit is still:** 76.6%, and only 0.5 points above `persistence_map` (-2.8 to 3.7). **So we claim no gain over the HiPer-style map as a method,** only over the required baselines and the ConceptGraphs-style map. The lead of 3.0 is always shown next to this one.
+- **Synthetic rooms:** ours and `persistence_map` both 74.6%, 12.5 points above `last_sighting`. The threshold gives 86.3% right answers instead of 90%; all systems are too confident on the new shapes, colours and textures.
+- **Not confirmed:** being better on moved real objects (development +8.4; held-out +1.7, -2.5 to 6.0) and on removed synthetic ones (+7.0; +2.9, -1.2 to 6.4). **Confirmed:** being worse on moved synthetic objects (-13.2; -7.9, -16.4 to -0.9).
+- **Looked up afterwards, to explain cases** (`report/notes.py`, `report/box_check.py`): three of the six real cases shown share one weakness, another object at the old place is taken for the old one. One error comes from our data: boxes are drawn from the scanned model without comparing with the measured depth, so an object hidden by something the scan does not contain still gets a box. 2.9% of held-out real boxes show something over 0.5 m from their object, and 31 of 1,200 questions use one. All systems get the same boxes. We leave it: changing the data after the run would mean a second look at the test rooms.
+- **Labels:** the test of D35 also passes on all 2,160 held-out questions.
+- **What the four failures show:** real ones are described without pictures until the 3RScan terms are settled. The four with frames are synthetic: the three most confident of their kind, and the first outdated place in the list.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

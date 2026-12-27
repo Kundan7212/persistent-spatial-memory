@@ -204,3 +204,23 @@ A chair was sliding out of the bottom of the image, so at most 43 cm of its heig
 
 **And one that is nobody's fault?**
 A stool moved to exactly the place where an identical one had stood. The pictures look as if nothing had moved there. I count it as an error for every system instead of removing it.
+
+## Held-out real rooms
+
+**What is your main result, in two sentences?**
+On 20 real rooms never used before, with 80% of the questions answered, my method is right 79.1% of the time and the required last-sighting baseline 53.1%. A stronger map built from HiPer's published rules reaches 76.0%, and I do not claim to beat it as a method.
+
+**Why not? Your interval for those 3 points does not include zero.**
+Because the comparison is not equal. My method is told that nothing moves during a visit, the other one is not. When I take that away, 0.5 points remain, with an interval from -2.8 to 3.7.
+
+**Then what is your method good for?**
+At its own threshold it answers 37% of the real questions with 89.5% right, close to the 90% it was set for. The HiPer-style map is about as accurate but answers 25%. Part of this also comes from the knowledge about visits: without it mine answers 33% with 88.1% right.
+
+**What changed between development and held-out?**
+The lead over the HiPer-style map shrank from 6.9 to 3.0 points. Two smaller findings were not confirmed: being better on moved real objects and on removed synthetic ones. I report both numbers.
+
+**What is the typical mistake on real rooms?**
+Another object stands where the old one was. A kettle was taken for a toaster, one blanket for another, one chair for its twin. Only the twin could not have been noticed. I only use size and colour; learned features might help, but I did not test it.
+
+**Is your data clean?**
+Not fully. Boxes are drawn from the scanned model. If a door the scan does not contain hides a toilet, the toilet still gets a box. This affects 2.9% of the boxes and 31 of 1,200 questions, the same for all systems. I found it after the run, so I report it and changed nothing.

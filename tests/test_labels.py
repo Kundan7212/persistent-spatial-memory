@@ -154,11 +154,12 @@ def check_room(job):
     return moved, None
 
 
+@pytest.mark.parametrize("split", ["dev", "heldout"])
 @pytest.mark.parametrize("tier", ["synthetic", "3rscan"])
-def test_labels_of_the_development_rooms_do_not_depend_on_unseen_changes(tier):
-    data = Path("data") / tier / "dev"
+def test_labels_do_not_depend_on_unseen_changes(tier, split):
+    data = Path("data") / tier / split
     if not (data / "truth" / "labels.jsonl").exists():
-        pytest.skip("needs the development rooms")
+        pytest.skip("needs the rooms; the held-out ones exist only after their single run")
     rooms = {}
     for q in read_jsonl(data / "queries.jsonl"):
         rooms.setdefault(q["room"], []).append(q)

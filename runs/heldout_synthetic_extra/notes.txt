@@ -89,3 +89,28 @@ B is o4 (lamp). Where it really stood:
   linked with: visit 2, boxes really of 4 o4 (lamp); seen 0.28 m from A's first true place
 
 looks compared (0 is alike): {'color': -0.39, 'height': -0.05, 'footprint': -0.32, 'base': 0.0}, sum -0.76, limit -2.5
+
+## syn_heldout_15_q031, t=2010.67: ours says left (current_places)
+
+A is o4 (chair). Where it really stood:
+  t=0 to 15.6667: 0.00 m from A's first true place, 1.00 m from B's first true place
+  t=1000 to 1015.67: 0.00 m from A's first true place, 1.00 m from B's first true place
+  t=2000 to 2015.67: 0.00 m from A's first true place, 1.00 m from B's first true place
+  its stay: visit 2, boxes really of 13 o4 (chair); seen 0.23 m from A's first true place, 0.99 m from B's first true place
+  measured height 0.95 to 0.99 m in 13 boxes
+  5 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 28 o4 (chair); seen 0.35 m from A's first true place, 1.24 m from B's first true place
+  linked with: visit 1, boxes really of 41 o4 (chair); seen 0.23 m from A's first true place, 0.98 m from B's first true place
+
+B is o2 (crate). Where it really stood:
+  t=0 to 15.6667: 1.00 m from A's first true place, 0.00 m from B's first true place
+  t=1000 to 1015.67: 1.00 m from A's first true place, 0.00 m from B's first true place
+  t=2000 to 2010: 1.00 m from A's first true place, 0.00 m from B's first true place
+  t=2010.33 to 2015.67: 1.32 m from A's first true place, 2.21 m from B's first true place
+  its stay: visit 1, boxes really of 32 o2 (crate); seen 0.90 m from A's first true place, 0.17 m from B's first true place
+  measured height 0.43 to 0.45 m in 32 boxes
+  10 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 25 o2 (crate); seen 0.93 m from A's first true place, 0.14 m from B's first true place
+  linked with: visit 2, boxes really of 3 o2 (crate); seen 0.83 m from A's first true place, 0.22 m from B's first true place
+
+looks compared (0 is alike): {'color': -0.51, 'height': -0.81, 'footprint': -0.62, 'base': 0.07}, sum -1.87, limit -2.5

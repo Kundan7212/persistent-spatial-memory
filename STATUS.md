@@ -1,11 +1,11 @@
 # Status
 
-Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `freeze-v2`: the settings of `freeze-v1` with one label rule corrected (D35). **The held-out run on synthetic rooms is done, once. The one on real rooms is not:** they are still being downloaded and only checked for damage. About 19 days ahead of the plan.
+Last updated: 2026-12-27, Phase 5 in progress. **The held-out run is done, once per tier, with tag `freeze-v2`.** The report is complete as a draft; you have not read it yet. Nothing may be tuned any more. About three weeks ahead of the plan.
 
 ## Phase 5 so far
 | Item | State | Evidence |
 |---|---|---|
-| Report | 10-page draft from saved outputs; held-out parts marked pending | `python report/build.py` |
+| Report | 16-page draft from saved outputs, nothing pending | `python report/build.py` |
 | Records for every question, tables checkable without 3RScan | done | `python report/records.py check` |
 | Fresh clone, new environment, CPU only | replay, overturn, records check and report all ran | 2026-12-27, commit `a8126c8` |
 | Independent review | no leak found, no new tag needed; ten findings, all fixed or disclosed | D33 |
@@ -13,8 +13,9 @@ Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `f
 | Label rule corrected before any held-out room was opened | 7 of 960 synthetic labels changed, no real one, no answer; a test now covers all 1,680 questions | D35, `runs/phase5_facts/label_change.txt`, `tests/test_labels.py` |
 | Rehearsal of the complete held-out scripts on development rooms | finished; refuses changed code and a second run | D35 |
 | **Held-out synthetic rooms, run once** | at 80% coverage ours 74.6%, HiPer-style map 74.6%, last-sighting 62.1%; our threshold gives 86.3% right answers instead of 90% | `runs/heldout_synthetic/`, `runs/heldout_synthetic_extra/` |
+| **Held-out real rooms, run once** | at 80% coverage ours 79.1%, HiPer-style map 76.0%, last-sighting 53.1%; without knowing that a visit is still, ours is level with the HiPer-style map | `runs/heldout_3rscan/`, `runs/heldout_3rscan_extra/`, D36 |
 | Causality test on real rooms | identical answers | `tests/test_causality_real.py` |
-| Held-out download, 4.3 GB | running; nothing deleted | `runs/download_log.csv` |
+| Held-out download, 4.3 GB | complete, 74 visits; nothing deleted | `runs/download_log.csv` |
 
 ## Phase 4: what is there
 All numbers are from development rooms. Each room is decided by values fitted on the other rooms, unless said otherwise.
@@ -44,6 +45,8 @@ All numbers are from development rooms. Each room is decided by values fitted on
 - Our method leaves half of the answerable real questions without an answer.
 - On held-out synthetic rooms our method is level with the HiPer-style map, and worse on moved objects (7.9 points). All systems are too confident there.
 - With the frozen threshold the last-sighting baseline answers none of the real development questions. It is therefore also shown as built.
+- If another object stands where one used to be, our method can take it for the old one.
+- 2.9% of the held-out real boxes do not show their object, because the scan lacks what hides it (D36).
 - After a new visit, our method links one of two look-alikes wrongly more often than the HiPer-style map (B1).
 - No person has checked the labels.
 
@@ -59,4 +62,4 @@ All numbers are from development rooms. Each room is decided by values fitted on
 | 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-When the download is complete: `scripts/heldout_run.sh 3rscan` and `report/heldout_extra.sh 3rscan`, once. Then explain the real disagreement and failures, and finish the report.
+Check every requirement of the PDF once more against the finished work, try everything from a fresh copy, then prepare the practice questions.
