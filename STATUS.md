@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `freeze-v2`: the settings of `freeze-v1` with one label rule corrected (D35). **The held-out run has not been done yet.** The real held-out rooms are being downloaded and only checked for damage. About 19 days ahead of the plan.
+Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `freeze-v2`: the settings of `freeze-v1` with one label rule corrected (D35). **The held-out run on synthetic rooms is done, once. The one on real rooms is not:** they are still being downloaded and only checked for damage. About 19 days ahead of the plan.
 
 ## Phase 5 so far
 | Item | State | Evidence |
@@ -12,6 +12,7 @@ Last updated: 2026-12-27, Phase 5 in progress. Settings are frozen by the tag `f
 | Blind check of 39 labels, by Claude and not by a person | agrees on 26 of 29 synthetic and 10 of 10 real questions; it uncovered one wrong label rule | `report/hand_check/`, D34 |
 | Label rule corrected before any held-out room was opened | 7 of 960 synthetic labels changed, no real one, no answer; a test now covers all 1,680 questions | D35, `runs/phase5_facts/label_change.txt`, `tests/test_labels.py` |
 | Rehearsal of the complete held-out scripts on development rooms | finished; refuses changed code and a second run | D35 |
+| **Held-out synthetic rooms, run once** | at 80% coverage ours 74.6%, HiPer-style map 74.6%, last-sighting 62.1%; our threshold gives 86.3% right answers instead of 90% | `runs/heldout_synthetic/`, `runs/heldout_synthetic_extra/` |
 | Causality test on real rooms | identical answers | `tests/test_causality_real.py` |
 | Held-out download, 4.3 GB | running; nothing deleted | `runs/download_log.csv` |
 
@@ -41,6 +42,7 @@ All numbers are from development rooms. Each room is decided by values fitted on
 
 ## Open problems
 - Our method leaves half of the answerable real questions without an answer.
+- On held-out synthetic rooms our method is level with the HiPer-style map, and worse on moved objects (7.9 points). All systems are too confident there.
 - With the frozen threshold the last-sighting baseline answers none of the real development questions. It is therefore also shown as built.
 - After a new visit, our method links one of two look-alikes wrongly more often than the HiPer-style map (B1).
 - No person has checked the labels.
@@ -57,4 +59,4 @@ All numbers are from development rooms. Each room is decided by values fitted on
 | 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-`scripts/heldout_run.sh` and `report/heldout_extra.sh`, once per tier; explain the disagreement and four failures; final report.
+When the download is complete: `scripts/heldout_run.sh 3rscan` and `report/heldout_extra.sh 3rscan`, once. Then explain the real disagreement and failures, and finish the report.
