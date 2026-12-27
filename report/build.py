@@ -1,0 +1,416 @@
+"""Build the technical report. Results are read from saved outputs. The few written in the text
+go through `seen`, which stops the build if the output they come from says something else.
+
+report.html holds the text, with {{ expressions }} that call the functions below. A part that needs
+the held-out run prints a red "pending" note until that run exists.
+Usage: python report/build.py            writes report/out/report.html and, with Chrome, report.pdf
+"""
+
+import base64
+import html
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+from records import load
+
+HERE, RUNS = Path("report"), Path("runs")
+FACTS = RUNS / "phase4_facts"
+NAMES = {
+    "ours": "Ours",
+    "single_hypothesis": "Ours, one explanation",
+    "persistence_map": "HiPer-style map",
+    "greedy_map": "ConceptGraphs-style map",
+    "last_sighting": "Last sighting (required)",
+    "latest_view": "Latest view (required)",
+    "no_calibration": "Calibration",
+    "no_answerability": "Look-alike rule for “unknown”",
+    "no_position_spread": "Position spread",
+    "no_visibility": "Seen-empty check",
+}
+MAIN = [
+    "latest_view",
+    "last_sighting",
+    "greedy_map",
+    "persistence_map",
+    "single_hypothesis",
+    "ours",
+]
+COLORS = {
+    "ours": "#0b5cad",
+    "persistence_map": "#d9730d",
+    "greedy_map": "#7a5195",
+    "last_sighting": "#6b7280",
+}
+PENDING = '<span class="pending">[pending: held-out run]</span>'
+
+
+class Missing(Exception):
+    """Raised by anything that needs an output which does not exist yet."""
+
+
+def read(path):
+    path = Path(path)
+    if not path.exists():
+        if "heldout" in path.as_posix():
+            raise Missing
+        raise SystemExit(f"FAILED: the report needs {path}")
+    return path.read_text(encoding="utf-8")
+
+
+def metric(run, system, key, part="all"):
+    return json.loads(read(RUNS / run / "metrics.json"))["metrics"][system][part][key]
+
+
+def pct(run, system, key, part="all"):
+    v = metric(run, system, key, part)
+    if v is None and key == "accuracy_at_80":
+        most = metric(run, system, "max_coverage", part)
+        return f"not reached (max {100 * most:.0f}%)"
+    return "–" if v is None else f"{100 * v:.1f}%"
+
+
+def num(run, system, key, part="all"):
+    v = metric(run, system, key, part)
+    return "–" if v is None else f"{v:.3f}"
+
+
+def count(run, part="all"):
+    return metric(run, "ours", "queries", part)
+
+
+def seen(words, path, proof):
+    """The words, if the saved output still contains the proof. Otherwise the build fails."""
+    if proof not in read(path):
+        raise SystemExit(f"FAILED: {path} no longer says '{proof}'")
+    return words
+
+
+def rows_of(path, heading=None):
+    """The first Markdown table in a file, or the first one after a heading, as dictionaries."""
+    text = read(path)
+    if heading is not None:
+        text = text[text.index(heading) :]
+    lines = text.splitlines()
+    start = next(i for i, x in enumerate(lines) if x.startswith("|"))
+    head, out = [c.strip() for c in lines[start].strip("|").split("|")], []
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        out.append(dict(zip(head, cells, strict=True)))
+    return out
+
+
+def lead(path, other):
+    """'6.9 points (3.8 to 10.6)': how far ours is ahead at 80% coverage."""
+    row = next(r for r in rows_of(path) if r["Other system"] == other)
+    a, b, c = re.findall(r"[+-]?\d+\.\d+", row["Difference, points"])
+    return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
+
+
+def table(head, rows, first_left=True):
+    def line(cells, tag):
+        kinds = ["l"] + ["r"] * (len(cells) - 1) if first_left else ["l"] * len(cells)
+        return "".join(f'<{tag} class="{k}">{c}</{tag}>' for c, k in zip(cells, kinds, strict=True))
+
+    body = "".join(
+        f"<tr{' class=ours' if 'Ours</b>' in str(r[0]) else ''}>{line(r, 'td')}</tr>" for r in rows
+    )
+    return f"<table><thead><tr>{line(head, 'th')}</tr></thead><tbody>{body}</tbody></table>"
+
+
+def label(system):
+    return "<b>Ours</b>" if system == "ours" else NAMES[system]
+
+
+def results(run, part="all"):
+    head = ["System", "Answered", "Right when answering", "Right at 80% coverage"]
+    head += ["Correct “unknown”", "Needless “unknown”", "AURC", "ECE"]
+    keys = ("coverage", "selective_accuracy", "accuracy_at_80")
+    more = ("correct_abstention", "missed_answers")
+    return table(
+        head,
+        [
+            [
+                label(s),
+                *(pct(run, s, k, part) for k in keys + more),
+                num(run, s, "aurc", part),
+                num(run, s, "ece", part),
+            ]
+            for s in MAIN
+        ],
+    )
+
+
+def by_type(run):
+    kinds = (("same_object", "Same object?"), ("left_right", "Left or right?"))
+    kinds += (("last_seen", "Last seen?"),)
+    head = ["System", *(f"{n}<br>answered / right / at 80%" for _, n in kinds)]
+    keys = ("coverage", "selective_accuracy", "accuracy_at_80")
+    return table(
+        head,
+        [
+            [label(s), *(" / ".join(pct(run, s, k, part) for k in keys) for part, _ in kinds)]
+            for s in MAIN
+            if s != "latest_view"
+        ],
+    )
+
+
+def ambiguity(run):
+    parts = (("look-alike seen", "With a look-alike"), ("no look-alike seen", "Without"))
+    keys = ("coverage", "selective_accuracy", "accuracy_at_80")
+    head = ["System", *(f"{n}<br>answered / right / at 80%" for _, n in parts)]
+    return table(
+        head,
+        [
+            [label(s), *(" / ".join(pct(run, s, k, p) for k in keys) for p, _ in parts)]
+            for s in MAIN
+            if s != "latest_view"
+        ],
+    )
+
+
+def differences(path):
+    out = []
+    for r in rows_of(path):
+        out.append([NAMES[r["Other system"]], *list(r.values())[1:]])
+    return table(["Ours minus …", "Its accuracy at 80%", "Points", "Its AURC", "Difference"], out)
+
+
+def exchange(path, gap):
+    rows = rows_of(path, f"## {gap} gap, all pairs")
+    at = next(k for k in rows[0] if k.startswith("Swapped at"))
+    head = ["System", at.replace("Swapped at", "Both swapped, at"), "95% interval", "One wrong"]
+    head += ["Pairs answered", "Both swapped among those"]
+    keys = [at, "95% interval", "Half swapped", "Pairs answered", "Swapped among those"]
+    return table(head, [[label(r["System"]), *(r[k] for k in keys)] for r in rows])
+
+
+def pairs(path, gap):
+    return re.search(rf"## {gap} gap, all pairs: (\d+) pairs", read(path)).group(1)
+
+
+def exchange_rate(path, gap, system, key):
+    rows = rows_of(path, f"## {gap} gap, all pairs")
+    return next(v for r in rows if r["System"] == system for k, v in r.items() if k.startswith(key))
+
+
+def noise(path, chosen):
+    rows = [r for r in rows_of(path) if r["System"] in ("ours", "persistence_map")]
+    inputs = [x for x in dict.fromkeys(r["Input"] for r in rows) if x in chosen]
+    find = {(r["Input"], r["System"]): r["At 80%"] for r in rows}
+    return table(
+        ["Input", "Ours", "HiPer-style map"],
+        [[x, find[(x, "ours")], find[(x, "persistence_map")]] for x in inputs],
+    )
+
+
+def gaps(path):
+    rows = rows_of(path)
+    names = list(dict.fromkeys(r["Gap"] for r in rows))
+    find = {(r["Gap"], r["System"]): r for r in rows}
+    shown = ["ours", "persistence_map", "last_sighting"]
+    return table(
+        ["Gap", "Questions", "Can be answered", *(NAMES[s] for s in shown)],
+        [
+            [
+                n,
+                find[(n, "ours")]["Questions"],
+                find[(n, "ours")]["Answerable"],
+                *(find[(n, s)]["At 80%"] for s in shown),
+            ]
+            for n in names
+        ],
+    )
+
+
+def flips(path):
+    rows = [r for r in rows_of(path) if r["System"] in ("ours", "persistence_map")]
+    name = {
+        "none": "as defined",
+        "stay": "standing still no longer proves identity",
+        "elimination": "without a look-alike, same even if the old place was not rechecked",
+        "stale": "a place from an earlier visit counts as known now",
+    }
+    return table(
+        ["Rule reversed", "Labels changed", "System", "Correct “unknown”", "Unsupported and wrong"],
+        [
+            [
+                name[r["Rule reversed"]],
+                r["Labels changed"],
+                NAMES[r["System"]],
+                r["Correct 'unknown'"],
+                r["Unsupported and wrong"],
+            ]
+            for r in rows
+        ],
+    )
+
+
+def cost(run, key, system=None):
+    c = json.loads(read(RUNS / run / "run.json"))["cost"]
+    return f"{c[key][system] if system else c[key]:.0f}"
+
+
+def listing(path, heading, limit=14):
+    """The first case under a heading of `psm failures` or `psm disagreements`, as printed."""
+    text = read(path)
+    block = text[text.index(f"## {heading}") :].split("\n## ")[0].strip().splitlines()
+    lines = [x for x in block[1:] if "frames drawn in" not in x][:limit]
+    return f"<pre>{html.escape(chr(10).join([block[0].strip('# '), *lines]))}</pre>"
+
+
+def picture(path, caption):
+    data = base64.b64encode(Path(path).read_bytes()).decode()
+    return (
+        f'<figure><img src="data:image/png;base64,{data}">'
+        f"<figcaption>{caption}</figcaption></figure>"
+    )
+
+
+# -- drawings --------------------------------------------------------------------------------
+
+
+def text_at(x, y, words, size=11, anchor="middle", fill="#1f2937", extra=""):
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" '
+        f'fill="{fill}" {extra}>{words}</text>'
+    )
+
+
+def curve(rows):
+    """Coverage and share of right answers when the surest guesses are given first."""
+    given = sorted((r for r in rows if r.has_guess), key=lambda r: -r.confidence)
+    level = np.array([r.confidence for r in given])
+    right = np.cumsum([r.correct for r in given])
+    ends = np.append(np.flatnonzero(np.diff(level)), len(given) - 1)  # ties are given together
+    return (ends + 1) / len(rows), right[ends] / (ends + 1)
+
+
+def coverage_plot(run, title):
+    if not (RUNS / run).exists():
+        raise Missing
+    judged, w, h, left, top = load(RUNS / run), 330, 215, 42, 24
+    x = lambda v: left + v * (w - left - 12)  # noqa: E731
+    y = lambda v: top + (1 - (v - 0.4) / 0.6) * (h - top - 36)  # noqa: E731
+    out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">', text_at(w / 2, 13, title, 12)]
+    for v in (0.4, 0.6, 0.8, 1.0):
+        out.append(f'<path d="M{x(0)} {y(v)}H{x(1)}" stroke="#e5e7eb"/>')
+        out.append(text_at(x(0) - 5, y(v) + 4, f"{100 * v:.0f}%", 10, "end"))
+    for v in (0, 0.2, 0.4, 0.6, 0.8, 1.0):
+        out.append(text_at(x(v), h - 22, f"{100 * v:.0f}%", 10))
+    out.append(f'<path d="M{x(0.8)} {top}V{y(0.4)}" stroke="#9ca3af" stroke-dasharray="3 3"/>')
+    out.append(text_at(x(0.5), h - 6, "share of questions answered", 10))
+    for system, color in COLORS.items():
+        c, a = curve(judged[system])
+        keep = (c > 0.03) & (a >= 0.4)
+        path = "L".join(f"{x(i):.1f} {y(j):.1f}" for i, j in zip(c[keep], a[keep], strict=True))
+        out.append(f'<path d="M{path}" fill="none" stroke="{color}" stroke-width="1.8"/>')
+    return "".join(out) + "</svg>"
+
+
+def legend():
+    return (
+        '<p class="legend">'
+        + "".join(
+            f'<span><i style="background:{c}"></i>{NAMES[s]}</span>' for s, c in COLORS.items()
+        )
+        + "</p>"
+    )
+
+
+def forest(path):
+    """Points at 80% coverage lost when a part is taken out, with 95% intervals."""
+    order = ["no_calibration", "no_answerability", "single_hypothesis", "no_position_spread"]
+    order.append("no_visibility")
+    rows = {r["Other system"]: r["Difference, points"] for r in rows_of(path)}
+    w, h, left = 520, 30 + 24 * len(order), 200
+    x = lambda v: left + (v + 5) / 17 * (w - left - 90)  # noqa: E731
+    out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">']
+    out.append(f'<path d="M{x(0)} 4V{h - 20}" stroke="#6b7280"/>')
+    for v in (-5, 0, 5, 10):
+        out.append(text_at(x(v), h - 6, f"{v:+d}" if v else "0", 10))
+    for i, name in enumerate(order):
+        mid, low, high = map(float, re.findall(r"[+-]?\d+\.\d+", rows[name]))
+        line, clear = 18 + 24 * i, low > 0
+        color = "#0b5cad" if clear else "#9ca3af"
+        words = "Several explanations" if name == "single_hypothesis" else NAMES[name]
+        out.append(text_at(left - 12, line + 4, words, 11, "end"))
+        out.append(
+            f'<path d="M{x(low):.1f} {line}H{x(high):.1f}" stroke="{color}" stroke-width="2"/>'
+        )
+        out.append(f'<circle cx="{x(mid):.1f}" cy="{line}" r="4" fill="{color}"/>')
+        out.append(text_at(w - 86, line + 4, rows[name], 10, "start"))
+    return "".join(out) + "</svg>"
+
+
+def pipeline():
+    boxes = [
+        ("Frames up to t", "colour, depth, pose,", "nameless boxes"),
+        ("Stays", "one object at one place", "in one visit"),
+        ("30 explanations", "which stays are", "the same object"),
+        ("Seen empty?", "did depth pass through", "the old place"),
+        ("Answer", "calibrated chance, frames,", "or “unknown”"),
+    ]
+    w, step, wide = 720, 145, 128
+    out = [f'<svg viewBox="0 0 {w} 82" width="100%">']
+    for i, (a, b, c) in enumerate(boxes):
+        x = 4 + i * step
+        out.append(
+            f'<rect x="{x}" y="8" width="{wide}" height="62" rx="6" fill="#eef4fb" '
+            'stroke="#0b5cad"/>'
+        )
+        out.append(text_at(x + wide / 2, 28, a, 12, extra='font-weight="600"'))
+        out += [text_at(x + wide / 2, 45, b, 9.5), text_at(x + wide / 2, 58, c, 9.5)]
+        if i:
+            out.append(
+                f'<path d="M{x - 15} 39H{x - 4}m-5-4l5 4l-5 4" stroke="#374151" fill="none"/>'
+            )
+    return "".join(out) + "</svg>"
+
+
+def build():
+    text, missing = read(HERE / "report.html"), 0
+
+    def fill(m):
+        nonlocal missing
+        try:
+            return str(eval(html.unescape(m[1].strip()), globals()))
+        except Missing:
+            missing += 1
+            return PENDING
+
+    done = re.sub(r"\{\{(.+?)\}\}", fill, text, flags=re.S)
+    note = '<p class="draft">Draft: the held-out results are not in yet.</p>' if missing else ""
+    out = HERE / "out"
+    out.mkdir(exist_ok=True)
+    page = (out / "report.html").resolve()
+    page.write_text(done.replace("<!--draft-->", note), encoding="utf-8", newline="\n")
+    print(f"{page.name}: {missing} parts wait for the held-out run")
+    known = [
+        "google-chrome",
+        "chromium",
+        "chrome",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    ]
+    browser = next((p for k in known if (p := shutil.which(k))), None)
+    if browser is None:
+        print("no Chrome found: open report.html and print it")
+        return
+    options = ["--headless", "--disable-gpu", "--no-pdf-header-footer"]
+    target = f"--print-to-pdf={out.resolve() / 'report.pdf'}"
+    subprocess.run([browser, *options, target, page.as_uri()], check=True, capture_output=True)
+    print("report.pdf written")
+
+
+if __name__ == "__main__":
+    build()

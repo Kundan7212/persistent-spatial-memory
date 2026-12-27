@@ -23,6 +23,14 @@ uv run psm overturn
 
 New frames overturn a match the method was 97% sure of. Asking the old question at its old time still gives the old answer. Explained in `data_small/overturned/README.md`.
 
+## Check the results tables without 3RScan
+
+```
+uv run python report/records.py check
+```
+
+Recomputes every number of each results table from the committed per-question records (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files.
+
 ## Regenerate the synthetic development results (about 2 minutes)
 
 ```

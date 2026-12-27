@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Persistent spatial understanding across views</title>
+<style>
+@page{size:A4;margin:17mm 17mm 16mm}
+body{font:10.3pt/1.45 Georgia,"Times New Roman",serif;color:#1f2937;max-width:176mm;margin:auto}
+h1,h2,h3,table,figcaption,.legend,svg text{font-family:"Segoe UI",Arial,sans-serif}
+h1{font-size:19pt;line-height:1.2;margin:0 0 2mm} h2{font-size:13.5pt;margin:7mm 0 2mm;color:#0b3d74}
+h3{font-size:10.8pt;margin:4mm 0 1mm} h2,h3{break-after:avoid} p{margin:0 0 2.4mm} li{margin-bottom:1mm}
+table{border-collapse:collapse;font-size:8.2pt;width:100%;margin:1.5mm 0 4mm;break-inside:avoid}
+th,td{padding:1mm 1.6mm;border-bottom:.3pt solid #d1d5db;vertical-align:bottom} th{border-bottom:.9pt solid #374151;font-weight:600}
+.l{text-align:left}.r{text-align:right} tr.ours td{background:#eef4fb}
+figure{margin:2mm 0 4mm;break-inside:avoid} figure img{width:100%} figcaption{font-size:8.4pt;color:#4b5563}
+pre{font:7.6pt/1.35 Consolas,monospace;background:#f6f7f9;padding:2mm;white-space:pre-wrap;break-inside:avoid;overflow-wrap:anywhere}
+code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoid}.pair svg{width:50%}
+.legend{font-size:8.4pt}.legend span{margin-right:5mm}.legend span i{display:inline-block;width:5mm;height:1mm;margin-right:1.5mm;vertical-align:middle}
+.pending{color:#b91c1c;font-weight:600}.draft{background:#fef2f2;color:#b91c1c;padding:2mm;font-weight:600}
+.box{background:#eef4fb;padding:2.5mm 3.5mm;margin-bottom:3mm;break-inside:avoid}.box p:last-child{margin:0}
+</style>
+<h1>Persistent spatial understanding across views</h1>
+<p>Kundan Patidar · Technical report for the Big Vision assignment</p>
+<!--draft-->
+
+<div class="box">
+<p><b>The task.</b> A camera visits a room several times. Given one or two boxes it has seen, say whether they show the same object, whether A is left or right of B now, and where and when A was last seen, using only what had been seen by then. If the frames cannot settle it, say “unknown”.</p>
+<p><b>Held-out real rooms</b> (20 rooms, run once, after all settings were frozen). Our method answers {{pct("heldout_3rscan","ours","coverage")}} of the questions and {{pct("heldout_3rscan","ours","selective_accuracy")}} of those answers are right. When every system must answer 80%, ours is right {{pct("heldout_3rscan","ours","accuracy_at_80")}} of the time, against {{pct("heldout_3rscan","persistence_map","accuracy_at_80")}} for the strongest other method and {{pct("heldout_3rscan","last_sighting","accuracy_at_80")}} for the last-sighting baseline.</p>
+<p><b>What made the difference.</b> On development rooms: calibrated confidence, and saying “unknown” whenever a possible look-alike appears later. <b>What did not:</b> keeping several explanations at once and checking whether old places were empty gave no measurable gain in accuracy at equal coverage.</p>
+</div>
+
+<h2>1. Published approaches</h2>
+<p>Systems differ in three choices: what makes two views the same object, what happens to an object nobody is looking at, and whether the system may decline to answer. The table lists the closest work; <code>docs/SURVEY.md</code> covers 13 systems with what was read of each.</p>
+<table><thead><tr><th class="l">Work</th><th class="l">Identity from</th><th class="l">When an object is not seen</th><th class="l">Can decline?</th></tr></thead><tbody>
+<tr><td>Living Scenes (2024) [1]</td><td>Learned shape</td><td>“removed or added”</td><td>No</td></tr>
+<tr><td>ConceptGraphs (2023) [2]</td><td>Overlap and semantic features</td><td>Assumed still there</td><td>No</td></tr>
+<tr><td>Out of Sight, Not Out of Mind (2025) [3]</td><td>Distance and looks</td><td>Keeps the last position</td><td>No</td></tr>
+<tr><td>Khronos (2024) [4]</td><td>Geometry; moved objects not re-linked</td><td>Checks whether a ray passed through the old spot</td><td>State only</td></tr>
+<tr><td>HiPer (2026) [5]</td><td>Looks and distance</td><td>Doubted only if the spot was visible</td><td>A probability</td></tr>
+<tr><td>SafeVantage (2026) [6]</td><td>Category, not identity</td><td>“No evidence” kept apart from “evidence of absence”</td><td>Yes</td></tr>
+</tbody></table>
+<p>Separating “I looked and it was empty” from “I did not look”, and declining to answer, are therefore both published ideas. This work claims neither. It adds an evaluation: a label for every question saying whether the frames can settle it, a test that answers cannot use the future, and look-alikes compared at equal coverage.</p>
+
+<h2>2. Reproduction, and the assumption that breaks</h2>
+<p><b>Reproduced.</b> Living Scenes, Table 2, with the released weights and matcher on its full FlyingShapes test set, on a CPU: {{seen("88.75%","runs/repro_flyingshapes/output.txt","greedy     instance recall 88.75")}} instance recall, and {{seen("97.50, 78.00 and 72.00%","runs/repro_flyingshapes/output.txt","@50: 97.50 @75: 78.00 @100: 72.00")}} of scan pairs above the three recall levels. All four equal the paper. The published number comes from the released <i>greedy</i> matcher; the Hungarian matching described in the paper gives {{seen("90.58%","runs/repro_flyingshapes/output.txt","hungarian  instance recall 90.58")}}.</p>
+<p><b>The assumption.</b> The paper treats unmatched instances “as removed or added”. That holds only if everything in the room is seen in every visit. Once objects can move out of sight there is a third case: <i>not seen</i>. I ran the same released matcher on 27 real 3RScan validation rooms, none of them held out ({{seen("19","runs/repro_3rscan/output.txt","19 rooms, 44 visit pairs")}} had usable objects).</p>
+<ul>
+<li><b>Forced matches.</b> {{seen("143","runs/repro_3rscan/output.txt","does not offer: 143")}} objects were not offered by the later visit. The matcher still paired {{seen("38 of them (27%","runs/repro_3rscan/output.txt","matched to something else anyway: 26.57% (38 of 143)")}}, 95% interval {{seen("19 to 45%)","runs/repro_3rscan/output.txt","matched although not offered: 19.3 to 45.2%")}} with something else. The paper’s recall cannot show this, because it counts only objects present in both visits.</li>
+<li><b>False removals.</b> Of 137 objects left unmatched, {{seen("53 (39%)","runs/repro_3rscan/output.txt","not removed: 38.69% (53 of 137)")}} were still in the later scan. For another {{seen("61 (45%)","runs/repro_3rscan/output.txt","never looked at: 44.53% (61 of 137)")}} the camera never had a proper view of the old place.</li>
+<li><b>A similarity threshold does not fix it.</b> Keeping 80% of the true matches still lets {{seen("42%","runs/repro_3rscan/output.txt","keeping 80% of true matches lets 42% of forced through")}} of the forced ones through.</li>
+</ul>
+<p><b>What it changed in the design.</b> (1) Every match competes with an explicit “a new object”. (2) An unmatched object is only <i>not seen again</i>. (3) A place counts as left only if later depth passed through it. Section 6 reports which of these paid off. The 3RScan part uses my own version of the authors’ preprocessing and is not comparable with their Table 3.</p>
+
+<h2>3. Data and questions</h2>
+<table><thead><tr><th class="l">Tier</th><th class="l">Rooms</th><th class="l">What it is</th></tr></thead><tbody>
+<tr><td>Real: 3RScan [7]</td><td>12 development, 20 held out</td><td>Colour, depth and pose from repeated scans of real rooms. Boxes come from its labels, with noise and misses added. No clock, so time is visit and frame number</td></tr>
+<tr><td>Synthetic</td><td>16 development, 16 held out</td><td>Rendered rooms with bins, boxes and racks, 3 visits, exact truth. Held-out rooms use other layouts, shapes, colours and textures</td></tr>
+</tbody></table>
+<p>The two tiers are never pooled. Both contain camera motion, missed detections, look-alikes, and objects that moved, appeared or were removed. Splits were committed before any method was written. Box names change in every frame, so they reveal nothing. The real development set has {{count("phase4_3rscan_leave_one_out")}} questions and the synthetic one {{count("phase4_synthetic_leave_one_out")}}, equally split over the three types.</p>
+<p><b>Two scores per answer.</b> <i>Right</i> compares with the true state of the room. <i>Supported</i> asks whether the frames seen by then can settle the question at all: if two different stories would give the same pictures, the right response is “unknown”. A lucky guess is right but not supported, and is counted as such. {{f'{100*metric("phase4_3rscan_leave_one_out","ours","unanswerable_share"):.0f}%'}} of the real development questions cannot be settled.</p>
+
+<h2>4. Method</h2>
+{{pipeline()}}
+<p><b>What is remembered.</b> Boxes are grouped into <i>stays</i>: one object at one place in one visit, with its surface points, a colour histogram, and the frames that saw it. On real development rooms {{seen("95.9%","runs/phase3_facts/memory_3rscan.txt","right object: 95.9%")}} of boxes with usable depth land in a stay of the right object.</p>
+<p><b>When identity changes.</b> Each pair of stays gets log-odds of being one object from small logistic models (five inputs each: such as how well their surfaces overlap, their distance, size and colour). The 30 best groupings are kept and rebuilt from everything seen by time t, always with “a new object” as an option. A later frame can therefore overturn a match, while the answer to an earlier question stays the same.</p>
+<p><b>When location changes.</b> Every answer about a place says whether it was <i>observed now</i>, only <i>remembered</i>, or <i>refuted</i> because at least two later frames looked through it. Missing a box is never taken as proof that an object left.</p>
+<p><b>When it says “unknown”.</b> If something seen later could be the same object and nothing rules that out (seen together, clearly different looks, two places in one visit), confidence drops. Confidence then goes through a small curve per question type, fitted so that it matches the share of right answers. Below the threshold the answer is “unknown”, with the best guess kept for comparison.</p>
+<h3>Assumptions and settings</h3>
+<ul>
+<li><b>Matching.</b> An object found where one with the same look was left is the same one and stayed there. Two identical objects silently swapped cannot be noticed by anyone; such questions are counted and kept. In 3RScan nothing moves within a visit.</li>
+<li><b>Position tolerance: 5 cm</b> outside the object’s true box, together with the right time. Chosen on development rooms with true identities, so it does not depend on how well my matching does.</li>
+<li><b>Confidence threshold:</b> the lowest at which at least 90% of the given answers are right on left-out development rooms; the same rule for every system. For ours {{seen("0.8283","configs/decision_3rscan.json","0.8283")}} on real and {{seen("0.4944","configs/decision_synthetic.json","0.4944")}} on synthetic rooms.</li>
+<li>All of this was fixed by the git tag <code>freeze-v1</code> before any held-out room was downloaded or generated.</li>
+</ul>
+
+<h2>5. Results on held-out rooms</h2>
+<p>All systems get identical frames, boxes, colours and calibration procedure. Besides the two required baselines there are two stronger ones, built from the published matching rules of ConceptGraphs and HiPer with colour instead of learned features. They are <i>not</i> those systems, and nothing here says how those would do.</p>
+<h3>Real rooms</h3>
+{{results("heldout_3rscan")}}
+{{differences("runs/heldout_3rscan/compare.txt")}}
+<h3>Synthetic rooms</h3>
+{{results("heldout_synthetic")}}
+{{differences("runs/heldout_synthetic/compare.txt")}}
+<p class="legend"><i>Differences are in points at 80% coverage, with 95% intervals from 10,000 resamples of whole rooms. AURC: average error over all coverage levels, lower is better. ECE: gap between confidence and truth.</i></p>
+<div class="pair">{{coverage_plot("heldout_3rscan","Real, held out")}}{{coverage_plot("heldout_synthetic","Synthetic, held out")}}</div>
+{{legend()}}
+<h3>By question type, real rooms</h3>
+{{by_type("heldout_3rscan")}}
+<h3>With and without look-alikes, real rooms</h3>
+{{ambiguity("heldout_3rscan")}}
+
+<h2>6. What the parts are worth (development rooms)</h2>
+<p>Each room is judged with values fitted on the other rooms. Development numbers are flattering, because the rules were chosen on these rooms; they are used here to compare versions with each other.</p>
+{{results("phase4_3rscan_leave_one_out")}}
+<div class="pair">{{coverage_plot("phase4_3rscan_leave_one_out","Real, development")}}{{coverage_plot("phase4_synthetic_leave_one_out","Synthetic, development")}}</div>
+{{legend()}}
+<p>On real development rooms ours is ahead of the HiPer-style map by {{lead(FACTS/"compare_3rscan.txt","persistence_map")}} at 80% coverage. On synthetic rooms there is no clear difference ({{pct("phase4_synthetic_leave_one_out","ours","accuracy_at_80")}} against {{pct("phase4_synthetic_leave_one_out","persistence_map","accuracy_at_80")}}).</p>
+<figure>{{forest(FACTS/"ablation_3rscan.txt")}}<figcaption>Points of accuracy at 80% coverage that each part adds on real development rooms, with 95% intervals. Grey: not shown to help. Every version has its own calibration, except the one without it.</figcaption></figure>
+<p><b>Two parts help, three do not measurably.</b> Before calibration, keeping several explanations looked {{seen("4.7 points","runs/phase3_rivals/compare_3rscan.txt","| single_hypothesis | 69.3% | +4.7")}} better than keeping one. Most of that was the simpler version being too sure of itself, which calibration repairs. The parts were kept: dropping them because of development numbers would be tuning, and rebuilding explanations is what allows section 9.</p>
+<h3>Time, noise and disputed labels</h3>
+<p>Accuracy at 80% coverage by how long ago the object was boxed, real development rooms:</p>
+{{gaps(FACTS/"gap_3rscan.txt")}}
+<p>3RScan’s poses were refined offline over whole recordings, so they may carry information from later frames, which no test of my code can detect. Adding error to them changes little:</p>
+{{noise(FACTS/"robustness_3rscan.txt", ["as recorded","each frame 3 cm, 1 deg","each visit 6 cm, 1 deg"])}}
+<p>What counts as answerable rests on three judgement calls. Reversing each one, real development rooms:</p>
+{{flips(FACTS/"labels_3rscan.txt")}}
+
+<h2>7. Earlier answers never use the future</h2>
+<p>All reasoning code reads frames through one object, <code>AsOfStore.view(t)</code>, which holds nothing later than t. The tests change, shuffle and delete all later frames on disk and require the earlier answer, with its confidence and frames, to be byte-identical. Every run also checks every cited frame and fails if one is later than its question; another test plants such a frame to show that the check works. These tests run on every push.</p>
+
+<h2>8. A disagreement, and four failures</h2>
+<p>All cases are picked by rules written beforehand, never by hand. The plausible alternative is the same method keeping only one explanation.</p>
+<h3>Disagreement: first case where ours is right, first where it is wrong (held-out real rooms)</h3>
+{{listing("runs/heldout_3rscan/disagreements.txt","ours right")}}
+{{listing("runs/heldout_3rscan/disagreements.txt","ours wrong")}}
+<h3>Failures: the most confident one of each kind (held-out real rooms)</h3>
+{{listing("runs/heldout_3rscan/failures.txt","identity swap")}}
+{{listing("runs/heldout_3rscan/failures.txt","stale location")}}
+{{listing("runs/heldout_3rscan/failures.txt","wrong answer to an unanswerable question")}}
+{{listing("runs/heldout_3rscan/failures.txt","needless unknown")}}
+{{listing("runs/heldout_3rscan/failures.txt","other wrong answer")}}
+
+<h2>9. Bonus</h2>
+<h3>How often do two look-alikes exchange identities?</h3>
+<p>A pair is two identical bins, both boxed before a gap, neither during it, both after. Four “same object?” questions link each bin before to each bin after. <i>Both swapped</i> means each is linked to the other; <i>one wrong</i> means one of them is. Synthetic rooms made for this test, {{pairs(FACTS/"exchange_synthetic.txt","short")}} pairs after 2 to 10 seconds and {{pairs(FACTS/"exchange_synthetic.txt","long")}} after a new visit.</p>
+<h3>Short gap</h3>
+{{exchange(FACTS/"exchange_synthetic.txt","short")}}
+<h3>New visit</h3>
+{{exchange(FACTS/"exchange_synthetic.txt","long")}}
+<p><b>Reading.</b> After a new visit ours exchanges both bins less often than the HiPer-style map ({{exchange_rate(FACTS/"exchange_synthetic.txt","long","ours","Swapped at")}} against {{exchange_rate(FACTS/"exchange_synthetic.txt","long","persistence_map","Swapped at")}}), but gets one of the two wrong far more often ({{exchange_rate(FACTS/"exchange_synthetic.txt","long","ours","Half swapped")}} against {{exchange_rate(FACTS/"exchange_synthetic.txt","long","persistence_map","Half swapped")}}). Counting any mistake, ours is worse. At its own threshold it links few pairs but swaps none of them.</p>
+<p>Look-alike pairs in the held-out real rooms, new visits only:</p>
+{{exchange("runs/heldout_3rscan/exchange.txt","long")}}
+<h3>New evidence overturns an earlier match</h3>
+{{picture("report/figures/overturned.png","Synthetic frames. A: a green rack in the first visit. B: a red rack seen from very close at t=1000, with the green rack visible through it. Third: both racks side by side in the first visit. Fourth: the new frame, showing them apart.")}}
+<p><code>psm overturn</code> replays this. A and B were first matched as the same object with confidence 0.97. Later frames show both racks apart, with the red one where the red rack used to be, and the answer turns to “different”, reaching 1.00. Asking the old question at its old time still returns the old answer, byte for byte. The case was found by searching all synthetic rooms, not staged. That search found 6 wrong matches dropped and also 8 right ones, so this shows that a match <i>can</i> be revised for good reasons, not that revising helps on balance.</p>
+
+<h2>10. Cost</h2>
+<p>Everything runs on a laptop CPU, without a GPU or any learned image features. On held-out real rooms: {{cost("heldout_3rscan","perception_ms_per_frame")}} ms per frame to read boxes and depth, {{cost("heldout_3rscan","query_ms","ours")}} ms per question for ours and {{cost("heldout_3rscan","query_ms","last_sighting")}} ms for last sighting, {{cost("heldout_3rscan","peak_python_memory_mb")}} MB peak memory of Python objects. Memory was traced during these runs, which slows them down. Peak GPU memory: 0.</p>
+
+<h2>11. Limits</h2>
+<ul>
+<li><b>No detector was tested.</b> Real boxes come from 3RScan’s labels with noise added.</li>
+<li><b>Too cautious.</b> On real development rooms ours leaves {{pct("phase4_3rscan_leave_one_out","ours","missed_answers")}} of the answerable questions unanswered.</li>
+<li><b>Moved real objects are rarely recognised.</b> With only size and colour, looks are too weak, so most of these end in “unknown”.</li>
+<li><b>Calibration follows the mix of questions</b> it was fitted on. Another mix needs new curves.</li>
+<li><b>Hard real cases are partly missing.</b> 3RScan does not say what happened to many objects absent from a later scan; no “left or right now” question is asked about those.</li>
+<li><b>The order of 3RScan visits is assumed.</b> The dataset has no dates.</li>
+<li><b>Few rooms.</b> The intervals cover the choice of rooms, not the choices I made while developing.</li>
+</ul>
+
+<h2>12. Reproducing this, and use of AI</h2>
+<p><code>uv sync --locked</code>, then <code>psm replay --small</code> reruns a committed clip on CPU and compares every answer. <code>python report/records.py check</code> recomputes every results table from the committed per-question records, without needing 3RScan. <code>psm explain QUERY_ID</code> replays one question and draws its frames. <code>docs/CLAIMS.md</code> links each claim to a command and a file. 3RScan data may not be redistributed; a script downloads it after its terms are accepted.</p>
+<p><b>AI tools.</b> Claude Code (Anthropic) was used throughout: for the literature search, the code, running the experiments and drafting this report. I set the goals and constraints, approved each phase and its design decisions, and am responsible for the content. The decisions, dead ends and corrected claims are logged in <code>docs/DECISIONS.md</code>.</p>
+
+<h2>References</h2>
+<p style="font-size:8.6pt">[1] Living Scenes, <a href="https://arxiv.org/abs/2312.09138">arXiv 2312.09138</a>. [2] ConceptGraphs, <a href="https://arxiv.org/abs/2309.16650">2309.16650</a>. [3] Out of Sight, Not Out of Mind, <a href="https://arxiv.org/abs/2404.05072">2404.05072</a>. [4] Khronos, <a href="https://arxiv.org/abs/2402.13817">2402.13817</a>. [5] HiPer, <a href="https://arxiv.org/abs/2611.07662">2611.07662</a>. [6] SafeVantage, <a href="https://arxiv.org/abs/2609.36906">2609.36906</a>. [7] RIO / 3RScan, <a href="https://arxiv.org/abs/1908.06109">1908.06109</a>.</p>
+</html>

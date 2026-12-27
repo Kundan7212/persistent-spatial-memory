@@ -26,10 +26,10 @@ Rows marked `todo` hold planned names. Others hold real paths. Updated in Phase 
 | R15 | Earlier query unchanged when only future frames change (4) | `src/psm/store.py` | `tests/test_causality.py`: change, shuffle, delete | `pytest tests/test_causality.py` | CI log | in progress |
 | R16 | Comparison with a plausible alternative on a case where they disagree (4) | `src/psm/eval/cases.py` | Case chosen by a written rule, not by hand; `tests/test_cases.py` | `psm disagreements` | `runs/phase4_facts/disagreements_*.txt`; report section with frames to write | in progress |
 | R17 | Four failures explained with frames, including identity swaps or outdated locations where observed (4) | `src/psm/eval/cases.py` | Cases listed by script; `tests/test_cases.py` | `psm failures` | Works on development rooms (`runs/phase4_facts/failures_*.txt`); the four cases come from the held-out run | in progress |
-| R18 | Git repo: pinned dependencies, replay and scoring commands, query records, held-out splits (5) | `pyproject.toml`, `uv.lock`, `README.md` | CI installs from the lock file | See README | CI log | in progress |
+| R18 | Git repo: pinned dependencies, replay and scoring commands, query records, held-out splits (5) | `pyproject.toml`, `uv.lock`, `README.md`, `report/records.py`, `runs/*/queries.jsonl` | CI installs from the lock file and recomputes every table from the records | See README | CI log | in progress |
 | R19 | Small CPU replay, and a check that no answer cites a future frame (5) | `data_small/`, `psm.runner.cited_too_late` | CI runs both; a test shows the check catches a planted future frame | `psm replay --small` | CI log | in progress |
 | R20 | Documented matching assumptions, position tolerance, confidence threshold; last two chosen on development cases (5) | `docs/ASSUMPTIONS.md`, `configs/frozen.yaml` | `tests/test_frozen.py`; the held-out script refuses to run without the tag | `git show freeze-v1` | `configs/frozen.yaml`, `docs/ASSUMPTIONS.md`, D19, D27 | in progress |
-| R21 | PDF report, per-query predictions, evidence frames, settings, runtime, peak GPU memory if used (submission) | `report/`, `runs/` | Every number traced in `docs/CLAIMS.md` | `make report` | Report PDF, `runs/` | todo |
+| R21 | PDF report, per-query predictions, evidence frames, settings, runtime, peak GPU memory if used (submission) | `report/`, `runs/` | Every number traced in `docs/CLAIMS.md` | `python report/build.py` | Draft builds; held-out parts pending | in progress |
 
 ## Items in the PDF that the brief's table missed
 
