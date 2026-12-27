@@ -1,0 +1,13 @@
+| Question | Marked picture | Last picture, viewer | Last picture, true | Label |
+| --- | --- | --- | --- | --- |
+| 5 | 9 | 18 | 18 | answerable |
+| 7 | 101 | 118 | 118 | answerable |
+| 9 | 14 | 48 | 48 | answerable |
+| 14 | 48 | 74 | 74 | identity_ambiguous |
+| 18 | 6 | 38 | 38 | answerable |
+| 20 | 99 | 104 | 104 | answerable |
+| 23 | 97 | 132 | 132 | answerable |
+| 26 | 76 | 96 | 96 | answerable |
+| 29 | 54 | 96 | 96 | answerable |
+
+The viewer named the true last picture in 9 of 9 questions.

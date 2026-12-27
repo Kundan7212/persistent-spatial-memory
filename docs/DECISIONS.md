@@ -237,6 +237,23 @@ An AI reviewer without our context tried to break the work. It found no leak, no
 
 **Declared before the held-out run:** besides the tables of `scripts/heldout_run.sh`, `report/heldout_extra.sh` adds accuracy by case, the baselines as built, the wider stale count, the best-guess disagreements, and on real rooms ours without the still-visit knowledge, with curves fitted on development rooms (`runs/phase5_not_told_3rscan/decision.json`). All are reported whatever they show. The headline comparison stays the one in the protocol, always next to the version without that knowledge.
 
+## D34. Blind check of the labels, done by Claude and not by a person (2026-12-27)
+- **Who:** the brief asks for a check of the labels together with Kundan. At Kundan's request Claude answered the two sheets instead: 29 synthetic and 10 real questions, from the pictures alone. **No person has checked a label.** Claude also wrote the label code, so the check is blind but not independent.
+- **Order:** the answers, the reasons and the comparison code were committed (`12942fd`) before any label was opened. No answer was changed afterwards. Everything is in `report/hand_check/`.
+- **Can the pictures settle the question?** Viewer and label agree on 26 of 29 synthetic and 10 of 10 real questions.
+- **Where both say yes,** they give the same answer to 11 of 12 synthetic and 6 of 6 real questions.
+- **A mistake in the comparison:** for "last seen" `compare.py` asks for the wrong thing, namely that the true last picture is the marked one. Its first output (`result.txt`, kept as it came) therefore shows 8 false disagreements. `last_picture.py` compares the last picture that the viewer had named in the reason: right in 9 of 9. This correction was made after the labels were open.
+- **Three disagreements are about how strict to be.** The label is stricter in question 2 (the old place is half hidden behind a red box, so it does not count as seen empty) and in question 14 (an object without a known twin has moved, but its old place was never seen empty). The viewer is stricter in question 19 (a second identical object could have stood where no picture had looked). In all three the label follows the written rules.
+- **The fourth is a wrong label,** see D35.
+
+## D35. A label rule that uses what no picture showed (2026-12-27). Open: Kundan decides
+- **The fault:** left or right does not count as answerable when A and B are less than 10 cm apart. The code, and the wording of the protocol, measure this between their true places at the time of the question. If something changed unseen after the last picture, the label uses a place nobody saw. That breaks our own rule that two worlds with the same pictures get the same label. Question 27 of the check led to it. The review in D33 had missed it.
+- **How many:** 7 of 960 synthetic development questions, in two rooms. In 3 an object moved out of view. In 4 an object was taken away and an identical one appeared elsewhere, so the pictures show a single object. None of 720 real questions: there nothing moves within a visit, and a place from an earlier visit does not count as known (`report/unseen.py`, `runs/phase5_facts/unseen_*.txt`).
+- **Effect:** no answer, setting, accuracy, AURC or calibration figure uses this label. On synthetic rooms the figures on answering what the pictures cannot settle, and on missed answers, change by less than 1 point. The fault had made our method look slightly better: its unsupported wrong answers go from 7.6% to 8.3%.
+- **Proposed:** correct the rule now, before any held-out room is opened. Measure between the places last seen, and count such unseen changes as undetectable. Then label and score the development runs again for all systems and set the tag `freeze-v2`. `scripts/heldout_run.sh` names the tag, so that line changes too. No setting of any method changes, and the questions stay the same.
+- **Alternative:** keep `freeze-v1` and print the corrected figures beside the old ones with `report/unseen.py`.
+- The held-out run waits until this is decided.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

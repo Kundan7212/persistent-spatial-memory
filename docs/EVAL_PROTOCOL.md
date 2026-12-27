@@ -97,7 +97,7 @@ If the rules prove neither "same" nor "different", the query is `identity_ambigu
 **Seen empty** needs depth readings clearly beyond the old surface. Three outcomes are allowed: seen empty, still occupied, cannot tell. Thin objects resting on furniture often fall in "cannot tell", because the furniture behind them is within the depth margin. An old spot taken by a *different* look-alike is also possible, and we saw one: a cushion now lies where another cushion was.
 
 Otherwise the query is unanswerable, with a reason code:
-`identity_ambiguous`, `stale_not_rechecked` (seen only in an earlier visit), `seen_empty`, `too_close` (true x-distance below 0.10 m, a fixed constant and not the tuned tolerance).
+`identity_ambiguous`, `stale_not_rechecked` (seen only in an earlier visit), `seen_empty`, `too_close` (true x-distance below 0.10 m, a fixed constant and not the tuned tolerance). **Known fault:** with the true places at `t`, an unseen change after the last picture breaks the guiding rule above. It affects 7 of 960 synthetic development questions and no real one (D35).
 
 Q3 is about the last sighting, so staleness does not make it unanswerable. Identity ambiguity does.
 
@@ -105,7 +105,7 @@ Q3 is about the last sighting, so staleness does not make it unanswerable. Ident
 - I4, I6 and `stale_not_rechecked` are judgement calls. A sensitivity table flips each one. For I6 the flip is: accept an object with no look-alike in the room as the same one without rechecking its old spot.
 - Synthetic silent swaps cannot be detected by any system. They are counted and shown.
 - The 3RScan `removed` field says an object is gone, **not** that the camera saw the empty spot. We therefore compute "seen empty" from depth and pose and never from that field.
-- Hand check: 30 random queries reviewed by you with the frames, before the labels are used. Agreement is reported.
+- Check of the labels: 29 synthetic and 10 real questions, drawn at random, were answered from the frames by Claude, blind to the labels and not by a person. Agreement and every disagreement: D34, `report/hand_check/`.
 
 ## 7. Metrics
 

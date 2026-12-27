@@ -1,0 +1,16 @@
+data/3rscan/dev: 240 left/right questions, 62 called answerable.
+Labels that change when "too close" uses the places last seen: 0
+Answerable by what was seen, though the true answer changed unseen: 0
+
+Figures of runs/phase4_3rscan_leave_one_out in %, with the labels as saved and as corrected:
+
+| System | Correct “unknown” | Unsupported and wrong | Unsupported, lucky | Missed answers | Cannot be answered |
+| --- | --- | --- | --- | --- | --- |
+| greedy_map | 45.1 → 45.1 | 13.7 → 13.7 | 41.3 → 41.3 | 50.1 → 50.1 | 40.7 → 40.7 |
+| last_sighting | 99.7 → 99.7 | 0.0 → 0.0 | 0.3 → 0.3 | 97.0 → 97.0 | 40.7 → 40.7 |
+| latest_view | 100.0 → 100.0 | 0.0 → 0.0 | 0.0 → 0.0 | 99.8 → 99.8 | 40.7 → 40.7 |
+| ours | 85.7 → 85.7 | 4.1 → 4.1 | 10.2 → 10.2 | 50.1 → 50.1 | 40.7 → 40.7 |
+| persistence_map | 81.6 → 81.6 | 3.4 → 3.4 | 15.0 → 15.0 | 76.1 → 76.1 | 40.7 → 40.7 |
+| single_hypothesis | 91.1 → 91.1 | 2.0 → 2.0 | 6.8 → 6.8 | 66.3 → 66.3 | 40.7 → 40.7 |
+
+All other figures (coverage, accuracy, AURC, ECE, Brier, positions) stay the same.

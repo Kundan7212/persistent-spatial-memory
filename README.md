@@ -2,7 +2,7 @@
 
 Recognises objects across visits to a room, remembers where each was last seen, and answers using only what the camera had seen by the time of the question. If the frames cannot settle it, the answer is "unknown".
 
-**Status: Phase 4, settings frozen by the tag `freeze-v1`.** Our method, both required baselines and two stronger comparison methods answer all three questions on synthetic and real development rooms, with calibrated confidence. The held-out rooms have not been touched.
+**Status: Phase 5, settings frozen by the tag `freeze-v1`.** Our method, both required baselines and two stronger comparison methods answer all three questions on synthetic and real development rooms, with calibrated confidence. The held-out rooms have not been used; they are only being downloaded and checked for damage.
 
 ## Try it (CPU, no weights, no download)
 

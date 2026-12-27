@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "report" / "hand_check"))
 from compare import CHOICES, MARKED, UNSURE, answers, judge
+from last_picture import QUOTES, named
 
 
 @pytest.mark.parametrize(("name", "count"), [("synthetic", 29), ("real", 10)])
@@ -26,3 +27,8 @@ def test_agreement():
     assert judge(UNSURE, pair, {"supported": True, "truth": "same"}) == (False, None)
     assert judge(MARKED, seen, {"supported": True, "truth": {"frame_id": "f7"}}) == (True, True)
     assert judge(MARKED, seen, {"supported": True, "truth": {"frame_id": "f8"}}) == (True, False)
+
+
+def test_quoted_last_pictures_stand_in_the_saved_answers():
+    sure = {r[1] for r in answers("synthetic") if r[2] == MARKED}
+    assert set(QUOTES) == set(named()) == sure  # named() fails if a quote is not in the reason

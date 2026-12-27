@@ -1,0 +1,74 @@
+<!doctype html><html lang="hi-Latn"><meta charset="utf8"><title>Hand check (aasan version)</title>
+<meta name="viewport" content="width=device-width">
+<style>
+body{font:16px/1.5 system-ui;margin:0 auto;max-width:1080px;padding:16px;color:#1c1c1c;background:#fff}
+h1{font-size:20px;margin:0}h2{font-size:22px;margin:14px 0 4px}.help{margin:0 0 12px;color:#444}
+button{font:inherit;padding:8px 14px;border:1px solid #999;border-radius:8px;background:#fff;cursor:pointer}
+button:hover{background:#f1f1f1}button:focus-visible,input:focus-visible{outline:3px solid #ffb300}
+.top,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.top{justify-content:space-between}
+.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+figure{margin:0}img{width:100%;display:block;border-radius:6px;background:#ddd;aspect-ratio:4/3;object-fit:contain}
+figcaption{font-size:14px;margin-top:4px}.a{color:#c00000}.b{color:#0038d8}
+.main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;margin-top:14px}
+#bar{display:flex;height:22px;margin-top:8px}#bar i{flex:1;background:#d0d0d0;border-right:1px solid #fff;cursor:pointer}
+#bar i.v1{background:#b3b3b3}#bar i.v2{background:#949494}#bar i.v3{background:#7c7c7c}
+#bar i.qa{background:#e60000}#bar i.qb{background:#003cff}#bar i.on{box-shadow:0 0 0 3px #ffb300;z-index:1}
+input[type=range]{width:100%}.ans{margin:16px 0;padding:14px;background:#f4f4f4;border-radius:10px}
+.ans button{font-size:17px;padding:12px 18px}.ans button[aria-pressed=true]{background:#1b5e20;color:#fff}
+#nav button{padding:4px 9px;font-size:14px}#nav .done{background:#c8e6c9}#nav .cur{border:2px solid #000}
+textarea{width:100%;height:120px;box-sizing:border-box}svg{width:100%;background:#fafafa;border:1px solid #ddd;border-radius:6px}
+@media(max-width:760px){.main{grid-template-columns:1fr}}
+</style>
+<div class="top"><h1 id="count"></h1><div class="row"><button id="prevq">Pichla question</button><button id="nextq">Agla question</button></div></div>
+<h2 id="ask"></h2><p class="help" id="help"></p>
+<div class="pair" id="key"></div>
+<div class="main"><div><img id="pic" alt=""><div id="bar" aria-hidden="true"></div>
+<input type="range" id="s" min="0" value="0" aria-label="Picture number">
+<div class="row"><button id="back">Peeche</button><button id="play">Video ki tarah chalao</button><button id="fwd">Aage</button><span id="where"></span></div></div>
+<div><svg id="map" viewBox="0 0 360 300" role="img" aria-label="Upar se room ka map: camera ki jagah aur direction"></svg>
+<p style="font-size:14px;margin:6px 0">Room ko <b>upar se</b> dekho. Kaala dot = camera abhi yahan hai, aur is taraf dekh raha hai. <span class="a">Red line</span> = A is direction mein dikha tha. <span class="b">Blue line</span> = B is direction mein dikha tha.</p></div></div>
+<div class="ans"><b>Tumhara answer:</b><div class="row" id="opts" style="margin-top:8px"></div></div>
+<div class="row" id="nav"></div>
+<div class="ans"><div class="row"><button id="save">answers.txt download karo</button><span id="left" aria-live="polite"></span></div><textarea id="out" readonly aria-label="Answers"></textarea></div>
+<script>
+const Q=/*DATA*/[];
+const T={same_object:{ask:"Kya A aur B ek hi object hain?",
+ help:"Upar A aur B ki pictures dekho. Phir slider se dekho ki beech mein aur baad mein kya hua. Agar koi doosra same dikhne wala object bhi ho sakta hai, to \"Pakka nahi bata sakte\" chuno.",
+ o:[["same","Haan, ek hi object"],["different","Nahi, do alag objects"],["cannot tell","Pakka nahi bata sakte"]]},
+left_right:{ask:"Last picture ke time, kya A aur B dono ki jagah pakki pata hai?",
+ help:"\"Last picture\" ka matlab hai ABHI. Objects visits ke beech move ho sakte hain. Agar A ya B mein se kisi ek ki bhi abhi ki jagah pakki nahi, to \"Pakka nahi bata sakte\" chuno. Dono pata hain, to map par dekho: A left mein hai ya right mein?",
+ o:[["left","Pata hai: A left mein hai"],["right","Pata hai: A right mein hai"],["cannot tell","Pakka nahi bata sakte"]]},
+last_seen:{ask:"Kya pakka pata hai ki A aakhri baar kis picture mein dikha?",
+ help:"Red box wale A ko baad ki pictures mein dhoondo. Agar baad mein koi same dikhne wala object aata hai aur wo A ho bhi sakta hai, nahi bhi, to \"Pakka nahi bata sakte\" chuno.",
+ o:[["last seen in the marked frame","Haan, pakka pata hai"],["cannot tell","Pakka nahi bata sakte"]]}};
+const $=i=>document.getElementById(i),KEY="psm-hand-check-"+Q[0].id;let A={},n=0,k=0,timer=null;
+try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const src=f=>"data:image/jpeg;base64,"+f.i,lab=(q,i)=>`picture ${i+1} / ${q.frames.length}, visit ${q.frames[i].v+1}`;
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Video ki tarah chalao"}
+function map(){const q=Q[n],F=q.frames,xs=F.map(f=>f.x),ys=F.map(f=>f.y),m=1.6,x0=Math.min(...xs)-m,x1=Math.max(...xs)+m,y0=Math.min(...ys)-m,y1=Math.max(...ys)+m,s=Math.min(340/(x1-x0),250/(y1-y0)),
+ X=x=>180+(x-(x0+x1)/2)*s,Y=y=>135-(y-(y0+y1)/2)*s;
+ const ray=(f,d,c,t)=>`<line x1="${X(f.x)}" y1="${Y(f.y)}" x2="${X(f.x+d[0]*1.5)}" y2="${Y(f.y+d[1]*1.5)}" stroke="${c}" stroke-width="3"/><circle cx="${X(f.x)}" cy="${Y(f.y)}" r="5" fill="${c}"/><text x="${X(f.x+d[0]*1.65)}" y="${Y(f.y+d[1]*1.65)+5}" fill="${c}" font-size="16" font-weight="700" text-anchor="middle">${t}</text>`;
+ let h=`<polyline points="${F.map(f=>X(f.x)+","+Y(f.y)).join(" ")}" fill="none" stroke="#ccc"/>`;
+ h+=ray(F[q.a.f],q.a.d,"#e60000","A");if(q.b)h+=ray(F[q.b.f],q.b.d,"#003cff","B");
+ const f=F[k],a=Math.atan2(f.d[1],f.d[0]),p=w=>X(f.x+Math.cos(a+w)*1.1)+","+Y(f.y+Math.sin(a+w)*1.1);
+ h+=`<polygon points="${X(f.x)},${Y(f.y)} ${p(.5)} ${p(-.5)}" fill="#000" opacity=".15"/><circle cx="${X(f.x)}" cy="${Y(f.y)}" r="6" fill="#000"/>`;
+ h+=`<text x="10" y="290" font-size="14" fill="#444">LEFT</text><line x1="55" y1="285" x2="300" y2="285" stroke="#444"/><text x="308" y="290" font-size="14" fill="#444">RIGHT</text>`;$("map").innerHTML=h}
+function frame(i){const q=Q[n];k=Math.max(0,Math.min(q.frames.length-1,i));$("pic").src=src(q.frames[k]);$("pic").alt=lab(q,k);$("s").value=k;
+ $("where").textContent=lab(q,k)+(k===q.frames.length-1?" (LAST = abhi)":"");[...$("bar").children].forEach((e,j)=>e.classList.toggle("on",j===k));map()}
+function go(i){stop();n=(i+Q.length)%Q.length;const q=Q[n],t=T[q.type],L=q.frames.length-1;$("count").textContent=`Question ${n+1} / ${Q.length}`;$("ask").textContent=(q.solved?"SOLVED EXAMPLE (count nahi hoga): ":"")+t.ask;$("help").textContent=t.help;
+ const c=(i,cls,txt)=>`<figure><img src="${src(q.frames[i])}" alt="${txt}"><figcaption class="${cls}"><b>${txt}</b> (${lab(q,i)}) <button data-f="${i}">Yahan jao</button></figcaption></figure>`;
+ $("key").innerHTML=c(q.a.f,"a","A = red box")+(q.b?c(q.b.f,"b","B = blue box"):"")+c(L,"","Last picture = abhi");
+ $("key").querySelectorAll("button").forEach(b=>b.onclick=()=>{stop();frame(+b.dataset.f)});
+ $("bar").innerHTML=q.frames.map((f,i)=>`<i class="v${Math.min(f.v,3)} ${i===q.a.f?"qa":""} ${q.b&&i===q.b.f?"qb":""}"></i>`).join("");
+ [...$("bar").children].forEach((e,i)=>e.onclick=()=>{stop();frame(i)});$("s").max=L;
+ $("opts").innerHTML=t.o.map(o=>`<button data-v="${o[0]}">${o[1]}</button>`).join("");
+ $("opts").querySelectorAll("button").forEach(b=>b.onclick=()=>{A[q.id]=b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}marks()});frame(q.a.f);marks()}
+function marks(){const q=Q[n];$("opts").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",A[q.id]===b.dataset.v));
+ $("nav").innerHTML=Q.map((x,i)=>`<button class="${A[x.id]?"done":""} ${i===n?"cur":""}" aria-label="Question ${i+1}">${i+1}</button>`).join("");
+ [...$("nav").children].forEach((e,i)=>e.onclick=()=>go(i));const W=Q.filter(x=>!x.solved),d=W.filter(x=>A[x.id]);$("left").textContent=`${d.length} / ${W.length} ho gaye`;$("out").value=d.map(x=>x.id+"\t"+A[x.id]).join("\n")}
+$("s").oninput=e=>{stop();frame(+e.target.value)};$("back").onclick=()=>{stop();frame(k-1)};$("fwd").onclick=()=>{stop();frame(k+1)};
+$("play").onclick=()=>{if(timer)return stop();if(k===Q[n].frames.length-1)frame(0);$("play").textContent="Roko";timer=setInterval(()=>k<Q[n].frames.length-1?frame(k+1):stop(),450)};
+$("prevq").onclick=()=>go(n-1);$("nextq").onclick=()=>go(n+1);
+$("save").onclick=()=>{const u=URL.createObjectURL(new Blob([$("out").value],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download="answers.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+go(0);
+</script></html>
