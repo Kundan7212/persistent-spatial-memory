@@ -1,0 +1,165 @@
+## Confidence against truth, best guesses to all questions
+
+| System | Guesses | Mean confidence | Right | Difference |
+| --- | --- | --- | --- | --- |
+| greedy_map | 1040 | 65.5% | 68.4% | -2.9 |
+| last_sighting | 1061 | 48.0% | 48.4% | -0.3 |
+| latest_view | 50 | 38.5% | 40.0% | -1.5 |
+| ours | 1110 | 74.6% | 72.6% | +2.0 |
+| persistence_map | 1104 | 70.4% | 70.4% | -0.0 |
+| single_hypothesis | 1109 | 73.7% | 72.0% | +1.7 |
+
+## Guesses of ours turned around by calibration and therefore not given
+
+22 questions; 6 answerable, turned guess right in 6
+needless 'unknown' in all: 365
+  last_seen: 203
+  same_object: 127
+  left_right: 35
+
+## Questions with a change no observer could detect
+
+47 of 1200: {'rio_heldout_17': 9, 'rio_heldout_08': 6, 'rio_heldout_12': 6, 'rio_heldout_14': 6, 'rio_heldout_11': 5, 'rio_heldout_00': 3, 'rio_heldout_13': 3, 'rio_heldout_19': 3, 'rio_heldout_01': 2, 'rio_heldout_02': 1, 'rio_heldout_03': 1, 'rio_heldout_05': 1, 'rio_heldout_09': 1}
+
+## rio_heldout_16_q000, t=30058: ours says same (same_stay)
+
+A is o14 (towel). Where it really stood:
+  t=0 to 30100: 0.00 m from A's first true place, 0.32 m from B's first true place
+  its stay: visit 0, boxes really of 16 o14 (towel), 1 o12 (bath cabinet); seen 0.04 m from A's first true place, 0.30 m from B's first true place
+  measured height 0.03 to 0.20 m in 17 boxes
+  9 of these boxes touch the edge of the image
+  linked with: visit 2, boxes really of 20 o14 (towel); seen 0.11 m from A's first true place, 0.35 m from B's first true place
+
+B is o12 (bath cabinet). Where it really stood:
+  t=0 to 30100: 0.32 m from A's first true place, 0.00 m from B's first true place
+  its stay: visit 0, boxes really of 16 o14 (towel), 1 o12 (bath cabinet); seen 0.04 m from A's first true place, 0.30 m from B's first true place
+  measured height 0.03 to 0.20 m in 17 boxes
+  9 of these boxes touch the edge of the image
+  linked with: visit 2, boxes really of 20 o14 (towel); seen 0.11 m from A's first true place, 0.35 m from B's first true place
+
+looks compared (0 is alike): {'color': -0.0, 'height': -0.0, 'footprint': -0.0, 'base': -0.0}, sum 0.00, limit -2.5
+
+## rio_heldout_12_q021, t=20024: ours says right (current_places)
+
+A is o25 (blanket). Where it really stood:
+  t=0 to 247: 0.00 m from A's first true place, 1.57 m from B's first true place
+  t=10000 to 10140: 0.40 m from A's first true place, 1.70 m from B's first true place
+  t=30000 to 30161: 0.63 m from A's first true place, 2.19 m from B's first true place
+  its stay: visit 1, boxes really of 34 o25 (blanket); seen 0.26 m from A's first true place, 1.61 m from B's first true place
+  measured height 0.04 to 0.13 m in 34 boxes
+  14 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 37 o26 (blanket), 2 o4 (sofa); seen 0.41 m from A's first true place, 1.64 m from B's first true place
+  linked with: visit 2, boxes really of 1 o26 (blanket); seen 0.31 m from A's first true place, 1.51 m from B's first true place
+
+B is o9 (tv stand). Where it really stood:
+  t=0 to 30161: 1.57 m from A's first true place, 0.00 m from B's first true place
+  its stay: visit 1, boxes really of 67 o9 (tv stand); seen 1.55 m from A's first true place, 0.03 m from B's first true place
+  measured height 0.14 to 0.60 m in 67 boxes
+  45 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 56 o9 (tv stand), 1 o4 (sofa); seen 1.64 m from A's first true place, 0.16 m from B's first true place
+  linked with: visit 2, boxes really of 14 o9 (tv stand); seen 1.68 m from A's first true place, 0.26 m from B's first true place
+
+looks compared (0 is alike): {'color': -1.82, 'height': -1.26, 'footprint': -0.5, 'base': -1.45}, sum -5.03, limit -2.5
+
+## rio_heldout_00_q000, t=30768: ours says unknown (low_confidence: could_have_moved)
+
+A is o28 (kitchen cabinet). Where it really stood:
+  t=0 to 31185: 0.00 m from A's first true place
+  its stay: visit 1, boxes really of 78 o28 (kitchen cabinet); seen 0.03 m from A's first true place
+  measured height 0.02 to 0.56 m in 78 boxes
+  60 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 8 o28 (kitchen cabinet); seen 0.19 m from A's first true place
+  linked with: visit 3, boxes really of 53 o28 (kitchen cabinet); seen 0.08 m from A's first true place
+
+B is o28 (kitchen cabinet). Where it really stood:
+  t=0 to 31185: 0.00 m from A's first true place
+  its stay: visit 2, boxes really of 81 o28 (kitchen cabinet); seen 0.11 m from A's first true place
+  measured height 0.07 to 0.66 m in 81 boxes
+  67 of these boxes touch the edge of the image
+  linked with: visit 2, boxes really of 1 o28 (kitchen cabinet); seen 0.50 m from A's first true place
+
+looks compared (0 is alike): {'color': -2.39, 'height': -0.04, 'footprint': -0.02, 'base': -0.07}, sum -2.52, limit -2.5
+
+## rio_heldout_18_q018, t=161: ours says different (two_places_in_one_visit)
+
+A is o6 (toilet). Where it really stood:
+  t=0 to 10142: 0.00 m from A's first true place
+  t=20000 to 20139: 0.05 m from A's first true place
+  its stay: visit 0, boxes really of 16 o6 (toilet); seen 0.05 m from A's first true place
+  measured height 0.03 to 0.84 m in 16 boxes
+  5 of these boxes touch the edge of the image
+
+B is o6 (toilet). Where it really stood:
+  t=0 to 10142: 0.00 m from A's first true place
+  t=20000 to 20139: 0.05 m from A's first true place
+  its stay: visit 0, boxes really of 3 o6 (toilet); seen 1.49 m from A's first true place
+  measured height 0.08 to 0.18 m in 3 boxes
+  2 of these boxes touch the edge of the image
+
+looks compared (0 is alike): {'color': -2.53, 'height': -0.92, 'footprint': -1.06, 'base': -3.12}, sum -7.63, limit -2.5
+
+## rio_heldout_00_q033, t=20813: ours says right (current_places)
+
+A is o21 (toaster). Where it really stood:
+  t=0 to 521: 0.00 m from A's first true place, 1.48 m from B's first true place
+  t=10000 to 10848: 0.26 m from A's first true place, 1.31 m from B's first true place
+  t=20000 to 21262: 0.25 m from A's first true place, 1.29 m from B's first true place
+  t=30000 to 31185: 0.25 m from A's first true place, 1.29 m from B's first true place
+  its stay: visit 0, boxes really of 24 o21 (toaster); seen 0.11 m from A's first true place, 1.48 m from B's first true place
+  measured height 0.04 to 0.21 m in 24 boxes
+  14 of these boxes touch the edge of the image
+  linked with: visit 1, boxes really of 29 o20 (kettle); seen 0.21 m from A's first true place, 1.36 m from B's first true place
+  linked with: visit 2, boxes really of 25 o20 (kettle), 11 o21 (toaster); seen 0.15 m from A's first true place, 1.42 m from B's first true place
+
+B is o6 (fridge). Where it really stood:
+  t=0 to 31185: 1.48 m from A's first true place, 0.00 m from B's first true place
+  its stay: visit 0, boxes really of 76 o11 (kitchen cabinet), 69 o6 (fridge), 2 o43 (object), 2 o9 (stove), 2 o13 (sink), 1 o21 (toaster), 1 o220 (sponge); seen 0.71 m from A's first true place, 0.79 m from B's first true place
+  measured height 0.03 to 1.03 m in 153 boxes
+  121 of these boxes touch the edge of the image
+  linked with: visit 1, boxes really of 132 o11 (kitchen cabinet), 13 o9 (stove), 6 o481 (utensils); seen 0.52 m from A's first true place, 1.44 m from B's first true place
+  linked with: visit 2, boxes really of 148 o11 (kitchen cabinet), 2 o483 (towel), 1 o9 (stove); seen 0.51 m from A's first true place, 1.56 m from B's first true place
+
+looks compared (0 is alike): {'color': -1.41, 'height': -1.49, 'footprint': -1.06, 'base': -2.68}, sum -6.64, limit -2.5
+
+## rio_heldout_00_q043, t=30786: ours says {'frame_id': 'rio_heldout_00_v3_0761', 't': 30761.0, 'position': [-0.8386956980214353, 1.0075898015459384, -0.830591168581793]} (last_stay)
+
+A is o34 (chair). Where it really stood:
+  t=0 to 521: 0.00 m from A's first true place
+  t=10000 to 10848: 0.58 m from A's first true place
+  t=20000 to 21262: 0.64 m from A's first true place
+  t=30000 to 31185: 0.78 m from A's first true place
+  its stay: visit 0, boxes really of 90 o34 (chair); seen 0.17 m from A's first true place
+  measured height 0.07 to 0.71 m in 90 boxes
+  40 of these boxes touch the edge of the image
+  linked with: visit 1, boxes really of 111 o31 (chair), 10 o33 (chair), 1 o34 (chair); seen 0.07 m from A's first true place
+  linked with: visit 2, boxes really of 113 o31 (chair), 6 o35 (dining table), 2 o32 (chair), 1 o33 (chair); seen 0.05 m from A's first true place
+  linked with: visit 2, boxes really of 1 o33 (chair), 1 o35 (dining table); seen 0.29 m from A's first true place
+  linked with: visit 3, boxes really of 40 o31 (chair); seen 0.13 m from A's first true place
+  linked with: visit 3, boxes really of 1 o34 (chair); seen 0.59 m from A's first true place
+
+## rio_heldout_00_q013, t=30501: ours says unknown (low_confidence: could_have_moved)
+
+A is o11 (kitchen cabinet). Where it really stood:
+  t=0 to 31185: 0.00 m from A's first true place
+  its stay: visit 3, boxes really of 49 o11 (kitchen cabinet), 2 o220 (sponge); seen 0.91 m from A's first true place
+  measured height 0.02 to 0.88 m in 51 boxes
+  40 of these boxes touch the edge of the image
+
+B is o11 (kitchen cabinet). Where it really stood:
+  t=0 to 31185: 0.00 m from A's first true place
+  its stay: visit 1, boxes really of 33 o11 (kitchen cabinet); seen 1.20 m from A's first true place
+  measured height 0.11 to 0.59 m in 33 boxes
+  22 of these boxes touch the edge of the image
+
+looks compared (0 is alike): {'color': -0.9, 'height': -0.02, 'footprint': -0.35, 'base': -0.08}, sum -1.35, limit -2.5
+
+## rio_heldout_00_q056, t=21116: ours says unknown (low_confidence: last_stay)
+
+A is o35 (dining table). Where it really stood:
+  t=0 to 21262: 0.00 m from A's first true place
+  t=30000 to 31185: 0.16 m from A's first true place
+  its stay: visit 1, boxes really of 33 o35 (dining table), 1 o33 (chair); seen 0.51 m from A's first true place
+  measured height 0.08 to 0.40 m in 34 boxes
+  23 of these boxes touch the edge of the image
+  linked with: visit 1, boxes really of 12 o33 (chair); seen 1.07 m from A's first true place
+  linked with: visit 2, boxes really of 122 o35 (dining table), 1 o36 (table lamp); seen 0.32 m from A's first true place

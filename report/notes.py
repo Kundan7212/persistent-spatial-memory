@@ -13,10 +13,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
+
 from psm.cli import read_config, settings_of
 from psm.eval.truth import load_truth
 from psm.io import read_jsonl, read_room
-from psm.memory.identity import FEATURES
+from psm.memory.identity import FEATURES, hypotheses
 from psm.memory.system import ALIKE, Memory
 from psm.perception import Perceiver
 from psm.schema import parse_question
@@ -53,7 +55,9 @@ def turned(judged, answers, limit):
     right = [j for j in could if j["systems"]["ours"]["correct"]]
     print("\n## Guesses of ours turned around by calibration and therefore not given\n")
     print(f"{len(held)} questions; {len(could)} answerable, turned guess right in {len(right)}")
+    kinds = Counter(j["type"] for j in needless)
     print(f"needless 'unknown' in all: {len(needless)}")
+    print("\n".join(f"  {k}: {n}" for k, n in kinds.most_common()))
 
 
 def undetectable(judged):
@@ -68,36 +72,56 @@ def at_edge(d, memory):
     return x0 <= 1 or y0 <= 1 or x1 >= width - 2 or y1 >= height - 2
 
 
+def boxes_of(stay, memory):
+    seen = [d for _, frame in stay.frames for d in memory.perceive._done[frame]]
+    return [d for d in seen if memory.book.of.get((d.frame_id, d.box_id)) == stay.index]
+
+
+def far(place, start):
+    """Distances only: true positions of 3RScan objects are not ours to publish."""
+    return ", ".join(f"{float(np.linalg.norm(place - c)):.2f} m from {n}" for n, c in start.items())
+
+
+def content(stay, memory, truth, start):
+    """Which objects the boxes of a stay really show, and where the method saw it."""
+    inside = Counter(truth.boxes[d.frame_id][d.box_id] for d in boxes_of(stay, memory))
+    named = [f"{n} {o} ({truth.objects[o].label})" for o, n in inside.most_common()]
+    where = far(stay.points.mean(axis=0), start)
+    return f"visit {stay.visit}, boxes really of {', '.join(named)}; seen {where}"
+
+
 def one(config, data, q):
     settings = settings_of(config)
+    memory = Memory(settings.of("ours"), Perceiver())
+    truth = load_truth(data / "truth" / f"{q['room']}.json")
     log, _ = read_room(data / "obs" / q["room"])
-    memory, truth = (
-        Memory(settings.of("ours"), Perceiver()),
-        load_truth(data / "truth" / f"{q['room']}.json"),
-    )
     said = memory.answer(AsOfStore(log).view(q["t"]), parse_question(q))
-    print(f"\n## {q['query_id']}, t={q['t']:g}: ours says {said.value} ({said.reason})\n")
-    stays = []
-    for side in ("box_a", "box_b"):
-        key = (q[side]["frame_id"], q[side]["box_id"])
-        name = truth.boxes[key[0]][key[1]]
-        print(f"{side} is {name}. Where it really stood:")
+    print(f"\n## {q['query_id']}, t={q['t']:g}: ours says {said.value} ({said.reason})")
+    asked = [(q[x]["frame_id"], q[x]["box_id"]) for x in ("box_a", "box_b") if q[x]]
+    stays = [memory.book.stays[memory.book.of[k]] for k in asked]
+    best = hypotheses(memory.book.stays, [s.index for s in stays], memory.linker)[0]
+    names = [truth.boxes[f][b] for f, b in asked]
+    start = {
+        f"{side}'s first true place": np.array(truth.objects[n].placements[0].center)
+        for side, n in zip("AB", dict.fromkeys(names), strict=False)
+    }
+    for side, name, stay in zip("AB", names, stays, strict=False):
+        print(f"\n{side} is {name} ({truth.objects[name].label}). Where it really stood:")
         for p in truth.objects[name].placements:
-            print(f"  t={p.t0:g} to {p.t1:g}: {[round(float(c), 2) for c in p.center]}")
-        stay = memory.book.stays[memory.book.of[key]]
-        stays.append(stay)
-        boxes = [
-            d
-            for _, frame in stay.frames
-            for d in memory.perceive._done[frame]
-            if memory.book.of.get((d.frame_id, d.box_id)) == stay.index
-        ]
+            print(f"  t={p.t0:g} to {p.t1:g}: {far(np.array(p.center), start)}")
+        boxes = boxes_of(stay, memory)
         tall, cut = [d.height for d in boxes], sum(at_edge(d, memory) for d in boxes)
+        print(f"  its stay: {content(stay, memory, truth, start)}")
         print(f"  measured height {min(tall):.2f} to {max(tall):.2f} m in {len(boxes)} boxes")
         print(f"  {cut} of these boxes touch the edge of the image")
-    f, w = memory.linker.compare(*stays), memory.linker.s.weights["moved"]
-    parts = {n: round(w[i] * f[n], 2) for i, n in enumerate(FEATURES["moved"][:4])}
-    print(f"looks compared (0 is alike): {parts}, sum {sum(parts.values()):.2f}, limit {ALIKE}")
+        for i in best.group(stay.index):
+            if i != stay.index:
+                print(f"  linked with: {content(memory.book.stays[i], memory, truth, start)}")
+    if len(stays) == 2:
+        f, w = memory.linker.compare(*stays), memory.linker.s.weights["moved"]
+        parts = {n: round(w[i] * f[n], 2) for i, n in enumerate(FEATURES["moved"][:4])}
+        total = sum(parts.values())
+        print(f"\nlooks compared (0 is alike): {parts}, sum {total:.2f}, limit {ALIKE}")
 
 
 def main():

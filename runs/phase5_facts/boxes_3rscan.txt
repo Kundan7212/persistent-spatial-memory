@@ -1,0 +1,7 @@
+12 rooms, 27992 boxes with depth
+
+| Median distance to the object's true surface | Boxes | Questions asking about one |
+| --- | --- | --- |
+| over 0.25 m | 1399 (5.0%) | 69 of 720 |
+| over 0.5 m | 498 (1.8%) | 29 of 720 |
+| over 1.0 m | 186 (0.7%) | 13 of 720 |
