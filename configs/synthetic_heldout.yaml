@@ -1,0 +1,58 @@
+# Synthetic held-out set: other room shapes, object shapes, colours and textures. Can only be filmed
+# after the tag freeze-v1 exists. Everything but `split` and the scene seed equals
+# configs/synthetic_dev.yaml; tests/test_frozen.py checks this.
+data:
+  split: heldout
+  rooms: 16
+  seed: 2
+  scene:
+    visits: 3
+    seconds: 16
+    fps: 3
+    width: 320
+    height: 240
+    focal: 260
+    camera_height: 1.4
+    stops: 4
+    seconds_per_target: 2.6
+    groups: [1, 2]        # look-alike groups per room
+    group_size: [2, 3]
+    singles: [3, 5]
+    p_move: 0.25          # per object, between visits
+    p_remove: 0.12
+    p_appear: 0.15        # object is absent from the first visit
+    p_silent_swap: 0.1    # per visit change
+    p_move_during_visit: 0.35
+    min_pixels: 400       # visible pixels needed for a box
+    min_unoccluded: 0.3
+    box_jitter: 0.05      # of box side, per edge
+    miss_rate: 0.10
+    depth_noise: 1.0      # multiplies 1 mm + 2.5 mm per square metre of distance
+    depth_holes: 0.05
+    max_depth: 6.0
+    pose_noise_m: 0.01
+    pose_noise_deg: 0.3
+    visit_shift_m: 0.02   # error in aligning one visit with the next
+    visit_shift_deg: 0.4
+queries:
+  seed: 1
+  per_type_per_room: 20
+systems: [latest_view, last_sighting, greedy_map, persistence_map, ours, single_hypothesis]
+matching:
+  appearance_gate: 0.35
+  distance_scale: 1.0
+  distance_cap: 2.0
+  threshold: 0.5
+memory:                       # our method only
+  weights: configs/identity_synthetic.json   # fitted by scripts/fit_identity.py
+  beam: 30                    # explanations kept; single_hypothesis keeps 1
+  moves_within_visit: true
+rivals:                       # best of scripts/tune_rivals.py on the development rooms
+  greedy_map: {near: 0.05, similar: 0.9}
+  persistence_map: {place: 2.0, similar: 0.5, survive: 0.95}
+decision: configs/decision_synthetic.json   # calibration and threshold per system, by scripts/fit_decision.py
+scoring:
+  box_margin: 0.05           # metres outside the object's true box that still count (D19)
+  position_tolerance: 0.25   # old rule, distance to the centre; still reported
+  bootstrap: 10000
+  seed: 0

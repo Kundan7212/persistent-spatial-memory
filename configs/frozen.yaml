@@ -1,0 +1,26 @@
+# Settings chosen on development rooms and fixed by the tag freeze-v1.
+# Written by scripts/write_frozen.py. How they were chosen: EVAL_PROTOCOL.md section 10.
+# Tolerance: metres a 'last seen' position may lie outside the object's true box.
+position_tolerance_m: 0.05
+confidence_threshold:
+  3rscan:
+    latest_view: 0.8729
+    last_sighting: 0.9167
+    greedy_map: 0.6315
+    persistence_map: 0.8218
+    ours: 0.8283
+    single_hypothesis: 0.8669
+  synthetic:
+    latest_view: 0.791
+    last_sighting: 0.7496
+    greedy_map: 0.8015
+    persistence_map: 0.6736
+    ours: 0.4944
+    single_hypothesis: 0.5016
+read_from:
+- configs/3rscan_heldout.yaml
+- configs/synthetic_heldout.yaml
+- configs/decision_3rscan.json
+- configs/decision_synthetic.json
+- configs/identity_3rscan.json
+- configs/identity_synthetic.json

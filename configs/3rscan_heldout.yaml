@@ -1,0 +1,37 @@
+# 3RScan held-out rooms. Can only be prepared after the tag freeze-v1 exists. Every setting below
+# `data` equals configs/3rscan_dev.yaml; tests/test_frozen.py checks this.
+data:
+  source: 3rscan
+  split: heldout
+  prefix: rio_heldout
+  rooms: splits/3rscan_heldout.json
+  raw: data/3rscan/raw/heldout
+  metadata: data/3rscan/meta/3RScan.json
+  seed: 1
+  color_shrink: 2
+  min_pixels: 250       # on the 224x172 depth image: the same viewing angle as 400 synthetic pixels
+  min_unoccluded: 0.3
+  box_jitter: 0.05      # of box side, per edge
+  miss_rate: 0.10
+queries:
+  seed: 1
+  per_type_per_room: 20
+systems: [latest_view, last_sighting, greedy_map, persistence_map, ours, single_hypothesis]
+matching:
+  appearance_gate: 0.35
+  distance_scale: 1.0
+  distance_cap: 2.0
+  threshold: 0.5
+memory:                       # our method only
+  weights: configs/identity_3rscan.json   # fitted by scripts/fit_identity.py
+  beam: 30                    # explanations kept; single_hypothesis keeps 1
+  moves_within_visit: false   # every 3RScan visit is one still scan
+rivals:                       # best of scripts/tune_rivals.py on the development rooms
+  greedy_map: {near: 0.05, similar: 0.9}
+  persistence_map: {place: 2.0, similar: 0.3, survive: 0.99}
+decision: configs/decision_3rscan.json   # calibration and threshold per system, by scripts/fit_decision.py
+scoring:
+  box_margin: 0.05           # metres outside the object's true box that still count (D19)
+  position_tolerance: 0.25   # old rule, distance to the centre; still reported
+  bootstrap: 10000
+  seed: 0
