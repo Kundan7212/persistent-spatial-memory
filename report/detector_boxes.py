@@ -3,7 +3,8 @@
 An extra test, not part of the method (docs/DECISIONS.md D43). Runs in its own environment with
 torch, transformers and pillow, because the project itself needs no learned weights. Reads only
 colour images: no label, no room name, no question. The settings below were fixed before the first
-run and not changed after it.
+run and not changed after it. 3RScan's pictures lie on their side, because the phone was held
+upright. They are turned before the detector sees them, and its boxes are turned back.
 Usage: PYTHON report/detector_boxes.py MODEL_DIR FRAMES.txt OUT.jsonl
        FRAMES.txt comes from `report/detector.py frames`. Continues where it stopped.
 """
@@ -53,8 +54,22 @@ def prepared(image):
     return torch.from_numpy(((small / 255 - MEAN) / SPREAD).transpose(2, 0, 1))[None], side
 
 
+def turned_back(boxes, height):
+    """Boxes in a picture turned a quarter clockwise, as boxes in the picture as recorded."""
+    x0, y0, x1, y1 = boxes.T
+    return np.stack([y0, height - x1, y1, height - x0], 1)
+
+
 def main(model_dir, frames, out):
     model = Owlv2ForObjectDetection.from_pretrained(model_dir).eval()
+    once, encode = [], model.owlv2.text_model.forward
+
+    def encode_once(*a, **k):  # the words are the same for every frame
+        if not once:
+            once.append(encode(*a, **k))
+        return once[0]
+
+    model.owlv2.text_model.forward = encode_once
     words = AutoTokenizer.from_pretrained(model_dir)(
         [f"a photo of a {x}" for x in VOCABULARY],
         padding="max_length",
@@ -72,13 +87,15 @@ def main(model_dir, frames, out):
         for n, (name, archive, member, width, height) in enumerate(todo, 1):
             with zipfile.ZipFile(archive) as z:
                 image = Image.open(io.BytesIO(z.read(member))).convert("RGB")
-            pixels, side = prepared(image)
+            upright = image.transpose(Image.Transpose.ROTATE_270)
+            pixels, side = prepared(upright)
             found = model(pixel_values=pixels, **words)
             scores, kinds = found.logits[0].sigmoid().max(-1)
             keep = scores > SURE
             cx, cy, w, h = (found.pred_boxes[0][keep] * side).numpy().T
             boxes = np.stack([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], 1)
-            boxes = np.clip(boxes, 0, [image.width, image.height] * 2)
+            boxes = np.clip(boxes, 0, [upright.width, upright.height] * 2)
+            boxes = turned_back(boxes, image.height)
             scores, kinds = scores[keep].numpy(), kinds[keep].numpy()
             left, record = np.argsort(-scores), []
             while len(left):

@@ -320,7 +320,8 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Design:** OWLv2 (base, patch 16, ensemble) with one fixed list of household words, score above 0.2, of two boxes overlapping by more than 0.6 the surer one. The 12 real development rooms, every fourth frame and those the questions need. Each question keeps its asked boxes, because the assignment gives them. All systems, frozen settings, nothing fitted again. Compared with the usual boxes on the same frames.
 - **Scoring:** a detector box counts as a sighting of an object if it overlaps the object's true box by half. Whether the frames can settle a question is worked out again for what was boxed.
 - **Why development rooms:** it is a test of robustness, and held-out rooms are for the main result only. No setting will change because of it.
-- **State:** code written (`report/detector_boxes.py`, `report/detector.py`), not run. It needs a download that Kundan has to allow.
+- **Changed after looking at six frames, before the run and before any score:** the pictures are turned upright for the detector, and its boxes turned back. 3RScan's phone was held upright, so its pictures lie on their side: by the poses, "up" points to the left in 98.5% of the development frames. Any real system would turn them. Also the picture is now resized as in the model's own configuration.
+- **State:** Kundan allowed the download on 2026-12-28. Weights from Hugging Face, `google/owlv2-base-patch16-ensemble`, commit `cfd3195b`, SHA-256 checked. The run takes about 5 s per frame on the CPU for 4,484 frames.
 
 ## D44. Second held-out run, synthetic rooms (2026-12-28)
 - **Run:** `scripts/heldout_run.sh synthetic`, once, code equal to `freeze-v3`, 16 rooms of the third family. Extra tables of D42 after it.
