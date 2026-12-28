@@ -5,7 +5,7 @@ Last updated: 2026-12-27, Phase 5 in progress. **The held-out run is done, once 
 ## Phase 5 so far
 | Item | State | Evidence |
 |---|---|---|
-| Report | 17-page draft from saved outputs, nothing pending | `python report/build.py` |
+| Report | 18-page draft from saved outputs, nothing pending | `python report/build.py` |
 | Records for every question, tables checkable without 3RScan | done | `python report/records.py check` |
 | Fresh clone, new environment, CPU only | replay, overturn, records check and report all ran | 2026-12-27, commit `a8126c8` |
 | Independent review | no leak found, no new tag needed; ten findings, all fixed or disclosed | D33 |

@@ -150,19 +150,25 @@ def results(run, part="all"):
     )
 
 
-def by_type(run):
-    kinds = (("same_object", "Same object?"), ("left_right", "Left or right?"))
-    kinds += (("last_seen", "Last seen?"),)
-    head = ["System", *(f"{n}<br>answered / right / at 80%" for _, n in kinds)]
-    keys = ("coverage", "selective_accuracy", "accuracy_at_80")
-    return table(
-        head,
-        [
-            [label(s), *(" / ".join(pct(run, s, k, part) for k in keys) for part, _ in kinds)]
-            for s in MAIN
-            if s != "latest_view"
-        ],
-    )
+TYPES = (
+    ("same_object", "Same object?"),
+    ("left_right", "Left or right?"),
+    ("last_seen", "Last seen?"),
+)
+
+
+def by_type(runs):
+    """Both kinds of rooms side by side, for every question type and every main system."""
+    keys = ("coverage", "selective_accuracy", "accuracy_at_80", "correct_abstention")
+    short = ["Answered", "Right when answering", "Right at 80%", "Correct “unknown”"]
+    head = ["System", *(f"{name}: {k.lower()}" for name in ("Real", "Synthetic") for k in short)]
+    rows = []
+    for part, name in TYPES:
+        rows.append([f"<b>{name}</b>", *[""] * (2 * len(keys))])
+        for s in MAIN:
+            cells = [pct(run, s, k, part) for run in runs for k in keys]
+            rows.append([label(s), *(c.replace("not reached (max ", "(max&nbsp;") for c in cells)])
+    return table(head, rows)
 
 
 CASE = {

@@ -94,10 +94,11 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <li><b>It stops outdated answers.</b> Once a place was seen empty, ours never said left or right as if the object still stood there: {{seen("0 of 23","runs/heldout_3rscan_extra/places.txt","| refuted | ours | 23 | 0 | 0 | 0 |")}} real and {{seen("0 of 64","runs/heldout_synthetic_extra/places.txt","| refuted | ours | 64 | 5 | 0 | 0 |")}} synthetic questions. The ConceptGraphs-style map answered {{seen("18","runs/heldout_3rscan_extra/places.txt","| refuted | greedy_map | 23 | 0 | 18 | 14 |")}} of those 23. 14 came out right, but by the labels the frames could settle none of them.</li>
 <li><b>“In view now” is weaker than it sounds on real rooms:</b> hardly better than “remembered”. Of the {{seen("12","runs/heldout_3rscan_extra/places.txt","observed_now but not there: 12. In 5 of them")}} misses, another object was taken for A in 7; in 5 it was A, but the place was off. On synthetic rooms the two states differ clearly.</li>
 </ul>
-<h3>By question type, real rooms</h3>
-{{by_type("heldout_3rscan")}}
 <h3>With and without look-alikes, real rooms</h3>
 {{ambiguity("heldout_3rscan")}}
+<h3>By question type</h3>
+{{by_type(("heldout_3rscan","heldout_synthetic"))}}
+<p>“(max 4%)” means that 80% is not reached: the system has a guess for at most that share. On synthetic “left or right” questions, {{pct("heldout_synthetic","ours","unanswerable_share","left_right")}} cannot be settled by the frames. A system that answers 80% must therefore guess, and is right only {{pct("heldout_synthetic","last_sighting","accuracy_at_80","left_right")}} to {{pct("heldout_synthetic","persistence_map","accuracy_at_80","left_right")}} of the time.</p>
 <h3>By what happened to the objects: accuracy at 80% coverage, real rooms, then synthetic</h3>
 {{by_case("runs/heldout_3rscan_extra/extra.txt")}}
 {{by_case("runs/heldout_synthetic_extra/extra.txt")}}
