@@ -251,6 +251,12 @@ The weights are now fitted on that choice, with a cost for "a new one". On synth
 **Is this not tuning on the test set?**
 No, but it is a fair question. The first test told me *where* to look, not what to change. The rooms of that test were never opened for the new version, and it is not run on them. That is why it needed new rooms: a third family of synthetic looks, and 20 real rooms from a part of 3RScan I had not used.
 
+**What did the second test show on synthetic rooms?**
+When every system must answer 80% of the questions, mine is right in 81.8%, the map built from HiPer's rules in 74.9%, last sighting in 65.9%. The lead over the HiPer-style map is 6.9 points, and the interval (1.3 to 11.6) does not include zero. On moved objects I am no longer behind (72.5% against 65.3%), but that interval includes zero, so I do not say "better" there.
+
+**What did not go well in it?**
+I asked for 90% right answers and got 85.2%. New shapes and colours made the method 3 points too sure of itself. "Left or right now?" is the weakest: 72.4% right, and 38 of 156 such answers came from a place that was out of date, 30 of them wrong.
+
 **May I subtract the two test results to see how much better the new version is?**
 No, they come from different rooms. The fair comparison is on the development rooms, where both versions answered the same questions.
 

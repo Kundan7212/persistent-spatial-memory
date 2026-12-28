@@ -49,7 +49,7 @@ def prepared(image):
     side = max(image.size)
     square = Image.new("RGB", (side, side), (128, 128, 128))
     square.paste(image)
-    small = np.asarray(square.resize((SIDE, SIDE), Image.Resampling.BICUBIC), dtype=np.float32)
+    small = np.asarray(square.resize((SIDE, SIDE), Image.Resampling.BILINEAR), dtype=np.float32)
     return torch.from_numpy(((small / 255 - MEAN) / SPREAD).transpose(2, 0, 1))[None], side
 
 

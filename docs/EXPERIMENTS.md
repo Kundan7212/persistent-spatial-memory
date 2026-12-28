@@ -2,6 +2,8 @@
 
 | Run | What | Notes |
 |---|---|---|
+| `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44. The matching real run is `runs/heldout_v3_3rscan` |
+| `runs/heldout_{3rscan,synthetic}`, `runs/heldout_{3rscan,synthetic}_extra` | **First held-out test**, 20 real and 16 synthetic rooms, code of `freeze-v2`, run once | Result of the first version. D36, D37 |
 | `runs/v3_raw_{3rscan,synthetic}`, `runs/v3_{3rscan,synthetic}_leave_one_out` | Second version: as given, then with calibration and threshold fitted on the other rooms | **The main development tables** (D38). Rivals and baselines give the same answers as in `phase4_*` |
 | `runs/v3_{3rscan,synthetic}_dev` | Second version with the frozen settings | Fitted on the same rooms, so slightly flattering |
 | `runs/v3_ablation_{3rscan,synthetic}` | Second version with one part taken out at a time | D38 |
