@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 from psm.schema import Answer, Question
 from psm.store import View
-from psm.systems import UNKNOWN, UNSURE
+from psm.systems import UNKNOWN, UNSETTLED, cause
 
 HEIGHT = 240
 WHY = {
@@ -46,12 +46,17 @@ def words(value: Any) -> str:
 
 def in_words(answer: Answer) -> str:
     """One sentence or two: the answer, how sure, why, and what is known of the places."""
-    code = answer.reason.removeprefix(UNSURE)
+    code = cause(answer.reason)
     why = WHY.get(code, code.replace("_", " "))
     if answer.value != UNKNOWN:
         text = f"{words(answer.value)}, {answer.confidence:.0%} sure: {why}."
     elif answer.guess is None:
         text = f"unknown: {why}."
+    elif answer.reason.startswith(UNSETTLED):
+        text = (
+            f"unknown: what was seen so far probably cannot settle it. "
+            f"Best guess {words(answer.guess)}, {answer.confidence:.0%} sure: {why}."
+        )
     else:
         text = (
             f"unknown. Best guess {words(answer.guess)}, only {answer.confidence:.0%} sure: {why}."

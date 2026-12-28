@@ -4,6 +4,10 @@ A box joins a stay when its surface lands on the stay's surface and the stay, pr
 frame, fills the same box. Two boxes in one frame never join the same stay. A stay whose place has
 been seen empty is closed, so whatever turns up there later starts a new one.
 
+Two boxes in one frame are two things, if the boxes come from labels. A detector may box one thing
+twice, or a thing and a part of it. With `repeats`, two boxes of which one lies mostly inside the
+other are therefore no proof, only noted.
+
 Everything here is fed one frame at a time and never revised, so it cannot depend on the future.
 Whether two stays are the same object is a separate question: see identity.py.
 """
@@ -29,6 +33,7 @@ OUTLINE_POINTS = 300  # surface points used to draw a stay's outline
 PLACE_POINTS = 150  # surface points used to test whether a place is empty
 NEARBY = 1.0  # metres: stays further than this from a box are not compared with it
 BORDER = 4  # pixels: a box this close to the edge of the colour image may be cut off
+INSIDE = 0.6  # share of the smaller box that must lie in the larger one to count as inside it
 SURE_PLACE = 3  # boxes needed before "seen empty" is believed; see docs/DECISIONS.md D23
 
 
@@ -41,6 +46,7 @@ class Stay:
     color: Array = field(default_factory=lambda: np.zeros(0))  # sum of histograms
     frames: list[tuple[float, str]] = field(default_factory=list)
     together: dict[int, str] = field(default_factory=dict)  # stay boxed beside it -> a frame
+    inside: set[int] = field(default_factory=set)  # stays only boxed inside, or around, this one
     empty: list[tuple[float, str]] = field(default_factory=list)  # frames that saw it empty
     whole: bool = False  # at least one box with depth did not touch the image border
     tree: cKDTree | None = None
@@ -135,11 +141,17 @@ def overlap(a: Array, b: Array) -> float:
     return float(w * h / area)
 
 
+def shared(a: Array, b: Array) -> float:
+    """Share of the smaller box that both boxes cover."""
+    w, h = np.maximum(0, np.minimum(a[2:], b[2:]) - np.maximum(a[:2], b[:2]))
+    return float(w * h / max(min((a[2:] - a[:2]).prod(), (b[2:] - b[:2]).prod()), 1e-9))
+
+
 class StayBook:
     """All stays so far, updated one frame at a time."""
 
-    def __init__(self, visibility: bool = True) -> None:
-        self.visibility = visibility
+    def __init__(self, visibility: bool = True, repeats: bool = False) -> None:
+        self.visibility, self.repeats = visibility, repeats
         self.stays: list[Stay] = []
         self.of: dict[tuple[str, str], int] = {}  # (frame, box) -> stay
         self.outline_only: set[tuple[str, str]] = set()  # boxes joined without depth
@@ -154,7 +166,7 @@ class StayBook:
         fits = self._fits(frame, found, look, here)
         rows, cols = linear_sum_assignment(-np.where(fits > MIN_FIT, fits, 0.0))
         joined = {r: c for r, c in zip(rows, cols, strict=True) if fits[r, c] > MIN_FIT}
-        seen = []
+        seen, boxes = [], [d.xyxy for d in found]
         for i, d in enumerate(found):
             key = (d.frame_id, d.box_id)
             if i in joined:
@@ -172,11 +184,19 @@ class StayBook:
             )
             self.of[key] = stay.index
             seen.append(stay)
-        seen += self._without_depth(frame, look, [s for s in here if s not in seen])
-        for s in seen:
-            s.together |= {o.index: frame.frame_id for o in seen if o is not s}
+        for stay, box in self._without_depth(frame, look, [s for s in here if s not in seen]):
+            seen.append(stay)
+            boxes.append(box)
+        for i, s in enumerate(seen):
+            for j, o in enumerate(seen):
+                if i != j and self.repeats and shared(boxes[i], boxes[j]) > INSIDE:
+                    s.inside.add(o.index)
+                elif i != j:
+                    s.together[o.index] = frame.frame_id
 
-    def _without_depth(self, frame: Frame, look: Look, free: list[Stay]) -> list[Stay]:
+    def _without_depth(
+        self, frame: Frame, look: Look, free: list[Stay]
+    ) -> list[tuple[Stay, Array]]:
         """Recognise boxes that hold no usable depth by their outline alone.
 
         This tells who is in the box and when, but not where, so the stay's surface is unchanged.
@@ -197,7 +217,7 @@ class StayBook:
                 self.fit[key] = (float(fits[r, c]), float(np.delete(fits[r], c).max(initial=0.0)))
                 self.outline_only.add(key)
                 stay.frames.append((frame.t, frame.frame_id))
-                seen.append(stay)
+                seen.append((stay, np.array(boxes[r].xyxy)))
         return seen
 
     def with_outline(self, frame: Frame, box: Box, look: Look) -> StayBook:

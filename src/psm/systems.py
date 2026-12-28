@@ -9,13 +9,15 @@ from typing import Any, Protocol
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from psm.calibrate import Curve, decide
+from psm.calibrate import Curve, calibrated, decide
 from psm.perception import Detection, Perceiver, appearance_distance
 from psm.schema import Answer, BoxRef, Question
 from psm.store import View
 
 UNKNOWN = "unknown"
-UNSURE = "low_confidence: "  # put before the reason of a guess that was not given as an answer
+# Put before the reason of a guess that was not given as an answer
+UNSURE = "low_confidence: "
+UNSETTLED = "not_settled: "  # sure enough, but the frames probably cannot settle the question
 
 
 @dataclass(frozen=True)
@@ -29,11 +31,18 @@ class Settings:
     memory: dict[str, Any] = field(default_factory=dict)  # settings of our method only
     rivals: dict[str, dict[str, Any]] = field(default_factory=dict)  # of rivals.py, by system
     curves: dict[str, Curve] = field(default_factory=dict)  # calibration, by question type
-    decision: dict[str, dict[str, Any]] = field(default_factory=dict)  # threshold, curves by system
+    settled: float = 0.0  # answer only if the frames can settle the question with this chance
+    settled_curves: dict[str, Curve] = field(default_factory=dict)  # for that chance
+    decision: dict[str, dict[str, Any]] = field(default_factory=dict)  # limits, curves by system
 
     def of(self, system: str) -> Settings:
         """The same settings with this system's own threshold and calibration."""
         return replace(self, **self.decision.get(system, {}))
+
+
+def cause(reason: str) -> str:
+    """The reason of a guess, whether it was given as an answer or not."""
+    return reason.removeprefix(UNSURE).removeprefix(UNSETTLED)
 
 
 class System(Protocol):
@@ -98,19 +107,24 @@ def finish(
     reason: str,
     status: dict[str, str] | None = None,
 ) -> Answer:
-    """Calibrate, then apply the threshold. With no guess, the answer is always unknown."""
+    """Calibrate, then apply the two limits. With no guess, the answer is always unknown."""
     if guess is None:
         return Answer(q.query_id, UNKNOWN, 0.0, (), None, reason, status or {})
+    settled = calibrated(s.settled_curves, q.type, reason, float(confidence))
     guess, confidence, said = decide(
         s.curves, q.type, reason, guess, float(confidence), s.threshold
     )
+    if not said:
+        reason = f"{UNSURE}{reason}"
+    elif q.type in s.settled_curves and settled < s.settled:
+        reason, said = f"{UNSETTLED}{reason}", False
     return Answer(
         query_id=q.query_id,
         value=guess if said else UNKNOWN,
         confidence=float(confidence),
         evidence=tuple(dict.fromkeys(evidence)),
         guess=guess,
-        reason=reason if said else f"{UNSURE}{reason}",
+        reason=reason,
         location_status=status or {},
     )
 

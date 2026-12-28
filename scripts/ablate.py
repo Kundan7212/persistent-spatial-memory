@@ -78,5 +78,6 @@ if __name__ == "__main__":
         if name == "ours":
             save(out / "predictions_no_calibration.jsonl", answers)
         right = {r.query_id: r.correct for r in rows}
-        save(out / f"predictions_{name}.jsonl", fit_system(answers, queries, right)[0])
+        settled = {r.query_id: r.supported for r in rows}
+        save(out / f"predictions_{name}.jsonl", fit_system(answers, queries, right, settled)[0])
     write_report(data, out, config["scoring"])

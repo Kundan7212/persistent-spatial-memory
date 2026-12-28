@@ -3,6 +3,9 @@
 One small curve per question type: logit(p) = slope * logit(confidence) + bias + offset[reason].
 Fitted by scripts/fit_decision.py on development rooms, in the same way for every system.
 
+A second curve of the same form gives the chance that the frames can settle the question at all. A
+guess can be right by luck where they cannot, so both chances have their own limit.
+
 A same/different guess that is more likely wrong than right is turned around. A turned guess is
 only a best guess, for comparing systems at equal coverage: nothing seen supports it, so it is never
 given as an answer.
@@ -65,16 +68,44 @@ def fit_curve(rows: Sequence[tuple[float, str, bool]], use_reasons: bool = True)
     return {"slope": round(float(b[0]), 4), "bias": round(float(b[1]), 4), "reasons": offsets}
 
 
-def choose_threshold(rows: Sequence[tuple[float, bool]], target: float) -> tuple[float, bool]:
-    """Lowest confidence at which the answers given reach the target accuracy.
+SLIP = 1e-9  # allowance for rounding when a share is compared with its target
 
-    If none does, the threshold with the best (correct - 2 x wrong), and False.
+
+def choose_limits(
+    rows: Sequence[tuple[float, bool, float, bool]], declined: int, right: float, unknown: float
+) -> tuple[float, float, bool]:
+    """Lowest chance of being right, and lowest chance that the frames can settle the question, at
+    which a guess is given as an answer.
+
+    `rows`: (chance right, right?, chance settled, settled?) of every guess that may be given;
+    `declined`: how many unanswerable questions have no such guess. Both targets must be met: this
+    share of the answers right, and this share of the unanswerable questions declined. Among the
+    pairs that do, the one that answers the most answerable questions. If none does, the pair with
+    the best (correct - 2 x wrong), and False.
     """
-    c = np.array([x for x, _ in rows])
-    ok = np.array([y for _, y in rows], dtype=float)
-    levels = np.unique(c)
-    right = np.array([ok[c >= t].sum() for t in levels])
-    given = np.array([(c >= t).sum() for t in levels])
-    good = np.flatnonzero(right >= target * given)
-    best = int(good[0]) if len(good) else int(np.argmax(right - 2 * (given - right)))
-    return float(np.floor(levels[best] * 1e4) / 1e4), bool(len(good))
+    p, ok, q, settled = (np.array(c, dtype=float) for c in zip(*rows, strict=True))
+    order = np.argsort(-p, kind="stable")
+    p, ok, q, settled = p[order], ok[order], q[order], settled[order]
+    last = np.r_[np.flatnonzero(np.diff(p)), len(p) - 1]  # answers of equal chance go together
+    open_ = declined + float((1 - settled).sum())
+    best, spare = (-1.0, 1.0, 1.0), (-np.inf, 1.0, 1.0)
+    for level in np.unique(q):
+        may = q >= level
+        given, good = np.cumsum(may)[last], np.cumsum(may * ok)[last]
+        useful, wasted = np.cumsum(may * settled)[last], np.cumsum(may * (1 - settled))[last]
+        fine = (
+            (given > 0) & (good >= right * given - SLIP) & (wasted <= (1 - unknown) * open_ + SLIP)
+        )
+        for score, name in (
+            (np.where(fine, useful, -1.0), "best"),
+            (3 * good - 2 * given, "spare"),
+        ):
+            k = int(np.argmax(score))
+            found = (float(score[k]), float(p[last[k]]), float(level))
+            if name == "best" and found[0] > max(best[0], 0):
+                best = found
+            if name == "spare" and found[0] > spare[0]:
+                spare = found
+    reached = best[0] > 0
+    _, a, b = best if reached else spare
+    return float(np.floor(a * 1e4) / 1e4), float(np.floor(b * 1e4) / 1e4), reached

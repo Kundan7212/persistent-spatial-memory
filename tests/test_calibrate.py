@@ -7,14 +7,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from psm.calibrate import calibrated, choose_threshold, decide, fit_curve
+from psm.calibrate import calibrated, choose_limits, decide, fit_curve
 from psm.cli import read_config, settings_of
 from psm.io import read_room
 from psm.memory.system import Memory
 from psm.perception import Perceiver
 from psm.rivals import PersistenceMap
 from psm.runner import answer_all, load_questions
-from psm.systems import UNSURE, Settings
+from psm.systems import UNSETTLED, UNSURE, Settings, cause
 from tests.conftest import SETTINGS
 from tests.test_memory import LEFT, RED, ask, log_of, shot
 
@@ -51,14 +51,48 @@ def test_an_unlikely_guess_is_turned_but_never_answered():
     assert decide({}, "same_object", "weak", "different", 0.2, 0.1) == ("different", 0.2, True)
 
 
-def test_threshold_rule_by_hand():
+def test_the_rule_for_the_limits_by_hand():
+    def limits(rows, declined, right, unknown):
+        return choose_limits([(p, ok, 0.5, True) for p, ok in rows], declined, right, unknown)
+
     rows = [(0.9, True), (0.8, True), (0.7, False), (0.6, True)]
     # From 0.8 up 2 of 2 are right; from 0.6 up 3 of 4.
-    assert choose_threshold(rows, 0.9) == (0.8, True)
-    assert choose_threshold(rows, 0.75) == (0.6, True)
+    assert limits(rows, 0, 0.9, 0.0) == (0.8, 0.5, True)
+    assert limits(rows, 0, 0.75, 0.0) == (0.6, 0.5, True)
     # Out of reach: correct - 2 x wrong is -2, -1, 0 and -2 from the top down.
     rows = [(0.9, False), (0.8, True), (0.7, True), (0.6, False)]
-    assert choose_threshold(rows, 0.9) == (0.7, False)
+    assert limits(rows, 0, 0.9, 0.0) == (0.7, 0.5, False)
+
+
+def test_unanswerable_questions_are_declined_even_if_a_guess_would_be_right():
+    # chance right, right?, chance settled, settled?
+    rows = [(0.9, True, 0.2, False), (0.8, True, 0.7, True), (0.7, True, 0.6, True)]
+    assert choose_limits(rows, 0, 0.9, 0.0) == (0.7, 0.2, True)
+    assert choose_limits(rows, 0, 0.9, 1.0) == (0.7, 0.6, True)
+    # With four more that no guess answers, 4 of 5 are declined already.
+    assert choose_limits(rows, 4, 0.9, 0.8) == (0.7, 0.2, True)
+    # Answers of equal chance are given together or not at all.
+    tied = [(0.8, True, 0.5, True), (0.8, False, 0.5, True), (0.9, True, 0.5, True)]
+    assert choose_limits(tied, 0, 0.9, 0.0) == (0.9, 0.5, True)
+
+
+def test_a_sure_guess_is_not_given_if_the_frames_cannot_settle_it():
+    log = log_of([shot(("a", LEFT, RED))] * 3)
+    curve = {"slope": 0.0, "bias": 0.0, "reasons": {}}  # a chance of 0.5 for every question
+    plain = ask(log, "last_seen", ("f0", "a"))
+
+    def with_limit(limit):
+        s = replace(SETTINGS, settled=limit, settled_curves={"last_seen": curve})
+        return ask(log, "last_seen", ("f0", "a"), system=lambda _, p: Memory(s, p))
+
+    assert with_limit(0.4) == plain
+    silent = with_limit(0.6)
+    assert (silent.value, silent.confidence, silent.guess) == (
+        "unknown",
+        plain.confidence,
+        plain.guess,
+    )
+    assert silent.reason == UNSETTLED + plain.reason and cause(silent.reason) == plain.reason
 
 
 @pytest.mark.parametrize("system", [Memory, PersistenceMap])

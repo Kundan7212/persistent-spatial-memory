@@ -220,7 +220,7 @@ class PersistenceMap(ObjectMap):
     def __init__(self, settings: Settings, perceive: Perceiver) -> None:
         super().__init__(settings, perceive)
         self.p = PersistenceSettings(**settings.rivals.get(self.name, {}))
-        self.book = StayBook()
+        self.book = StayBook(repeats=bool(settings.memory.get("repeats", False)))
         self.visit_of: dict[str, int] = {}
         self.things: list[Thing] = []
         self.owner: dict[int, int] = {}  # stay -> object

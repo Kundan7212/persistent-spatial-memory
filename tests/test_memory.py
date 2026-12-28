@@ -10,7 +10,7 @@ from hypothesis import strategies as st
 
 from psm.io import read_room
 from psm.memory.identity import NEVER, Linker, MemorySettings, features, hypotheses, summary
-from psm.memory.stays import StayBook
+from psm.memory.stays import StayBook, shared
 from psm.memory.system import Memory, SingleHypothesis
 from psm.perception import Perceiver
 from psm.runner import load_questions
@@ -289,3 +289,18 @@ def test_explanations_are_proper_groupings(room, cut):
             assert len(members) == len(set(members)) and 0 in members
             for g in h.groups:
                 assert not any(j in book.stays[i].together for i in g for j in g)
+
+
+def test_a_box_inside_another_proves_two_things_only_if_boxes_come_from_labels():
+    outer, part, beside = (np.array(x, float) for x in ([0, 0, 9, 9], [1, 1, 4, 4], [8, 0, 20, 9]))
+    assert shared(outer, part) == 1 and shared(part, outer) == 1
+    assert shared(outer, beside) == pytest.approx(1 / 9)
+    load, whole = shot(("a", LEFT, RED))
+    log = log_of([(load, [*whole, Box("b", (LEFT + 3, 28, LEFT + 21, 48))])])
+    frame = AsOfStore(log).view(np.inf).frames[0]
+    for repeats in (False, True):
+        book, see = StayBook(repeats=repeats), Perceiver()
+        book.add(frame, see(frame), see.look(frame))
+        first, second = book.stays
+        assert (second.index in first.together) != repeats
+        assert (second.index in first.inside) == repeats == (first.index in second.inside)

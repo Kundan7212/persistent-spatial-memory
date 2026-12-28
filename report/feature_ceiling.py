@@ -89,9 +89,10 @@ def run(hint):
     name, own = f"knows_{hint}", OUT / "own_confidence" / hint
     own.mkdir(parents=True, exist_ok=True)
     (own / f"predictions_{name}.jsonl").write_text("".join(lines), newline="\n")
-    right = {r.query_id: r.correct for r in judge_run(DATA, own, config["scoring"])[name]}
+    rows = judge_run(DATA, own, config["scoring"])[name]
+    right, settled = ({r.query_id: getattr(r, k) for r in rows} for k in ("correct", "supported"))
     answers = read_jsonl(own / f"predictions_{name}.jsonl")
-    decided = fit_system(answers, read_jsonl(DATA / "queries.jsonl"), right)[0]
+    decided = fit_system(answers, read_jsonl(DATA / "queries.jsonl"), right, settled)[0]
     text = "".join(json.dumps(a, sort_keys=True, separators=(",", ":")) + "\n" for a in decided)
     (OUT / f"predictions_{name}.jsonl").write_text(text, newline="\n")
 

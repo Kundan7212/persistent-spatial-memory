@@ -40,7 +40,8 @@ class Memory:
     def __init__(self, settings: Settings, perceive: Perceiver) -> None:
         self.s, self.perceive = settings, perceive
         self.m = MemorySettings(**settings.memory)
-        self.book, self.linker = StayBook(self.m.visibility), Linker(self.m)
+        self.book = StayBook(self.m.visibility, self.m.repeats)
+        self.linker = Linker(self.m)
         # What the current question uses. These differ from the above only if an asked box had to be
         # added to the book for this question; what was worked out with it must not be kept.
         self.now, self.link = self.book, self.linker

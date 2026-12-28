@@ -3,7 +3,8 @@
 Every pair of stays gets a log-odds of being one object. It comes from one of three small linear
 models:
 
-  piece   two stays of one visit: two views of one thing, never boxed side by side
+  piece   two stays of one visit: two views of one thing, never boxed side by side; with a
+          detector's boxes also a thing boxed twice, or a part of it ("inside")
   still   stays of different visits at the same place, not seen empty in between
   moved   stays at different places: looks, size, how far, and whether the old place was seen empty
 
@@ -33,7 +34,7 @@ NEAR = 0.1  # metres: moves shorter than this all count the same
 HOPS = 2  # the asked stays, what could be the same as they are, and what else those could be
 LIKELY = 0.0  # the second hop follows only links stronger than this
 FEATURES = {
-    "piece": ("cover_most", "cover_least", "gap", "base", "color"),
+    "piece": ("cover_most", "cover_least", "gap", "base", "color", "inside"),
     "still": ("cover_most", "cover_least", "center", "base", "color", "height", "footprint"),
     "moved": ("color", "height", "footprint", "base", "left", "away"),
 }
@@ -45,6 +46,7 @@ class MemorySettings:
     weights: dict[str, list[float]]  # one weight per feature, then the bias; and the cost "new"
     beam: int = 100
     moves_within_visit: bool = True  # False for 3RScan, whose visits are single still scans
+    repeats: bool = False  # True for a detector, which may box one thing twice in a frame
     # Switches for the ablations (docs/EVAL_PROTOCOL.md section 8). All on in our method.
     visibility: bool = True  # notice that a remembered place was seen empty
     answerability: bool = True  # doubt an answer that nothing seen has settled
@@ -90,6 +92,7 @@ def features(
         "color": float(np.sqrt(max(0.0, 1.0 - np.sqrt(ca * cb).sum()))),
         "height": min(abs(float(larger[2])), 2.0),
         "footprint": min(float(np.abs(larger[:2]).sum()), 3.0),
+        "inside": float(b.index in a.inside),
     }
 
 

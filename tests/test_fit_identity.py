@@ -18,7 +18,7 @@ from psm.store import AsOfStore
 
 @pytest.fixture(scope="module")
 def rooms(tiny):
-    return [room_examples((tiny, p.name)) for p in sorted((tiny / "obs").iterdir())]
+    return [room_examples((tiny, p.name, True, False)) for p in sorted((tiny / "obs").iterdir())]
 
 
 def theta_of(seed):
@@ -43,7 +43,7 @@ def test_options_are_scored_as_the_method_scores_them(tiny):
     for frame in AsOfStore(read_room(folder)[0]).view(np.inf).frames:
         book.add(frame, see(frame), see.look(frame))
     stays = book.stays
-    owner = [i % 3 for i in range(len(stays))]  # any grouping will do
+    owner = [f"o{i % 3}" for i in range(len(stays))]  # any grouping will do
     for s in stays:
         s.together = {j: f for j, f in s.together.items() if owner[j] != owner[s.index]}
     theta = theta_of(2)

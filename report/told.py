@@ -47,7 +47,8 @@ def main(data: Path, out: Path) -> None:
     rows = judge_run(data, own, config["scoring"])["ours_not_told"]
     answers = read_jsonl(own / "predictions_ours_not_told.jsonl")
     right = {r.query_id: r.correct for r in rows}
-    decided, decision, _ = fit_system(answers, read_jsonl(data / "queries.jsonl"), right)
+    settled, queries = {r.query_id: r.supported for r in rows}, read_jsonl(data / "queries.jsonl")
+    decided, decision, _ = fit_system(answers, queries, right, settled)
     (out / "decision.json").write_text(json.dumps(decision, indent=1) + "\n", newline="\n")
     text = "".join(json.dumps(a, sort_keys=True, separators=(",", ":")) + "\n" for a in decided)
     (out / "predictions_ours_not_told.jsonl").write_text(text, newline="\n")
