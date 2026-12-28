@@ -78,11 +78,11 @@ def download(url: str, out: Path, pool: cf.ThreadPoolExecutor) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("split", choices=["dev", "repro", "heldout"])
+    parser.add_argument("split", choices=["dev", "repro", "heldout", "heldout_v3"])
     parser.add_argument("--heldout-archives", action="store_true")
     parser.add_argument("--connections", type=int, default=12)
     args = parser.parse_args()
-    if args.split == "heldout" and not args.heldout_archives:
+    if args.split.startswith("heldout") and not args.heldout_archives:
         raise SystemExit("held-out rooms are not downloaded before Phase 4 (docs/PLAN.md)")
     rooms = json.loads(Path(f"splits/3rscan_{args.split}.json").read_text())["rooms"]
     visits = [v for r in rooms for v in r["visits"]]

@@ -75,6 +75,10 @@ def texture(look: Look, p: Array) -> Array:
         dark = np.floor((p[:, 0] + p[:, 1]) / 0.1) % 2 == 1
     elif look.texture == "checker":
         dark = np.floor(p / 0.1).sum(1) % 2 == 1
+    elif look.texture == "diagonal":
+        dark = np.floor((p[:, 0] - p[:, 1] + p[:, 2]) / 0.12) % 2 == 1
+    elif look.texture == "grid":
+        dark = (np.mod(p, 0.14) < 0.03).any(axis=1)
     else:
         dark = np.zeros(len(p), bool)
     return np.where(dark, 0.55, 1.0)

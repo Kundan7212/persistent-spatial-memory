@@ -15,6 +15,9 @@ METADATA_SHA256 = "674a00f50f76b198b9de44efd86c390fea3da37ba8f12cf8ccd00045e265f
 QUOTAS = {
     "dev": ("train", "psm-dev-v1", {"S1": 4, "S2": 4, "S3": 2, "S4": 2}),
     "heldout": ("validation", "psm-heldout-v1", {"S1": 4, "S2": 7, "S3": 5, "S4": 4}),
+    # For the second method version. All validation rooms are used up, so these come from the
+    # training rooms that are not in "dev". Nothing of ours was trained on them.
+    "heldout_v3": ("train", "psm-heldout-v3", {"S1": 4, "S2": 7, "S3": 5, "S4": 4}),
 }
 
 
@@ -52,13 +55,16 @@ def main() -> None:
     partial = set((META / "partial.txt").read_text().split())
 
     splits: dict[str, list[dict]] = {}
+    used: set[str] = set()
     for name, (kind, salt, quota) in QUOTAS.items():
         pool = [r for r in rooms if r["type"] == kind and eligible(r, partial)]
+        pool = [r for r in pool if r["reference"] not in used]
         chosen = []
         for label, count in quota.items():
             group = sorted((r for r in pool if stratum(r) == label), key=lambda r: order(r, salt))
             print(f"{name:8s}{label}: eligible {len(group):3d}, taken {min(count, len(group))}")
             chosen += [(label, r) for r in group[:count]]
+        used |= {r["reference"] for _, r in chosen}
         splits[name] = [
             {"room": r["reference"], "stratum": label, "visits": visits(r)} for label, r in chosen
         ]
