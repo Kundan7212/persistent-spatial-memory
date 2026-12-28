@@ -10,6 +10,7 @@ object's true box by half; "can the frames settle it?" is worked out again for w
 Usage: python report/detector.py frames FRAMES.txt           which images the detector must read
        python report/detector.py build DETECTED.jsonl        data/3rscan/{usual,detector}_boxes
        python report/detector.py table > FILE                after `psm run` on both
+All steps after the detector itself: bash report/detector_run.sh DETECTED.jsonl
 """
 
 import json
