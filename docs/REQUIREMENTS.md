@@ -2,7 +2,7 @@
 
 Source: `docs/assignment.pdf` (3 pages, read in full on 2026-12-26). The PDF is authoritative; the brief is second.
 Status values: `done` (only with evidence produced by a command), `waiting for you`, `not met`.
-Checked row by row against the PDF on 2026-12-27, after the held-out run.
+Checked row by row against the PDF on 2026-12-27, after the held-out run. That check was for the first version (`freeze-v2`). The second version (`freeze-v3`) writes the same kinds of files to `runs/heldout_v3_*`.
 
 ## Required items
 

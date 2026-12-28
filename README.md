@@ -2,17 +2,17 @@
 
 Recognises objects across visits to a room, remembers where each was last seen, and answers using only what the camera had seen by the time of the question. If the frames cannot settle it, the answer is "unknown".
 
-**Status: Phase 5, settings frozen by the tag `freeze-v2`.** The held-out test has been run once on 20 real and 16 synthetic rooms.
+Two versions, each frozen by a tag and tested once on rooms nobody had used before. The first test (`freeze-v2`) showed that a simpler map was better at objects that had been moved. The second version (`freeze-v3`) repairs that.
 
-| Right answers when 80% of the questions must be answered | Real rooms | Synthetic rooms |
-|---|---|---|
-| Ours | 79.1% | 74.6% |
-| Map built from HiPer's published rules | 76.0% | 74.6% |
-| Map built from ConceptGraphs' published rules | 71.2% | 73.2% |
-| Last sighting (required baseline) | 53.1% | 62.1% |
-| Latest view (required baseline) | not reached | not reached |
+| Right answers when 80% of the questions must be answered | Second version, synthetic rooms | First version, synthetic | First version, real rooms |
+|---|---|---|---|
+| Ours | 81.8% | 74.6% | 79.1% |
+| Map built from HiPer's published rules | 74.9% | 74.6% | 76.0% |
+| Map built from ConceptGraphs' published rules | 75.4% | 73.2% | 71.2% |
+| Last sighting (required baseline) | 65.9% | 62.1% | 53.1% |
+| Latest view (required baseline) | not reached | not reached | not reached |
 
-On real rooms only ours is told that nothing moves during a visit. Without that it has 76.6%, level with the HiPer-style map. Tables: `runs/heldout_3rscan/table.md`, `runs/heldout_synthetic/table.md`. Reading and limits: `docs/DECISIONS.md` D36.
+The columns come from different rooms and may not be subtracted from each other. The second version has not been tested on held-out real rooms yet. On real rooms only ours is told that nothing moves during a visit; without that the first version was level with the HiPer-style map. Tables: `runs/heldout_*/table.md`. Reading and limits: `docs/DECISIONS.md` D36 and D44, `docs/LIMITATIONS.md`.
 
 ## Try it (CPU, no weights, no download)
 
