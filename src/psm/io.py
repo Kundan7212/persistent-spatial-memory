@@ -44,7 +44,9 @@ def read_room(folder: Path) -> tuple[ObservationLog, dict[str, Any]]:
                 k_color=np.array(r.get("k_color", manifest.get("k_color")), dtype=float),
                 k_depth=np.array(r.get("k_depth", manifest.get("k_depth")), dtype=float),
                 world_from_camera=np.array(r["world_from_camera"], dtype=float),
-                boxes=tuple(Box(b["box_id"], tuple(b["xyxy"])) for b in r["boxes"]),
+                boxes=tuple(
+                    Box(b["box_id"], tuple(b["xyxy"]), b.get("name", "")) for b in r["boxes"]
+                ),
                 load=partial(_load, color, folder / "depth" / f"{name}.png"),
             )
         )

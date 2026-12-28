@@ -13,12 +13,15 @@ part. Here the surer of two boxes stays if they share more than 0.6 of the small
 if they share 0.6 of both together. Asked boxes count as the surest.
 Usage: python report/detector.py frames FRAMES.txt           which images the detector must read
        python report/detector.py build DETECTED.jsonl        makes data/3rscan/*_boxes
+       python report/detector.py names DETECTED.jsonl        "single" with the detector's names
        python report/detector.py table > FILE                after `psm run` on all
 All steps after the detector itself: bash report/detector_run.sh DETECTED.jsonl
 """
 
 import json
 import os
+import re
+import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -248,6 +251,34 @@ def build(detected):
     print(facts)
 
 
+def add_names(detected):
+    """The boxes of "single" again, each with the name the detector gave it. An asked box gets the
+    name of the detector's box that overlaps it best, if by half; the question itself gives none."""
+    words = re.search(r'THINGS = """(.*?)"""', Path("report/detector_boxes.py").read_text(), re.S)
+    words = [" ".join(x.split()) for x in words[1].split(",")]
+    found = {x["frame_id"]: x["boxes"] for x in read_jsonl(detected)}
+    source, target = MADE["single"], MADE["single"].with_name("named_boxes")
+    for folder in sorted((source / "obs").iterdir()):
+        own = target / "obs" / folder.name
+        for sub in ("color", "depth"):
+            (own / sub).mkdir(parents=True, exist_ok=True)
+            for file in (folder / sub).iterdir():
+                if not (own / sub / file.name).exists():
+                    os.link(file, own / sub / file.name)
+        (own / "manifest.json").write_bytes((folder / "manifest.json").read_bytes())
+        records = read_jsonl(folder / "frames.jsonl")
+        for r in records:
+            given = found[r["frame_id"]]
+            if given and r["boxes"]:
+                o = overlaps([b["xyxy"] for b in r["boxes"]], [b[:4] for b in given])
+                for b, row in zip(r["boxes"], o, strict=True):
+                    if row.max() >= HALF:
+                        b["name"] = words[int(given[row.argmax()][5])]
+        write_jsonl(own / "frames.jsonl", records)
+    shutil.copytree(source / "truth", target / "truth", dirs_exist_ok=True)
+    shutil.copyfile(source / "queries.jsonl", target / "queries.jsonl")
+
+
 def table():
     scoring, facts = read_config(CONFIG)["scoring"], json.loads((RUNS / "boxes.json").read_text())
     print("12 development rooms, 720 questions, frozen settings.\n")
@@ -299,6 +330,7 @@ def table():
 
 
 if __name__ == "__main__":
-    {"frames": lambda a: frames(Path(a)), "build": lambda a: build(Path(a)), "table": table}[
-        sys.argv[1]
-    ](*sys.argv[2:])
+    if sys.argv[1] == "table":
+        table()
+    else:
+        {"frames": frames, "build": build, "names": add_names}[sys.argv[1]](Path(sys.argv[2]))

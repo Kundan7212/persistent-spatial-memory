@@ -14,6 +14,7 @@ Whether two stays are the same object is a separate question: see identity.py.
 
 from __future__ import annotations
 
+from collections import Counter
 from copy import copy
 from dataclasses import dataclass, field
 
@@ -21,7 +22,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree
 
-from psm.perception import Detection, Look
+from psm.perception import Detection, Look, same_name
 from psm.schema import Array, Box, Frame
 from psm.visibility import EMPTY_FRAMES, seen_past
 
@@ -31,6 +32,7 @@ MIN_OUTLINE = 0.5  # overlap needed to recognise a box that has no usable depth
 MIN_FIT = 0.2  # weakest fit (votes + outline overlap, at most 2) that can join a box to a stay
 OUTLINE_POINTS = 300  # surface points used to draw a stay's outline
 PLACE_POINTS = 150  # surface points used to test whether a place is empty
+NAMED = 0.5  # what a box's name counts for a stay whose boxes all have it; the fit adds up to 2
 NEARBY = 1.0  # metres: stays further than this from a box are not compared with it
 BORDER = 4  # pixels: a box this close to the edge of the colour image may be cut off
 INSIDE = 0.6  # share of the smaller box that must lie in the larger one to count as inside it
@@ -44,6 +46,7 @@ class Stay:
     points: Array = field(default_factory=lambda: np.zeros((0, 3)))
     hits: Array = field(default_factory=lambda: np.zeros(0))
     color: Array = field(default_factory=lambda: np.zeros(0))  # sum of histograms
+    names: Counter[str] = field(default_factory=Counter)  # what a detector called it, how often
     frames: list[tuple[float, str]] = field(default_factory=list)
     together: dict[int, str] = field(default_factory=dict)  # stay boxed beside it -> a frame
     inside: set[int] = field(default_factory=set)  # stays only boxed inside, or around, this one
@@ -64,6 +67,8 @@ class Stay:
             [np.bincount(group, weights=points[:, i] * hits) / self.hits for i in range(3)], axis=1
         )
         self.color = d.color.copy() if not len(self.color) else self.color + d.color
+        if d.name:
+            self.names[d.name] += 1
         self.low = np.minimum(self.low, d.points.min(axis=0))
         self.high = np.maximum(self.high, d.points.max(axis=0))
         self.frames.append((d.t, d.frame_id))
@@ -246,7 +251,8 @@ class StayBook:
     def _fits(
         self, frame: Frame, found: tuple[Detection, ...], look: Look, here: list[Stay]
     ) -> Array:
-        """Votes (share of the box's surface nearest to the stay) plus outline overlap."""
+        """Votes (share of the box's surface nearest to the stay) plus outline overlap, and more or
+        less if the box has a name that the stay's boxes often, or never, had."""
         fits = np.zeros((len(found), len(here)))
         if not len(found) or not len(here):
             return fits
@@ -266,6 +272,9 @@ class StayBook:
                     outlines[j] = outline(here[j], frame, look)
                 box = outlines[j]
                 fits[i, j] += 0.0 if box is None else overlap(d.xyxy, box)
+                alike = same_name({d.name: 1} if d.name else {}, here[j].names)
+                if alike is not None and fits[i, j] > 0:
+                    fits[i, j] += NAMED * (2 * alike - 1)
         return fits
 
     def _look_at_places(self, frame: Frame, look: Look) -> None:
