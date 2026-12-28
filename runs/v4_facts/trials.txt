@@ -7,3 +7,5 @@
 | One box per thing: also the detector's names | 69.6% | 18.2% | 84.0% | 83.8% | 64.4% | +5.2 (+1.2 to +9.6) |
 | Ceiling: one box per thing, grouped by the truth | 81.1% | 36.7% | 90.9% | 79.5% |  |  |
 | Ceiling: labelled boxes, grouped by the truth | 90.6% | 51.0% | 95.4% | 76.7% |  |  |
+
+With the names, of 720 best guesses 49 became right and 59 wrong.

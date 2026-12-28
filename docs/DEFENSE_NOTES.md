@@ -278,6 +278,15 @@ The detector boxes things and their parts: a cabinet and its drawers, a bed and 
 **Did you try to repair it?**
 One simple thing, once: of two boxes that share most of the smaller one, keep only the surer one. That gives 71.7%, 5.2 points above the HiPer-style map (1.2 to 9.9). I chose it after seeing the first result, so the first result stays the main one. The proper repair is in the method: a box inside another box proves nothing. That is a new version and would need new test rooms.
 
+**Did you try more than that?**
+Yes, five things on the development rooms, with a goal written down before: at least 72% at 80% coverage and at least 88% right answers. The best gave 72.0% and 84.9%, so it failed, and I stopped. More tries on the same twelve rooms would only find something that works by luck.
+
+**What did you learn from it?**
+Where the loss is. If somebody grouped the boxes of one visit perfectly, my method would reach 81.1% with the detector and 90.6% with clean boxes. So matching between visits is not the main problem, grouping within a visit is. Next I would use object outlines instead of boxes.
+
+**The detector gives names. Why don't you use them?**
+I tried. They group the boxes better, but the answers do not get better: 49 questions became right and 59 wrong. A thing often gets different names in different frames.
+
 **What did the second test show on synthetic rooms?**
 When every system must answer 80% of the questions, mine is right in 81.8%, the map built from HiPer's rules in 74.9%, last sighting in 65.9%. The lead over the HiPer-style map is 6.9 points, and the interval (1.3 to 11.6) does not include zero. On moved objects I am no longer behind (72.5% against 65.3%), but that interval includes zero, so I do not say "better" there.
 

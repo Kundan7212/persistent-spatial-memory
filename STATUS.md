@@ -2,6 +2,17 @@
 
 Last updated: 2026-12-29, Phase 5. **`main` holds the second version of the method** (tag `freeze-v3`), made because the first held-out test showed clear weaknesses. The first version and its report are kept at commit `9f7180d` (code: tag `freeze-v2`).
 
+## Third version, tried on branch `v4` (29 Dec): waits for your decision
+| Item | State | Evidence |
+|---|---|---|
+| Boxes of a real detector | **goal not reached** after five tries: best 72.0% at 80% coverage with 84.9% right answers, 88% was asked. Stopped, code removed again (tag `v4-detector-trial`) | `runs/v4_facts/trials.txt`, D46 |
+| Where that loss comes from | grouping the boxes of one visit. With perfect grouping: 81.1% with the detector, 90.6% with clean boxes | same |
+| "Can this be answered?" check | goal reached on development rooms: correct "unknown" 63.1% to 78.2% (real), 64.4% to 79.0% (synthetic), but fewer answers: 51.8% to 42.6%, 71.4% to 62.3%. Accuracy at 80% coverage unchanged | `runs/v4_facts/limits_*.txt` |
+| How much of it is the new check, not only more caution | 5.8 points (0.4 to 12.1) real, 4.1 (-2.3 to 10.7) synthetic | same |
+| Held-out test | none. No test room opened, nothing downloaded | |
+
+The rule written before the work asked for both parts, so without a new decision the second version is submitted and this is reported as tried.
+
 ## Second version: where it stands
 | Item | State | Evidence |
 |---|---|---|

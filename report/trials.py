@@ -65,6 +65,15 @@ def trial(job):
 
 CONFIG, KEYS = Path("configs/3rscan_dev.yaml"), ("correct", "supported")
 
+
+def changed(before, after):
+    """Of the same questions: how many best guesses of ours became right, and how many wrong."""
+    data, scoring = Path("data/3rscan/single_boxes"), read_config(CONFIG)["scoring"]
+    old, new = (judge_run(data, RUNS / f, scoring)["ours"] for f in (before, after))
+    pairs = [(a.correct, b.correct) for a, b in zip(old, new, strict=True)]
+    return len(pairs), pairs.count((False, True)), pairs.count((True, False))
+
+
 if __name__ == "__main__":
     print("| Tried | At 80% | Answered | Right | Correct 'unknown' | HiPer-style at 80% | Lead |")
     print("| --- | --- | --- | --- | --- | --- | --- |")
@@ -78,3 +87,8 @@ if __name__ == "__main__":
                 else ["", ""]
             )
             print(f"| {what} | " + " | ".join(cells) + " |")
+    print(
+        "\nWith the names, of {} best guesses {} became right and {} wrong.".format(
+            *changed("one_per_thing", "one_per_thing_named")
+        )
+    )

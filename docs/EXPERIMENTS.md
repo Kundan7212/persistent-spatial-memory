@@ -2,6 +2,9 @@
 
 | Run | What | Notes |
 |---|---|---|
+| `runs/v4_{3rscan,synthetic}_leave_one_out`, `runs/v4_facts/{limits,compare,decision}_*.txt` | Trial third version: the second version's answers with a second limit, "can the frames settle it?" | **Development rooms only, no held-out test.** `scripts/limits_tables.sh`, D46 |
+| `runs/v4_{3rscan,synthetic}_dev` | The same with the values fitted on all development rooms | Fitted on the same rooms, so slightly flattering |
+| `runs/v4_trials`, `runs/v4_facts/trials.txt` | Five tries for the boxes of a real detector, and two ceilings that group boxes by the truth | Goal not reached. Ceilings are not results. Code at tag `v4-detector-trial`, D46 |
 | `runs/heldout_v3_3rscan`, `runs/heldout_v3_3rscan_extra` | **Second held-out test**, 20 real rooms, 1,200 queries, code of `freeze-v3`, run once | **Main result.** D45 |
 | `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44 |
 | `runs/heldout_{3rscan,synthetic}`, `runs/heldout_{3rscan,synthetic}_extra` | **First held-out test**, 20 real and 16 synthetic rooms, code of `freeze-v2`, run once | Result of the first version. D36, D37 |

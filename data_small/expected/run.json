@@ -116,7 +116,7 @@
   },
   "decision": {
    "latest_view": {
-    "threshold": 0.791,
+    "threshold": 0.7334,
     "curves": {
      "last_seen": {
       "slope": 1.9859,
@@ -137,6 +137,30 @@
       "bias": 1.0969,
       "reasons": {
        "matched_in_latest_view": 0.011
+      }
+     }
+    },
+    "settled": 0.7586,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.7444,
+      "bias": 0.3022,
+      "reasons": {
+       "matched_in_latest_view": 0.003
+      }
+     },
+     "left_right": {
+      "slope": 1.087,
+      "bias": 0.3086,
+      "reasons": {
+       "matched_in_latest_view": 0.0031
+      }
+     },
+     "same_object": {
+      "slope": 0.1393,
+      "bias": 1.2809,
+      "reasons": {
+       "matched_in_latest_view": 0.0128
       }
      }
     }
@@ -166,6 +190,31 @@
        "same_track": 1.6386
       }
      }
+    },
+    "settled": 0.0469,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.9252,
+      "bias": 0.9723,
+      "reasons": {
+       "last_position": 0.0097
+      }
+     },
+     "left_right": {
+      "slope": 0.816,
+      "bias": -0.5181,
+      "reasons": {
+       "last_positions": -0.0052
+      }
+     },
+     "same_object": {
+      "slope": 0.7088,
+      "bias": 0.0849,
+      "reasons": {
+       "different_tracks": -0.7788,
+       "same_track": 0.7796
+      }
+     }
     }
    },
    "greedy_map": {
@@ -193,10 +242,35 @@
        "same_mapped_object": 1.4385
       }
      }
+    },
+    "settled": 0.0096,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.1049,
+      "bias": 0.9169,
+      "reasons": {
+       "last_mapped_place": 0.0091
+      }
+     },
+     "left_right": {
+      "slope": 1.7738,
+      "bias": -2.8072,
+      "reasons": {
+       "mapped_places": -0.0281
+      }
+     },
+     "same_object": {
+      "slope": 0.9874,
+      "bias": -0.4775,
+      "reasons": {
+       "different_mapped_objects": -0.9078,
+       "same_mapped_object": 0.903
+      }
+     }
     }
    },
    "persistence_map": {
-    "threshold": 0.6736,
+    "threshold": 0.693,
     "curves": {
      "last_seen": {
       "slope": 0.5118,
@@ -220,10 +294,35 @@
        "same_mapped_object": 0.6238
       }
      }
+    },
+    "settled": 0.0548,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.8413,
+      "bias": 0.6717,
+      "reasons": {
+       "last_mapped_place": 0.0067
+      }
+     },
+     "left_right": {
+      "slope": 0.5396,
+      "bias": -0.7207,
+      "reasons": {
+       "mapped_places": -0.0072
+      }
+     },
+     "same_object": {
+      "slope": 0.7239,
+      "bias": -0.8873,
+      "reasons": {
+       "different_mapped_objects": -1.5175,
+       "same_mapped_object": 1.5086
+      }
+     }
     }
    },
    "ours": {
-    "threshold": 0.6536,
+    "threshold": 0.6249,
     "curves": {
      "last_seen": {
       "slope": 0.4196,
@@ -253,6 +352,39 @@
        "same_stay": 0.3037,
        "seen_together": 0.3056,
        "seen_together_by_links": -1.117
+      }
+     }
+    },
+    "settled": 0.4902,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.8173,
+      "bias": 0.2839,
+      "reasons": {
+       "last_stay": -0.7108,
+       "later_lookalike": 0.7136
+      }
+     },
+     "left_right": {
+      "slope": 0.8237,
+      "bias": -1.539,
+      "reasons": {
+       "current_places": 0.15,
+       "later_lookalike": 1.3736,
+       "not_rechecked_this_visit": -1.4175,
+       "place_seen_empty": -0.1215
+      }
+     },
+     "same_object": {
+      "slope": 0.5888,
+      "bias": -0.5838,
+      "reasons": {
+       "could_have_moved": 0.2033,
+       "linked_stays": -0.5655,
+       "looks_different": -0.258,
+       "same_stay": 0.2309,
+       "seen_together": 0.7354,
+       "seen_together_by_links": -0.3518
       }
      }
     }
@@ -290,6 +422,39 @@
        "seen_together_by_links": -1.3431
       }
      }
+    },
+    "settled": 0.0236,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.2075,
+      "bias": 0.3735,
+      "reasons": {
+       "last_stay": -0.3895,
+       "later_lookalike": 0.3932
+      }
+     },
+     "left_right": {
+      "slope": 0.3642,
+      "bias": -1.813,
+      "reasons": {
+       "current_places": 0.2807,
+       "later_lookalike": 1.3875,
+       "not_rechecked_this_visit": -1.4329,
+       "place_seen_empty": -0.2534
+      }
+     },
+     "same_object": {
+      "slope": 0.4089,
+      "bias": -0.6094,
+      "reasons": {
+       "could_have_moved": 0.156,
+       "linked_stays": -1.5509,
+       "looks_different": -0.1944,
+       "same_stay": 0.9271,
+       "seen_together": 1.2715,
+       "seen_together_by_links": -0.6155
+      }
+     }
     }
    }
   },
@@ -300,25 +465,25 @@
    "seed": 0
   }
  },
- "config_sha256": "53f1f290efb9689ec4c02f32cf9a367463eed80aaad5cb45c049d0621e878bc4",
+ "config_sha256": "1cf6af33095bfa08d28fc0faa97f890f3fd5f644a608880769346367c92a4f09",
  "observations_sha256": "755a8af434b199b7229ead7ff3383e63e5a7e0b558ac5a0c40a879c6ff70306b",
  "queries_sha256": "dd8e47edca52770ca385f762bb896ee5c2098f96b82a962b5c7528ab9592debf",
- "commit": "9f7180d2289cbd5c5a974b4af3796bc6ce4b03a8",
- "uncommitted_changes": true,
+ "commit": "50bbdd965b9e6e9196f99a85ccf8a47a4090b492",
+ "uncommitted_changes": false,
  "queries": 30,
- "wall_seconds": 7.0,
+ "wall_seconds": 3.2,
  "workers": 4,
  "cost": {
-  "perception_ms_per_frame": 27.076544444652328,
+  "perception_ms_per_frame": 6.868577778125958,
   "query_ms": {
-   "latest_view": 0.29294333362486213,
-   "last_sighting": 3.154083332628943,
-   "greedy_map": 15.806093332745755,
-   "persistence_map": 25.36436333321035,
-   "ours": 85.37890666630119,
-   "single_hypothesis": 33.725540000402056
+   "latest_view": 0.16433666654241583,
+   "last_sighting": 1.5227300008215632,
+   "greedy_map": 8.393343333348943,
+   "persistence_map": 14.674143334074566,
+   "ours": 45.689376666753866,
+   "single_hypothesis": 19.188700000328634
   },
-  "peak_python_memory_mb": 4.0625,
+  "peak_python_memory_mb": 4.052019,
   "peak_gpu_memory_mb": 0
  },
  "python": "3.13.5",

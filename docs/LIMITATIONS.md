@@ -1,6 +1,7 @@
 # Limitations
 
 - **Not ready for a real detector.** On real rooms the boxes of all main results come from 3RScan's labels, with noise added. With the boxes of OWLv2, on development rooms, ours falls from 82.1% to 64.2% at 80% coverage, the HiPer-style map from 72.6% to 60.4%, and the difference (3.8 points, -1.4 to 8.3) is not clear. Only 74.7% of our answers are right instead of 90%. The detector boxes things and their parts, and the method takes two boxes in one frame as two things. Keeping one box per thing brings back 7.5 points (D43, `runs/v3_facts/detector_3rscan.txt`).
+- **The weakest part is grouping the boxes of one visit.** If the truth did it, ours would reach 90.6% instead of 80.2% at 80% coverage on labelled boxes and 81.1% instead of 72.0% on the detector's (one box per thing). Five tries to repair this for the detector did not reach the goal set before (D46, `runs/v4_facts/trials.txt`).
 - With the detector's boxes a question takes 6.8 s instead of 0.5 s (`runs/v3_detector_3rscan/*/run.json`).
 - 3RScan does not record what happened to many objects missing from a later scan. We ask no "left or right now" question about them, so the hardest real cases are partly left out (D15).
 - "Seen empty" is wrong for 3 of 966 places where the object had not moved, and finds 51 of 189 places an object had left (`runs/phase2_3rscan_facts/seen_empty.txt`).
