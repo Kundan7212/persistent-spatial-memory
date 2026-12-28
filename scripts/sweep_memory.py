@@ -16,17 +16,20 @@ from psm.io import read_room
 from psm.perception import Perceiver
 from psm.runner import answer_all, load_questions
 
-USED = {"HOPS": identity.HOPS, "FAINT": identity.FAINT, "ALIKE": system.ALIKE, "beam": 30}
+USED = {"FAINT": identity.FAINT, "LIKELY": identity.LIKELY, "ALIKE": system.ALIKE}
+USED |= {"hops": identity.HOPS, "beam": identity.MemorySettings({}).beam}
 CHANGES = [
     {},
-    {"HOPS": 2},
+    {"hops": 1},
+    {"LIKELY": -1.0},
+    {"LIKELY": 1.0},
     {"FAINT": -4.0},
     {"FAINT": -2.0},
     {"ALIKE": -3.5},
     {"ALIKE": -1.5},
     {"ALIKE": 99.0},  # nothing later is ever taken for the same object
     {"beam": 1},
-    {"beam": 100},
+    {"beam": 30},
 ]
 
 
@@ -35,8 +38,9 @@ def one(job):
     log, perceive, out = read_room(folder)[0], Perceiver(), []
     for change in CHANGES:
         now = USED | change
-        identity.HOPS, identity.FAINT, system.ALIKE = now["HOPS"], now["FAINT"], now["ALIKE"]
-        settings = settings_of(config | {"memory": config["memory"] | {"beam": now["beam"]}})
+        identity.FAINT, identity.LIKELY, system.ALIKE = now["FAINT"], now["LIKELY"], now["ALIKE"]
+        own = {k: now[k] for k in ("hops", "beam")}
+        settings = settings_of(config | {"memory": config["memory"] | own})
         out.append(
             [a.record() + "\n" for a in answer_all("ours", log, questions, settings, perceive)]
         )

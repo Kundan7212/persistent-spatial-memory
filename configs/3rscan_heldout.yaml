@@ -1,11 +1,12 @@
-# 3RScan held-out rooms. Can only be prepared after the tag freeze-v2 exists. Every setting below
+# 3RScan held-out rooms of the second version (docs/DECISIONS.md D40). Can only be prepared after the
+# tag freeze-v3 exists. The first version and its rooms are at the tag freeze-v2. Every setting below
 # `data` equals configs/3rscan_dev.yaml; tests/test_frozen.py checks this.
 data:
   source: 3rscan
-  split: heldout
-  prefix: rio_heldout
-  rooms: splits/3rscan_heldout.json
-  raw: data/3rscan/raw/heldout
+  split: heldout_v3
+  prefix: rio_fresh
+  rooms: splits/3rscan_heldout_v3.json
+  raw: data/3rscan/raw/heldout_v3
   metadata: data/3rscan/meta/3RScan.json
   seed: 1
   color_shrink: 2
@@ -24,7 +25,7 @@ matching:
   threshold: 0.5
 memory:                       # our method only
   weights: configs/identity_3rscan.json   # fitted by scripts/fit_identity.py
-  beam: 30                    # explanations kept; single_hypothesis keeps 1
+  beam: 100                   # explanations kept; single_hypothesis keeps 1
   moves_within_visit: false   # every 3RScan visit is one still scan
 rivals:                       # best of scripts/tune_rivals.py on the development rooms
   greedy_map: {near: 0.05, similar: 0.9}

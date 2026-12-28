@@ -1,0 +1,45 @@
+12 rooms, 720 questions
+
+## Is the object really at the reported place at the time of the question?
+
+All 'last seen' questions with a place, best guesses included.
+
+| System | Status | Places | there | elsewhere or gone | not recorded | Share there |
+| --- | --- | --- | --- | --- | --- | --- |
+| ours | observed_now | 19 | 15 | 4 | 0 | 78.9% |
+| ours | remembered | 211 | 141 | 64 | 6 | 68.8% |
+| ours | refuted | 10 | 1 | 9 | 0 | 10.0% |
+| persistence_map | observed_now | 16 | 9 | 6 | 1 | 60.0% |
+| persistence_map | remembered | 216 | 131 | 81 | 4 | 61.8% |
+| greedy_map | observed_now | 21 | 14 | 7 | 0 | 66.7% |
+| greedy_map | remembered | 204 | 112 | 87 | 5 | 56.3% |
+| last_sighting | observed_now | 9 | 2 | 7 | 0 | 22.2% |
+| last_sighting | remembered | 216 | 71 | 140 | 5 | 33.6% |
+| latest_view | observed_now | 22 | 4 | 18 | 0 | 18.2% |
+
+ours, observed_now but not there: 4. In 3 of them the object was boxed in
+that frame and the place was off; in 1 another object was taken for it.
+
+## Left or right now, by the status our method gives
+
+The same questions for every system. A pair takes the weaker of its two statuses.
+
+| Status | System | Questions | Can be answered | Answers given | Of these right |
+| --- | --- | --- | --- | --- | --- |
+| observed_now | ours | 5 | 2 | 5 | 4 |
+| observed_now | persistence_map | 5 | 2 | 1 | 1 |
+| observed_now | greedy_map | 5 | 2 | 2 | 1 |
+| observed_now | last_sighting | 5 | 2 | 0 | 0 |
+| observed_now | latest_view | 5 | 2 | 0 | 0 |
+| remembered | ours | 223 | 59 | 120 | 104 |
+| remembered | persistence_map | 223 | 59 | 70 | 61 |
+| remembered | greedy_map | 223 | 59 | 173 | 144 |
+| remembered | last_sighting | 223 | 59 | 4 | 4 |
+| remembered | latest_view | 223 | 59 | 0 | 0 |
+| refuted | ours | 10 | 1 | 0 | 0 |
+| refuted | persistence_map | 10 | 1 | 0 | 0 |
+| refuted | greedy_map | 10 | 1 | 9 | 6 |
+| refuted | last_sighting | 10 | 1 | 0 | 0 |
+| refuted | latest_view | 10 | 1 | 0 | 0 |
+
+2 left/right questions have no status, because no place was found for a box.

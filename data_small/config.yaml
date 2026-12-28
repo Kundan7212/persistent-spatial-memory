@@ -43,7 +43,7 @@ matching:
   threshold: 0.5
 memory:
   weights: configs/identity_synthetic.json
-  beam: 30
+  beam: 100
   moves_within_visit: true
 rivals:                       # best of scripts/tune_rivals.py on the development rooms
   greedy_map: {near: 0.05, similar: 0.9}

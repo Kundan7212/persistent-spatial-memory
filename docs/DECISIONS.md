@@ -275,6 +275,78 @@ Going through the assignment once more showed that some work was not visible. Me
 - **A page per question** (`report/viewer.py`): no server, no library, observations only. Pages of 3RScan rooms contain its images and stay in `runs/explain/`, which git ignores.
 - **Rejected:** an HTTP API. The assignment does not ask for one, and `psm explain` and `answer_one` already answer a single question.
 
+## D38. A second version of the method, for objects that were moved (2026-12-28)
+- **Why now:** the held-out run (D36) confirmed that ours is worse on moved synthetic objects than the HiPer-style map, and the report could only guess the reason. Kundan asked for the known weaknesses to be fixed.
+- **How we keep it honest:** work on the branch `v3`, on development rooms only. The held-out rooms of `freeze-v2` are used up: they were not looked at for this, and the new version is not run on them. It gets its own tag `freeze-v3` and its own unseen rooms (D40). The report shows both held-out results, the first one unchanged.
+- **Gate, set before the work:** go on only if the development rooms improve and the real ones do not get worse.
+- **Cause, measured:** the matching weights were fitted on single pairs of sightings. Nearly all pairs are different objects, so 50 of 58 truly moved synthetic places (63 of 72 real) scored below "a new object", which cost nothing. In 47 of 108 synthetic "last seen" questions about moved objects this gave the old place, although our own memory had seen that place empty in 21 of them.
+- **Changes:**
+  1. The weights are fitted on the choice that is really made: which earlier object is this, or is it a new one? A new object in a later visit has a cost, fitted with the rest (`scripts/fit_identity.py`).
+  2. The search also asks what a possible match could be instead (`hops: 2`, stronger links only) and keeps 100 explanations. Before, a laptop could be taken for the bottle at the old place, because the bottle's own better match was not considered.
+  3. An object whose boxes always touch the picture's edge was never seen whole. Its size is then a lower limit and not held against a match. The distance moved is a new input.
+  4. An asked box without usable depth is placed by the outline of the known places of that visit, at the time of the question. This never enters the memory.
+  5. "They are two, because sightings linked to them were boxed together" has its own reason, and so its own calibration, apart from a direct sighting side by side. On real rooms it was right in 34 of 51 cases, the direct one in 33 of 40.
+- **What it costs:** the rule for the threshold is unchanged (90% right on left-out rooms). The better method reaches this with more answers, so it says "unknown" less often, also where the label says that the pictures cannot settle it. At an equal number of answers the two versions are about level in this; the tables show both.
+- **A bug found on the way, by reading and then by a test:** what was worked out with an asked box of change 4 could be reused for a later question. A replay would then have given another confidence. Fixed before any table was made (`tests/test_memory.py`).
+- **Two contradictions found with the viewer, and removed:** (a) the last places of A and B were chosen one by one, so both could be put at one spot. Now the likeliest *pair* of places is used, from explanations that keep A and B apart. (b) The check for a later look-alike took the object's sightings from an explanation in which the object had already moved on. Neither changes accuracy at 80% coverage by more than 0.1 points on development rooms. Adding up the sides over all explanations instead of using the likeliest pair was also tried: more confident, but worse ordered on real rooms (AURC 0.138 against 0.119), so rejected.
+- **The same rules for all:** rivals, baselines, labels, scoring and tolerance are untouched.
+
+## D39. Tried for the second version and rejected (2026-12-28, development rooms)
+- **A learned confidence** from named facts (visits passed, number of sightings, runner-up): the order of the answers got worse on synthetic rooms (AURC 0.107 to 0.117 against 0.076) and not better on real ones.
+- **More hand-made looks** (colours corrected for the light, colour ratios, gradient histograms): no consistent gain.
+- **Never answering when an unsettled reason is given:** more correct "unknown" (71.3% instead of 65.5% synthetic), but more than twice the needless ones. The common rule was kept.
+- **A lower overlap for joining boxes without depth to the memory** (0.35 instead of 0.5): +0.5 points on real rooms in one trial. Too small to act on.
+- **Learned image features:** not added. Measured after the freeze: knowing the true class of every object would add 3.3 points at 80% coverage on real development rooms (0.2 to 5.9), and knowing which objects look alike 3.6 (1.0 to 5.9). In the first version the class added only 1.2 (-2.4 to 5.4). So better looks have become worth trying, but that would be a third version and need new test rooms (`runs/v3_facts/feature_ceiling.txt`).
+- These numbers are from trials outside the repository, except the last.
+
+## D40. New unseen rooms for the second version (2026-12-28)
+- **Synthetic:** a third family of rooms, shapes, colours and textures (`heldout_v3` in `src/psm/synthetic/world.py`). It shares nothing with the other two; a test checks this.
+- **Real:** all 47 validation rooms are used up. The new 20 come from the 3RScan training rooms that are not in our development set, by the same rule, sizes and strata as before, with a new salt, from metadata only (`scripts/make_splits.py`). Nothing of ours was trained on them. 72 visits.
+- **Consequence:** the two held-out results come from different rooms, so they may not be subtracted from each other. How much the second version adds is read from the development rooms, where both answered the same questions.
+
+## D41. An HTTP API after all (2026-12-28, replaces the last point of D37)
+- **Why:** Kundan asked for the extras. `psm serve` answers over HTTP and shows a page on which one can choose a moment, click two boxes and ask.
+- **Kept small:** the standard library only, one file and one page. It calls the same code as the evaluation; a test compares its answers with a replay from nothing, in any order of time. A box from later than the question is refused with status 409.
+- **Limits:** no login, listens only on the own computer, reads its data once at the start. Not meant to be put on a network.
+
+## D42. Tables of the second held-out run, declared before it (2026-12-28)
+- **Main run:** the same tables as for `freeze-v2` (`scripts/heldout_run.sh`). The comparisons are those of EVAL_PROTOCOL section 10.
+- **Extra tables:** those of D33 (`report/heldout_extra.sh`), and one new: right answers, correct and needless "unknown" when every system answers the same share of the questions (40 to 80%). It is there because the second version says "unknown" less often (D38), and a reader should see whether that is a worse method or only another threshold.
+- **Without the knowledge that a visit is still:** ours also runs without it, with curves and threshold fitted that way on the development rooms (`runs/v3_not_told_3rscan/decision.json`). The lead over the HiPer-style map is never quoted without this second number.
+- **Not repeated:** the version of `freeze-v2` is not run on the new rooms by default. If it were, that would be a third use of held-out rooms for one comparison that the development rooms already answer.
+
+## D43. A test with boxes from a real detector, fixed before it is run (2026-12-28)
+- **Question:** all our real boxes come from 3RScan's labels, with noise. What remains if they come from an open-vocabulary detector?
+- **Design:** OWLv2 (base, patch 16, ensemble) with one fixed list of household words, score above 0.2, of two boxes overlapping by more than 0.6 the surer one. The 12 real development rooms, every fourth frame and those the questions need. Each question keeps its asked boxes, because the assignment gives them. All systems, frozen settings, nothing fitted again. Compared with the usual boxes on the same frames.
+- **Scoring:** a detector box counts as a sighting of an object if it overlaps the object's true box by half. Whether the frames can settle a question is worked out again for what was boxed.
+- **Why development rooms:** it is a test of robustness, and held-out rooms are for the main result only. No setting will change because of it.
+- **Changed after looking at six frames, before the run and before any score:** the pictures are turned upright for the detector, and its boxes turned back. 3RScan's phone was held upright, so its pictures lie on their side: by the poses, "up" points to the left in 98.5% of the development frames. Any real system would turn them. Also the picture is now resized as in the model's own configuration.
+- **State:** Kundan allowed the download on 2026-12-28. Weights from Hugging Face, `google/owlv2-base-patch16-ensemble`, commit `cfd3195b`, SHA-256 checked. The run took about 7.5 s per frame on the CPU for 4,484 frames.
+- **Result (2026-12-29):** at 80% coverage ours falls from 82.1% to 64.2%, the HiPer-style map from 72.6% to 60.4%, last sighting from 54.3% to 50.0%. The lead over the HiPer-style map is 3.8 points (-1.4 to 8.3): **not clear**. With the frozen threshold 74.7% of our answers are right instead of 89.8%, so the confidence cannot be trusted with these boxes. No labelled truth changed for "same object?" or "left or right?", so the fall is in the answers.
+- **Cause:** 67.3% of the detector's boxes lie to 80% or more inside another box of the same frame; of the true boxes of tracked objects, 15.2%. (An earlier version of this line said 68.5% and 16.3%; that count left out frames with a single box.) It boxes a desk twice, a cabinet and its drawers, a bed and its pillows. Our rule "two boxes in one frame are two things" then separates sightings of one thing: wrong "different" answers rise from 30 to 76 of 240, 69 of them given with that reason.
+- **Added after this result, written down before it was run:** the same test with one box per thing. Rule and limit stay as in `report/detector_boxes.py` (of two boxes that share more than 0.6, the surer one stays), but the share is taken of the smaller box and not of both together, and asked boxes count as the surest. One try, no other limit. All systems get these boxes, the frozen method is not touched. Whatever comes out, both results are reported, and the first one stays the main one, because it was fixed in advance.
+- **Result of the follow-up (2026-12-29):** ours 71.7% at 80% coverage, HiPer-style map 66.5%, last sighting 53.0%; difference to the HiPer-style map 5.2 points (1.2 to 9.9). About 40% of the loss comes back. The cost: only 41.5% of the visible objects are still boxed, instead of 69.0%. Of our answers 76.3% are right, so the confidence is still too high. One object called two: 50 of 240.
+- **What it means:** the method is not ready for a detector that boxes parts. The clean repair belongs in the method: two boxes of which one lies inside the other prove nothing. That would be a third version, needing new held-out rooms, so it is not done.
+- **Cost:** 6.8 s per question with the detector's boxes, 1.2 s with one per thing, 0.5 s with the usual ones, because many more places are remembered.
+
+## D44. Second held-out run, synthetic rooms (2026-12-28)
+- **Run:** `scripts/heldout_run.sh synthetic`, once, code equal to `freeze-v3`, 16 rooms of the third family. Extra tables of D42 after it.
+- **At 80% coverage:** ours 81.8%, HiPer-style map 74.9% (difference 6.9 points, 1.3 to 11.6), ConceptGraphs-style map 75.4% (6.4, 1.6 to 10.9), last sighting 65.9% (15.9, 9.6 to 21.2).
+- **Moved objects:** 72.5% against 65.3% for the HiPer-style map (difference 7.2, -1.2 to 15.7). By the rule of EVAL_PROTOCOL section 12 the weakness counts as repaired. We do not claim to be better there.
+- **Not good:** the threshold was chosen for 90% right answers and gives 85.2%. "Left or right" answers are right in 72.4%. Ours answers more questions about places that are out of date: 38 of its 156 left/right answers, 30 of them wrong.
+- **Reason for the last point:** the 90% is asked for over all question types together. "Same object?" answers are right in 96%, which leaves room for weaker "left or right" ones. A target per type is an idea for later. It is not changed now, because these rooms have been seen.
+- **At an equal share of answers** (40 to 80%) ours has more correct "unknown" than the HiPer-style map at every level.
+
+## D45. Second held-out run, real rooms (2026-12-29)
+- **Run:** `scripts/heldout_run.sh 3rscan`, once, code equal to `freeze-v3`, 20 rooms, 72 visits, 1,200 questions. The first download had stopped at 21 visits while its job reported success; all 216 files were checked against their logged checksums before the run. Extra tables of D42 after it.
+- **At 80% coverage:** ours 81.1%, HiPer-style map 77.7% (difference 3.4 points, 1.2 to 5.9), ConceptGraphs-style map 68.1% (13.0, 8.2 to 17.7), last sighting 53.0% (28.1, 23.0 to 33.4).
+- **Without the knowledge that a visit is still:** the lead over the HiPer-style map is 3.1 points (1.0 to 5.6). By the rule of EVAL_PROTOCOL section 12 it may be claimed as a lead of the method. In the first test this interval included zero (D36).
+- **Threshold:** 89.2% of the given answers are right (90% intended), 54.8% of the questions are answered, the HiPer-style map 26.2%.
+- **Moved objects:** 83.8% against 78.0% (5.8 points, 2.5 to 10.1).
+- **Not good:** questions about removed objects, 40.7% against 44.8% (-4.1, -14.8 to 4.7). At 80% of all questions answered, ours has fewer correct "unknown" than the HiPer-style map (22.4% against 26.3%); at 50%, more (69.2% against 54.2%). 34.4% of the answerable questions stay unanswered. All 17 left/right answers from outdated places are wrong.
+- **Typical mistake:** a thing of another kind near the old place is taken for the object, or two touching things are grouped as one (`runs/heldout_v3_3rscan_extra/notes.txt`).
+- **Added after the run:** `report/pair_mistakes.py` adds up "both swapped" and "one wrong" for look-alike pairs and gives an interval. It reads saved answers only. Nothing was changed or run again. After a new visit on the held-out real rooms, any mistake: ours 1.4% of the surest 53% of pairs, HiPer-style map 24.6%. Whether this comes from the still-visit knowledge was checked on development rooms: 0.6% with it, 2.4% without, HiPer-style map 19.4% (`runs/v3_not_told_3rscan/exchange.txt`).
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

@@ -1,30 +1,35 @@
 # Limitations
 
-- On real rooms the boxes and their identities within a frame come from 3RScan's labels, with noise added. No detector has been tested.
+- **Not ready for a real detector.** On real rooms the boxes of all main results come from 3RScan's labels, with noise added. With the boxes of OWLv2, on development rooms, ours falls from 82.1% to 64.2% at 80% coverage, the HiPer-style map from 72.6% to 60.4%, and the difference (3.8 points, -1.4 to 8.3) is not clear. Only 74.7% of our answers are right instead of 90%. The detector boxes things and their parts, and the method takes two boxes in one frame as two things. Keeping one box per thing brings back 7.5 points (D43, `runs/v3_facts/detector_3rscan.txt`).
+- With the detector's boxes a question takes 6.8 s instead of 0.5 s (`runs/v3_detector_3rscan/*/run.json`).
 - 3RScan does not record what happened to many objects missing from a later scan. We ask no "left or right now" question about them, so the hardest real cases are partly left out (D15).
 - "Seen empty" is wrong for 3 of 966 places where the object had not moved, and finds 51 of 189 places an object had left (`runs/phase2_3rscan_facts/seen_empty.txt`).
 - The 3RScan reproduction covers 27 of the 47 validation rooms, 19 of them with usable objects, and uses our Python version of the authors' preprocessing. It does not reproduce Table 3. Only Table 2 is reproduced.
 - The forced-match rate rests on 143 objects in few rooms, so its interval is wide (19 to 45%).
 - On real rooms, 7.8% of boxes give no position, mostly because the depth image has holes there.
 - "Last seen" positions on real rooms are limited by partial views, not only by memory (D19).
-- Our method rarely recognises a real object that moved to a new place: without class names or learned features, looks are too weak. It then says "unknown" (D24).
+- On real rooms "last seen" questions stay the hardest: 64.1% right at 80% coverage on development rooms. Without class names or learned features, looks are weak (D24).
 - On real rooms, 108 of 582 frames in which our method calls a trusted place empty are wrong (`runs/phase3_facts/memory_3rscan.txt`).
-- The method knows that nothing moves during a 3RScan visit; the other systems are not told. Without this knowledge its lead over the HiPer-style map on real development rooms is 2.3 points (-1.4 to 5.6), so not clear (D33).
-- On synthetic questions about moved objects our method is clearly worse than the HiPer-style map: 63.4% against 76.5% at 80% coverage (D33).
+- The method knows that nothing moves during a 3RScan visit; the other systems are not told. Without this knowledge the lead of the second version over the HiPer-style map on real development rooms is 5.0 points (0.3 to 10.9) instead of 7.6. On held-out real rooms it is 3.1 points (1.0 to 5.6) instead of 3.4 (D45). For the first version it was not clear: 0.5 (-2.8 to 3.7) (D33, D36).
+- On held-out real questions about removed objects ours is not better than the HiPer-style map: 40.7% against 44.8% at 80% coverage (D45).
+- A thing of another kind near the old place can be taken for the object, and two touching things can be grouped as one. On held-out real rooms all 17 left/right answers from outdated places were wrong (D45).
+- The first version was clearly worse than the HiPer-style map on synthetic questions about moved objects (D33, D36). The second is not (D44), but there is no proof that it is better there: 7.2 points, -1.2 to 15.7.
+- The second version answers more "left or right" questions from places that are out of date. On held-out synthetic rooms 38 of its 156 such answers were of this kind, 30 of them wrong (D44).
+- The threshold is set for 90% right answers over all question types together. On held-out synthetic rooms it gives 85.2%, and only 72.4% for "left or right" (D44).
+- The method knows no shapes. A barrel and a table of the same colour and similar size can be taken for one object (`syn_heldout_v3_00_q029`).
+- An object seen only in part can be taken for a larger one of the same colour, because its size is only a lower limit (`syn_heldout_v3_13_q028`). Before, the opposite mistake happened.
 - Calibration does not make answers within one question type better; it helps to choose which types to answer (D33).
 - Development results come from the rooms the method was built on. The held-out run confirmed the lead over the required baselines, but not every detail (D36).
-- On real rooms the lead over `persistence_map` comes from knowing that a visit is still. Without it the difference is 0.5 points (-2.8 to 3.7).
-- If another object stands where one used to be, our method can take it for the old one. Three of the six held-out real cases in the report show this.
-- Real boxes are drawn from the scanned model without comparing with the measured depth. In 2.9% of the held-out boxes, what is seen lies more than 0.5 m from the object (`runs/heldout_3rscan_extra/boxes.txt`). All systems get the same boxes.
-- `greedy_map` and `persistence_map` follow published rules but are not the original systems: they use colour instead of CLIP or DINOv2 features. Learned features might help them (D26). In our method even the true class of every object adds only 1.2 points at 80% coverage (-2.4 to 5.4), though about 10 points on "last seen" (D37).
-- On real rooms a place called "in view now" is right in 73.9% of cases, hardly more than a remembered one (69.1%). Mostly another object was taken for the asked one (D37).
+- Real boxes are drawn from the scanned model without comparing with the measured depth. In 2.9% of the held-out boxes, what is seen lies more than 0.5 m from the object in the first test, 2.8% in the second (`runs/heldout*_3rscan_extra/boxes.txt`). All systems get the same boxes.
+- `greedy_map` and `persistence_map` follow published rules but are not the original systems: they use colour instead of CLIP or DINOv2 features. Learned features might help them (D26). In our second version the true class of every object would add 3.3 points at 80% coverage (0.2 to 5.9), so better looks are the most promising next step (`runs/v3_facts/feature_ceiling.txt`). In the first version it was 1.2 (-2.4 to 5.4).
+- On real rooms a place called "in view now" is right in 73.9% of cases, hardly more than a remembered one (69.1%), in the first test (D37). In the second: 80.3% against 64.8% (`runs/heldout_v3_3rscan_extra/places.txt`).
 - Speed was measured with up to 93 remembered places in one recording, not more.
-- On synthetic rooms our method is not better than `persistence_map` at 80% coverage: 74.6% for both on held-out rooms. The better confidence order (AURC) seen on development rooms is not certain there either (difference -0.015, interval -0.040 to 0.014).
-- On held-out synthetic rooms the confidence of every system is too high, ours by 5.3 points. Our threshold was chosen for 90% right answers and gives 86.3% (`runs/heldout_synthetic_extra/notes.txt`).
-- Looks are compared as measured, without asking whether the whole object was in view. A chair seen only in part was called a different one with confidence 0.98 (held-out question `syn_heldout_04_q000`).
-- On real rooms, keeping several explanations and checking for empty places show no measurable gain in accuracy at 80% coverage (D28).
+- On synthetic rooms the first version was not better than `persistence_map` at 80% coverage: 74.6% for both on its held-out rooms. The better confidence order (AURC) seen on development rooms is not certain there either (difference -0.015, interval -0.040 to 0.014).
+- On held-out synthetic rooms our confidence is too high: by 5.3 points in the first test and 3.0 in the second (`runs/heldout_*synthetic_extra/notes.txt`).
+- The first version compared looks as measured, without asking whether the whole object was in view (`syn_heldout_04_q000`). Repaired in the second (D38).
+- Checking for empty places shows no measurable gain in accuracy at 80% coverage (`runs/v3_facts/ablation_*.txt`). Keeping several explanations does in the second version: 3.1 points real, 3.6 synthetic.
 - Calibration and thresholds reflect the mix of questions and rooms they were fitted on. Another mix needs new ones (D27).
-- At the chosen threshold our method leaves half of the answerable real questions without an answer (50.1% on development, 48.9% on held-out rooms).
+- At the chosen threshold the second version leaves 37.9% of the answerable real development questions without an answer (the first: 50.1%, and 48.9% on its held-out rooms).
 - The labels of what is answerable rest on three judgement calls. Reversing one relabels 42 to 97 of 720 real questions and 68 to 210 of 960 synthetic ones (`runs/phase4_facts/labels_*.txt`).
 - Synthetic rooms are plain: single-colour objects on a grey floor, nothing stacked, no people.
 - The reported position is the centre of the *visible surface*, not of the object. Error is largest for open racks (`runs/phase1_synthetic_dev/perception_check.txt`). All systems share it.

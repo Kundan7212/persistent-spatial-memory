@@ -2,7 +2,9 @@
 
 Each version gets its own calibration and threshold, always from the other rooms, so a part only
 counts if calibration cannot make up for it. "no_calibration" keeps the hand-set confidences and
-the provisional threshold 0.5. The identity weights are those fitted without the room.
+the provisional threshold 0.5. The identity weights are those fitted without the room. Where a
+part changes what is fitted, the weights are fitted again without it: files beside LEFT_OUT_JSON
+with the part's name added.
 Usage: python scripts/ablate.py CONFIG DATA_DIR LEFT_OUT_JSON RAW_RUN OUTPUT_DIR
 """
 
@@ -19,10 +21,15 @@ from psm.io import read_jsonl, read_room
 from psm.perception import Perceiver
 from psm.runner import answer_all, load_questions
 
-PARTS = {
-    "no_visibility": "visibility",
-    "no_answerability": "answerability",
-    "no_position_spread": "position_spread",
+WORKERS = 6
+PARTS = {  # settings changed, and which weights
+    "no_visibility": ({"visibility": False}, ""),
+    "no_answerability": ({"answerability": False}, ""),
+    "no_position_spread": ({"position_spread": False}, ""),
+    "no_outlines": ({"outlines": False}, ""),
+    "one_hop": ({"hops": 1}, ""),
+    "fitted_on_pairs": ({}, "_pairs"),
+    "sizes_as_measured": ({"cut_sizes": False}, "_sizes_as_measured"),
 }
 
 
@@ -42,16 +49,22 @@ def save(path, answers):
 
 if __name__ == "__main__":
     config, data = read_config(Path(sys.argv[1])), Path(sys.argv[2])
-    left_out, raw, out = json.loads(Path(sys.argv[3]).read_text()), Path(sys.argv[4]), sys.argv[5]
+    fitted, raw, out = Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5]
+    weights = {
+        end: json.loads(fitted.with_stem(fitted.stem + end).read_text())
+        for end in {end for _, end in PARTS.values()}
+    }
     config.pop("decision", None)
     out, own = Path(out), Path(out) / "own_confidence"
     own.mkdir(parents=True, exist_ok=True)
     jobs = []
     for room, questions in load_questions(data / "queries.jsonl").items():
-        memory = config["memory"] | {"weights": left_out[room]}
-        versions = [config | {"memory": memory | {part: False}} for part in PARTS.values()]
+        versions = [
+            config | {"memory": config["memory"] | {"weights": weights[end][room]} | changed}
+            for changed, end in PARTS.values()
+        ]
         jobs.append((data / "obs" / room, questions, versions))
-    with ProcessPoolExecutor(5) as pool:
+    with ProcessPoolExecutor(WORKERS) as pool:
         done = list(pool.map(one, jobs))
     for i, name in enumerate(PARTS):
         lines = [line for room in done for line in room[i]]

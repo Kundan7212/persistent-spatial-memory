@@ -1,0 +1,36 @@
+12 development rooms, 720 questions, frozen settings.
+
+| Boxes | Frames | Boxes per frame | Visible objects found | Lie inside another box |
+| --- | --- | --- | --- | --- |
+| detector | 4484 | 7.2 | 69.0% | 67.3% |
+| single | 4484 | 3.3 | 41.5% | 0.0% |
+| true boxes of tracked objects | 4484 | 2.8 | 100.0% | 15.2% |
+
+| Boxes | System | Answered | Right | At 80% | Correct 'unknown' | AURC | same_object at 80% | left_right at 80% | last_seen at 80% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| usual | greedy_map | 55.0% | 77.5% | 64.4% | 41.0% | 0.261 | 76.6% | - | 38.0% |
+| usual | last_sighting | 0.0% | - | 54.3% | 100.0% | 0.313 | 77.1% | 65.1% | 15.1% |
+| usual | latest_view | 0.1% | 100.0% | - | 99.7% | 0.948 | - | - | - |
+| usual | ours | 49.0% | 89.8% | 82.1% | 65.9% | 0.131 | 87.0% | 84.4% | 66.7% |
+| usual | persistence_map | 23.9% | 86.0% | 72.6% | 77.4% | 0.209 | 80.1% | 78.6% | 48.4% |
+| usual | single_hypothesis | 1.7% | 100.0% | 80.2% | 100.0% | 0.135 | 88.5% | 85.4% | 59.9% |
+| detector | greedy_map | 52.9% | 78.5% | 59.4% | 41.9% | 0.275 | 76.0% | - | 18.8% |
+| detector | last_sighting | 0.1% | 100.0% | 50.0% | 100.0% | 0.336 | 76.6% | 56.8% | 9.9% |
+| detector | latest_view | 1.7% | 25.0% | - | 97.4% | 0.937 | - | - | - |
+| detector | ours | 35.7% | 74.7% | 64.2% | 66.6% | 0.286 | 68.2% | 79.2% | 36.5% |
+| detector | persistence_map | 11.2% | 85.2% | 60.4% | 92.2% | 0.308 | 62.7% | 75.0% | 31.2% |
+| detector | single_hypothesis | 0.1% | 100.0% | 64.9% | 100.0% | 0.253 | 68.8% | 80.2% | 33.9% |
+| single | greedy_map | 54.3% | 80.6% | 64.9% | 39.6% | 0.242 | 79.2% | - | 31.8% |
+| single | last_sighting | 0.3% | 50.0% | 53.0% | 100.0% | 0.318 | 78.1% | 62.0% | 12.0% |
+| single | latest_view | 0.4% | 33.3% | - | 99.4% | 0.940 | - | - | - |
+| single | ours | 45.1% | 76.3% | 71.7% | 66.9% | 0.234 | 79.7% | 78.6% | 44.8% |
+| single | persistence_map | 17.9% | 86.8% | 66.5% | 83.8% | 0.249 | 73.1% | 76.6% | 35.9% |
+| single | single_hypothesis | 0.8% | 100.0% | 70.8% | 100.0% | 0.197 | 79.2% | 82.8% | 41.7% |
+
+Best guesses of ours for the 240 'same object?' questions, given as an answer or not.
+
+| Boxes | One object, called two | because boxed in one frame | Two, called one |
+| --- | --- | --- | --- |
+| usual | 30 | 17 | 7 |
+| detector | 76 | 69 | 8 |
+| single | 50 | 41 | 7 |

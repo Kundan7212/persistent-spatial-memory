@@ -1,0 +1,45 @@
+16 rooms, 960 questions
+
+## Is the object really at the reported place at the time of the question?
+
+All 'last seen' questions with a place, best guesses included.
+
+| System | Status | Places | there | elsewhere or gone | not recorded | Share there |
+| --- | --- | --- | --- | --- | --- | --- |
+| ours | observed_now | 120 | 92 | 28 | 0 | 76.7% |
+| ours | remembered | 184 | 76 | 108 | 0 | 41.3% |
+| ours | refuted | 16 | 0 | 16 | 0 | 0.0% |
+| persistence_map | observed_now | 136 | 90 | 46 | 0 | 66.2% |
+| persistence_map | remembered | 184 | 67 | 117 | 0 | 36.4% |
+| greedy_map | observed_now | 82 | 75 | 7 | 0 | 91.5% |
+| greedy_map | remembered | 238 | 62 | 176 | 0 | 26.1% |
+| last_sighting | observed_now | 115 | 69 | 46 | 0 | 60.0% |
+| last_sighting | remembered | 205 | 70 | 135 | 0 | 34.1% |
+| latest_view | observed_now | 182 | 91 | 91 | 0 | 50.0% |
+
+ours, observed_now but not there: 28. In 11 of them the object was boxed in
+that frame and the place was off; in 17 another object was taken for it.
+
+## Left or right now, by the status our method gives
+
+The same questions for every system. A pair takes the weaker of its two statuses.
+
+| Status | System | Questions | Can be answered | Answers given | Of these right |
+| --- | --- | --- | --- | --- | --- |
+| observed_now | ours | 57 | 28 | 55 | 39 |
+| observed_now | persistence_map | 57 | 28 | 2 | 2 |
+| observed_now | greedy_map | 57 | 28 | 1 | 1 |
+| observed_now | last_sighting | 57 | 28 | 1 | 1 |
+| observed_now | latest_view | 57 | 28 | 23 | 18 |
+| remembered | ours | 234 | 58 | 101 | 74 |
+| remembered | persistence_map | 234 | 58 | 6 | 6 |
+| remembered | greedy_map | 234 | 58 | 4 | 2 |
+| remembered | last_sighting | 234 | 58 | 15 | 12 |
+| remembered | latest_view | 234 | 58 | 8 | 3 |
+| refuted | ours | 29 | 1 | 0 | 0 |
+| refuted | persistence_map | 29 | 1 | 0 | 0 |
+| refuted | greedy_map | 29 | 1 | 0 | 0 |
+| refuted | last_sighting | 29 | 1 | 5 | 1 |
+| refuted | latest_view | 29 | 1 | 0 | 0 |
+
+0 left/right questions have no status, because no place was found for a box.

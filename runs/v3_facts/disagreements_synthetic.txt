@@ -1,0 +1,22 @@
+
+## ours right: 347
+syn_dev_00_q008: same_object at t=1015.33, cases ['missed_detection', 'moved']
+  A = BoxRef(frame_id='syn_dev_00_v0_0031', box_id='b696')
+  B = BoxRef(frame_id='syn_dev_00_v0_0045', box_id='b696')
+  truth same; answerable: yes
+  ours: same  confidence 0.77  (linked_stays)
+    best guess same; evidence ['syn_dev_00_v0_0031', 'syn_dev_00_v0_0045', 'syn_dev_00_v0_0033', 'syn_dev_00_v0_0005', 'syn_dev_00_v1_0027', 'syn_dev_00_v1_0028']
+  single_hypothesis: unknown  confidence 0.72  (low_confidence: seen_together_by_links)
+    best guess different; evidence ['syn_dev_00_v0_0031', 'syn_dev_00_v0_0045', 'syn_dev_00_v0_0033', 'syn_dev_00_v0_0005', 'syn_dev_00_v1_0027', 'syn_dev_00_v1_0028', 'syn_dev_00_v0_0046']
+  frames drawn in runs\v3_cases\synthetic\disagreements_ours_right_syn_dev_00_q008.png
+
+## ours wrong: 53
+syn_dev_00_q043: last_seen at t=1003, cases ['camera_motion', 'look_alike']
+  A = BoxRef(frame_id='syn_dev_00_v0_0032', box_id='b502')
+  B = None
+  truth {'frame_id': 'syn_dev_00_v0_0032', 't': 10.666667, 'position': [2.6552, 3.8271, 0.226]}; answerable: yes
+  ours: {'frame_id': 'syn_dev_00_v0_0032', 'position': [2.573342, 3.331072, 0.280011], 't': 10.666667}  confidence 0.83  (last_stay)
+    best guess {'frame_id': 'syn_dev_00_v0_0032', 'position': [2.573342, 3.331072, 0.280011], 't': 10.666667}; evidence ['syn_dev_00_v0_0032']
+  single_hypothesis: unknown  confidence 0.80  (low_confidence: last_stay)
+    best guess {'frame_id': 'syn_dev_00_v0_0032', 'position': [2.573342, 3.331072, 0.280011], 't': 10.666667}; evidence ['syn_dev_00_v0_0032']
+  frames drawn in runs\v3_cases\synthetic\disagreements_ours_wrong_syn_dev_00_q043.png

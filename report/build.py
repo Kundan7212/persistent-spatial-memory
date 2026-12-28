@@ -21,7 +21,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 from records import load
 
 HERE, RUNS = Path("report"), Path("runs")
-FACTS, MORE = RUNS / "phase4_facts", RUNS / "phase5_facts"
+FACTS = RUNS / "v3_facts"  # development rooms, the present version
+OLD, MORE = RUNS / "phase4_facts", RUNS / "phase5_facts"  # the version tested first
+REAL, SYNTHETIC = "heldout_v3_3rscan", "heldout_v3_synthetic"
+REAL_MORE, SYNTHETIC_MORE = RUNS / f"{REAL}_extra", RUNS / f"{SYNTHETIC}_extra"
+DEV = {"3rscan": "v3_3rscan_leave_one_out", "synthetic": "v3_synthetic_leave_one_out"}
+OLD_DEV = {"3rscan": "phase4_3rscan_leave_one_out", "synthetic": "phase4_synthetic_leave_one_out"}
 NAMES = {
     "ours": "Ours",
     "single_hypothesis": "Ours, one explanation",
@@ -33,6 +38,10 @@ NAMES = {
     "no_answerability": "Look-alike rule for “unknown”",
     "no_position_spread": "Position spread",
     "no_visibility": "Seen-empty check",
+    "fitted_on_pairs": "Weights fitted on the choice",
+    "one_hop": "Second step of the search",
+    "sizes_as_measured": "Care with cut-off sizes",
+    "no_outlines": "Placing a box by its outline",
     "told": "Knowing a visit is still",
 }
 MAIN = [
@@ -50,6 +59,7 @@ COLORS = {
     "last_sighting": "#6b7280",
 }
 PENDING = '<span class="pending">[pending: held-out run]</span>'
+DETECTOR = FACTS / "detector_3rscan.txt"  # written by report/detector.py table
 
 
 class Missing(Exception):
@@ -59,7 +69,7 @@ class Missing(Exception):
 def read(path):
     path = Path(path)
     if not path.exists():
-        if "heldout" in path.as_posix():
+        if "heldout" in path.as_posix() or path == DETECTOR:
             raise Missing
         raise SystemExit(f"FAILED: the report needs {path}")
     return path.read_text(encoding="utf-8")
@@ -109,9 +119,9 @@ def rows_of(path, heading=None):
     return out
 
 
-def lead(path, other):
+def lead(path, other, heading=None):
     """'6.9 points (3.8 to 10.6)': how far the first system is ahead at 80% coverage."""
-    row = next(r for r in rows_of(path) if r["Other system"] == other)
+    row = next(r for r in rows_of(path, heading) if r["Other system"] == other)
     a, b, c = re.findall(r"[+-]?\d+\.\d+", row["Difference, points"])
     return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
 
@@ -184,9 +194,20 @@ def by_case(path):
     out = []
     for r in rows_of(path, "## Accuracy at 80% coverage by case"):
         cells = [r[s] for s in ("ours", "persistence_map", "greedy_map", "last_sighting")]
-        out.append([CASE[r["Case"]], r["Questions"], *cells, r["ours minus persistence_map"]])
+        gap = r["ours minus persistence_map"]
+        out.append([CASE[r["Case"]], r["Questions"], *cells, "–" if "nan" in gap else gap])
     names = [NAMES[s] for s in ("ours", "persistence_map", "greedy_map", "last_sighting")]
     return table(["The question involves", "Questions", *names, "Ours minus HiPer-style"], out)
+
+
+def by_case_value(path, case, system):
+    rows = rows_of(path, "## Accuracy at 80% coverage by case")
+    return next(r[system] for r in rows if r["Case"] == case)
+
+
+def overturned(kind):
+    """How many right or wrong matches our method believed and later dropped."""
+    return read(FACTS / "overturned_synthetic.txt").count(f"{kind} match dropped")
 
 
 def as_built(path):
@@ -212,7 +233,7 @@ def place_states():
     words = {"observed_now": "in view now", "remembered": "remembered", "refuted": "seen empty"}
     find = [
         {(r["System"], r["Status"]): r for r in rows_of(RUNS / f"heldout_{tier}_extra/places.txt")}
-        for tier in ("3rscan", "synthetic")
+        for tier in ("v3_3rscan", "v3_synthetic")
     ]
     out = []
     for s in ("ours", "persistence_map", "last_sighting"):
@@ -223,6 +244,15 @@ def place_states():
                 out.append([label(s), name, *cells[0], *cells[1]])
     head = ["System", "It says", "Real: places", "really there", "Synthetic: places"]
     return table([*head, "really there"], out)
+
+
+def hint(version, key):
+    """What knowing the truth about looks would give at most (report/feature_ceiling.py)."""
+    row = next(r for r in rows_of(FACTS / "feature_ceiling.txt") if r["Version"] == version)
+    if key != "Minus ours":
+        return row[key]
+    a, b, c = re.findall(r"[+-]?\d+\.\d+", row[key])
+    return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
 
 
 def growth(path):
@@ -256,6 +286,48 @@ def inside_types(run, systems):
             for s, w in systems.items()
         ],
     )
+
+
+def equal_share():
+    """Correct and needless "unknown" when every system answers the same share."""
+    out = []
+    for name, folder in (("Real", REAL_MORE), ("Synthetic", SYNTHETIC_MORE)):
+        try:
+            rows = rows_of(folder / "extra.txt", "## At an equal share of answers")
+        except Missing:
+            out.append([f"<b>{name}</b>", PENDING, *[""] * 5])
+            continue
+        find = {(r["System"], r["Share answered"]): list(r.values())[2:] for r in rows}
+        for s in ("ours", "persistence_map", "last_sighting"):
+            out.append([f"{name}: {NAMES[s]}", *find[(s, "50%")], *find[(s, "70%")]])
+    keys = ["right", "correct “unknown”", "needless “unknown”"]
+    return table(["Rooms: system", *(f"At {n}: {k}" for n in ("50%", "70%") for k in keys)], out)
+
+
+def two_versions():
+    """Both versions of our method on the same development questions."""
+    keys = (
+        ("accuracy_at_80", "Right at 80% coverage"),
+        ("coverage", "Answered"),
+        ("selective_accuracy", "Right when answering"),
+        ("correct_abstention", "Correct “unknown”"),
+        ("missed_answers", "Needless “unknown”"),
+    )
+    rows = []
+    for tier, where in (("3rscan", "Real"), ("synthetic", "Synthetic")):
+        for name, run in (("first version", OLD_DEV), ("present version", DEV)):
+            cells = [pct(run[tier], "ours", k) for k, _ in keys]
+            rows.append([f"{where}, {name}", *cells, num(run[tier], "ours", "aurc")])
+    return table(["Development rooms", *(n for _, n in keys), "AURC"], rows)
+
+
+def first_test():
+    """What the first version reached in its own held-out run."""
+    keys = ("coverage", "selective_accuracy", "accuracy_at_80")
+    names = ("answered", "right when answering", "right at 80%")
+    head = ["First version", *(f"{w}: {n}" for w in ("Real", "Synthetic") for n in names)]
+    runs = ("heldout_3rscan", "heldout_synthetic")
+    return table(head, [[label(s), *(pct(r, s, k) for r in runs for k in keys)] for s in MAIN])
 
 
 def to_write():
@@ -302,6 +374,16 @@ def exchange_rate(path, gap, system, key):
     return next(v for r in rows if r["System"] == system for k, v in r.items() if k.startswith(key))
 
 
+def mistake(rooms, system, gap=False):
+    """Look-alike pairs with any wrong link, or how far ours is from the system in points."""
+    rows = rows_of(FACTS / "pair_mistakes.txt")
+    row = next(r for r in rows if (r["Rooms"], r["System"]) == (rooms, system))
+    if not gap:
+        return row["Any mistake"]
+    a, b, c = re.findall(r"[+-]\d+\.\d+", row["Ours minus it, points"])
+    return f"difference {a} points, {b} to {c}"
+
+
 def noise(path, chosen):
     rows = [r for r in rows_of(path) if r["System"] in ("ours", "persistence_map")]
     inputs = [x for x in dict.fromkeys(r["Input"] for r in rows) if x in chosen]
@@ -310,6 +392,30 @@ def noise(path, chosen):
         ["Input", "Ours", "HiPer-style map"],
         [[x, find[(x, "ours")], find[(x, "persistence_map")]] for x in inputs],
     )
+
+
+def with_detector():
+    """Usual boxes, those of a real detector, and those with one box per thing. Same frames."""
+    boxes = {"usual": "labels", "detector": "detector", "single": "detector, one per thing"}
+    order = ("last_sighting", "greedy_map", "persistence_map", "single_hypothesis", "ours")
+    find = {(r["Boxes"], r["System"]): r for r in rows_of(DETECTOR, "| Boxes | System")}
+    head = [f"{k}: {b}" for k in ("Right at 80%", "Answered / right") for b in boxes.values()]
+
+    def cells(system):
+        own = [find[b, system] for b in boxes]
+        return [r["At 80%"] for r in own] + [f"{r['Answered']} / {r['Right']}" for r in own]
+
+    return table(["System", *head], [[label(s), *cells(s)] for s in order])
+
+
+def ours_with(boxes, column):
+    rows = rows_of(DETECTOR, "| Boxes | System")
+    return next(r[column] for r in rows if (r["Boxes"], r["System"]) == (boxes, "ours"))
+
+
+def detected(boxes, column, heading="| Boxes | Frames"):
+    """One cell of the detector tables, for a kind of boxes."""
+    return next(r[column] for r in rows_of(DETECTOR, heading) if r["Boxes"] == boxes)
 
 
 def gaps(path):
@@ -430,22 +536,27 @@ def legend():
     )
 
 
-def forest(path, not_told):
+def forest(path, not_told=None):
     """Points at 80% coverage lost when a part is taken out, with 95% intervals."""
-    order = ["no_calibration", "no_answerability", "single_hypothesis", "no_position_spread"]
-    order += ["no_visibility", "told"]
+    order = ["fitted_on_pairs", "no_calibration", "no_answerability", "single_hypothesis"]
+    order += ["one_hop", "sizes_as_measured", "no_outlines", "no_position_spread", "no_visibility"]
     rows = {r["Other system"]: r["Difference, points"] for r in rows_of(path)}
-    told = next(r for r in rows_of(not_told) if r["Other system"] == "ours")["Difference, points"]
-    mid, low, high = (-float(v) for v in re.findall(r"[+-]?\d+\.\d+", told))
-    rows["told"] = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
-    w, h, left = 520, 30 + 24 * len(order), 200
-    x = lambda v: left + (v + 5) / 17 * (w - left - 90)  # noqa: E731
+    if not_told is not None:
+        told = next(r for r in rows_of(not_told) if r["Other system"] == "ours")
+        values = re.findall(r"[+-]?\d+\.\d+", told["Difference, points"])
+        mid, low, high = (-float(v) for v in values)
+        rows["told"] = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
+        order.append("told")
+    w, h, left = 440, 30 + 24 * len(order), 178
+    x = lambda v: left + (v + 5) / 20 * (w - left - 92)  # noqa: E731
     out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">']
     out.append(f'<path d="M{x(0)} 4V{h - 20}" stroke="#6b7280"/>')
-    for v in (-5, 0, 5, 10):
+    for v in (-5, 0, 5, 10, 15):
         out.append(text_at(x(v), h - 6, f"{v:+d}" if v else "0", 10))
     for i, name in enumerate(order):
         mid, low, high = map(float, re.findall(r"[+-]?\d+\.\d+", rows[name]))
+        if not -5 <= low <= high <= 15:
+            raise SystemExit(f"FAILED: {name} in {path} does not fit the drawing")
         line, clear = 18 + 24 * i, low > 0
         color = "#0b5cad" if clear else "#9ca3af"
         words = "Several explanations" if name == "single_hypothesis" else NAMES[name]
@@ -454,7 +565,7 @@ def forest(path, not_told):
             f'<path d="M{x(low):.1f} {line}H{x(high):.1f}" stroke="{color}" stroke-width="2"/>'
         )
         out.append(f'<circle cx="{x(mid):.1f}" cy="{line}" r="4" fill="{color}"/>')
-        out.append(text_at(w - 86, line + 4, rows[name], 10, "start"))
+        out.append(text_at(w - 90, line + 4, rows[name], 9.5, "start"))
     return "".join(out) + "</svg>"
 
 
@@ -462,7 +573,7 @@ def pipeline():
     boxes = [
         ("Frames up to t", "colour, depth, pose,", "nameless boxes"),
         ("Stays", "one object at one place", "in one visit"),
-        ("30 explanations", "which stays are", "the same object"),
+        ("100 explanations", "which stays are", "the same object"),
         ("Seen empty?", "did depth pass through", "the old place"),
         ("Answer", "calibrated chance, frames,", "or “unknown”"),
     ]

@@ -1,0 +1,22 @@
+
+## ours right: 559
+rio_fresh_00_q000: same_object at t=10008, cases ['camera_motion', 'missed_detection', 'look_alike', 'moved']
+  A = BoxRef(frame_id='rio_fresh_00_v0_0286', box_id='b365')
+  B = BoxRef(frame_id='rio_fresh_00_v0_0121', box_id='b331')
+  truth different; answerable: yes
+  ours: different  confidence 0.93  (seen_together)
+    best guess different; evidence ['rio_fresh_00_v0_0286', 'rio_fresh_00_v0_0121', 'rio_fresh_00_v0_0241']
+  single_hypothesis: unknown  confidence 0.89  (low_confidence: seen_together)
+    best guess different; evidence ['rio_fresh_00_v0_0286', 'rio_fresh_00_v0_0121', 'rio_fresh_00_v0_0241']
+  frames drawn in runs\heldout_v3_3rscan\cases\disagreements_ours_right_rio_fresh_00_q000.png
+
+## ours wrong: 71
+rio_fresh_00_q027: left_right at t=10112, cases ['camera_motion', 'missed_detection', 'look_alike', 'removed']
+  A = BoxRef(frame_id='rio_fresh_00_v0_0006', box_id='b416')
+  B = BoxRef(frame_id='rio_fresh_00_v0_0192', box_id='b359')
+  truth none; answerable: yes
+  ours: left  confidence 0.98  (current_places)
+    best guess left; evidence ['rio_fresh_00_v0_0006', 'rio_fresh_00_v1_0112', 'rio_fresh_00_v0_0192', 'rio_fresh_00_v1_0035']
+  single_hypothesis: unknown  confidence 0.89  (low_confidence: current_places)
+    best guess left; evidence ['rio_fresh_00_v0_0006', 'rio_fresh_00_v1_0112', 'rio_fresh_00_v0_0192', 'rio_fresh_00_v1_0035']
+  frames drawn in runs\heldout_v3_3rscan\cases\disagreements_ours_wrong_rio_fresh_00_q027.png

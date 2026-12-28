@@ -1,0 +1,18 @@
+| Rooms | System | Pairs | Coverage | Any mistake | Ours minus it, points |
+| --- | --- | --- | --- | --- | --- |
+| real_test | ours | 801 | 53% | 1.4% | - |
+| real_test | persistence_map | 801 | 53% | 24.6% | -23.2 (-40.3 to -18.5) |
+| real_test | greedy_map | 801 | 53% | 42.4% | -41.0 (-46.7 to -19.9) |
+| real_test | last_sighting | 801 | 53% | 23.5% | -22.0 (-36.8 to -15.6) |
+| real_dev | ours | 322 | 51% | 0.6% | - |
+| real_dev | persistence_map | 322 | 51% | 19.4% | -18.8 (-36.8 to -12.1) |
+| real_dev | greedy_map | 322 | 51% | 16.4% | -15.8 (-31.0 to -7.9) |
+| real_dev | last_sighting | 322 | 51% | 23.6% | -23.0 (-40.0 to -15.4) |
+| real_dev_not_told | ours | 322 | 51% | 2.4% | - |
+| real_dev_not_told | persistence_map | 322 | 51% | 19.4% | -17.0 (-36.0 to -8.6) |
+| real_dev_not_told | greedy_map | 322 | 51% | 16.4% | -13.9 (-29.5 to -4.5) |
+| real_dev_not_told | last_sighting | 322 | 51% | 23.6% | -21.2 (-39.5 to -12.0) |
+| synthetic_dev | ours | 270 | 80% | 11.6% | - |
+| synthetic_dev | persistence_map | 270 | 80% | 14.9% | -3.4 (-8.3 to +1.4) |
+| synthetic_dev | greedy_map | 270 | 80% | 53.2% | -41.7 (-47.7 to -34.9) |
+| synthetic_dev | last_sighting | 270 | 80% | 51.4% | -39.8 (-45.5 to -33.2) |

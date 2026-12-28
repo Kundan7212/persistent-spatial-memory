@@ -1,0 +1,55 @@
+
+## identity swap: 6
+syn_heldout_v3_11_q013: same_object at t=1012, cases ['look_alike', 'moved']
+  A = BoxRef(frame_id='syn_heldout_v3_11_v1_0035', box_id='b647')
+  B = BoxRef(frame_id='syn_heldout_v3_11_v0_0024', box_id='b963')
+  truth different; answerable: yes
+  ours: same  confidence 1.00  (linked_stays)
+    best guess same; evidence ['syn_heldout_v3_11_v1_0035', 'syn_heldout_v3_11_v0_0024', 'syn_heldout_v3_11_v0_0047', 'syn_heldout_v3_11_v1_0000']
+  single_hypothesis: same  confidence 0.92  (linked_stays)
+    best guess same; evidence ['syn_heldout_v3_11_v1_0035', 'syn_heldout_v3_11_v0_0024', 'syn_heldout_v3_11_v0_0047', 'syn_heldout_v3_11_v1_0000']
+  frames drawn in runs\heldout_v3_synthetic\cases\failures_identity_swap_syn_heldout_v3_11_q013.png
+
+## stale location: 2
+syn_heldout_v3_00_q029: left_right at t=2010.67, cases ['camera_motion', 'missed_detection', 'look_alike', 'appeared', 'removed']
+  A = BoxRef(frame_id='syn_heldout_v3_00_v1_0000', box_id='b897')
+  B = BoxRef(frame_id='syn_heldout_v3_00_v0_0026', box_id='b223')
+  truth none; answerable: seen_empty
+  ours: left  confidence 0.72  (later_lookalike)
+    best guess left; evidence ['syn_heldout_v3_00_v1_0000', 'syn_heldout_v3_00_v2_0018', 'syn_heldout_v3_00_v2_0025', 'syn_heldout_v3_00_v0_0026', 'syn_heldout_v3_00_v2_0032']
+  single_hypothesis: unknown  confidence 0.68  (low_confidence: later_lookalike)
+    best guess left; evidence ['syn_heldout_v3_00_v1_0000', 'syn_heldout_v3_00_v2_0018', 'syn_heldout_v3_00_v2_0025', 'syn_heldout_v3_00_v0_0026', 'syn_heldout_v3_00_v2_0032']
+  frames drawn in runs\heldout_v3_synthetic\cases\failures_stale_location_syn_heldout_v3_00_q029.png
+
+## wrong answer to an unanswerable question: 36
+syn_heldout_v3_13_q028: left_right at t=1015, cases ['camera_motion', 'look_alike', 'removed']
+  A = BoxRef(frame_id='syn_heldout_v3_13_v0_0015', box_id='b559')
+  B = BoxRef(frame_id='syn_heldout_v3_13_v1_0032', box_id='b452')
+  truth none; answerable: identity_ambiguous
+  ours: right  confidence 0.85  (current_places)
+    best guess right; evidence ['syn_heldout_v3_13_v0_0015', 'syn_heldout_v3_13_v1_0043', 'syn_heldout_v3_13_v1_0032']
+  single_hypothesis: right  confidence 0.89  (current_places)
+    best guess right; evidence ['syn_heldout_v3_13_v0_0015', 'syn_heldout_v3_13_v1_0043', 'syn_heldout_v3_13_v1_0032']
+  frames drawn in runs\heldout_v3_synthetic\cases\failures_wrong_answer_to_an_unanswerable_question_syn_heldout_v3_13_q028.png
+
+## needless unknown: 43
+syn_heldout_v3_04_q010: same_object at t=2002.67, cases ['camera_motion', 'missed_detection', 'look_alike', 'moved', 'appeared']
+  A = BoxRef(frame_id='syn_heldout_v3_04_v0_0040', box_id='b262')
+  B = BoxRef(frame_id='syn_heldout_v3_04_v1_0023', box_id='b105')
+  truth different; answerable: yes
+  ours: unknown  confidence 0.67  (low_confidence: seen_together_by_links)
+    best guess same; evidence ['syn_heldout_v3_04_v0_0040', 'syn_heldout_v3_04_v1_0023', 'syn_heldout_v3_04_v0_0034', 'syn_heldout_v3_04_v1_0000', 'syn_heldout_v3_04_v1_0007', 'syn_heldout_v3_04_v1_0032']
+  single_hypothesis: same  confidence 0.93  (linked_stays)
+    best guess same; evidence ['syn_heldout_v3_04_v0_0040', 'syn_heldout_v3_04_v1_0023', 'syn_heldout_v3_04_v0_0047', 'syn_heldout_v3_04_v1_0000']
+  frames drawn in runs\heldout_v3_synthetic\cases\failures_needless_unknown_syn_heldout_v3_04_q010.png
+
+## other wrong answer: 59
+syn_heldout_v3_06_q036: left_right at t=2010.33, cases ['camera_motion', 'missed_detection', 'look_alike', 'moved', 'appeared']
+  A = BoxRef(frame_id='syn_heldout_v3_06_v2_0027', box_id='b633')
+  B = BoxRef(frame_id='syn_heldout_v3_06_v2_0015', box_id='b965')
+  truth left; answerable: yes
+  ours: right  confidence 0.98  (current_places)
+    best guess right; evidence ['syn_heldout_v3_06_v2_0027', 'syn_heldout_v3_06_v2_0015', 'syn_heldout_v3_06_v2_0024']
+  single_hypothesis: right  confidence 0.88  (current_places)
+    best guess right; evidence ['syn_heldout_v3_06_v2_0027', 'syn_heldout_v3_06_v2_0015', 'syn_heldout_v3_06_v2_0024']
+  frames drawn in runs\heldout_v3_synthetic\cases\failures_other_wrong_answer_syn_heldout_v3_06_q036.png

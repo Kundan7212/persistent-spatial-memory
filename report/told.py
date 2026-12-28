@@ -34,7 +34,7 @@ def one(job):
 def main(data: Path, out: Path) -> None:
     config = read_config(CONFIG)
     config.pop("decision")
-    left_out = json.loads(Path(f"runs/phase3_facts/left_out_{TIER}.json").read_text())
+    left_out = json.loads(Path(f"runs/v3_facts/left_out_{TIER}.json").read_text())
     own = out / "own_confidence"
     own.mkdir(parents=True, exist_ok=True)
     jobs = []
@@ -53,7 +53,7 @@ def main(data: Path, out: Path) -> None:
     (out / "predictions_ours_not_told.jsonl").write_text(text, newline="\n")
     for name in ("ours", "persistence_map", "greedy_map", "last_sighting"):
         file = f"predictions_{name}.jsonl"
-        shutil.copyfile(f"runs/phase4_{TIER}_leave_one_out/{file}", out / file)
+        shutil.copyfile(f"runs/v3_{TIER}_leave_one_out/{file}", out / file)
     write_report(data, out, config["scoring"])
 
 

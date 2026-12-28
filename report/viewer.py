@@ -19,6 +19,7 @@ import numpy as np
 from PIL import Image
 
 from psm.cli import OVERTURNED, SMALL, read_config, settings_of
+from psm.explain import WHY, words
 from psm.io import read_jsonl, read_room
 from psm.memory.identity import hypotheses, was_left
 from psm.memory.system import Memory
@@ -34,22 +35,6 @@ ASKED = {
     "left_right": "Is A left or right of B along the room's x-axis now?",
     "last_seen": "Where and when was A last seen?",
 }
-WHY = {
-    "box_not_placed": "a box could not be placed, because it has no usable depth",
-    "same_stay": "both boxes lie on one surface that stayed in place",
-    "linked_stays": "most explanations say that the two sightings are one object",
-    "could_have_moved": "nothing proves that it is not the same object, moved",
-    "not_linked": "no explanation joins the two sightings",
-    "seen_together": "both were boxed in one frame, so they are two objects",
-    "two_places_in_one_visit": "they stood in two places in one still visit",
-    "looks_different": "their size or colour differ too much",
-    "last_stay": "this is the last place where it was seen",
-    "later_lookalike": "something seen later could be the same object",
-    "both_boxes_on_one_object": "both boxes seem to show one object",
-    "current_places": "both places are known",
-    "place_seen_empty": "a remembered place has been seen empty",
-    "not_rechecked_this_visit": "a place has not been looked at again in this visit",
-}
 
 
 def picture(frame):
@@ -58,26 +43,23 @@ def picture(frame):
     return base64.b64encode(file.getvalue()).decode()
 
 
-def words(answer):
-    value = answer.value
-    if isinstance(value, dict):
-        x, y, z = value["position"]
-        return f"at ({x:.2f}, {y:.2f}, {z:.2f}) m, t={value['t']:g}"
-    return value
-
-
-def places(memory, question, frame):
-    """Every remembered place, whose it is by the best explanation, and in which state. Also the
-    boxes of the newest frame that belong to the asked objects by the same explanation."""
-    stays, of = memory.book.stays, memory.book.of
+def places(memory, view, question, frame):
+    """Every remembered place, whose it is, and in which state. Also the boxes of the newest frame
+    that belong to the asked objects. As in the answer, the last place of an object is the one that
+    the explanations together find most likely, and the rest comes from the best one that has it."""
+    stays, of = memory.now.stays, memory.now.of
     refs = {"A": question.box_a, "B": question.box_b}
     asked = {k: of.get((r.frame_id, r.box_id)) for k, r in refs.items() if r}
     known = [i for i in asked.values() if i is not None]
-    best = hypotheses(stays, known, memory.linker)[0] if known else None
-    owner = {i: k for k, a in asked.items() if a is not None for i in best.group(a)}
-    if len(set(owner.values())) < len(known):
-        owner = dict.fromkeys(owner, "AB")  # one object, so both letters belong to it
-    last = {k: max((stays[i].end, i) for i in owner if owner[i] == k)[1] for k in owner.values()}
+    kept = hypotheses(stays, known, memory.link) if known else []
+    owner, last = {}, set()
+    answered = dict(zip("AB", memory.found, strict=False))
+    for letter, a in asked.items():
+        if a is not None:
+            place = (answered.get(letter) or memory._where(view, stays[a], kept)).stay.index
+            last.add(place)
+            for i in next(h.group(a) for h in kept if memory._last(h, stays[a]) == place):
+                owner[i] = owner.get(i, "") + letter  # "AB" if both boxes show one object
     out = []
     for s in stays:
         low, high = s.corners()
@@ -86,7 +68,7 @@ def places(memory, question, frame):
             {
                 "box": [round(float(v), 2) for v in (*low[:2], *high[:2])],
                 "who": owner.get(s.index, ""),
-                "last": last.get(owner.get(s.index)) == s.index,
+                "last": s.index in last,
                 "state": state,
                 "here": s.visit == frame.visit,
                 "seen": s.last_frame,
@@ -114,15 +96,15 @@ def collect(config, data, query_id):
         f = frames[i]
         a = memory.answer(store.view(f.t), replace(question, t=f.t))
         code = a.reason.split(": ")[-1]
-        remembered, taken = places(memory, question, f)
+        remembered, taken = places(memory, store.view(f.t), question, f)
         steps.append(
             {
                 "frame": f.frame_id,
                 "t": f.t,
                 "visit": f.visit,
-                "answer": words(a),
+                "answer": words(a.value),
                 "kind": "place" if isinstance(a.value, dict) else a.value,
-                "guess": words(replace(a, value=a.guess)) if a.guess is not None else "none",
+                "guess": words(a.guess) if a.guess is not None else "none",
                 "confidence": round(a.confidence, 3),
                 "why": WHY[code],
                 "evidence": list(a.evidence),

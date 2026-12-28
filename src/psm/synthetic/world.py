@@ -1,4 +1,7 @@
-"""Random rooms, objects and changes. Development and held-out families never overlap."""
+"""Random rooms, objects and changes. The families of two splits never overlap.
+
+"heldout" was used once, for the held-out run of freeze-v2. "heldout_v3" is for that of freeze-v3.
+"""
 
 from __future__ import annotations
 
@@ -15,7 +18,7 @@ Rng = np.random.Generator
 
 @dataclass(frozen=True)
 class Family:
-    """What a split may draw from. tests/test_splits.py asserts the two share nothing."""
+    """What a split may draw from. tests/test_splits.py asserts that no two share anything."""
 
     rooms: tuple[str, ...]
     shapes: tuple[str, ...]
@@ -38,6 +41,13 @@ FAMILIES = {
         bins=("crate", "stool"),
         hues=(0.08, 0.48, 0.76, 0.91),
         textures=("checker", "stripes"),
+    ),
+    "heldout_v3": Family(
+        rooms=("t_shape",),
+        shapes=("barrel", "steps", "table", "cone"),
+        bins=("barrel", "steps"),
+        hues=(0.26, 0.42, 0.55, 0.84),
+        textures=("diagonal", "grid"),
     ),
 }
 
@@ -134,6 +144,32 @@ def make_look(shape: str, rgb: tuple[float, float, float], texture: str, rng: Rn
             Part("cylinder", (0, 0, h / 2), (0.06, 0.06, h)),
             Part("cylinder", (0, 0, h), (0.4 * s, 0.4 * s, 0.3)),
         ]
+    elif shape == "barrel":
+        w, h = 0.38 * s, 0.52 * s
+        parts = [
+            Part("cylinder", (0, 0, h / 2), (w, w, h)),
+            Part("cylinder", (0, 0, h / 2), (1.2 * w, 1.2 * w, 0.4 * h)),
+        ]
+    elif shape == "steps":
+        w, h = 0.42 * s, 0.44 * s
+        parts = [
+            Part("box", (0, -w / 4, h / 2), (w, w / 2, h)),
+            Part("box", (0, w / 4, h / 4), (w, w / 2, h / 2)),
+        ]
+    elif shape == "table":
+        w, d, h = 0.75 * s, 0.5 * s, 0.6 * s
+        parts = [Part("box", (0, 0, h), (w, d, 0.06))]
+        parts += [
+            Part("box", (sx * w * 0.45, sy * d * 0.45, h / 2), (0.05, 0.05, h))
+            for sx in (-1, 1)
+            for sy in (-1, 1)
+        ]
+    elif shape == "cone":
+        w, h = 0.42 * s, 0.7 * s
+        parts = [
+            Part("cylinder", (0, 0, (k + 0.5) * h / 4), ((1 - k / 5) * w, (1 - k / 5) * w, h / 4))
+            for k in range(4)
+        ]
     else:
         raise ValueError(shape)
     return Look(shape, tuple(parts), rgb, texture)
@@ -143,6 +179,10 @@ def room_corners(kind: str, rng: Rng) -> Array:
     w, d = rng.uniform(4.2, 6.0), rng.uniform(3.8, 5.2)
     if kind == "rectangle":
         return np.array([[0, 0], [w, 0], [w, d], [0, d]])
+    if kind == "t_shape":
+        a, b = rng.uniform(0.15, 0.25) * w, rng.uniform(0.35, 0.5) * d
+        stem = [[w, d - b], [w - a, d - b], [w - a, d], [a, d], [a, d - b], [0, d - b]]
+        return np.array([[0, 0], [w, 0], *stem])
     a, b = rng.uniform(0.35, 0.5) * w, rng.uniform(0.35, 0.5) * d
     return np.array([[0, 0], [w, 0], [w, d - b], [w - a, d - b], [w - a, d], [0, d]])
 

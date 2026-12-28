@@ -29,7 +29,7 @@ if __name__ == "__main__":
     for room, questions in load_questions(data / "queries.jsonl").items():
         mine = config | {"memory": config["memory"] | {"weights": left_out[room]}}
         jobs.append((data / "obs" / room, questions, names, settings_of(mine)))
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(6) as pool:
         done = list(pool.map(one, jobs))
     out.mkdir(parents=True, exist_ok=True)
     for name in names:

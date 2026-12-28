@@ -1,0 +1,6 @@
+greedy_map: threshold 0.8015
+last_sighting: threshold 0.7496
+latest_view: threshold 0.7910
+ours: threshold 0.6536
+persistence_map: threshold 0.6736
+single_hypothesis: threshold 0.8348

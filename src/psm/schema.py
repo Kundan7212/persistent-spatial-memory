@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 import numpy as np
 import numpy.typing as npt
@@ -13,6 +13,7 @@ import numpy.typing as npt
 Array = npt.NDArray[np.float64]
 Images = tuple[npt.NDArray[np.uint8], npt.NDArray[np.float32]]
 QuestionType = Literal["same_object", "left_right", "last_seen"]
+QUESTION_TYPES: tuple[QuestionType, ...] = get_args(QuestionType)
 
 
 class FrameError(ValueError):

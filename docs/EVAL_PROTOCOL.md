@@ -48,9 +48,11 @@ Why 20 and not 12: the first draft took 12 because time and download were short.
 
 Consequence to state in the report: this over-represents hard rooms on purpose, so results are not an estimate of average performance over 3RScan.
 
+**Second version (D38, D40).** The rooms above were used once, for `freeze-v2`. The second version is tested on 20 other rooms: the same eligibility, strata and counts on the **train** split without the 12 development rooms, salt `psm-heldout-v3`. 72 visits, 2.7 GB zipped. Chosen from metadata only, before the tag `freeze-v3`.
+
 **ObChange.** Kitchen only, as a replay example. Nothing from it is called held-out.
 
-**Synthetic.** Held-out layouts use a separate room-shape family. Held-out appearances use separate colour, texture and shape families. A test asserts both are disjoint from development.
+**Synthetic.** Held-out layouts use a separate room-shape family. Held-out appearances use separate colour, texture and shape families. A test asserts both are disjoint from development. The second version uses a third family that is disjoint from both.
 
 Split files and their hashes are committed before method development starts. Held-out archives are downloaded in Phase 4 and touched only by an automated check of size and archive integrity, which prints no content, until the freeze tag (`freeze-v1`, replaced by `freeze-v2` before any of them was opened, D35).
 
@@ -148,7 +150,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 **Extra comparison methods** (D26, added after Gate 3 was first shown): `greedy_map` and `persistence_map`. They are run and reported everywhere the baselines are, including held-out rooms.
 
-**Ablations** (development rooms, one change each): no visibility evidence; no answerability test; no calibration; no position uncertainty; single hypothesis. Reported even if they show no gain.
+**Ablations** (development rooms, one change each): no visibility evidence; no answerability test; no calibration; no position uncertainty; single hypothesis. Reported even if they show no gain. For the second version also: weights fitted on single pairs, search over direct matches only, sizes taken as measured, no placing by outline.
 
 **Robustness** (synthetic): miss rate, box jitter, pose noise, depth noise; on real rooms, pose error added per frame and per visit. Settings stay fixed. Gap length is read from the saved answers of both tiers.
 
@@ -168,7 +170,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 - **Confidence threshold.** The lowest threshold whose leave-one-room-out selective accuracy is at least 90%. If no threshold reaches that, report it and use the one with the best (correct minus 2 x wrong) per query.
 - Baselines get their own threshold by the same rule.
 - Confidences are calibrated first, per system and question type, by the same procedure for all (D27). Tables on development rooms always use curves and thresholds fitted on the other rooms.
-- Both values go into `configs/frozen.yaml` before tag `freeze-v1`. They are unchanged in `freeze-v2`.
+- Both values go into `configs/frozen.yaml` before the freeze tag. The tolerance is the same in all versions. The thresholds of the rivals and baselines are the same in `freeze-v2` and `freeze-v3`, those of our two versions are fitted again by the same rule.
 
 ## 11. Causality checks
 
@@ -183,8 +185,12 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 **Visit order.** `3RScan.json` contains no dates. The reference scan is "usually the most complete or the first" (official FAQ). File dates inside the eight archives we listed are from July and December 2019 and look like processing dates, so we do not use them. We assume reference first, then the listed order, and call it an assumed order.
 
-## 12. Held-out run
+## 12. Held-out runs
 
-One run after `freeze-v2`, all systems together, by `scripts/heldout_run.sh`. It was written before the freeze and refuses a second run or changed code. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.
+One run per version, on rooms no version has used before: `freeze-v2` on its 20 real and 16 synthetic rooms, `freeze-v3` on 20 and 16 others. A version is never run on the rooms of the other. Both results are reported, and they are not subtracted from each other.
+
+**Written down before the second run.** Main comparison: accuracy at 80% coverage on real rooms, ours against `persistence_map`, `greedy_map` and `last_sighting`, with 95% intervals over rooms. (1) A lead over `persistence_map` as a method is claimed only if the interval is above zero also for ours **without** the knowledge that a visit is still. (2) The weakness on moved synthetic objects counts as repaired only if ours is not below `persistence_map` there. (3) Whatever comes out is reported, also if it is worse than on the first rooms.
+
+One run after the freeze, all systems together, by `scripts/heldout_run.sh`. It was written before the freeze and refuses a second run or changed code. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.
 
 After it, `report/heldout_extra.sh` adds the tables declared in D33 (by case, baselines as built, wider stale count, ours without the still-visit knowledge). They were added after the freeze and before any held-out room was opened, and change no answer.

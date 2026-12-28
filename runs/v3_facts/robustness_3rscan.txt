@@ -1,0 +1,27 @@
+| Input | System | Answered | Accuracy of answers | At 80% | Correct 'unknown' | AURC |
+| --- | --- | --- | --- | --- | --- | --- |
+| as recorded | greedy_map | 52.8% | 79.5% | 68.1% | 44.0% | 0.227 |
+| as recorded | last_sighting | 0.0% | - | 54.7% | 100.0% | 0.310 |
+| as recorded | ours | 49.4% | 91.9% | 83.3% | 66.9% | 0.101 |
+| as recorded | persistence_map | 21.0% | 92.1% | 75.2% | 82.3% | 0.177 |
+| as recorded | single_hypothesis | 1.1% | 100.0% | 79.2% | 100.0% | 0.133 |
+| each frame 1 cm, 0.3 deg | greedy_map | 53.5% | 78.4% | 68.2% | 42.7% | 0.213 |
+| each frame 1 cm, 0.3 deg | last_sighting | 0.0% | - | 54.3% | 100.0% | 0.311 |
+| each frame 1 cm, 0.3 deg | ours | 50.0% | 90.3% | 81.6% | 65.2% | 0.109 |
+| each frame 1 cm, 0.3 deg | persistence_map | 21.4% | 91.6% | 75.7% | 81.6% | 0.175 |
+| each frame 1 cm, 0.3 deg | single_hypothesis | 1.0% | 100.0% | 79.2% | 100.0% | 0.124 |
+| each frame 3 cm, 1 deg | greedy_map | 54.4% | 78.1% | 66.1% | 43.0% | 0.240 |
+| each frame 3 cm, 1 deg | last_sighting | 0.0% | - | 52.3% | 100.0% | 0.331 |
+| each frame 3 cm, 1 deg | ours | 50.3% | 90.3% | 82.6% | 65.9% | 0.107 |
+| each frame 3 cm, 1 deg | persistence_map | 21.4% | 91.6% | 75.0% | 82.6% | 0.188 |
+| each frame 3 cm, 1 deg | single_hypothesis | 0.7% | 100.0% | 79.5% | 100.0% | 0.127 |
+| each visit 3 cm, 0.5 deg | greedy_map | 52.6% | 78.6% | 67.4% | 44.7% | 0.231 |
+| each visit 3 cm, 0.5 deg | last_sighting | 0.0% | - | 54.3% | 100.0% | 0.310 |
+| each visit 3 cm, 0.5 deg | ours | 49.6% | 89.6% | 81.9% | 66.2% | 0.120 |
+| each visit 3 cm, 0.5 deg | persistence_map | 21.5% | 89.0% | 74.7% | 82.6% | 0.192 |
+| each visit 3 cm, 0.5 deg | single_hypothesis | 1.1% | 100.0% | 79.2% | 100.0% | 0.130 |
+| each visit 6 cm, 1 deg | greedy_map | 52.9% | 80.3% | 68.6% | 44.4% | 0.218 |
+| each visit 6 cm, 1 deg | last_sighting | 0.0% | - | 55.2% | 100.0% | 0.303 |
+| each visit 6 cm, 1 deg | ours | 49.7% | 91.1% | 83.0% | 65.5% | 0.110 |
+| each visit 6 cm, 1 deg | persistence_map | 22.4% | 91.3% | 75.5% | 80.5% | 0.175 |
+| each visit 6 cm, 1 deg | single_hypothesis | 1.1% | 100.0% | 79.7% | 100.0% | 0.126 |

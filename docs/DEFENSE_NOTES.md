@@ -205,7 +205,7 @@ A chair was sliding out of the bottom of the image, so at most 43 cm of its heig
 **And one that is nobody's fault?**
 A stool moved to exactly the place where an identical one had stood. The pictures look as if nothing had moved there. I count it as an error for every system instead of removing it.
 
-## Held-out real rooms
+## Held-out real rooms, first version (`freeze-v2`)
 
 **What is your main result, in two sentences?**
 On 20 real rooms never used before, with 80% of the questions answered, my method is right 79.1% of the time and the required last-sighting baseline 53.1%. A stronger map built from HiPer's published rules reaches 76.0%, and I do not claim to beat it as a method.
@@ -226,7 +226,7 @@ Another object stands where the old one was. A kettle was taken for a toaster, o
 Not fully. Boxes are drawn from the scanned model. If a door the scan does not contain hides a toilet, the toilet still gets a box. This affects 2.9% of the boxes and 31 of 1,200 questions, the same for all systems. I found it after the run, so I report it and changed nothing.
 
 **Why no DINOv2 or CLIP? The assignment allows frozen features.**
-I measured the most they could give. I told my matching models the true class of every object, which no real feature can beat. Overall accuracy went from 81.4% to 82.6%, and the interval includes zero. "Last seen" questions gain about 10 points. For that I would need weights, a new freeze and new test rooms. A method built around such features might gain more; mine was not.
+I measured the most they could give, by telling my matching models the true class of every object, which no real feature can beat. In the first version that added 1.2 points at 80% coverage, and the interval included zero, so I left features out. In the second version it would add 3.3 points (0.2 to 5.9), most of it on "last seen" questions. So good features are now the most promising next step. I found this after the freeze. Using it would need a third version and new test rooms again.
 
 **How do you tell a remembered place from a current one?**
 Each place has a state. "In view now": the newest frame shows it. "Remembered": it was seen before and nobody has looked since. "Seen empty": at least two later frames looked through the spot. On held-out rooms "seen empty" was right in 14 of 17 real and all 48 synthetic cases, and then I never say left or right.
@@ -235,4 +235,69 @@ Each place has a state. "In view now": the newest frame shows it. "Remembered": 
 No. On real rooms the object is at that place in 74% of cases, against 69% for "remembered". In 7 of the 12 misses my method took another object for it, in 5 it was the right object but the place was off.
 
 **Does it scale?**
-Storing a frame costs about as much as reading it. The search for explanations grows with the number of remembered places: a median of 12 to 24 ms with about 90 places, at worst 283 ms. A whole building would need a limit on which places are compared. I have not built that.
+Storing a frame costs a little less than reading it, about 3 against 4 ms. The search for explanations grows with the number of remembered places: 2 ms with 34 of them, 40 ms with 93, at worst 292 ms. A whole building would need a limit on which places are compared. I have not built that.
+
+## The second version (`freeze-v3`)
+
+**Why is there a second version?**
+The first test showed that my method was worse than a simpler map on objects that were moved. I found the cause on the development rooms, changed the method there, froze it again, and tested it once on rooms neither version had used. Both test results are in the report.
+
+**What was the cause?**
+The matching weights were fitted on single pairs: "are these two sightings one object?" Almost all pairs are not, so the model found almost every move unlikely. But the method has to choose: which earlier object is this, or is it a new one? "A new one" cost nothing and won too often. In 21 synthetic questions my own memory had already seen the old place empty and still gave the old place as the answer.
+
+**What did you change?**
+The weights are now fitted on that choice, with a cost for "a new one". On synthetic development rooms this is by far the largest gain: without it the accuracy at 80% coverage is 78.8%, with it 86.7%.
+
+**Is this not tuning on the test set?**
+No, but it is a fair question. The first test told me *where* to look, not what to change. The rooms of that test were never opened for the new version, and it is not run on them. That is why it needed new rooms: a third family of synthetic looks, and 20 real rooms from a part of 3RScan I had not used.
+
+**What is your main result, in two sentences?**
+On 20 real rooms never used before, when every system must answer 80% of the questions, mine is right in 81.1%, a map built from HiPer's published rules in 77.7%, and the required last-sighting baseline in 53.0%. The lead over the HiPer-style map is 3.4 points (1.2 to 5.9), and 3.1 (1.0 to 5.6) if I take away the one thing only my method is told.
+
+**Why may you claim that lead now, and not after the first test?**
+I had written the rule down before the test: only if the interval stays above zero without the knowledge that a visit is still. In the first test it did not (0.5, -2.8 to 3.7), in the second it did.
+
+**Three points. Is that much?**
+No, it is a small lead over a strong map, and a large one (28 points) over the required baseline. The bigger difference is how much gets answered at the same 90% rule: mine answers 55% of the questions with 89% right, the HiPer-style map 26% with 86% right.
+
+**Where does it still fail on real rooms?**
+When an object was removed: 40.7% at 80% coverage, and the HiPer-style map 44.8%. The typical mistake is a thing of another kind standing near the old place: a kitchen cabinet taken for a chair that was gone. The method knows only size and colour.
+
+**Two identical chairs, a new visit: how often do you mix them up?**
+Among the surest half of 801 real pairs, mine gets a link wrong in 1.4%, the HiPer-style map in 24.6%. To be fair: at its own threshold the HiPer-style map makes hardly any of these mistakes, but it then links fewer pairs (25% against 36%). And part of my advantage is knowing that a visit is still; on development rooms, without it, my rate goes from 0.6% to 2.4%, against 19.4%.
+
+**Did you beat HiPer?**
+No, and I do not say that. I beat a map that I built from its published rules, with colour instead of learned features. The real system might do better.
+
+**Your boxes come from the dataset's labels. Does it work with a real detector?**
+Not well yet, and I tested it. With OWLv2's boxes on the development rooms my accuracy at 80% coverage falls from 82.1% to 64.2%. The HiPer-style map falls too, from 72.6% to 60.4%, and I cannot say any more that mine is better (3.8 points, -1.4 to 8.3).
+
+**Why does it fall so much?**
+The detector boxes things and their parts: a cabinet and its drawers, a bed and its pillows, a desk twice. Two thirds of its boxes lie inside another box. My method believes that two boxes in one frame are two things. With clean boxes that is good evidence, with these it is wrong. One object is called two in 76 of 240 questions instead of 30.
+
+**Did you try to repair it?**
+One simple thing, once: of two boxes that share most of the smaller one, keep only the surer one. That gives 71.7%, 5.2 points above the HiPer-style map (1.2 to 9.9). I chose it after seeing the first result, so the first result stays the main one. The proper repair is in the method: a box inside another box proves nothing. That is a new version and would need new test rooms.
+
+**What did the second test show on synthetic rooms?**
+When every system must answer 80% of the questions, mine is right in 81.8%, the map built from HiPer's rules in 74.9%, last sighting in 65.9%. The lead over the HiPer-style map is 6.9 points, and the interval (1.3 to 11.6) does not include zero. On moved objects I am no longer behind (72.5% against 65.3%), but that interval includes zero, so I do not say "better" there.
+
+**What did not go well in it?**
+I asked for 90% right answers and got 85.2%. New shapes and colours made the method 3 points too sure of itself. "Left or right now?" is the weakest: 72.4% right, and 38 of 156 such answers came from a place that was out of date, 30 of them wrong.
+
+**May I subtract the two test results to see how much better the new version is?**
+No, they come from different rooms. The fair comparison is on the development rooms, where both versions answered the same questions.
+
+**What got worse?**
+It says "unknown" less often when the pictures cannot settle the question. The threshold asks for 90% right answers, and a better method reaches that with more answers. If only unsettled questions mattered, I would set the threshold higher. At an equal number of answers the two versions are about level in this.
+
+**What is a "hop" in your search?**
+First the method collects everything that could be the asked object. Then it asks for each of these what *else* it could be. Without the second step, a bottle standing where the laptop was could be taken for the laptop, because nobody noticed that the bottle matches another bottle much better.
+
+**How did you find the two contradictions in the left/right answer?**
+By looking at my own viewer. The map showed A and B at the same spot, which cannot be. The places had been chosen one by one. Now they are chosen as a pair. It hardly changes the numbers, but an answer must not contradict itself.
+
+### Questions to try without looking
+21. Why does "a new object" need a cost only in later visits, and not in the first one?
+22. An object whose boxes always touch the picture's edge looks smaller than it is. What does the method do with that?
+23. Why may an asked box without depth be placed for the question but not kept in the memory?
+24. With one box per thing the detector finds only 41.5% of the visible objects instead of 69.0%, and still the answers get better. How can that be?

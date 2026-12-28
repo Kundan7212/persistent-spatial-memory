@@ -107,69 +107,73 @@
   }
  },
  "ours": {
-  "threshold": 0.8283,
+  "threshold": 0.7721,
   "curves": {
    "last_seen": {
-    "slope": 0.2904,
-    "bias": -0.2092,
+    "slope": 0.6413,
+    "bias": -0.5179,
     "reasons": {
-     "last_stay": 0.8709,
-     "later_lookalike": -0.8731
+     "last_stay": -0.4059,
+     "later_lookalike": 0.4007
     }
    },
    "left_right": {
-    "slope": 0.7435,
-    "bias": 1.9552,
+    "slope": 0.9251,
+    "bias": 1.3115,
     "reasons": {
-     "current_places": -0.5061,
-     "not_rechecked_this_visit": -0.2106,
-     "place_seen_empty": 0.7363
+     "current_places": -0.7977,
+     "not_rechecked_this_visit": 0.0757,
+     "place_seen_empty": 0.735
     }
    },
    "same_object": {
-    "slope": 0.7133,
-    "bias": -0.4919,
+    "slope": 0.7121,
+    "bias": -0.4337,
     "reasons": {
-     "could_have_moved": -0.861,
-     "linked_stays": 0.9,
-     "looks_different": -1.0443,
-     "same_stay": 1.0547,
-     "seen_together": -0.4629,
-     "two_places_in_one_visit": 0.4085
+     "could_have_moved": -0.4133,
+     "linked_stays": 0.2677,
+     "looks_different": -0.7236,
+     "same_stay": 1.0887,
+     "seen_together": -0.3307,
+     "seen_together_by_links": -0.812,
+     "two_places_in_one_visit": 0.4871,
+     "two_places_in_one_visit_by_links": 0.4315
     }
    }
   }
  },
  "single_hypothesis": {
-  "threshold": 0.8669,
+  "threshold": 0.9656,
   "curves": {
    "last_seen": {
-    "slope": 0.3009,
-    "bias": -0.5731,
+    "slope": 0.329,
+    "bias": -0.5521,
     "reasons": {
-     "last_stay": 0.6931,
-     "later_lookalike": -0.6988
+     "last_stay": -0.1507,
+     "later_lookalike": 0.1454
     }
    },
    "left_right": {
-    "slope": 0.5019,
-    "bias": 1.5324,
+    "slope": 0.3736,
+    "bias": 0.9372,
     "reasons": {
-     "current_places": -0.5819,
-     "not_rechecked_this_visit": -0.0843,
-     "place_seen_empty": 0.6816
+     "current_places": -0.2889,
+     "not_rechecked_this_visit": 0.1947,
+     "place_seen_empty": 0.1035
     }
    },
    "same_object": {
-    "slope": 0.572,
-    "bias": -0.4392,
+    "slope": 0.337,
+    "bias": 0.5172,
     "reasons": {
-     "could_have_moved": -0.9699,
-     "linked_stays": 0.2127,
-     "looks_different": -0.9433,
-     "same_stay": 1.2674,
-     "seen_together": -0.1705,
-     "two_places_in_one_visit": 0.5993
+     "could_have_moved": -0.6646,
+     "linked_stays": 0.3839,
+     "looks_different": -0.78,
+     "same_stay": 1.2325,
+     "seen_together": 0.0199,
+     "seen_together_by_links": -0.7685,
+     "two_places_in_one_visit": 0.2356,
+     "two_places_in_one_visit_by_links": 0.3465
     }
    }
   }

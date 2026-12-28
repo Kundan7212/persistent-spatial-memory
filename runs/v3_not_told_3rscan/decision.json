@@ -1,0 +1,35 @@
+{
+ "threshold": 0.8107,
+ "curves": {
+  "last_seen": {
+   "slope": 0.7369,
+   "bias": -0.1588,
+   "reasons": {
+    "last_stay": -0.5876,
+    "later_lookalike": 0.5861
+   }
+  },
+  "left_right": {
+   "slope": 0.8976,
+   "bias": 1.6799,
+   "reasons": {
+    "current_places": -0.9252,
+    "later_lookalike": 0.7269,
+    "not_rechecked_this_visit": -0.2768,
+    "place_seen_empty": 0.4919
+   }
+  },
+  "same_object": {
+   "slope": 0.4275,
+   "bias": 0.6962,
+   "reasons": {
+    "could_have_moved": 0.7129,
+    "linked_stays": 0.1204,
+    "looks_different": -0.2905,
+    "same_stay": 0.985,
+    "seen_together": -0.4493,
+    "seen_together_by_links": -1.0715
+   }
+  }
+ }
+}

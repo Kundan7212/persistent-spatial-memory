@@ -123,7 +123,7 @@ def test_heldout_generation_is_refused_before_the_freeze(tmp_path, scene_config,
     monkeypatch.setattr("psm.cli._git", lambda *a: "")
     config = tmp_path / "c.yaml"
     config.write_text(
-        json.dumps(scene_config | {"data": {**scene_config["data"], "split": "heldout"}})
+        json.dumps(scene_config | {"data": {**scene_config["data"], "split": "heldout_v3"}})
     )
-    with pytest.raises(SystemExit, match="freeze-v2"):
+    with pytest.raises(SystemExit, match="freeze-v3"):
         main(["generate", "--config", str(config), "--data", str(tmp_path / "d")])

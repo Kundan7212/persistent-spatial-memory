@@ -1,0 +1,55 @@
+
+## identity swap: 4
+syn_dev_08_q015: same_object at t=1005.67, cases ['camera_motion', 'missed_detection', 'look_alike', 'appeared', 'removed']
+  A = BoxRef(frame_id='syn_dev_08_v1_0006', box_id='b933')
+  B = BoxRef(frame_id='syn_dev_08_v0_0035', box_id='b415')
+  truth different; answerable: yes
+  ours: same  confidence 0.96  (linked_stays)
+    best guess same; evidence ['syn_dev_08_v1_0006', 'syn_dev_08_v0_0035', 'syn_dev_08_v0_0045', 'syn_dev_08_v1_0000', 'syn_dev_08_v1_0001', 'syn_dev_08_v1_0003']
+  single_hypothesis: same  confidence 0.97  (linked_stays)
+    best guess same; evidence ['syn_dev_08_v1_0006', 'syn_dev_08_v0_0035', 'syn_dev_08_v0_0045', 'syn_dev_08_v1_0000', 'syn_dev_08_v1_0001', 'syn_dev_08_v1_0003']
+  frames drawn in runs\v3_cases\synthetic\failures_identity_swap_syn_dev_08_q015.png
+
+## stale location: 2
+syn_dev_12_q031: left_right at t=1013, cases ['camera_motion', 'missed_detection', 'removed']
+  A = BoxRef(frame_id='syn_dev_12_v1_0034', box_id='b592')
+  B = BoxRef(frame_id='syn_dev_12_v0_0028', box_id='b189')
+  truth none; answerable: seen_empty
+  ours: right  confidence 0.77  (current_places)
+    best guess right; evidence ['syn_dev_12_v1_0034', 'syn_dev_12_v1_0039', 'syn_dev_12_v0_0028']
+  single_hypothesis: right  confidence 0.89  (current_places)
+    best guess right; evidence ['syn_dev_12_v1_0034', 'syn_dev_12_v1_0039', 'syn_dev_12_v0_0028']
+  frames drawn in runs\v3_cases\synthetic\failures_stale_location_syn_dev_12_q031.png
+
+## wrong answer to an unanswerable question: 38
+syn_dev_07_q022: left_right at t=1006.67, cases ['camera_motion', 'missed_detection', 'look_alike', 'removed']
+  A = BoxRef(frame_id='syn_dev_07_v0_0034', box_id='b485')
+  B = BoxRef(frame_id='syn_dev_07_v0_0009', box_id='b917')
+  truth none; answerable: stale_not_rechecked
+  ours: right  confidence 0.99  (current_places)
+    best guess right; evidence ['syn_dev_07_v0_0034', 'syn_dev_07_v1_0014', 'syn_dev_07_v0_0009', 'syn_dev_07_v1_0013']
+  single_hypothesis: right  confidence 0.90  (current_places)
+    best guess right; evidence ['syn_dev_07_v0_0034', 'syn_dev_07_v1_0014', 'syn_dev_07_v0_0009', 'syn_dev_07_v1_0013']
+  frames drawn in runs\v3_cases\synthetic\failures_wrong_answer_to_an_unanswerable_question_syn_dev_07_q022.png
+
+## needless unknown: 42
+syn_dev_03_q014: same_object at t=2007.33, cases ['camera_motion', 'look_alike', 'removed']
+  A = BoxRef(frame_id='syn_dev_03_v2_0009', box_id='b659')
+  B = BoxRef(frame_id='syn_dev_03_v1_0046', box_id='b592')
+  truth different; answerable: yes
+  ours: unknown  confidence 0.70  (low_confidence: seen_together_by_links)
+    best guess same; evidence ['syn_dev_03_v2_0009', 'syn_dev_03_v1_0046', 'syn_dev_03_v1_0037', 'syn_dev_03_v2_0007']
+  single_hypothesis: unknown  confidence 0.79  (low_confidence: seen_together_by_links)
+    best guess different; evidence ['syn_dev_03_v2_0009', 'syn_dev_03_v1_0046', 'syn_dev_03_v1_0037', 'syn_dev_03_v2_0007']
+  frames drawn in runs\v3_cases\synthetic\failures_needless_unknown_syn_dev_03_q014.png
+
+## other wrong answer: 27
+syn_dev_01_q013: same_object at t=2008, cases ['camera_motion', 'missed_detection', 'look_alike']
+  A = BoxRef(frame_id='syn_dev_01_v2_0006', box_id='b221')
+  B = BoxRef(frame_id='syn_dev_01_v1_0008', box_id='b867')
+  truth same; answerable: yes
+  ours: different  confidence 0.99  (looks_different)
+    best guess different; evidence ['syn_dev_01_v2_0006', 'syn_dev_01_v1_0008']
+  single_hypothesis: different  confidence 0.94  (looks_different)
+    best guess different; evidence ['syn_dev_01_v2_0006', 'syn_dev_01_v1_0008']
+  frames drawn in runs\v3_cases\synthetic\failures_other_wrong_answer_syn_dev_01_q013.png

@@ -1,6 +1,21 @@
 # Status
 
-Last updated: 2026-12-27, Phase 5 in progress. **The held-out run is done, once per tier, with tag `freeze-v2`.** The report is complete as a draft; you have not read it yet. Nothing may be tuned any more. About three weeks ahead of the plan.
+Last updated: 2026-12-29, Phase 5. **`main` holds the second version of the method** (tag `freeze-v3`), made because the first held-out test showed clear weaknesses. The first version and its report are kept at commit `9f7180d` (code: tag `freeze-v2`).
+
+## Second version: where it stands
+| Item | State | Evidence |
+|---|---|---|
+| Method changed on development rooms only, gate passed | synthetic 78.0% to 86.7% at 80% coverage, real 81.4% to 82.1%; answered on real rooms 35.4% to 51.8% | `runs/v3_*_leave_one_out/table.md`, D38 |
+| Lead over the HiPer-style map on real development rooms without the still-visit knowledge | 5.0 points (0.3 to 10.9), before 2.3 (-1.4 to 5.6) | `runs/v3_facts/not_told_3rscan.txt` |
+| Frozen before any new test room existed here | tag `freeze-v3` | `git show freeze-v3` |
+| **Second held-out test, synthetic, run once** | ours 81.8%, HiPer-style map 74.9%, last sighting 65.9% at 80% coverage. But 85.2% right answers instead of 90%, and more answers from outdated places | `runs/heldout_v3_synthetic/`, D44 |
+| **Second held-out test, real, run once** | ours 81.1%, HiPer-style map 77.7%, last sighting 53.0% at 80% coverage; 89.2% right answers (90% intended). Without the still-visit knowledge the lead over the HiPer-style map is 3.1 points (1.0 to 5.6), so by the rule written before the test it counts. Not better on removed objects | `runs/heldout_v3_3rscan/`, `runs/heldout_v3_3rscan_extra/`, D45 |
+| HTTP API with a page | done | `psm serve`, `tests/test_serve.py`, D41 |
+| Test with boxes from a real detector, development rooms | done: ours falls from 82.1% to 64.2% at 80% coverage, its lead over the HiPer-style map (3.8 points, -1.4 to 8.3) is not clear. With one box per thing, chosen afterwards: 71.7%, lead 5.2 (1.2 to 9.9) | `runs/v3_facts/detector_*.txt`, D43 |
+| All checks on 29 Dec | 175 tests, types, style, both replays, and the results tables of 16 runs written again and equal | `uv run pytest`, `python report/records.py check` |
+| Report, documents | complete draft, nothing pending; waits for your reading | `python report/build.py` |
+
+The sections below are about the first version.
 
 ## Phase 5 so far
 | Item | State | Evidence |
@@ -46,12 +61,16 @@ All numbers are from development rooms. Each room is decided by values fitted on
 - One label rule used places that no picture had shown. It had made our method look slightly better on synthetic rooms: unsupported wrong answers are 8.3%, not 7.6% (D35).
 
 ## Open problems
-- Our method leaves half of the answerable real questions without an answer.
-- On held-out synthetic rooms our method is level with the HiPer-style map, and worse on moved objects (7.9 points). All systems are too confident there.
-- With the frozen threshold the last-sighting baseline answers none of the real development questions. It is therefore also shown as built.
-- If another object stands where one used to be, our method can take it for the old one.
-- 2.9% of the held-out real boxes do not show their object, because the scan lacks what hides it (D36).
-- After a new visit, our method links one of two look-alikes wrongly more often than the HiPer-style map (B1).
+Second version:
+- **Not ready for a real detector:** it takes a thing and its part, boxed in one frame, for two things (D43). The repair would be a third version with new rooms; not done.
+
+Second version, held-out rooms:
+- Removed objects: 40.7% at 80% coverage on real rooms, not better than the HiPer-style map (44.8%).
+- 34.4% of the answerable real questions stay without an answer.
+- All 17 real left/right answers that rest on an outdated place are wrong; on synthetic rooms 30 of 38.
+- On synthetic rooms the threshold gives 85.2% right answers instead of 90%, and 72.4% for "left or right".
+- Something of another kind near the old place can be taken for the object. Knowing the class would help by about 3 points on development rooms. That needs a third version and new held-out rooms, so it is written up as the next step and not done.
+- 2.8% of the real boxes do not show their object, because the scan lacks what hides it.
 - No person has checked the labels.
 
 ## What only you can do
@@ -59,11 +78,13 @@ All numbers are from development rooms. Each room is decided by values fitted on
 | # | Task | By |
 |---|---|---|
 | 1 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
-| 2 | Ask Big Vision: exact time on 30 January, and reviewers' GitHub usernames. (You confirmed on 27 Dec that using Claude is allowed) | 28 Dec |
+| 2 | Ask Big Vision: exact time on 30 January, and reviewers' GitHub usernames. (You confirmed on 27 Dec that using Claude is allowed) | **overdue, was 28 Dec** |
 | 3 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
 | 4 | Decide whether any 3RScan image goes in the report | 24 Jan |
 | 5 | Read the report draft; answer the practice questions | 25-27 Jan |
 | 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-Practice questions for the defence, then your reading of the report.
+1. You: push `main`, `v3` and the tag `freeze-v3` (auto mode does not let Claude push). Then the checks on GitHub have to pass.
+2. You: read the report and try the practice questions in `docs/DEFENSE_NOTES.md`.
+3. Then: your corrections, the decision about 3RScan pictures (24 Jan), the final PDF, reviewers invited, submission on 28 Jan.

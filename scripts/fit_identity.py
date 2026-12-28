@@ -1,69 +1,108 @@
-"""Fit the small logistic models of our method on development rooms: three for whether two stays
-are one object (psm.memory.identity), and one for whether a box joined the right stay.
+"""Fit the small models of our method on development rooms: three for whether two stays are one
+object, the cost of a new object (psm.memory.identity), and whether a box joined the right stay.
+
+The matching models are fitted twice. First each on its own, on single pairs of stays. That is only
+a start: most pairs are different objects, so such a model finds nearly every move unlikely. Then
+all three and the cost together, on the choice the method really makes: is this stay one of the
+objects known by then, or a new one? The score of an option is the one the method uses.
 
 Reads ground truth, so it is a training script and not part of the system. Writes the weights to a
-JSON file that the config names. Also prints how well each model does on rooms left out of the fit.
+JSON file that the config names, and prints how good they are on rooms left out of the fit.
 With a third argument, also saves the weights fitted without each room, for
-scripts/leave_one_room_out.py.
-Usage: python scripts/fit_identity.py DATA_DIR OUTPUT_JSON [LEFT_OUT_JSON]
+scripts/leave_one_room_out.py. For the ablations, "pairs" keeps the first fit, and
+"sizes_as_measured" does not allow for objects that the picture cuts off.
+Usage: python scripts/fit_identity.py DATA_DIR OUTPUT_JSON [LEFT_OUT_JSON] [pairs|sizes_as_measured]
 """
 
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import numpy as np
-from scipy.optimize import minimize
+for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(name, "1")  # one core per process: the rooms already run side by side
 
-from psm.eval.truth import load_truth
-from psm.io import read_room
-from psm.memory.identity import FEATURES, features, summary, was_left
-from psm.memory.stays import StayBook
-from psm.perception import Perceiver
-from psm.store import AsOfStore
+import numpy as np  # noqa: E402
+from scipy.optimize import minimize  # noqa: E402
+
+from psm.eval.truth import load_truth  # noqa: E402
+from psm.io import read_room  # noqa: E402
+from psm.memory.identity import FEATURES, NEVER, features, left_at, summary, was_left  # noqa: E402
+from psm.memory.stays import StayBook  # noqa: E402
+from psm.perception import Perceiver  # noqa: E402
+from psm.store import AsOfStore  # noqa: E402
 
 SAME_PLACE = 0.15  # metres, as in the evaluation protocol
 NAMES = {**FEATURES, "box": ("fit", "runner_up")}
-NEAR = 1.0  # "piece" and "still" are only fitted on stays this close
+NEAR = 1.0  # "piece" and "still" are first fitted only on stays this close
+MOMENTS = 4  # the choices are taken as they stand at this many moments, evenly spaced
+PULL = 0.002  # strength of the pull towards the first fit
+SIZE = {k: len(v) + 1 for k, v in FEATURES.items()}  # weights per model, with the bias
+DIM = sum(SIZE.values())
+WORKERS = 6
 
 
-def room_pairs(job):
-    """Labelled examples per model: features, same object or not, and how many boxes it rests on."""
-    data, room = job
+def weight_of(*stays):
+    """Places known from many boxes count more, up to 20."""
+    return float(np.sqrt(np.prod([min(len(s.frames), 20) for s in stays])))
+
+
+def room_examples(job):
+    data, room, *cut_sizes = job
     truth = load_truth(data / "truth" / f"{room}.json")
-    book, perceive = StayBook(), Perceiver()
-    for frame in AsOfStore(read_room(data / "obs" / room)[0]).view(np.inf).frames:
+    frames = AsOfStore(read_room(data / "obs" / room)[0]).view(np.inf).frames
+    book, perceive, owners, known = StayBook(), Perceiver(), defaultdict(Counter), {}
+    ends = {round(len(frames) * (k + 1) / MOMENTS) for k in range(MOMENTS)}
+    choices = []
+    for n, frame in enumerate(frames, 1):
         book.add(frame, perceive(frame), perceive.look(frame))
-    owners = defaultdict(Counter)
-    for (frame, box), stay in book.of.items():
-        owners[stay][truth.boxes[frame][box]] += 1
-    owner = {s: truth.objects[c.most_common(1)[0][0]] for s, c in owners.items()}
-    about = [summary(s) for s in book.stays]
+        for box, thing in truth.boxes[frame.frame_id].items():
+            if (frame.frame_id, box) in book.of:
+                owners[book.of[(frame.frame_id, box)]][thing] += 1
+        if n in ends:
+            owner = [owners[s.index].most_common(1)[0][0] for s in book.stays]
+            table = compare_all(book.stays, known, *cut_sizes)
+            choices += choices_now(book.stays, owner, table, not truth.still_during_visit)
+    return pairs_of(book, truth, owner, table), choices
+
+
+def compare_all(stays, known, cut_sizes=True):
+    """Features of every pair, earlier stay first."""
+    about, out = [summary(s) for s in stays], {}
+    for i, a in enumerate(stays):
+        for j, b in enumerate(stays):
+            if (a.start, i) < (b.start, j):
+                key = (i, j, len(a.frames), len(b.frames))
+                if key not in known:
+                    known[key] = features(a, b, about[i], about[j], cut_sizes)
+                out[(i, j)] = {**known[key], "left": float(was_left(a))}
+    return out
+
+
+def pairs_of(book, truth, owner, table):
+    """For the first fit: features, same object or not, and how many boxes it rests on."""
     out = {k: [] for k in NAMES}
     for key, stay in book.of.items():
-        right = truth.objects[truth.boxes[key[0]][key[1]]] is owner[stay]
+        right = truth.boxes[key[0]][key[1]] == owner[stay]
         out["box"].append((list(book.fit[key]), float(right), 1.0))
-    for b in book.stays:
-        for a in book.stays[: b.index]:
-            if b.index in a.together:
+    for (i, j), f in table.items():
+        a, b = book.stays[i], book.stays[j]
+        if j in a.together:
+            continue
+        same = owner[i] == owner[j]
+        there, here = truth.objects[owner[i]].center(a.end), truth.objects[owner[j]].center(b.end)
+        still = same and np.linalg.norm(there - here) < SAME_PLACE
+        if a.visit == b.visit:
+            kind, label = "piece", same
+            if f["gap"] >= NEAR:
                 continue
-            f = features(a, b, about[a.index], about[b.index])
-            f["left"] = float(was_left(a))
-            same = owner[a.index] is owner[b.index]
-            there, here = owner[a.index].center(a.end), owner[b.index].center(b.end)
-            still = same and np.linalg.norm(there - here) < SAME_PLACE
-            weight = float(np.sqrt(min(len(a.frames), 20) * min(len(b.frames), 20)))
-            if a.visit == b.visit:
-                kind, label = "piece", same
-                if f["gap"] >= NEAR:
-                    continue
-            elif f["center"] < NEAR and not (same and not still):
-                kind, label = "still", still
-            else:
-                kind, label = "moved", same and not still
-            out[kind].append(([f[n] for n in FEATURES[kind]], float(label), weight))
+        elif f["center"] < NEAR and not (same and not still):
+            kind, label = "still", still
+        else:
+            kind, label = "moved", same and not still
+        out[kind].append(([f[n] for n in FEATURES[kind]], float(label), weight_of(a, b)))
     return {
         k: (
             np.array([x for x, _, _ in v]).reshape(-1, len(NAMES[k])),
@@ -72,6 +111,103 @@ def room_pairs(job):
         )
         for k, v in out.items()
     }
+
+
+def choices_now(stays, owner, table, moves_within_visit):
+    """For every stay: the pairs with all earlier stays, grouped by the object these really are."""
+    order = sorted(range(len(stays)), key=lambda i: (stays[i].start, i))
+    first, out = min(s.visit for s in stays), []
+    at = dict(zip(FEATURES, np.cumsum([0, *SIZE.values()])[:-1], strict=True))
+    for n, j in enumerate(order):
+        b, options = stays[j], defaultdict(list)
+        for i in order[:n]:
+            options[owner[i]].append(i)
+        beside = {g for g, m in options.items() if any(j in stays[i].together for i in m)}
+        if owner[j] in beside or not set(options) - beside:
+            continue  # a wrong box rules the truth out, or there is nothing to choose from
+        pairs = []
+        for g in sorted(set(options) - beside):
+            for i in options[g]:
+                a, f, here, moved = stays[i], table[(i, j)], np.zeros(DIM), np.zeros(DIM)
+                together = a.visit == b.visit
+                kind = "piece" if together else "still"
+                left = left_at(a)
+                here[at[kind] : at[kind] + SIZE[kind]] = [*(f[k] for k in FEATURES[kind]), 1.0]
+                moved[at["moved"] :] = [*(f[k] for k in FEATURES["moved"]), 1.0]
+                may_stay = together or left >= b.start
+                may_move = not together or (
+                    moves_within_visit and a.end < b.start and left < np.inf
+                )
+                pairs.append((g, here, moved, together, may_stay, may_move))
+        out.append((weight_of(b), b.visit > first, owner[j], pairs))
+    return out
+
+
+class Choices:
+    """Many choices as flat arrays, with the average log-loss and its slope."""
+
+    def __init__(self, choices):
+        rows, option, chooser, self.true = [], [], [], []
+        for n, (_, _, truth, pairs) in enumerate(choices):
+            groups = list(dict.fromkeys(p[0] for p in pairs))
+            start = len(chooser)
+            self.true.append(start + groups.index(truth) if truth in groups else -1)
+            option += [start + groups.index(p[0]) for p in pairs]
+            chooser += [n] * len(groups)
+            rows += pairs
+        self.true, self.option = np.array(self.true), np.array(option)
+        self.chooser = np.array(chooser)
+        self.here, self.moved = (np.array([r[k] for r in rows]) for k in (1, 2))
+        self.together, self.may_stay, self.may_move = (
+            np.array([r[k] for r in rows]) for k in (3, 4, 5)
+        )
+        self.weight = np.array([c[0] for c in choices])
+        self.later = np.array([float(c[1]) for c in choices])
+        self.first = np.r_[0, np.flatnonzero(np.diff(self.option)) + 1]
+
+    def loss(self, theta):
+        w, cost = theta[:DIM], theta[DIM] * self.later
+        stay = np.where(self.may_stay, self.here @ w, NEVER)
+        move = np.where(self.may_move, self.moved @ w, NEVER)
+        odds = np.logaddexp(stay, move)
+        # An option counts its best pair, and every pair of the same visit that speaks against it.
+        best = np.maximum.reduceat(odds, self.first)
+        order = np.lexsort((-odds, self.option))
+        used = np.zeros(len(odds), bool)
+        used[order[self.first]] = True
+        against = self.together & (odds < 0) & ~used
+        total = best + np.bincount(
+            self.option, np.where(against, odds, 0.0), minlength=len(self.chooser)
+        )
+        top = -cost.copy()
+        np.maximum.at(top, self.chooser, total)
+        share, new = np.exp(total - top[self.chooser]), np.exp(-cost - top)
+        whole = new + np.bincount(self.chooser, share, minlength=len(cost))
+        known = self.true >= 0
+        chosen = np.where(known, total[np.maximum(self.true, 0)], -cost)
+        fit = chosen - top - np.log(whole)
+        pull = -self.weight[self.chooser] * share / whole[self.chooser]
+        np.add.at(pull, self.true[known], self.weight[known])
+        part = np.exp(stay - odds)[:, None]
+        slope = (part * self.here + (1 - part) * self.moved) * (
+            (used | against) * pull[self.option]
+        )[:, None]
+        to_new = self.weight * self.later * (~known - new / whole)
+        gradient = np.r_[slope.sum(0), -to_new.sum()]
+        return -(self.weight * fit).sum(), -gradient, fit
+
+
+def fit_choices(parts, start, center, steps):
+    total = sum(p.weight.sum() for p in parts)
+    pull = np.r_[np.full(DIM, PULL), 1e-4]
+
+    def f(theta):
+        found = [p.loss(theta) for p in parts]
+        d = theta - center
+        value = sum(v for v, _, _ in found) / total + (pull * d * d).sum()
+        return value, sum(g for _, g, _ in found) / total + 2 * pull * d
+
+    return minimize(f, start, jac=True, method="L-BFGS-B", options={"maxiter": steps}).x
 
 
 def fit(x, y, w):
@@ -95,32 +231,76 @@ def auc(score, y, w):
     return float((below * w * y).sum() / (below[-1] * (w * y).sum()))
 
 
+def fit_pairs(found):
+    parts = {
+        k: [np.concatenate(c) for c in zip(*(f[k] for f in found), strict=True)] for k in NAMES
+    }
+    return {k: fit(*p) for k, p in parts.items()}
+
+
+def as_json(theta, box):
+    """Three decimals are enough, and make the file readable."""
+    ends = np.cumsum(list(SIZE.values()))[:-1]
+    parts = dict(zip(FEATURES, np.split(theta[:DIM], ends), strict=True))
+    parts |= {"new": theta[DIM:], "box": box}
+    return {k: [round(float(v), 3) for v in p] for k, p in parts.items()}
+
+
+def fit_all(found, only_pairs=False):
+    """Weights from all rooms, and those fitted without each room in turn."""
+    pairs, choices = [p for p, _ in found], [Choices(c) for _, c in found]
+
+    def first(skip=None):
+        w = fit_pairs([p for i, p in enumerate(pairs) if i != skip])
+        return np.r_[np.concatenate([w[k] for k in FEATURES]), 0.0], w["box"]
+
+    center, box = first()
+    theta = center if only_pairs else fit_choices(choices, center, center, 300)
+    left_out = []
+    for i in range(len(found)):
+        own, own_box = first(i)
+        if not only_pairs:
+            rest = [c for j, c in enumerate(choices) if j != i]
+            own = fit_choices(rest, theta, own, 60)
+        left_out.append((own, own_box))
+    return (theta, box), left_out
+
+
 if __name__ == "__main__":
     data, out = Path(sys.argv[1]), Path(sys.argv[2])
+    only_pairs, cut_sizes = "pairs" in sys.argv, "sizes_as_measured" not in sys.argv
+    more = [a for a in sys.argv[3:] if a not in ("pairs", "sizes_as_measured")]
     rooms = sorted(p.name for p in (data / "obs").iterdir())
-    with ProcessPoolExecutor(4) as pool:
-        found = list(pool.map(room_pairs, [(data, r) for r in rooms]))
-    weights, left_out = {}, {r: {} for r in rooms}
-    for kind, names in NAMES.items():
-        parts = [f[kind] for f in found]
+    with ProcessPoolExecutor(WORKERS) as pool:
+        found = list(pool.map(room_examples, [(data, r, cut_sizes) for r in rooms]))
+    (theta, box), left_out = fit_all(found, only_pairs)
+    weights = as_json(theta, box)
+
+    for n, (kind, names) in enumerate(NAMES.items()):
+        at = sum(list(SIZE.values())[:n])
         scores = []
-        for i, (x, _, _) in enumerate(parts):
-            rest = [
-                np.concatenate(c)
-                for c in zip(*(p for j, p in enumerate(parts) if j != i), strict=True)
-            ]
-            b = fit(*rest)
-            left_out[rooms[i]][kind] = [round(float(v), 3) for v in b]
-            scores.append(x @ b[:-1] + b[-1])
-        x, y, w = (np.concatenate(c) for c in zip(*parts, strict=True))
-        b = fit(x, y, w)
-        weights[kind] = [round(float(v), 3) for v in b]
-        shown = ", ".join(f"{n} {v:+.2f}" for n, v in zip([*names, "bias"], b, strict=True))
+        for (own, own_box), (pairs, _) in zip(left_out, found, strict=True):
+            b = own_box if kind == "box" else own[at : at + SIZE[kind]]
+            scores.append(pairs[kind][0] @ b[:-1] + b[-1])
+        _, y, w = (np.concatenate(c) for c in zip(*(p[kind] for p, _ in found), strict=True))
         print(
             f"{kind}: {int(y.sum())} of {len(y)} cases are positive; "
             f"AUC on left-out rooms {auc(np.concatenate(scores), y, w):.3f}"
         )
-        print(f"  {shown}")
+        shown = zip([*names, "bias"], weights[kind], strict=True)
+        print("  " + ", ".join(f"{m} {v:+.2f}" for m, v in shown))
+    print(f"a new object in a later visit costs {weights['new'][0]:.2f}")
+    fits, w, later = [], [], []
+    for (own, _), (_, c) in zip(left_out, found, strict=True):
+        part = Choices(c)
+        fits.append(part.loss(own)[2])
+        w.append(part.weight)
+        later.append(part.later > 0)
+    fits, w, later = (np.concatenate(v) for v in (fits, w, later))
+    print(f"{len(fits)} choices, average log-likelihood on left-out rooms:")
+    print(f"  all {np.average(fits, weights=w):.3f}, ", end="")
+    print(f"later visits {np.average(fits[later], weights=w[later]):.3f}")
     out.write_text(json.dumps(weights, indent=1) + "\n", newline="\n")
-    if len(sys.argv) > 3:
-        Path(sys.argv[3]).write_text(json.dumps(left_out, indent=1) + "\n", newline="\n")
+    if more:
+        by_room = {r: as_json(*v) for r, v in zip(rooms, left_out, strict=True)}
+        Path(more[0]).write_text(json.dumps(by_room, indent=1) + "\n", newline="\n")

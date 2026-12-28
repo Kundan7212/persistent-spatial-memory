@@ -1,10 +1,10 @@
 # Synthetic held-out set: other room shapes, object shapes, colours and textures. Can only be filmed
-# after the tag freeze-v2 exists. Everything but `split` and the scene seed equals
+# after the tag freeze-v3 exists. Everything but `split` and the scene seed equals
 # configs/synthetic_dev.yaml; tests/test_frozen.py checks this.
 data:
-  split: heldout
+  split: heldout_v3
   rooms: 16
-  seed: 2
+  seed: 3
   scene:
     visits: 3
     seconds: 16
@@ -45,7 +45,7 @@ matching:
   threshold: 0.5
 memory:                       # our method only
   weights: configs/identity_synthetic.json   # fitted by scripts/fit_identity.py
-  beam: 30                    # explanations kept; single_hypothesis keeps 1
+  beam: 100                   # explanations kept; single_hypothesis keeps 1
   moves_within_visit: true
 rivals:                       # best of scripts/tune_rivals.py on the development rooms
   greedy_map: {near: 0.05, similar: 0.9}
