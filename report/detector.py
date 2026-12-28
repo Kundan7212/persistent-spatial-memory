@@ -30,6 +30,7 @@ from psm.eval.score import metrics
 from psm.eval.truth import load_truth
 from psm.io import read_jsonl, read_room, write_jsonl
 from psm.store import AsOfStore
+from psm.threerscan import open_sequence
 
 EVERY, HALF = 4, 0.5
 CONFIG, DATA = Path("configs/3rscan_dev.yaml"), Path("data/3rscan/dev")
@@ -69,8 +70,11 @@ def frames(out):
 
 
 def every_true_box(job):
-    """All boxes of one visit before noise and misses, by frame: [(object, box), ...]."""
-    folder, room, n, record, tracked, config = job
+    """The boxes of some frames of a visit before noise and misses: {frame: [(object, box)]}."""
+    folder, room, n, record, tracked, config, wanted = job
+    opened = open_sequence(folder / "sequence.zip")
+    opened.names = [x for x in opened.names if f"{room}_v{n}_{int(x.split('-')[1]):04d}" in wanted]
+    threerscan.open_sequence = lambda _: opened
     threerscan.write_images = lambda *_: None  # only the boxes are wanted
     exact = config | {"miss_rate": 0.0, "box_jitter": 0.0}
     done = threerscan.convert_visit(folder, Path(), room, n, record, tracked, exact)
@@ -181,7 +185,7 @@ def build(detected):
             waiting[room] = [
                 pool.submit(
                     every_true_box,
-                    (Path(config["raw"]) / v, room, n, scans.get(v), tracked, config),
+                    (Path(config["raw"]) / v, room, n, scans.get(v), tracked, config, set(found)),
                 )
                 for n, v in enumerate(r["visits"])
             ]
