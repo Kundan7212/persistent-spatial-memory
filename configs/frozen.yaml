@@ -17,6 +17,21 @@ confidence_threshold:
     persistence_map: 0.6736
     ours: 0.6536
     single_hypothesis: 0.8348
+settled_threshold:
+  3rscan:
+    latest_view: 0.0
+    last_sighting: 0.0
+    greedy_map: 0.0
+    persistence_map: 0.0
+    ours: 0.0
+    single_hypothesis: 0.0
+  synthetic:
+    latest_view: 0.0
+    last_sighting: 0.0
+    greedy_map: 0.0
+    persistence_map: 0.0
+    ours: 0.0
+    single_hypothesis: 0.0
 read_from:
 - configs/3rscan_heldout.yaml
 - configs/synthetic_heldout.yaml

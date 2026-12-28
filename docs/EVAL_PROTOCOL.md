@@ -168,7 +168,8 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 
 - **Position tolerance.** 5 cm outside the true box, chosen in D19 on development rooms with *true* identities, so it does not depend on how well our matching scores. The first version of this rule (90th percentile of the distance to the centre) was dropped: on real rooms it would have accepted almost any position.
 - **Confidence threshold.** The lowest threshold whose leave-one-room-out selective accuracy is at least 90%. If no threshold reaches that, report it and use the one with the best (correct minus 2 x wrong) per query.
-- Baselines get their own threshold by the same rule.
+- **Third version only (D46): two limits instead of one.** Every system gets a second curve, for the chance that the frames up to `t` can settle the question at all. An answer is given only if both chances reach their limits. The two limits are chosen together, on left-out rooms: at least 90% of the given answers right **and** at least 80% of the unanswerable questions declined; among the pairs that reach both, the one that answers the most answerable questions. If no pair reaches both, this is reported and the pair with the best (correct minus 2 x wrong) is used. The second limit changes neither the confidence nor the accuracy at 80% coverage.
+- Baselines get their own limits by the same rule.
 - Confidences are calibrated first, per system and question type, by the same procedure for all (D27). Tables on development rooms always use curves and thresholds fitted on the other rooms.
 - Both values go into `configs/frozen.yaml` before the freeze tag. The tolerance is the same in all versions. The thresholds of the rivals and baselines are the same in `freeze-v2` and `freeze-v3`, those of our two versions are fitted again by the same rule.
 

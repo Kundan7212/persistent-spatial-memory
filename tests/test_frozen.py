@@ -32,4 +32,6 @@ def test_frozen_file_names_the_settings_in_use(tier):
     assert set(config["systems"]) == set(SYSTEMS) == set(config["decision"])
     used = {n: d["threshold"] for n, d in config["decision"].items()}
     assert frozen["confidence_threshold"][tier] == used
+    settled = {n: d.get("settled", 0.0) for n, d in config["decision"].items()}
+    assert frozen["settled_threshold"][tier] == settled
     assert json.loads(Path(f"configs/decision_{tier}.json").read_text()) == config["decision"]
