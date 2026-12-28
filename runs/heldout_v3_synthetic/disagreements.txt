@@ -1,0 +1,22 @@
+
+## ours right: 367
+syn_heldout_v3_00_q006: same_object at t=2012.67, cases ['look_alike', 'moved', 'appeared', 'removed']
+  A = BoxRef(frame_id='syn_heldout_v3_00_v1_0034', box_id='b399')
+  B = BoxRef(frame_id='syn_heldout_v3_00_v0_0036', box_id='b441')
+  truth different; answerable: yes
+  ours: different  confidence 0.98  (seen_together_by_links)
+    best guess different; evidence ['syn_heldout_v3_00_v1_0034', 'syn_heldout_v3_00_v0_0036', 'syn_heldout_v3_00_v0_0047', 'syn_heldout_v3_00_v1_0000', 'syn_heldout_v3_00_v2_0017', 'syn_heldout_v3_00_v2_0018']
+  single_hypothesis: unknown  confidence 0.82  (low_confidence: seen_together_by_links)
+    best guess different; evidence ['syn_heldout_v3_00_v1_0034', 'syn_heldout_v3_00_v0_0036', 'syn_heldout_v3_00_v0_0047', 'syn_heldout_v3_00_v1_0000', 'syn_heldout_v3_00_v2_0017', 'syn_heldout_v3_00_v2_0018']
+  frames drawn in runs\heldout_v3_synthetic\cases\disagreements_ours_right_syn_heldout_v3_00_q006.png
+
+## ours wrong: 78
+syn_heldout_v3_00_q029: left_right at t=2010.67, cases ['camera_motion', 'missed_detection', 'look_alike', 'appeared', 'removed']
+  A = BoxRef(frame_id='syn_heldout_v3_00_v1_0000', box_id='b897')
+  B = BoxRef(frame_id='syn_heldout_v3_00_v0_0026', box_id='b223')
+  truth none; answerable: seen_empty
+  ours: left  confidence 0.72  (later_lookalike)
+    best guess left; evidence ['syn_heldout_v3_00_v1_0000', 'syn_heldout_v3_00_v2_0018', 'syn_heldout_v3_00_v2_0025', 'syn_heldout_v3_00_v0_0026', 'syn_heldout_v3_00_v2_0032']
+  single_hypothesis: unknown  confidence 0.68  (low_confidence: later_lookalike)
+    best guess left; evidence ['syn_heldout_v3_00_v1_0000', 'syn_heldout_v3_00_v2_0018', 'syn_heldout_v3_00_v2_0025', 'syn_heldout_v3_00_v0_0026', 'syn_heldout_v3_00_v2_0032']
+  frames drawn in runs\heldout_v3_synthetic\cases\disagreements_ours_wrong_syn_heldout_v3_00_q029.png
