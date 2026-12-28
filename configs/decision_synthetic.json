@@ -1,6 +1,6 @@
 {
  "latest_view": {
-  "threshold": 0.791,
+  "threshold": 0.7334,
   "curves": {
    "last_seen": {
     "slope": 1.9859,
@@ -21,6 +21,30 @@
     "bias": 1.0969,
     "reasons": {
      "matched_in_latest_view": 0.011
+    }
+   }
+  },
+  "settled": 0.7586,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.7444,
+    "bias": 0.3022,
+    "reasons": {
+     "matched_in_latest_view": 0.003
+    }
+   },
+   "left_right": {
+    "slope": 1.087,
+    "bias": 0.3086,
+    "reasons": {
+     "matched_in_latest_view": 0.0031
+    }
+   },
+   "same_object": {
+    "slope": 0.1393,
+    "bias": 1.2809,
+    "reasons": {
+     "matched_in_latest_view": 0.0128
     }
    }
   }
@@ -50,6 +74,31 @@
      "same_track": 1.6386
     }
    }
+  },
+  "settled": 0.0469,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.9252,
+    "bias": 0.9723,
+    "reasons": {
+     "last_position": 0.0097
+    }
+   },
+   "left_right": {
+    "slope": 0.816,
+    "bias": -0.5181,
+    "reasons": {
+     "last_positions": -0.0052
+    }
+   },
+   "same_object": {
+    "slope": 0.7088,
+    "bias": 0.0849,
+    "reasons": {
+     "different_tracks": -0.7788,
+     "same_track": 0.7796
+    }
+   }
   }
  },
  "greedy_map": {
@@ -77,10 +126,35 @@
      "same_mapped_object": 1.4385
     }
    }
+  },
+  "settled": 0.0096,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.1049,
+    "bias": 0.9169,
+    "reasons": {
+     "last_mapped_place": 0.0091
+    }
+   },
+   "left_right": {
+    "slope": 1.7738,
+    "bias": -2.8072,
+    "reasons": {
+     "mapped_places": -0.0281
+    }
+   },
+   "same_object": {
+    "slope": 0.9874,
+    "bias": -0.4775,
+    "reasons": {
+     "different_mapped_objects": -0.9078,
+     "same_mapped_object": 0.903
+    }
+   }
   }
  },
  "persistence_map": {
-  "threshold": 0.6736,
+  "threshold": 0.693,
   "curves": {
    "last_seen": {
     "slope": 0.5118,
@@ -104,10 +178,35 @@
      "same_mapped_object": 0.6238
     }
    }
+  },
+  "settled": 0.0548,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.8413,
+    "bias": 0.6717,
+    "reasons": {
+     "last_mapped_place": 0.0067
+    }
+   },
+   "left_right": {
+    "slope": 0.5396,
+    "bias": -0.7207,
+    "reasons": {
+     "mapped_places": -0.0072
+    }
+   },
+   "same_object": {
+    "slope": 0.7239,
+    "bias": -0.8873,
+    "reasons": {
+     "different_mapped_objects": -1.5175,
+     "same_mapped_object": 1.5086
+    }
+   }
   }
  },
  "ours": {
-  "threshold": 0.6536,
+  "threshold": 0.6249,
   "curves": {
    "last_seen": {
     "slope": 0.4196,
@@ -137,6 +236,39 @@
      "same_stay": 0.3037,
      "seen_together": 0.3056,
      "seen_together_by_links": -1.117
+    }
+   }
+  },
+  "settled": 0.4902,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.8173,
+    "bias": 0.2839,
+    "reasons": {
+     "last_stay": -0.7108,
+     "later_lookalike": 0.7136
+    }
+   },
+   "left_right": {
+    "slope": 0.8237,
+    "bias": -1.539,
+    "reasons": {
+     "current_places": 0.15,
+     "later_lookalike": 1.3736,
+     "not_rechecked_this_visit": -1.4175,
+     "place_seen_empty": -0.1215
+    }
+   },
+   "same_object": {
+    "slope": 0.5888,
+    "bias": -0.5838,
+    "reasons": {
+     "could_have_moved": 0.2033,
+     "linked_stays": -0.5655,
+     "looks_different": -0.258,
+     "same_stay": 0.2309,
+     "seen_together": 0.7354,
+     "seen_together_by_links": -0.3518
     }
    }
   }
@@ -172,6 +304,39 @@
      "same_stay": 0.9879,
      "seen_together": 0.9418,
      "seen_together_by_links": -1.3431
+    }
+   }
+  },
+  "settled": 0.0236,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.2075,
+    "bias": 0.3735,
+    "reasons": {
+     "last_stay": -0.3895,
+     "later_lookalike": 0.3932
+    }
+   },
+   "left_right": {
+    "slope": 0.3642,
+    "bias": -1.813,
+    "reasons": {
+     "current_places": 0.2807,
+     "later_lookalike": 1.3875,
+     "not_rechecked_this_visit": -1.4329,
+     "place_seen_empty": -0.2534
+    }
+   },
+   "same_object": {
+    "slope": 0.4089,
+    "bias": -0.6094,
+    "reasons": {
+     "could_have_moved": 0.156,
+     "linked_stays": -1.5509,
+     "looks_different": -0.1944,
+     "same_stay": 0.9271,
+     "seen_together": 1.2715,
+     "seen_together_by_links": -0.6155
     }
    }
   }

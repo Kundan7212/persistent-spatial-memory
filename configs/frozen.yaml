@@ -5,33 +5,33 @@ position_tolerance_m: 0.05
 confidence_threshold:
   3rscan:
     latest_view: 0.8729
-    last_sighting: 0.9167
-    greedy_map: 0.6315
-    persistence_map: 0.8218
-    ours: 0.7721
-    single_hypothesis: 0.9656
+    last_sighting: 0.6615
+    greedy_map: 0.7676
+    persistence_map: 0.8183
+    ours: 0.7214
+    single_hypothesis: 0.7727
   synthetic:
-    latest_view: 0.791
+    latest_view: 0.7334
     last_sighting: 0.7496
     greedy_map: 0.8015
-    persistence_map: 0.6736
-    ours: 0.6536
+    persistence_map: 0.693
+    ours: 0.6249
     single_hypothesis: 0.8348
 settled_threshold:
   3rscan:
-    latest_view: 0.0
-    last_sighting: 0.0
-    greedy_map: 0.0
-    persistence_map: 0.0
-    ours: 0.0
-    single_hypothesis: 0.0
+    latest_view: 0.8744
+    last_sighting: 0.9123
+    greedy_map: 0.847
+    persistence_map: 0.2556
+    ours: 0.4625
+    single_hypothesis: 0.3978
   synthetic:
-    latest_view: 0.0
-    last_sighting: 0.0
-    greedy_map: 0.0
-    persistence_map: 0.0
-    ours: 0.0
-    single_hypothesis: 0.0
+    latest_view: 0.7586
+    last_sighting: 0.0469
+    greedy_map: 0.0096
+    persistence_map: 0.0548
+    ours: 0.4902
+    single_hypothesis: 0.0236
 read_from:
 - configs/3rscan_heldout.yaml
 - configs/synthetic_heldout.yaml

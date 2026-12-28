@@ -1,0 +1,21 @@
+04:56:05
+piece: 3085 of 28756 cases are positive; AUC on left-out rooms 0.726
+  cover_most +2.12, cover_least +2.79, gap -3.84, base +0.10, color +0.38, inside +0.00, name -1.06, bias +1.48
+still: 9105 of 44349 cases are positive; AUC on left-out rooms 0.705
+  cover_most +2.87, cover_least +1.87, center -2.24, base +0.31, color -0.42, height -0.45, footprint +0.13, name -2.32, bias +3.79
+moved: 518 of 287379 cases are positive; AUC on left-out rooms 0.970
+  color -2.49, height -1.15, footprint -1.49, base -1.46, name -3.59, left +1.60, away -9.01, bias +15.46
+box: 5537 of 5995 cases are positive; AUC on left-out rooms 0.671
+  fit +1.04, runner_up -0.76, bias +1.32
+a new object in a later visit costs -2.06
+3074 choices, average log-likelihood on left-out rooms:
+  all -1.390, later visits -1.371
+04:59:10
+== named_ownw (named, 325 s)
+greedy_map         answered   7.8 right  69.6 at80  65.5 unk  93.5 needless  91.3 AURC 0.290 | same  77.1 lr  81.8 last  33.9
+last_sighting      answered   2.1 right  66.7 at80  52.3 unk  99.7 needless  96.6 AURC 0.333 | same  75.0 lr  61.5 last  10.9
+ours               answered  18.2 right  84.0 at80  69.6 unk  83.8 needless  80.3 AURC 0.213 | same  72.9 lr  78.1 last  39.1
+persistence_map    answered   7.6 right  81.8 at80  64.4 unk  96.8 needless  89.1 AURC 0.281 | same  67.1 lr  77.6 last  34.4
+   ours minus HiPer-style +5.2 (+1.4 to +9.5)
+05:04:43
+ALL STEPS FINISHED

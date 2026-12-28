@@ -7,7 +7,6 @@ reasoning, not from perception.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import sqrt
 
 import numpy as np
 import numpy.typing as npt
@@ -33,7 +32,6 @@ class Detection:
     color: Array  # histogram, sums to 1
     xyxy: Array = field(default_factory=lambda: np.zeros(4))  # the box, colour-image pixels
     points: Array = field(default_factory=lambda: np.zeros((0, 3)))  # some surface points, world
-    name: str = ""  # given by the detector, if any
 
 
 def color_histogram(rgb: npt.NDArray[np.uint8]) -> Array:
@@ -109,7 +107,6 @@ def detect_box(
         points=world[
             np.linspace(0, len(world) - 1, min(KEEP_POINTS, len(world))).round().astype(int)
         ],
-        name=box.name,
     )
 
 
@@ -143,15 +140,6 @@ class Perceiver:
     def look(self, frame: Frame) -> Look:
         self(frame)
         return self._look[frame.frame_id]
-
-
-def same_name(a: dict[str, int], b: dict[str, int]) -> float | None:
-    """How well the names agree that two objects were given: 0 for none in common, 1 for the same
-    ones equally often. None if either has no name."""
-    if not a or not b:
-        return None
-    common = sum(sqrt(n * b[k]) for k, n in a.items() if k in b)
-    return common / sqrt(sum(a.values()) * sum(b.values()))
 
 
 def appearance_distance(a: Detection, b: Detection) -> float:

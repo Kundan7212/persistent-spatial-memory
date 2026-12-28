@@ -19,7 +19,7 @@ import numpy as np
 
 from psm.memory.stays import Stay, StayBook
 from psm.memory.system import blur
-from psm.perception import Perceiver, same_name
+from psm.perception import Perceiver
 from psm.schema import Answer, Array, Frame, Question
 from psm.store import View
 from psm.systems import Settings, assign, finish, margin_confidence
@@ -31,13 +31,6 @@ FAR = 11.34  # 99% point of chi-square with 3 degrees of freedom: beyond it an o
 
 def cosine(a: Array, b: Array) -> float:
     return float(a @ b / np.sqrt((a @ a) * (b @ b)))
-
-
-def looks(a: Stay, b: Stay) -> float:
-    """Colour stands in for the papers' learned features. If a detector named the boxes, the names
-    count as much: both papers' features also tell what a thing is."""
-    color, named = cosine(a.color, b.color), same_name(a.names, b.names)
-    return color if named is None else (color + named) / 2
 
 
 class ObjectMap(ABC):
@@ -150,14 +143,13 @@ class GreedyMap(ObjectMap):
     def add(self, frame: Frame) -> None:
         for d in self.perceive(frame):
             low, high = d.points.min(axis=0) - self.g.near, d.points.max(axis=0) + self.g.near
-            scores, alone = {}, Stay(-1, frame.visit)
-            alone.add(d)
+            scores = {}
             for s in self.things:
                 if (s.low > high).any() or (s.high < low).any():
                     continue
                 shared = float((s.distance(d.points) <= self.g.near).mean())
                 if shared > 0:
-                    scores[s.index] = shared + looks(alone, s) / 2 + 0.5
+                    scores[s.index] = shared + cosine(d.color, s.color) / 2 + 0.5
             # The runner-up is the next object, or "a new one", which scores the threshold.
             ranked = sorted(scores, key=lambda i: (-scores[i], i))
             best = scores[ranked[0]] if ranked else 0.0
@@ -193,7 +185,7 @@ class GreedyMap(ObjectMap):
             float((x.distance(y.points) <= self.g.near).mean()),
             float((y.distance(x.points) <= self.g.near).mean()),
         )
-        score = shared + looks(x, y) / 2 + 0.5
+        score = shared + cosine(x.color, y.color) / 2 + 0.5
         return margin_confidence(0.0, 2 - score)
 
 
@@ -228,7 +220,7 @@ class PersistenceMap(ObjectMap):
     def __init__(self, settings: Settings, perceive: Perceiver) -> None:
         super().__init__(settings, perceive)
         self.p = PersistenceSettings(**settings.rivals.get(self.name, {}))
-        self.book = StayBook(repeats=bool(settings.memory.get("repeats", False)))
+        self.book = StayBook()
         self.visit_of: dict[str, int] = {}
         self.things: list[Thing] = []
         self.owner: dict[int, int] = {}  # stay -> object
@@ -258,9 +250,9 @@ class PersistenceMap(ObjectMap):
         if key not in self.compared or self.compared[key][0] != size:
             (ca, sa), (cb, sb) = self._place(a), self._place(b)
             away = float(((ca - cb) ** 2).sum()) / (sa**2 + sb**2)
-            self.compared[key] = (size, looks(a, b), away)
-        _, alike, away = self.compared[key]
-        return alike + self.p.place * exp(-away / 2), away
+            self.compared[key] = (size, cosine(a.color, b.color), away)
+        _, looks, away = self.compared[key]
+        return looks + self.p.place * exp(-away / 2), away
 
     def _match(self, visit: int, tracks: list[Stay]) -> None:
         old = [i for i in range(len(self.things)) if self.there(i, visit) >= self.p.keep]

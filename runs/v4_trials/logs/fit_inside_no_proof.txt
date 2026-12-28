@@ -1,0 +1,16 @@
+04:16:22
+piece: 7607 of 66572 cases are positive; AUC on left-out rooms 0.758
+  cover_most +0.91, cover_least +4.23, gap -2.93, base -0.71, color +0.68, inside -0.31, bias +0.54
+still: 23482 of 109044 cases are positive; AUC on left-out rooms 0.654
+  cover_most +1.34, cover_least +1.83, center -2.33, base +0.60, color -0.69, height +0.04, footprint +0.46, bias +0.15
+moved: 1302 of 713974 cases are positive; AUC on left-out rooms 0.943
+  color -3.56, height -0.22, footprint -0.50, base -2.29, left +1.26, away -3.79, bias +12.21
+box: 7864 of 8626 cases are positive; AUC on left-out rooms 0.679
+  fit +1.58, runner_up -0.50, bias +1.11
+a new object in a later visit costs -2.62
+3758 choices, average log-likelihood on left-out rooms:
+  all -1.575, later visits -1.558
+04:21:19
+== detector_repeats (detector, 1071 s)
+04:39:12
+ALL STEPS FINISHED

@@ -1,6 +1,5 @@
 """The memory rules, each on a small scene made by hand: squares 2 m away, a wall 4 m away."""
 
-import shutil
 from dataclasses import replace
 
 import numpy as np
@@ -9,11 +8,11 @@ from hypothesis import given
 from hypothesis import settings as limits
 from hypothesis import strategies as st
 
-from psm.io import read_jsonl, read_room, write_jsonl
+from psm.io import read_room
 from psm.memory.identity import NEVER, Linker, MemorySettings, features, hypotheses, summary
-from psm.memory.stays import StayBook, shared
+from psm.memory.stays import StayBook
 from psm.memory.system import Memory, SingleHypothesis
-from psm.perception import Perceiver, same_name
+from psm.perception import Perceiver
 from psm.runner import load_questions
 from psm.schema import Box, BoxRef, Question
 from psm.store import AsOfStore, ObservationLog
@@ -290,70 +289,3 @@ def test_explanations_are_proper_groupings(room, cut):
             assert len(members) == len(set(members)) and 0 in members
             for g in h.groups:
                 assert not any(j in book.stays[i].together for i in g for j in g)
-
-
-def test_a_box_inside_another_proves_two_things_only_if_boxes_come_from_labels():
-    outer, part, beside = (np.array(x, float) for x in ([0, 0, 9, 9], [1, 1, 4, 4], [8, 0, 20, 9]))
-    assert shared(outer, part) == 1 and shared(part, outer) == 1
-    assert shared(outer, beside) == pytest.approx(1 / 9)
-    load, whole = shot(("a", LEFT, RED))
-    log = log_of([(load, [*whole, Box("b", (LEFT + 3, 28, LEFT + 21, 48))])])
-    frame = AsOfStore(log).view(np.inf).frames[0]
-    for repeats in (False, True):
-        book, see = StayBook(repeats=repeats), Perceiver()
-        book.add(frame, see(frame), see.look(frame))
-        first, second = book.stays
-        assert (second.index in first.together) != repeats
-        assert (second.index in first.inside) == repeats == (first.index in second.inside)
-
-
-def test_agreement_of_names_by_hand():
-    assert same_name({"sofa": 3}, {"sofa": 1}) == pytest.approx(1)
-    assert same_name({"sofa": 3}, {"lamp": 1}) == 0
-    assert same_name({"sofa": 1, "bed": 1}, {"sofa": 1}) == pytest.approx(0.5**0.5)
-    assert same_name({}, {"sofa": 1}) is None and same_name({"sofa": 1}, {}) is None
-
-
-def named(name, box):
-    return replace(box, name=name)
-
-
-def test_a_box_joins_the_place_whose_boxes_have_its_name():
-    """The third frame has one box over both things; only its name tells which of them it shows."""
-
-    def both(*boxes):
-        color, depth = np.full((80, 100, 3), 128, np.uint8), np.full((80, 100), 2.0, np.float32)
-        return lambda: (color, depth), boxes
-
-    left, right = Box("l", (20, 25, 50, 55)), Box("r", (50, 25, 80, 55))
-    middle = Box("m", (32, 25, 68, 55))
-    for name, joins in (("sofa", 0), ("lamp", 1)):
-        first = both(named("sofa", left), named("lamp", right))
-        log = log_of([first, first, both(named(name, middle))])
-        assert book_of(log).of["f2", "m"] == joins
-
-
-def test_names_are_evidence_only_where_there_are_names():
-    here, later = shot(("a", LEFT, RED)), shot(("b", RIGHT, RED))
-
-    (load, (a,)), (again, (b,)) = here, later
-    for one, two, value in (("", "", 0), ("sofa", "", 0), ("sofa", "sofa", 0), ("sofa", "bed", 1)):
-        log = log_of([(load, [named(one, a)])], [(again, [named(two, b)])])
-        x, y = book_of(log).stays
-        assert features(x, y, summary(x), summary(y))["name"] == pytest.approx(value)
-
-
-def test_names_are_read_from_the_frames_and_empty_without(tiny, tmp_path):
-    def names(folder):
-        frames = AsOfStore(read_room(folder)[0]).view(np.inf).frames
-        return {b.name for f in frames for b in f.boxes}
-
-    source = sorted((tiny / "obs").iterdir())[0]
-    assert names(source) == {""}
-    room = shutil.copytree(source, tmp_path / source.name)
-    records = read_jsonl(room / "frames.jsonl")
-    for r in records:
-        for b in r["boxes"]:
-            b["name"] = "sofa"
-    write_jsonl(room / "frames.jsonl", records)
-    assert names(room) == {"sofa"}

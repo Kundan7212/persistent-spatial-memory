@@ -1,0 +1,6 @@
+== named
+name      0.00  recall  64.6  precision  79.7  F1  71.3  stays 3044
+name      0.25  recall  73.3  precision  83.1  F1  77.9  stays 3261
+name      0.50  recall  72.1  precision  85.6  F1  78.3  stays 3603
+name      1.00  recall  56.5  precision  88.5  F1  69.0  stays 4700
+ALL STEPS FINISHED

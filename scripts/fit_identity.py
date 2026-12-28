@@ -8,15 +8,10 @@ objects known by then, or a new one? The score of an option is the one the metho
 
 Reads ground truth, so it is a training script and not part of the system. Writes the weights to a
 JSON file that the config names, and prints how good they are on rooms left out of the fit.
-With the boxes of a detector ("repeats"), many show nothing that the truth knows, or only a part. A
-stay then belongs to the object on whose true surface it lies. If there is none, its owner is
-unknown: another thing than every tracked object, but perhaps the same as another unknown one.
-
 With a third argument, also saves the weights fitted without each room, for
 scripts/leave_one_room_out.py. For the ablations, "pairs" keeps the first fit, and
 "sizes_as_measured" does not allow for objects that the picture cuts off.
-Usage: python scripts/fit_identity.py DATA_DIR OUTPUT_JSON [LEFT_OUT_JSON]
-           [pairs] [sizes_as_measured] [repeats]
+Usage: python scripts/fit_identity.py DATA_DIR OUTPUT_JSON [LEFT_OUT_JSON] [pairs|sizes_as_measured]
 """
 
 import json
@@ -31,7 +26,6 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
 
 import numpy as np  # noqa: E402
 from scipy.optimize import minimize  # noqa: E402
-from scipy.spatial import cKDTree  # noqa: E402
 
 from psm.eval.truth import load_truth  # noqa: E402
 from psm.io import read_room  # noqa: E402
@@ -48,7 +42,6 @@ PULL = 0.002  # strength of the pull towards the first fit
 SIZE = {k: len(v) + 1 for k, v in FEATURES.items()}  # weights per model, with the bias
 DIM = sum(SIZE.values())
 WORKERS = 6
-ON_IT = 0.6  # share of a stay's surface that must lie on an object's true one
 
 
 def weight_of(*stays):
@@ -56,35 +49,11 @@ def weight_of(*stays):
     return float(np.sqrt(np.prod([min(len(s.frames), 20) for s in stays])))
 
 
-def owner_of(stay, seen, truth, shapes):
-    """The object this stay shows: by its matched boxes, or else by its surface. May be unknown."""
-    if seen:
-        return seen.most_common(1)[0][0]
-    best = (ON_IT, f"unknown {stay.index}")
-    for name, thing in truth.objects.items():
-        k = thing.at(stay.end)
-        if k is not None:
-            if (name, k) not in shapes:
-                points = np.array(thing.placements[k].points)
-                tree = cKDTree(points)
-                gap = float(np.median(tree.query(points, k=2)[0][:, 1]))
-                shapes[name, k] = tree, max(0.1, 2 * gap)
-            tree, reach = shapes[name, k]
-            on = tree.query(stay.points, distance_upper_bound=reach)[0] < np.inf
-            best = max(best, (float(np.average(on, weights=stay.hits)), name))
-    return best[1]
-
-
-def is_known(owner):
-    return not owner.startswith("unknown")
-
-
 def room_examples(job):
-    data, room, cut_sizes, repeats = job
+    data, room, *cut_sizes = job
     truth = load_truth(data / "truth" / f"{room}.json")
     frames = AsOfStore(read_room(data / "obs" / room)[0]).view(np.inf).frames
-    book, perceive, owners = StayBook(repeats=repeats), Perceiver(), defaultdict(Counter)
-    known, shapes = {}, {}
+    book, perceive, owners, known = StayBook(), Perceiver(), defaultdict(Counter), {}
     ends = {round(len(frames) * (k + 1) / MOMENTS) for k in range(MOMENTS)}
     choices = []
     for n, frame in enumerate(frames, 1):
@@ -93,8 +62,8 @@ def room_examples(job):
             if (frame.frame_id, box) in book.of:
                 owners[book.of[(frame.frame_id, box)]][thing] += 1
         if n in ends:
-            owner = [owner_of(s, owners[s.index], truth, shapes) for s in book.stays]
-            table = compare_all(book.stays, known, cut_sizes)
+            owner = [owners[s.index].most_common(1)[0][0] for s in book.stays]
+            table = compare_all(book.stays, known, *cut_sizes)
             choices += choices_now(book.stays, owner, table, not truth.still_during_visit)
     return pairs_of(book, truth, owner, table), choices
 
@@ -116,19 +85,15 @@ def pairs_of(book, truth, owner, table):
     """For the first fit: features, same object or not, and how many boxes it rests on."""
     out = {k: [] for k in NAMES}
     for key, stay in book.of.items():
-        if key[1] in truth.boxes[key[0]]:
-            right = truth.boxes[key[0]][key[1]] == owner[stay]
-            out["box"].append((list(book.fit[key]), float(right), 1.0))
+        right = truth.boxes[key[0]][key[1]] == owner[stay]
+        out["box"].append((list(book.fit[key]), float(right), 1.0))
     for (i, j), f in table.items():
         a, b = book.stays[i], book.stays[j]
-        if j in a.together or not (is_known(owner[i]) or is_known(owner[j])):
+        if j in a.together:
             continue
         same = owner[i] == owner[j]
-        still = same
-        if same:
-            there, here = (truth.objects[owner[i]].center(s.end) for s in (a, b))
-            still = there is not None and here is not None
-            still = still and np.linalg.norm(there - here) < SAME_PLACE
+        there, here = truth.objects[owner[i]].center(a.end), truth.objects[owner[j]].center(b.end)
+        still = same and np.linalg.norm(there - here) < SAME_PLACE
         if a.visit == b.visit:
             kind, label = "piece", same
             if f["gap"] >= NEAR:
@@ -158,8 +123,8 @@ def choices_now(stays, owner, table, moves_within_visit):
         for i in order[:n]:
             options[owner[i]].append(i)
         beside = {g for g, m in options.items() if any(j in stays[i].together for i in m)}
-        if not is_known(owner[j]) or owner[j] in beside or not set(options) - beside:
-            continue  # no truth, or a wrong box rules it out, or there is nothing to choose from
+        if owner[j] in beside or not set(options) - beside:
+            continue  # a wrong box rules the truth out, or there is nothing to choose from
         pairs = []
         for g in sorted(set(options) - beside):
             for i in options[g]:
@@ -304,11 +269,10 @@ def fit_all(found, only_pairs=False):
 if __name__ == "__main__":
     data, out = Path(sys.argv[1]), Path(sys.argv[2])
     only_pairs, cut_sizes = "pairs" in sys.argv, "sizes_as_measured" not in sys.argv
-    repeats = "repeats" in sys.argv
-    more = [a for a in sys.argv[3:] if a not in ("pairs", "sizes_as_measured", "repeats")]
+    more = [a for a in sys.argv[3:] if a not in ("pairs", "sizes_as_measured")]
     rooms = sorted(p.name for p in (data / "obs").iterdir())
     with ProcessPoolExecutor(WORKERS) as pool:
-        found = list(pool.map(room_examples, [(data, r, cut_sizes, repeats) for r in rooms]))
+        found = list(pool.map(room_examples, [(data, r, cut_sizes) for r in rooms]))
     (theta, box), left_out = fit_all(found, only_pairs)
     weights = as_json(theta, box)
 

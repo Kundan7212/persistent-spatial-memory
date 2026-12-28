@@ -127,12 +127,14 @@ def test_calibration_inside_a_run_equals_calibration_afterwards():
                 if a.guess is None:
                     assert a == b
                     continue
-                why = a.reason.removeprefix(UNSURE)
+                why = cause(a.reason)
                 guess, p, may = decide(
                     d["curves"], q.type, why, a.guess, a.confidence, d["threshold"]
                 )
+                clear = calibrated(d["settled_curves"], q.type, why, a.confidence) >= d["settled"]
                 assert (b.guess, b.confidence) == (guess, pytest.approx(p))
-                assert b.value == (guess if may else "unknown")
+                assert b.value == (guess if may and clear else "unknown")
+                assert b.reason == ("" if may and clear else UNSETTLED if may else UNSURE) + why
                 assert b.evidence == a.evidence
                 changed += a.value != b.value
     assert changed

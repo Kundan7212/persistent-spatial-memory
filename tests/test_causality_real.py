@@ -18,7 +18,7 @@ from psm.runner import SYSTEMS, answer_one, load_questions
 from psm.schema import Box
 from psm.store import ObservationLog
 
-DATA, RUN = Path("data/3rscan/dev"), Path("runs/v3_3rscan_dev")
+DATA, RUN = Path("data/3rscan/dev"), Path("runs/v4_3rscan_dev")
 
 
 @pytest.mark.skipif(not (DATA / "queries.jsonl").exists(), reason="needs the 3RScan rooms")

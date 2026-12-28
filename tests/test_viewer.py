@@ -54,7 +54,7 @@ def test_no_step_shows_or_cites_a_later_frame(page):
 def test_the_page_of_the_overturned_match(tmp_path):
     found = collect(read_config(OVERTURNED / "config.yaml"), OVERTURNED, "overturned")
     kinds = [s["kind"] for s in found["steps"]]
-    assert kinds[0] == "same" and kinds[-1] == "different"
+    assert next(k for k in kinds if k != "unknown") == "same" and kinds[-1] == "different"
     write(found, tmp_path / "page.html")
     text = (tmp_path / "page.html").read_text(encoding="utf-8")
     assert "/*DATA*/" not in text and "http" not in text

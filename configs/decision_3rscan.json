@@ -23,10 +23,34 @@
      "matched_in_latest_view": 0.0074
     }
    }
+  },
+  "settled": 0.8744,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 1.0071,
+    "bias": 0.3494,
+    "reasons": {
+     "matched_in_latest_view": 0.0035
+    }
+   },
+   "left_right": {
+    "slope": 1.0273,
+    "bias": -0.9166,
+    "reasons": {
+     "matched_in_latest_view": -0.0092
+    }
+   },
+   "same_object": {
+    "slope": 0.9677,
+    "bias": 3.8932,
+    "reasons": {
+     "matched_in_latest_view": 0.0389
+    }
+   }
   }
  },
  "last_sighting": {
-  "threshold": 0.9167,
+  "threshold": 0.6615,
   "curves": {
    "last_seen": {
     "slope": 0.4438,
@@ -50,10 +74,35 @@
      "same_track": 1.4393
     }
    }
+  },
+  "settled": 0.9123,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.1896,
+    "bias": 0.5752,
+    "reasons": {
+     "last_position": 0.0057
+    }
+   },
+   "left_right": {
+    "slope": 0.3872,
+    "bias": -0.5401,
+    "reasons": {
+     "last_positions": -0.0054
+    }
+   },
+   "same_object": {
+    "slope": 0.4493,
+    "bias": 1.0809,
+    "reasons": {
+     "different_tracks": -0.712,
+     "same_track": 0.7229
+    }
+   }
   }
  },
  "greedy_map": {
-  "threshold": 0.6315,
+  "threshold": 0.7676,
   "curves": {
    "last_seen": {
     "slope": 0.3532,
@@ -77,10 +126,35 @@
      "same_mapped_object": 0.704
     }
    }
+  },
+  "settled": 0.847,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.0,
+    "bias": 0.5694,
+    "reasons": {
+     "last_mapped_place": 0.0057
+    }
+   },
+   "left_right": {
+    "slope": 0.5341,
+    "bias": -1.2816,
+    "reasons": {
+     "mapped_places": -0.0128
+    }
+   },
+   "same_object": {
+    "slope": 0.5449,
+    "bias": 0.8135,
+    "reasons": {
+     "different_mapped_objects": -0.0528,
+     "same_mapped_object": 0.0609
+    }
+   }
   }
  },
  "persistence_map": {
-  "threshold": 0.8218,
+  "threshold": 0.8183,
   "curves": {
    "last_seen": {
     "slope": 0.5328,
@@ -104,10 +178,35 @@
      "same_mapped_object": 1.0279
     }
    }
+  },
+  "settled": 0.2556,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.8679,
+    "bias": 0.9085,
+    "reasons": {
+     "last_mapped_place": 0.0091
+    }
+   },
+   "left_right": {
+    "slope": 0.7643,
+    "bias": -0.2355,
+    "reasons": {
+     "mapped_places": -0.0023
+    }
+   },
+   "same_object": {
+    "slope": 0.3051,
+    "bias": 0.807,
+    "reasons": {
+     "different_mapped_objects": -0.6853,
+     "same_mapped_object": 0.6934
+    }
+   }
   }
  },
  "ours": {
-  "threshold": 0.7721,
+  "threshold": 0.7214,
   "curves": {
    "last_seen": {
     "slope": 0.6413,
@@ -140,10 +239,44 @@
      "two_places_in_one_visit_by_links": 0.4315
     }
    }
+  },
+  "settled": 0.4625,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.1501,
+    "bias": 0.3331,
+    "reasons": {
+     "last_stay": 0.1069,
+     "later_lookalike": -0.1036
+    }
+   },
+   "left_right": {
+    "slope": 0.187,
+    "bias": -1.63,
+    "reasons": {
+     "current_places": 0.8446,
+     "not_rechecked_this_visit": -0.8243,
+     "place_seen_empty": -0.0367
+    }
+   },
+   "same_object": {
+    "slope": 0.553,
+    "bias": 0.4215,
+    "reasons": {
+     "could_have_moved": -0.0089,
+     "linked_stays": -1.673,
+     "looks_different": -0.8532,
+     "same_stay": 0.9196,
+     "seen_together": 0.7565,
+     "seen_together_by_links": -0.4962,
+     "two_places_in_one_visit": 0.6052,
+     "two_places_in_one_visit_by_links": 0.7543
+    }
+   }
   }
  },
  "single_hypothesis": {
-  "threshold": 0.9656,
+  "threshold": 0.7727,
   "curves": {
    "last_seen": {
     "slope": 0.329,
@@ -174,6 +307,40 @@
      "seen_together_by_links": -0.7685,
      "two_places_in_one_visit": 0.2356,
      "two_places_in_one_visit_by_links": 0.3465
+    }
+   }
+  },
+  "settled": 0.3978,
+  "settled_curves": {
+   "last_seen": {
+    "slope": 0.0317,
+    "bias": 0.4319,
+    "reasons": {
+     "last_stay": 0.2598,
+     "later_lookalike": -0.2555
+    }
+   },
+   "left_right": {
+    "slope": 0.1343,
+    "bias": -1.6348,
+    "reasons": {
+     "current_places": 0.696,
+     "not_rechecked_this_visit": -0.758,
+     "place_seen_empty": 0.0457
+    }
+   },
+   "same_object": {
+    "slope": 0.6353,
+    "bias": 0.0661,
+    "reasons": {
+     "could_have_moved": -0.1585,
+     "linked_stays": -1.9873,
+     "looks_different": -0.5811,
+     "same_stay": 0.9626,
+     "seen_together": 0.7802,
+     "seen_together_by_links": -0.3647,
+     "two_places_in_one_visit": 0.5768,
+     "two_places_in_one_visit_by_links": 0.7726
     }
    }
   }

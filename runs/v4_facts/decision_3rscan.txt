@@ -1,0 +1,6 @@
+greedy_map: right 0.7676, settled 0.8470
+last_sighting: right 0.6615, settled 0.9123
+latest_view: right 0.8729, settled 0.8744  (90% right and 80% declined: out of reach)
+ours: right 0.7214, settled 0.4625
+persistence_map: right 0.8183, settled 0.2556
+single_hypothesis: right 0.7727, settled 0.3978

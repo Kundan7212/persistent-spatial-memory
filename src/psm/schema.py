@@ -26,7 +26,6 @@ class Box:
 
     box_id: str
     xyxy: tuple[float, float, float, float]
-    name: str = ""  # what a detector calls it; empty if the boxes come without names
 
 
 @dataclass(frozen=True)

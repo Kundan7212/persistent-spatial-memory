@@ -1,0 +1,15 @@
+piece: 1548 of 17178 cases are positive; AUC on left-out rooms 0.678
+  cover_most +0.89, cover_least +1.19, gap -3.72, base -0.34, color +0.62, inside +0.00, bias -0.06
+still: 6436 of 29733 cases are positive; AUC on left-out rooms 0.683
+  cover_most +3.33, cover_least +2.93, center -2.63, base +0.92, color -0.81, height +0.62, footprint -0.31, bias +2.00
+moved: 341 of 206153 cases are positive; AUC on left-out rooms 0.815
+  color -2.75, height -0.62, footprint -0.55, base -2.12, left +2.49, away -3.46, bias +10.34
+box: 5343 of 5993 cases are positive; AUC on left-out rooms 0.680
+  fit +1.12, runner_up -0.89, bias +1.13
+a new object in a later visit costs -2.76
+2575 choices, average log-likelihood on left-out rooms:
+  all -1.374, later visits -1.558
+== single_ownw (single, 195 s)
+ours               answered  21.1 right  84.9 at80  72.0 unk  89.9 needless  70.6 AURC 0.218 | same  79.7 lr  78.1 last  38.5
+persistence_map    answered  11.7 right  85.7 at80  66.3 unk  90.3 needless  86.9 AURC 0.257 | same  71.1 lr  76.0 last  34.9
+   ours minus HiPer-style +5.7 (+1.2 to +9.7)

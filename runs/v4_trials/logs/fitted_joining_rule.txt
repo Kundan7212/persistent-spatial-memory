@@ -1,0 +1,6 @@
+now  recall  72.9  precision  92.5  F1  81.5  stays 1349
+0.2  recall  63.2  precision  92.5  F1  75.1  stays 1335
+0.3  recall  57.7  precision  93.4  F1  71.4  stays 1469
+0.4  recall  52.3  precision  95.2  F1  67.5  stays 1645
+0.5  recall  47.5  precision  95.8  F1  63.5  stays 1876
+0.6  recall  41.6  precision  96.5  F1  58.2  stays 2209
