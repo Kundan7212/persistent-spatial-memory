@@ -194,7 +194,8 @@ def by_case(path):
     out = []
     for r in rows_of(path, "## Accuracy at 80% coverage by case"):
         cells = [r[s] for s in ("ours", "persistence_map", "greedy_map", "last_sighting")]
-        out.append([CASE[r["Case"]], r["Questions"], *cells, r["ours minus persistence_map"]])
+        gap = r["ours minus persistence_map"]
+        out.append([CASE[r["Case"]], r["Questions"], *cells, "–" if "nan" in gap else gap])
     names = [NAMES[s] for s in ("ours", "persistence_map", "greedy_map", "last_sighting")]
     return table(["The question involves", "Questions", *names, "Ours minus HiPer-style"], out)
 

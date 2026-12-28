@@ -205,7 +205,7 @@ A chair was sliding out of the bottom of the image, so at most 43 cm of its heig
 **And one that is nobody's fault?**
 A stool moved to exactly the place where an identical one had stood. The pictures look as if nothing had moved there. I count it as an error for every system instead of removing it.
 
-## Held-out real rooms
+## Held-out real rooms, first version (`freeze-v2`)
 
 **What is your main result, in two sentences?**
 On 20 real rooms never used before, with 80% of the questions answered, my method is right 79.1% of the time and the required last-sighting baseline 53.1%. A stronger map built from HiPer's published rules reaches 76.0%, and I do not claim to beat it as a method.
@@ -250,6 +250,21 @@ The weights are now fitted on that choice, with a cost for "a new one". On synth
 
 **Is this not tuning on the test set?**
 No, but it is a fair question. The first test told me *where* to look, not what to change. The rooms of that test were never opened for the new version, and it is not run on them. That is why it needed new rooms: a third family of synthetic looks, and 20 real rooms from a part of 3RScan I had not used.
+
+**What is your main result, in two sentences?**
+On 20 real rooms never used before, when every system must answer 80% of the questions, mine is right in 81.1%, a map built from HiPer's published rules in 77.7%, and the required last-sighting baseline in 53.0%. The lead over the HiPer-style map is 3.4 points (1.2 to 5.9), and 3.1 (1.0 to 5.6) if I take away the one thing only my method is told.
+
+**Why may you claim that lead now, and not after the first test?**
+I had written the rule down before the test: only if the interval stays above zero without the knowledge that a visit is still. In the first test it did not (0.5, -2.8 to 3.7), in the second it did.
+
+**Three points. Is that much?**
+No, it is a small lead over a strong map, and a large one (28 points) over the required baseline. The bigger difference is how much gets answered at the same 90% rule: mine answers 55% of the questions with 89% right, the HiPer-style map 26% with 86% right.
+
+**Where does it still fail on real rooms?**
+When an object was removed: 40.7% at 80% coverage, and the HiPer-style map 44.8%. The typical mistake is a thing of another kind standing near the old place: a kitchen cabinet taken for a chair that was gone. The method knows only size and colour.
+
+**Did you beat HiPer?**
+No, and I do not say that. I beat a map that I built from its published rules, with colour instead of learned features. The real system might do better.
 
 **What did the second test show on synthetic rooms?**
 When every system must answer 80% of the questions, mine is right in 81.8%, the map built from HiPer's rules in 74.9%, last sighting in 65.9%. The lead over the HiPer-style map is 6.9 points, and the interval (1.3 to 11.6) does not include zero. On moved objects I am no longer behind (72.5% against 65.3%), but that interval includes zero, so I do not say "better" there.

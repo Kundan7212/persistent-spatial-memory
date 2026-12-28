@@ -2,7 +2,8 @@
 
 | Run | What | Notes |
 |---|---|---|
-| `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44. The matching real run is `runs/heldout_v3_3rscan` |
+| `runs/heldout_v3_3rscan`, `runs/heldout_v3_3rscan_extra` | **Second held-out test**, 20 real rooms, 1,200 queries, code of `freeze-v3`, run once | **Main result.** D45 |
+| `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44 |
 | `runs/heldout_{3rscan,synthetic}`, `runs/heldout_{3rscan,synthetic}_extra` | **First held-out test**, 20 real and 16 synthetic rooms, code of `freeze-v2`, run once | Result of the first version. D36, D37 |
 | `runs/v3_raw_{3rscan,synthetic}`, `runs/v3_{3rscan,synthetic}_leave_one_out` | Second version: as given, then with calibration and threshold fitted on the other rooms | **The main development tables** (D38). Rivals and baselines give the same answers as in `phase4_*` |
 | `runs/v3_{3rscan,synthetic}_dev` | Second version with the frozen settings | Fitted on the same rooms, so slightly flattering |

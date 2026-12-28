@@ -2,6 +2,10 @@
 
 | Claim | Command | Evidence |
 |---|---|---|
+| **Second version, held-out real rooms**, 20, run once with tag `freeze-v3`: at 80% coverage ours 81.1%, 3.4 points (1.2 to 5.9) above the HiPer-style map, 13.0 (8.2 to 17.7) above the ConceptGraphs-style map and 28.1 (23.0 to 33.4) above last-sighting. Never quoted without the next row | `bash scripts/heldout_run.sh 3rscan` (refuses a second run) | `runs/heldout_v3_3rscan/` |
+| There, without knowing that a visit is still, ours is 3.1 points (1.0 to 5.6) above the HiPer-style map | `bash report/heldout_extra.sh 3rscan` | `runs/heldout_v3_3rscan_extra/compare_not_told.txt` |
+| There, 89.2% of its answers are right (90% intended), it answers 54.8% of the questions, and leaves 34.4% of the answerable ones unanswered | same as the first row | `runs/heldout_v3_3rscan/table.md` |
+| There, on moved objects, ours is 5.8 points (2.5 to 10.1) above the HiPer-style map; on removed ones not better (-4.1, -14.8 to 4.7) | `bash report/heldout_extra.sh 3rscan` | `runs/heldout_v3_3rscan_extra/extra.txt` |
 | **Second version, held-out synthetic rooms**, 16, run once with tag `freeze-v3`: at 80% coverage ours 81.8%, 6.9 points (1.3 to 11.6) above the HiPer-style map and 15.9 (9.6 to 21.2) above last-sighting | `bash scripts/heldout_run.sh synthetic` (refuses a second run) | `runs/heldout_v3_synthetic/` |
 | There, on moved objects, ours is not below the HiPer-style map (7.2 points, -1.2 to 15.7) | `bash report/heldout_extra.sh synthetic` | `runs/heldout_v3_synthetic_extra/extra.txt` |
 | There, only 85.2% of its answers are right instead of 90%, and 30 of 38 left/right answers about outdated places are wrong | same | same, and `runs/heldout_v3_synthetic/table.md` |

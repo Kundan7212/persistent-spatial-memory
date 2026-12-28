@@ -9,7 +9,9 @@
 - "Last seen" positions on real rooms are limited by partial views, not only by memory (D19).
 - On real rooms "last seen" questions stay the hardest: 64.1% right at 80% coverage on development rooms. Without class names or learned features, looks are weak (D24).
 - On real rooms, 108 of 582 frames in which our method calls a trusted place empty are wrong (`runs/phase3_facts/memory_3rscan.txt`).
-- The method knows that nothing moves during a 3RScan visit; the other systems are not told. Without this knowledge the lead of the second version over the HiPer-style map on real development rooms is 5.0 points (0.3 to 10.9) instead of 7.6. For the first version it was not clear (D33).
+- The method knows that nothing moves during a 3RScan visit; the other systems are not told. Without this knowledge the lead of the second version over the HiPer-style map on real development rooms is 5.0 points (0.3 to 10.9) instead of 7.6. On held-out real rooms it is 3.1 points (1.0 to 5.6) instead of 3.4 (D45). For the first version it was not clear: 0.5 (-2.8 to 3.7) (D33, D36).
+- On held-out real questions about removed objects ours is not better than the HiPer-style map: 40.7% against 44.8% at 80% coverage (D45).
+- A thing of another kind near the old place can be taken for the object, and two touching things can be grouped as one. On held-out real rooms all 17 left/right answers from outdated places were wrong (D45).
 - The first version was clearly worse than the HiPer-style map on synthetic questions about moved objects (D33, D36). The second is not (D44), but there is no proof that it is better there: 7.2 points, -1.2 to 15.7.
 - The second version answers more "left or right" questions from places that are out of date. On held-out synthetic rooms 38 of its 156 such answers were of this kind, 30 of them wrong (D44).
 - The threshold is set for 90% right answers over all question types together. On held-out synthetic rooms it gives 85.2%, and only 72.4% for "left or right" (D44).
@@ -17,11 +19,9 @@
 - An object seen only in part can be taken for a larger one of the same colour, because its size is only a lower limit (`syn_heldout_v3_13_q028`). Before, the opposite mistake happened.
 - Calibration does not make answers within one question type better; it helps to choose which types to answer (D33).
 - Development results come from the rooms the method was built on. The held-out run confirmed the lead over the required baselines, but not every detail (D36).
-- On real rooms the lead over `persistence_map` comes from knowing that a visit is still. Without it the difference is 0.5 points (-2.8 to 3.7).
-- If another object stands where one used to be, our method can take it for the old one. Three of the six held-out real cases in the report show this.
-- Real boxes are drawn from the scanned model without comparing with the measured depth. In 2.9% of the held-out boxes, what is seen lies more than 0.5 m from the object (`runs/heldout_3rscan_extra/boxes.txt`). All systems get the same boxes.
+- Real boxes are drawn from the scanned model without comparing with the measured depth. In 2.9% of the held-out boxes, what is seen lies more than 0.5 m from the object in the first test, 2.8% in the second (`runs/heldout*_3rscan_extra/boxes.txt`). All systems get the same boxes.
 - `greedy_map` and `persistence_map` follow published rules but are not the original systems: they use colour instead of CLIP or DINOv2 features. Learned features might help them (D26). In our second version the true class of every object would add 3.3 points at 80% coverage (0.2 to 5.9), so better looks are the most promising next step (`runs/v3_facts/feature_ceiling.txt`). In the first version it was 1.2 (-2.4 to 5.4).
-- On real rooms a place called "in view now" is right in 73.9% of cases, hardly more than a remembered one (69.1%). Mostly another object was taken for the asked one (D37).
+- On real rooms a place called "in view now" is right in 73.9% of cases, hardly more than a remembered one (69.1%), in the first test (D37). In the second: 80.3% against 64.8% (`runs/heldout_v3_3rscan_extra/places.txt`).
 - Speed was measured with up to 93 remembered places in one recording, not more.
 - On synthetic rooms the first version was not better than `persistence_map` at 80% coverage: 74.6% for both on its held-out rooms. The better confidence order (AURC) seen on development rooms is not certain there either (difference -0.015, interval -0.040 to 0.014).
 - On held-out synthetic rooms our confidence is too high: by 5.3 points in the first test and 3.0 in the second (`runs/heldout_*synthetic_extra/notes.txt`).

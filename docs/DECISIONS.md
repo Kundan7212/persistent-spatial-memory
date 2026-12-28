@@ -331,6 +331,16 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Reason for the last point:** the 90% is asked for over all question types together. "Same object?" answers are right in 96%, which leaves room for weaker "left or right" ones. A target per type is an idea for later. It is not changed now, because these rooms have been seen.
 - **At an equal share of answers** (40 to 80%) ours has more correct "unknown" than the HiPer-style map at every level.
 
+## D45. Second held-out run, real rooms (2026-12-29)
+- **Run:** `scripts/heldout_run.sh 3rscan`, once, code equal to `freeze-v3`, 20 rooms, 72 visits, 1,200 questions. The first download had stopped at 21 visits while its job reported success; all 216 files were checked against their logged checksums before the run. Extra tables of D42 after it.
+- **At 80% coverage:** ours 81.1%, HiPer-style map 77.7% (difference 3.4 points, 1.2 to 5.9), ConceptGraphs-style map 68.1% (13.0, 8.2 to 17.7), last sighting 53.0% (28.1, 23.0 to 33.4).
+- **Without the knowledge that a visit is still:** the lead over the HiPer-style map is 3.1 points (1.0 to 5.6). By the rule of EVAL_PROTOCOL section 12 it may be claimed as a lead of the method. In the first test this interval included zero (D36).
+- **Threshold:** 89.2% of the given answers are right (90% intended), 54.8% of the questions are answered, the HiPer-style map 26.2%.
+- **Moved objects:** 83.8% against 78.0% (5.8 points, 2.5 to 10.1).
+- **Not good:** questions about removed objects, 40.7% against 44.8% (-4.1, -14.8 to 4.7). At 80% of all questions answered, ours has fewer correct "unknown" than the HiPer-style map (22.4% against 26.3%); at 50%, more (69.2% against 54.2%). 34.4% of the answerable questions stay unanswered. All 17 left/right answers from outdated places are wrong.
+- **Typical mistake:** a thing of another kind near the old place is taken for the object, or two touching things are grouped as one (`runs/heldout_v3_3rscan_extra/notes.txt`).
+- **Added after the run:** `report/pair_mistakes.py` adds up "both swapped" and "one wrong" for look-alike pairs and gives an interval. It reads saved answers only. Nothing was changed or run again.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

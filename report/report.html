@@ -23,7 +23,7 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <p><b>The task.</b> A camera visits a room several times. Given one or two boxes it has seen, say whether they show the same object, whether A is left or right of B now, and where and when A was last seen, using only what had been seen by then. If the frames cannot settle it, say “unknown”.</p>
 <p><b>Two versions, two tests.</b> The first version was tested once on 20 real and 16 synthetic rooms. The test showed that a simpler map was better at objects that had been moved. I found the cause on the development rooms, changed the method, froze it again, and tested it once on rooms neither version had used.</p>
 <p><b>Second test, synthetic rooms</b> (16). When every system must answer 80% of the questions, ours is right {{pct(SYNTHETIC,"ours","accuracy_at_80")}} of the time, against {{pct(SYNTHETIC,"persistence_map","accuracy_at_80")}} for a map built from HiPer’s published rules and {{pct(SYNTHETIC,"last_sighting","accuracy_at_80")}} for the last-sighting baseline. In the first test ours and the HiPer-style map were level.</p>
-<p><b>Second test, real rooms</b> (20 from 3RScan). {{to_write()}}</p>
+<p><b>Second test, real rooms</b> (20 from 3RScan). Ours is right {{pct(REAL,"ours","accuracy_at_80")}} of the time, the HiPer-style map {{pct(REAL,"persistence_map","accuracy_at_80")}} and last sighting {{pct(REAL,"last_sighting","accuracy_at_80")}}. The lead over the HiPer-style map is {{lead(RUNS/REAL/"compare.txt","persistence_map")}}. Ours was told that nothing moves during a real visit; without that knowledge the lead is {{lead(REAL_MORE/"compare_not_told.txt","persistence_map")}}. In the first test it could not be told from zero.</p>
 <p><b>What made the difference:</b> fitting the matching weights on the choice that is really made (which earlier object is this, or is it new?), calibrated confidence, and keeping several explanations. <b>What did not:</b> checking whether old places were empty gave no measurable gain in accuracy at equal coverage. <b>What got worse:</b> the new version answers more “left or right” questions, also from outdated places, and on the held-out synthetic rooms its answers are right in {{pct(SYNTHETIC,"ours","selective_accuracy")}} of the cases instead of the intended 90%.</p>
 </div>
 
@@ -80,7 +80,8 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 {{results(REAL)}}
 {{differences(RUNS/REAL/"compare.txt")}}
 <p>Without knowing that a visit is still, ours is ahead of the HiPer-style map by {{lead(REAL_MORE/"compare_not_told.txt","persistence_map")}}, and of last sighting by {{lead(REAL_MORE/"compare_not_told.txt","last_sighting")}}.</p>
-<p><b>Reading the real result.</b> {{to_write()}}</p>
+<p><b>Reading the real result.</b> The rule written down before the test: a lead over the HiPer-style map counts as a lead of the method only if the interval stays above zero without the still-visit knowledge. It does. The lead is largest on “last seen” ({{pct(REAL,"ours","accuracy_at_80","last_seen")}} against {{pct(REAL,"persistence_map","accuracy_at_80","last_seen")}}). {{pct(REAL,"ours","selective_accuracy")}} of the given answers are right, close to the intended 90%, and ours gives twice as many ({{pct(REAL,"ours","coverage")}} against {{pct(REAL,"persistence_map","coverage")}}).</p>
+<p><b>Where ours is not better.</b> When an asked object was <i>removed</i>, all systems do badly, and ours has {{by_case_value(REAL_MORE/"extra.txt","removed","ours")}} against {{by_case_value(REAL_MORE/"extra.txt","removed","persistence_map")}}. If every system must answer 80% of the questions, ours has fewer correct “unknown” than the HiPer-style map; if only half, more (table below). And {{pct(REAL,"ours","missed_answers")}} of the questions that the frames can settle are left unanswered.</p>
 <p><b>The required baselines as built.</b> The 90% rule makes them answer almost nothing on real rooms, which hides how they behave. Without calibration and fitted threshold:</p>
 {{as_built(REAL_MORE/"extra.txt")}}
 <h3>Second test, synthetic rooms</h3>
@@ -93,7 +94,7 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <h3>By what happened to the objects: accuracy at 80% coverage, real rooms, then synthetic</h3>
 {{by_case(REAL_MORE/"extra.txt")}}
 {{by_case(SYNTHETIC_MORE/"extra.txt")}}
-<p><b>Is the weakness on moved objects repaired?</b> The rule written down before this test: yes, if ours is not below the HiPer-style map on moved synthetic objects. It is not ({{by_case_value(SYNTHETIC_MORE/"extra.txt","moved","ours")}} against {{by_case_value(SYNTHETIC_MORE/"extra.txt","moved","persistence_map")}}). The interval includes zero, so I do not claim to be better there.</p>
+<p><b>Is the weakness on moved objects repaired?</b> The rule written down before this test: yes, if ours is not below the HiPer-style map on moved synthetic objects. It is not ({{by_case_value(SYNTHETIC_MORE/"extra.txt","moved","ours")}} against {{by_case_value(SYNTHETIC_MORE/"extra.txt","moved","persistence_map")}}). The interval includes zero, so I do not claim to be better there. On moved real objects ours is ahead ({{by_case_value(REAL_MORE/"extra.txt","moved","ours")}} against {{by_case_value(REAL_MORE/"extra.txt","moved","persistence_map")}}).</p>
 <h3>When all systems answer the same share of the questions</h3>
 <p>The new version says “unknown” less often. This table shows whether that is a worse sense of what cannot be known, or only another threshold:</p>
 {{equal_share()}}
@@ -101,9 +102,9 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <p>Every place comes with one of these states. Is the object really there when the question is asked (at most 5 cm outside its true box)? “Last seen” questions, best guesses included:</p>
 {{place_states()}}
 <ul>
-<li><b>“Seen empty” can be trusted on synthetic rooms.</b> The object was at such a place in {{seen("0 of 16",SYNTHETIC_MORE/"places.txt","| ours | refuted | 16 | 0 | 16 | 0 |")}} cases. The other systems do not have this state.</li>
-<li><b>It stops outdated answers.</b> Once a place was seen empty, ours never said left or right as if the object still stood there ({{seen("0 of 29",SYNTHETIC_MORE/"places.txt","| refuted | ours | 29 | 1 | 0 | 0 |")}} synthetic questions).</li>
-<li><b>“In view now” is not certain.</b> Of the {{seen("28",SYNTHETIC_MORE/"places.txt","observed_now but not there: 28. In 11 of them")}} synthetic misses, another object was taken for A in 17; in 11 it was A, but the place was off.</li>
+<li><b>“Seen empty” was always right, but is rare.</b> The object was at such a place in {{seen("0 of 4",REAL_MORE/"places.txt","| ours | refuted | 4 | 0 | 4 | 0 |")}} real and {{seen("0 of 16",SYNTHETIC_MORE/"places.txt","| ours | refuted | 16 | 0 | 16 | 0 |")}} synthetic cases. The other systems do not have this state.</li>
+<li><b>It stops outdated answers.</b> Once a place was seen empty, ours never said left or right as if the object still stood there ({{seen("0 of 8",REAL_MORE/"places.txt","| refuted | ours | 8 | 1 | 0 | 0 |")}} real and {{seen("0 of 29",SYNTHETIC_MORE/"places.txt","| refuted | ours | 29 | 1 | 0 | 0 |")}} synthetic questions).</li>
+<li><b>“In view now” is not certain.</b> Of the {{seen("28",SYNTHETIC_MORE/"places.txt","observed_now but not there: 28. In 11 of them")}} synthetic misses, another object was taken for A in 17; in 11 it was A, but the place was off. Of the {{seen("14",REAL_MORE/"places.txt","observed_now but not there: 14. In 8 of them")}} real ones, 6 and 8.</li>
 </ul>
 <h3>With and without look-alikes, real rooms</h3>
 {{ambiguity(REAL)}}
@@ -156,7 +157,17 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <h2>8. A disagreement, and four failures</h2>
 <p>All cases are picked by rules written beforehand, never by hand: the first one, or the one with the highest confidence. The plausible alternative is the same method keeping only one explanation.</p>
 <h3>Real rooms, second test</h3>
-{{to_write()}}
+<p>Ours and the plausible alternative give different answers to {{seen("630 of 1200",REAL_MORE/"extra.txt","630 questions; in 608 both")}} questions; ours is right in {{seen("559",REAL_MORE/"extra.txt","of the 630 different answers, ours is right in 559")}}. Mostly the best guess is the same and only ours is sure enough to give it. The first case each way:</p>
+{{listing(RUNS/REAL/"disagreements.txt","ours right",both=False)}}
+{{listing(RUNS/REAL/"disagreements.txt","ours wrong",both=False)}}
+<p>In the second case shelf B was gone in the later visit. A neighbouring shelf seen {{seen("0.25 m",REAL_MORE/"notes.txt","boxes really of 10 o47 (shelf), 1 o25 (shelf); seen 2.79 m from A's first true place, 0.25 m from B's first true place")}} from its old place was taken for it. The most confident failure of each kind (<code>runs/heldout_v3_3rscan/failures.txt</code>):</p>
+<ul>
+<li><b>Identity swap,</b> <code>rio_fresh_09_q017</code>: a cabinet and an armchair, called the same. Their centres are {{seen("1.2 m",REAL_MORE/"notes.txt","t=0 to 204: 1.17 m from A's first true place, 0.00 m from B's first true place")}} apart, and the grouping of boxes put {{seen("142 boxes of the cabinet and 39 of the armchair",REAL_MORE/"notes.txt","boxes really of 142 o6 (cabinet), 39 o10 (armchair)")}} into one stay. No later step can undo that.</li>
+<li><b>Stale location,</b> <code>rio_fresh_02_q027</code>: a chair was gone, and {{seen("a single box",REAL_MORE/"notes.txt","visit 2, boxes really of 1 o7 (kitchen cabinet); seen 1.53 m from A's first true place, 0.19 m from B's first true place")}} of a kitchen cabinet near its old place was taken for it.</li>
+<li><b>Wrong answer to an unanswerable question,</b> <code>rio_fresh_03_q033</code>: a piece of furniture was absent from the second visit. A chair {{seen("0.59 m",REAL_MORE/"notes.txt","visit 1, boxes really of 10 o9 (chair); seen 0.59 m from A's first true place")}} from its old place was taken for it.</li>
+<li><b>Needless “unknown”,</b> <code>rio_fresh_16_q006</code>: an oven front and a stool. Anyone sees that they differ. The method knows only size and colour, and said “unknown” with “different” as its best guess.</li>
+</ul>
+<p>In three of these four wrong answers, things of different kinds were taken for one object, and the needless “unknown” also came from not knowing kinds. This fits section 6: knowing the class of every object would help measurably.</p>
 <h3>Disagreement: first case where ours is right, first where it is wrong (synthetic rooms, second test)</h3>
 {{listing(RUNS/SYNTHETIC/"disagreements.txt","ours right")}}
 {{listing(RUNS/SYNTHETIC/"disagreements.txt","ours wrong")}}
@@ -176,7 +187,7 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <p>The list above counts a location as stale only if the frames had shown the place empty. The wider count is any “left” or “right” given although A or B had moved or left since it was last boxed. Real rooms, then synthetic:</p>
 {{outdated(REAL_MORE/"extra.txt")}}
 {{outdated(SYNTHETIC_MORE/"extra.txt")}}
-<p><b>The present version makes more of these mistakes:</b> on synthetic rooms {{seen("38 of its 156 answers, 30 of them wrong",SYNTHETIC_MORE/"extra.txt","| ours | 156 | 38 | 30 |")}}. The first version had {{seen("8 of 83, 3 wrong","runs/heldout_synthetic_extra/extra.txt","| ours | 83 | 8 | 3 |")}} in its own test. The threshold asks for 90% right answers over all questions together. On synthetic development rooms “same object?” answers are right in {{pct(DEV["synthetic"],"ours","selective_accuracy","same_object")}} of the cases, which leaves room for “left or right” answers that are right in only {{pct(DEV["synthetic"],"ours","selective_accuracy","left_right")}}. A target for each question type would be the next thing to try. It would need new test rooms, so I did not do it.</p>
+<p>On real rooms ours gives fewer outdated answers than the two map systems, but all {{seen("17",REAL_MORE/"extra.txt","| ours | 215 | 17 | 17 |")}} are wrong. <b>The present version makes more of these mistakes than the first:</b> on synthetic rooms {{seen("38 of its 156 answers, 30 of them wrong",SYNTHETIC_MORE/"extra.txt","| ours | 156 | 38 | 30 |")}}. The first version had {{seen("8 of 83, 3 wrong","runs/heldout_synthetic_extra/extra.txt","| ours | 83 | 8 | 3 |")}} in its own test. The threshold asks for 90% right answers over all questions together. On synthetic development rooms “same object?” answers are right in {{pct(DEV["synthetic"],"ours","selective_accuracy","same_object")}} of the cases, which leaves room for “left or right” answers that are right in only {{pct(DEV["synthetic"],"ours","selective_accuracy","left_right")}}. A target for each question type would be the next thing to try. It would need new test rooms, so I did not do it.</p>
 
 <h2>9. Bonus</h2>
 <h3>How often do two look-alikes exchange identities?</h3>
@@ -202,9 +213,10 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <h2>11. Limits</h2>
 <ul>
 <li><b>No detector was tested.</b> Real boxes come from 3RScan’s labels with noise added.</li>
-<li><b>Too cautious.</b> On held-out real rooms ours leaves {{pct("heldout_3rscan","ours","missed_answers")}} of the answerable questions unanswered.</li>
-<li><b>Some real boxes miss their object,</b> because something the scan does not contain stood in front of it (section 8).</li>
-<li><b>Moved real objects are rarely recognised.</b> With only size and colour, looks are too weak, so most of these end in “unknown”.</li>
+<li><b>Too cautious.</b> On held-out real rooms ours leaves {{pct(REAL,"ours","missed_answers")}} of the answerable questions unanswered.</li>
+<li><b>Some real boxes miss their object,</b> because something the scan does not contain stood in front of it. In the second test {{seen("7.4%",REAL_MORE/"boxes.txt","| over 0.25 m | 2175 (7.4%) | 86 of 1200 |")}} of the boxes with depth show mostly points more than 0.25 m from the object they are labelled with.</li>
+<li><b>No knowledge of kinds.</b> With only size and colour, a neighbour of another kind can be taken for the object (section 8).</li>
+<li><b>Removed objects.</b> On real questions about them every system in the table by case (section 5) is below 50%, and ours is not better than the HiPer-style map.</li>
 <li><b>Calibration follows the mix of questions</b> it was fitted on. Another mix needs new curves.</li>
 <li><b>Hard real cases are partly missing.</b> 3RScan does not say what happened to many objects absent from a later scan; no “left or right now” question is asked about those.</li>
 <li><b>The order of 3RScan visits is assumed.</b> The dataset has no dates.</li>

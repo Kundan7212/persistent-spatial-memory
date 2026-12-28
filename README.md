@@ -4,15 +4,15 @@ Recognises objects across visits to a room, remembers where each was last seen, 
 
 Two versions, each frozen by a tag and tested once on rooms nobody had used before. The first test (`freeze-v2`) showed that a simpler map was better at objects that had been moved. The second version (`freeze-v3`) repairs that.
 
-| Right answers when 80% of the questions must be answered | Second version, synthetic rooms | First version, synthetic | First version, real rooms |
-|---|---|---|---|
-| Ours | 81.8% | 74.6% | 79.1% |
-| Map built from HiPer's published rules | 74.9% | 74.6% | 76.0% |
-| Map built from ConceptGraphs' published rules | 75.4% | 73.2% | 71.2% |
-| Last sighting (required baseline) | 65.9% | 62.1% | 53.1% |
-| Latest view (required baseline) | not reached | not reached | not reached |
+| Right answers when 80% of the questions must be answered | Second version, real rooms | Second version, synthetic | First version, real rooms | First version, synthetic |
+|---|---|---|---|---|
+| Ours | **81.1%** | **81.8%** | 79.1% | 74.6% |
+| Map built from HiPer's published rules | 77.7% | 74.9% | 76.0% | 74.6% |
+| Map built from ConceptGraphs' published rules | 68.1% | 75.4% | 71.2% | 73.2% |
+| Last sighting (required baseline) | 53.0% | 65.9% | 53.1% | 62.1% |
+| Latest view (required baseline) | not reached | not reached | not reached | not reached |
 
-The columns come from different rooms and may not be subtracted from each other. The second version has not been tested on held-out real rooms yet. On real rooms only ours is told that nothing moves during a visit; without that the first version was level with the HiPer-style map. Tables: `runs/heldout_*/table.md`. Reading and limits: `docs/DECISIONS.md` D36 and D44, `docs/LIMITATIONS.md`.
+The columns come from different rooms and may not be subtracted from each other. On real rooms only ours is told that nothing moves during a visit. Without that, the second version is still 3.1 points (1.0 to 5.6) ahead of the HiPer-style map; the first was level with it. Tables: `runs/heldout_*/table.md`. Reading and limits: `docs/DECISIONS.md` D36, D44 and D45, `docs/LIMITATIONS.md`.
 
 ## Try it (CPU, no weights, no download)
 

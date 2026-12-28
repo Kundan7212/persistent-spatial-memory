@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-28, Phase 5 in progress. **There is now a second version of the method** (branch `v3`, tag `freeze-v3`), made because the first held-out test showed clear weaknesses. The first version and its results are untouched on `main` (tag `freeze-v2`) and can be submitted at any time.
+Last updated: 2026-12-29, Phase 5 in progress. **There is now a second version of the method** (branch `v3`, tag `freeze-v3`), made because the first held-out test showed clear weaknesses. The first version and its results are untouched on `main` (tag `freeze-v2`) and can be submitted at any time.
 
 ## Second version: where it stands
 | Item | State | Evidence |
@@ -9,7 +9,7 @@ Last updated: 2026-12-28, Phase 5 in progress. **There is now a second version o
 | Lead over the HiPer-style map on real development rooms without the still-visit knowledge | 5.0 points (0.3 to 10.9), before 2.3 (-1.4 to 5.6) | `runs/v3_facts/not_told_3rscan.txt` |
 | Frozen before any new test room existed here | tag `freeze-v3` | `git show freeze-v3` |
 | **Second held-out test, synthetic, run once** | ours 81.8%, HiPer-style map 74.9%, last sighting 65.9% at 80% coverage. But 85.2% right answers instead of 90%, and more answers from outdated places | `runs/heldout_v3_synthetic/`, D44 |
-| **Second held-out test, real** | **not run**: needs 20 new 3RScan rooms, 2.74 GB, and your OK | `scripts/download_3rscan.py heldout_v3 --heldout-archives` |
+| **Second held-out test, real, run once** | ours 81.1%, HiPer-style map 77.7%, last sighting 53.0% at 80% coverage; 89.2% right answers (90% intended). Without the still-visit knowledge the lead over the HiPer-style map is 3.1 points (1.0 to 5.6), so by the rule written before the test it counts. Not better on removed objects | `runs/heldout_v3_3rscan/`, `runs/heldout_v3_3rscan_extra/`, D45 |
 | HTTP API with a page | done | `psm serve`, `tests/test_serve.py`, D41 |
 | Test with boxes from a real detector | code written, not run: needs the OWLv2 weights (620 MB) and your OK | D43 |
 | Report, documents | second version in, real test marked as pending | `python report/build.py` |
