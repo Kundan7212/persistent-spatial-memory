@@ -277,6 +277,22 @@ def inside_types(run, systems):
     )
 
 
+def equal_share():
+    """Correct and needless "unknown" when every system answers the same share."""
+    out = []
+    for name, folder in (("Real", REAL_MORE), ("Synthetic", SYNTHETIC_MORE)):
+        try:
+            rows = rows_of(folder / "extra.txt", "## At an equal share of answers")
+        except Missing:
+            out.append([f"<b>{name}</b>", PENDING, *[""] * 5])
+            continue
+        find = {(r["System"], r["Share answered"]): list(r.values())[2:] for r in rows}
+        for s in ("ours", "persistence_map", "last_sighting"):
+            out.append([f"{name}: {NAMES[s]}", *find[(s, "50%")], *find[(s, "70%")]])
+    keys = ["right", "correct “unknown”", "needless “unknown”"]
+    return table(["Rooms: system", *(f"At {n}: {k}" for n in ("50%", "70%") for k in keys)], out)
+
+
 def two_versions():
     """Both versions of our method on the same development questions."""
     keys = (

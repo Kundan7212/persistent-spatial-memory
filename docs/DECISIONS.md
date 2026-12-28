@@ -315,6 +315,21 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Without the knowledge that a visit is still:** ours also runs without it, with curves and threshold fitted that way on the development rooms (`runs/v3_not_told_3rscan/decision.json`). The lead over the HiPer-style map is never quoted without this second number.
 - **Not repeated:** the version of `freeze-v2` is not run on the new rooms by default. If it were, that would be a third use of held-out rooms for one comparison that the development rooms already answer.
 
+## D43. A test with boxes from a real detector, fixed before it is run (2026-12-28)
+- **Question:** all our real boxes come from 3RScan's labels, with noise. What remains if they come from an open-vocabulary detector?
+- **Design:** OWLv2 (base, patch 16, ensemble) with one fixed list of household words, score above 0.2, of two boxes overlapping by more than 0.6 the surer one. The 12 real development rooms, every fourth frame and those the questions need. Each question keeps its asked boxes, because the assignment gives them. All systems, frozen settings, nothing fitted again. Compared with the usual boxes on the same frames.
+- **Scoring:** a detector box counts as a sighting of an object if it overlaps the object's true box by half. Whether the frames can settle a question is worked out again for what was boxed.
+- **Why development rooms:** it is a test of robustness, and held-out rooms are for the main result only. No setting will change because of it.
+- **State:** code written (`report/detector_boxes.py`, `report/detector.py`), not run. It needs a download that Kundan has to allow.
+
+## D44. Second held-out run, synthetic rooms (2026-12-28)
+- **Run:** `scripts/heldout_run.sh synthetic`, once, code equal to `freeze-v3`, 16 rooms of the third family. Extra tables of D42 after it.
+- **At 80% coverage:** ours 81.8%, HiPer-style map 74.9% (difference 6.9 points, 1.3 to 11.6), ConceptGraphs-style map 75.4% (6.4, 1.6 to 10.9), last sighting 65.9% (15.9, 9.6 to 21.2).
+- **Moved objects:** 72.5% against 65.3% for the HiPer-style map (difference 7.2, -1.2 to 15.7). By the rule of EVAL_PROTOCOL section 12 the weakness counts as repaired. We do not claim to be better there.
+- **Not good:** the threshold was chosen for 90% right answers and gives 85.2%. "Left or right" answers are right in 72.4%. Ours answers more questions about places that are out of date: 38 of its 156 left/right answers, 30 of them wrong.
+- **Reason for the last point:** the 90% is asked for over all question types together. "Same object?" answers are right in 96%, which leaves room for weaker "left or right" ones. A target per type is an idea for later. It is not changed now, because these rooms have been seen.
+- **At an equal share of answers** (40 to 80%) ours has more correct "unknown" than the HiPer-style map at every level.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

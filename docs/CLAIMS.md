@@ -2,6 +2,14 @@
 
 | Claim | Command | Evidence |
 |---|---|---|
+| **Second version, held-out synthetic rooms**, 16, run once with tag `freeze-v3`: at 80% coverage ours 81.8%, 6.9 points (1.3 to 11.6) above the HiPer-style map and 15.9 (9.6 to 21.2) above last-sighting | `bash scripts/heldout_run.sh synthetic` (refuses a second run) | `runs/heldout_v3_synthetic/` |
+| There, on moved objects, ours is not below the HiPer-style map (7.2 points, -1.2 to 15.7) | `bash report/heldout_extra.sh synthetic` | `runs/heldout_v3_synthetic_extra/extra.txt` |
+| There, only 85.2% of its answers are right instead of 90%, and 30 of 38 left/right answers about outdated places are wrong | same | same, and `runs/heldout_v3_synthetic/table.md` |
+| Second version, real development rooms, leave one room out: 82.1% at 80% coverage; 7.6 points (2.8 to 12.3) above the HiPer-style map, 5.0 (0.3 to 10.9) without knowing that a visit is still | `bash scripts/development_tables.sh 3rscan`, `bash report/development_extra.sh 3rscan TEMP` | `runs/v3_facts/compare_3rscan.txt`, `not_told_3rscan.txt` |
+| Fitting the weights on the choice, not on pairs, adds 7.9 points (3.0 to 13.4) on synthetic development rooms; on real ones no clear gain at 80% coverage (0.7, -1.7 to 2.6) | same | `runs/v3_facts/ablation_*.txt` |
+| After a new visit the second version exchanges both look-alikes in 3.8% of synthetic pairs and gets one wrong in 7.5%; HiPer-style map 10.3% and 4.2% | `python scripts/exchange.py ...` | `runs/v3_facts/exchange_synthetic.txt` |
+| The API answers exactly as a replay from nothing and refuses a box from later than the question | `uv run pytest tests/test_serve.py` | CI log |
+| *The rows below are about the first version (`freeze-v2`) unless they say otherwise* | | |
 | Earlier answers do not change when only future frames are changed, shuffled or deleted | `uv run pytest tests/test_causality.py` | CI log |
 | No answer cites a frame later than its query | `uv run psm run ...` (fails otherwise) | `runs/phase4_3rscan_dev/run.json` |
 | One query replayed alone gives the same answer as the full run | `uv run psm explain QUERY_ID ...` | `tests/test_causality.py` |
