@@ -1,0 +1,134 @@
+## Confidence against truth, best guesses to all questions
+
+| System | Guesses | Mean confidence | Right | Difference |
+| --- | --- | --- | --- | --- |
+| greedy_map | 956 | 69.2% | 69.2% | -0.0 |
+| last_sighting | 935 | 66.0% | 59.5% | +6.6 |
+| latest_view | 427 | 64.6% | 55.3% | +9.4 |
+| ours | 960 | 75.6% | 72.6% | +3.0 |
+| persistence_map | 940 | 74.5% | 69.0% | +5.5 |
+| single_hypothesis | 939 | 74.8% | 68.2% | +6.7 |
+
+## Guesses of ours turned around by calibration and therefore not given
+
+3 questions; 1 answerable, turned guess right in 0
+needless 'unknown' in all: 43
+  last_seen: 24
+  same_object: 13
+  left_right: 6
+
+## Questions with a change no observer could detect
+
+34 of 960: {'syn_heldout_v3_06': 13, 'syn_heldout_v3_11': 11, 'syn_heldout_v3_01': 7, 'syn_heldout_v3_02': 1, 'syn_heldout_v3_05': 1, 'syn_heldout_v3_10': 1}
+
+## syn_heldout_v3_11_q013, t=1012: ours says same (linked_stays)
+
+A is o1 (barrel). Where it really stood:
+  t=0 to 15.6667: 0.00 m from A's first true place, 2.70 m from B's first true place
+  t=1000 to 1015.67: 2.70 m from A's first true place, 0.00 m from B's first true place
+  t=2000 to 2015.67: 0.00 m from A's first true place, 2.70 m from B's first true place
+  its stay: visit 1, boxes really of 30 o1 (barrel); seen 2.67 m from A's first true place, 0.11 m from B's first true place
+  measured height 0.29 to 0.51 m in 30 boxes
+  16 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 29 o0 (barrel); seen 2.59 m from A's first true place, 0.11 m from B's first true place
+
+B is o0 (barrel). Where it really stood:
+  t=0 to 15.6667: 2.70 m from A's first true place, 0.00 m from B's first true place
+  t=1000 to 1010.67: 0.00 m from A's first true place, 2.70 m from B's first true place
+  t=1011 to 1015.67: 1.13 m from A's first true place, 2.88 m from B's first true place
+  t=2000 to 2015.67: 1.53 m from A's first true place, 3.58 m from B's first true place
+  its stay: visit 0, boxes really of 29 o0 (barrel); seen 2.59 m from A's first true place, 0.11 m from B's first true place
+  measured height 0.21 to 0.51 m in 29 boxes
+  4 of these boxes touch the edge of the image
+  linked with: visit 1, boxes really of 30 o1 (barrel); seen 2.67 m from A's first true place, 0.11 m from B's first true place
+
+looks compared (0 is alike): {'color': -0.29, 'height': -0.11, 'footprint': 0.0, 'base': 0.02}, sum -0.38, limit -2.5
+
+## syn_heldout_v3_00_q029, t=2010.67: ours says left (later_lookalike)
+
+A is o6 (table). Where it really stood:
+  t=1000 to 1015.67: 0.00 m from A's first true place, 2.01 m from B's first true place
+  its stay: visit 1, boxes really of 36 o6 (table); seen 0.13 m from A's first true place, 1.97 m from B's first true place
+  measured height 0.01 to 0.61 m in 36 boxes
+  29 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 11 o3 (barrel); seen 1.10 m from A's first true place, 2.90 m from B's first true place
+  linked with: visit 2, boxes really of 4 o3 (barrel); seen 2.62 m from A's first true place, 3.06 m from B's first true place
+
+B is o4 (barrel). Where it really stood:
+  t=0 to 3.66667: 2.01 m from A's first true place, 0.00 m from B's first true place
+  t=4 to 15.6667: 1.92 m from A's first true place, 0.12 m from B's first true place
+  t=1000 to 1015.67: 1.92 m from A's first true place, 0.12 m from B's first true place
+  t=2000 to 2015.67: 1.92 m from A's first true place, 0.12 m from B's first true place
+  its stay: visit 0, boxes really of 8 o4 (barrel); seen 1.78 m from A's first true place, 0.26 m from B's first true place
+  measured height 0.30 to 0.59 m in 8 boxes
+  5 of these boxes touch the edge of the image
+  linked with: visit 1, boxes really of 19 o4 (barrel); seen 1.81 m from A's first true place, 0.28 m from B's first true place
+  linked with: visit 2, boxes really of 8 o4 (barrel); seen 1.80 m from A's first true place, 0.28 m from B's first true place
+
+looks compared (0 is alike): {'color': -0.6, 'height': -0.15, 'footprint': 0.0, 'base': 0.01}, sum -0.74, limit -2.5
+
+## syn_heldout_v3_13_q028, t=1015: ours says right (current_places)
+
+A is o2 (barrel). Where it really stood:
+  t=0 to 15.6667: 0.00 m from A's first true place, 1.53 m from B's first true place
+  its stay: visit 0, boxes really of 10 o2 (barrel); seen 0.22 m from A's first true place, 1.51 m from B's first true place
+  measured height 0.01 to 0.01 m in 10 boxes
+  9 of these boxes touch the edge of the image
+  linked with: visit 1, boxes really of 2 o3 (barrel); seen 1.21 m from A's first true place, 2.18 m from B's first true place
+
+B is o7 (barrel). Where it really stood:
+  t=0 to 15.6667: 1.53 m from A's first true place, 0.00 m from B's first true place
+  t=1000 to 1015.67: 0.38 m from A's first true place, 1.36 m from B's first true place
+  t=2000 to 2015.67: 2.08 m from A's first true place, 3.28 m from B's first true place
+  its stay: visit 1, boxes really of 24 o7 (barrel); seen 0.40 m from A's first true place, 1.45 m from B's first true place
+  measured height 0.12 to 0.21 m in 24 boxes
+  19 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 25 o1 (steps); seen 1.50 m from A's first true place, 3.02 m from B's first true place
+
+looks compared (0 is alike): {'color': -4.19, 'height': -0.0, 'footprint': 0.0, 'base': 0.13}, sum -4.06, limit -2.5
+
+## syn_heldout_v3_04_q010, t=2002.67: ours says unknown (low_confidence: seen_together_by_links)
+
+A is o2 (barrel). Where it really stood:
+  t=0 to 15.6667: 0.00 m from A's first true place, 2.49 m from B's first true place
+  t=1000 to 1015.67: 0.00 m from A's first true place, 2.49 m from B's first true place
+  t=2000 to 2015.67: 0.00 m from A's first true place, 2.49 m from B's first true place
+  its stay: visit 0, boxes really of 20 o2 (barrel); seen 0.13 m from A's first true place, 2.37 m from B's first true place
+  measured height 0.41 to 0.51 m in 20 boxes
+  5 of these boxes touch the edge of the image
+  linked with: visit 2, boxes really of 9 o2 (barrel); seen 0.15 m from A's first true place, 2.44 m from B's first true place
+
+B is o3 (barrel). Where it really stood:
+  t=1000 to 1015.67: 2.49 m from A's first true place, 0.00 m from B's first true place
+  t=2000 to 2015.67: 2.58 m from A's first true place, 2.04 m from B's first true place
+  its stay: visit 1, boxes really of 43 o3 (barrel); seen 2.55 m from A's first true place, 0.08 m from B's first true place
+  measured height 0.41 to 0.52 m in 43 boxes
+  4 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 23 o4 (barrel); seen 2.32 m from A's first true place, 1.81 m from B's first true place
+  linked with: visit 2, boxes really of 9 o3 (barrel); seen 2.48 m from A's first true place, 2.05 m from B's first true place
+
+looks compared (0 is alike): {'color': -0.2, 'height': -0.01, 'footprint': 0.0, 'base': 0.0}, sum -0.21, limit -2.5
+
+## syn_heldout_v3_06_q036, t=2010.33: ours says right (current_places)
+
+A is o5 (cone). Where it really stood:
+  t=0 to 15.6667: 0.00 m from A's first true place, 0.28 m from B's first true place
+  t=1000 to 1015.67: 0.95 m from A's first true place, 1.13 m from B's first true place
+  t=2000 to 2015.67: 0.95 m from A's first true place, 1.13 m from B's first true place
+  its stay: visit 2, boxes really of 21 o5 (cone); seen 0.91 m from A's first true place, 1.07 m from B's first true place
+  measured height 0.02 to 0.76 m in 21 boxes
+  10 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 19 o5 (cone); seen 0.15 m from A's first true place, 0.37 m from B's first true place
+  linked with: visit 1, boxes really of 15 o5 (cone); seen 0.98 m from A's first true place, 1.18 m from B's first true place
+
+B is o1 (barrel). Where it really stood:
+  t=1000 to 1015.67: 0.28 m from A's first true place, 0.00 m from B's first true place
+  t=2000 to 2010: 0.28 m from A's first true place, 0.00 m from B's first true place
+  t=2010.33 to 2015.67: 1.59 m from A's first true place, 1.47 m from B's first true place
+  its stay: visit 2, boxes really of 24 o1 (barrel); seen 0.30 m from A's first true place, 0.25 m from B's first true place
+  measured height 0.01 to 0.01 m in 24 boxes
+  18 of these boxes touch the edge of the image
+  linked with: visit 0, boxes really of 18 o0 (barrel); seen 2.29 m from A's first true place, 2.55 m from B's first true place
+  linked with: visit 1, boxes really of 7 o1 (barrel); seen 0.31 m from A's first true place, 0.23 m from B's first true place
+
+looks compared (0 is alike): {'color': -4.19, 'height': -5.89, 'footprint': 0.01, 'base': 0.48}, sum -9.59, limit -2.5
