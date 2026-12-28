@@ -296,7 +296,7 @@ Going through the assignment once more showed that some work was not visible. Me
 - **More hand-made looks** (colours corrected for the light, colour ratios, gradient histograms): no consistent gain.
 - **Never answering when an unsettled reason is given:** more correct "unknown" (71.3% instead of 65.5% synthetic), but more than twice the needless ones. The common rule was kept.
 - **A lower overlap for joining boxes without depth to the memory** (0.35 instead of 0.5): +0.5 points on real rooms in one trial. Too small to act on.
-- **Learned image features:** see the measured upper limit in `runs/v3_facts/feature_ceiling.txt`.
+- **Learned image features:** not added. Measured after the freeze: knowing the true class of every object would add 3.3 points at 80% coverage on real development rooms (0.2 to 5.9), and knowing which objects look alike 3.6 (1.0 to 5.9). In the first version the class added only 1.2 (-2.4 to 5.4). So better looks have become worth trying, but that would be a third version and need new test rooms (`runs/v3_facts/feature_ceiling.txt`).
 - These numbers are from trials outside the repository, except the last.
 
 ## D40. New unseen rooms for the second version (2026-12-28)

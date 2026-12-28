@@ -245,6 +245,15 @@ def place_states():
     return table([*head, "really there"], out)
 
 
+def hint(version, key):
+    """What knowing the truth about looks would give at most (report/feature_ceiling.py)."""
+    row = next(r for r in rows_of(FACTS / "feature_ceiling.txt") if r["Version"] == version)
+    if key != "Minus ours":
+        return row[key]
+    a, b, c = re.findall(r"[+-]?\d+\.\d+", row[key])
+    return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
+
+
 def growth(path):
     rows = rows_of(path)[1::2]
     keys = ["Read, ms/frame", "Update, ms/frame", "Explain one object, median ms", "Slowest ms"]

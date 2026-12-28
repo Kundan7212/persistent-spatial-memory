@@ -9,6 +9,7 @@
 | `runs/v3_ablation_{3rscan,synthetic}` | Second version with one part taken out at a time | D38 |
 | `runs/v3_not_told_3rscan` | Second version without knowing that a visit is still | Holds the curves used for the same table on held-out rooms |
 | `runs/v3_exchange_{3rscan,synthetic}` | Bonus B1 for the second version | |
+| `runs/v3_ceiling_3rscan` | Second version told the true class or the true look | Upper limit, reads truth on purpose. Not a result |
 | `runs/v3_facts` | Every text table of the second version | `scripts/development_tables.sh`, `report/development_extra.sh` |
 | `runs/2026-12-26_ls_install_check` | Living Scenes encoder and matcher on CPU | Behaviour only, not a result |
 | `runs/2026-12-26_3rscan_probe` | Two development visits of 3RScan | Data check |

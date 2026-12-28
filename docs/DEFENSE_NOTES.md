@@ -226,7 +226,7 @@ Another object stands where the old one was. A kettle was taken for a toaster, o
 Not fully. Boxes are drawn from the scanned model. If a door the scan does not contain hides a toilet, the toilet still gets a box. This affects 2.9% of the boxes and 31 of 1,200 questions, the same for all systems. I found it after the run, so I report it and changed nothing.
 
 **Why no DINOv2 or CLIP? The assignment allows frozen features.**
-I measured the most they could give. I told my matching models the true class of every object, which no real feature can beat. Overall accuracy went from 81.4% to 82.6%, and the interval includes zero. "Last seen" questions gain about 10 points. For that I would need weights, a new freeze and new test rooms. A method built around such features might gain more; mine was not.
+I measured the most they could give, by telling my matching models the true class of every object, which no real feature can beat. In the first version that added 1.2 points at 80% coverage, and the interval included zero, so I left features out. In the second version it would add 3.3 points (0.2 to 5.9), most of it on "last seen" questions. So good features are now the most promising next step. I found this after the freeze. Using it would need a third version and new test rooms again.
 
 **How do you tell a remembered place from a current one?**
 Each place has a state. "In view now": the newest frame shows it. "Remembered": it was seen before and nobody has looked since. "Seen empty": at least two later frames looked through the spot. On held-out rooms "seen empty" was right in 14 of 17 real and all 48 synthetic cases, and then I never say left or right.
@@ -235,7 +235,7 @@ Each place has a state. "In view now": the newest frame shows it. "Remembered": 
 No. On real rooms the object is at that place in 74% of cases, against 69% for "remembered". In 7 of the 12 misses my method took another object for it, in 5 it was the right object but the place was off.
 
 **Does it scale?**
-Storing a frame costs about as much as reading it. The search for explanations grows with the number of remembered places: a median of 12 to 24 ms with about 90 places, at worst 283 ms. A whole building would need a limit on which places are compared. I have not built that.
+Storing a frame costs a little less than reading it, about 3 against 4 ms. The search for explanations grows with the number of remembered places: 2 ms with 34 of them, 40 ms with 93, at worst 292 ms. A whole building would need a limit on which places are compared. I have not built that.
 
 ## The second version (`freeze-v3`)
 
