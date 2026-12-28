@@ -52,3 +52,6 @@ runs/hand_check/
 # Pictures of cases contain 3RScan frames, which may not be redistributed
 runs/**/*.png
 report/out/
+
+# Local tool settings
+.claude/

@@ -98,8 +98,8 @@ def one(config, data, q):
     said = memory.answer(AsOfStore(log).view(q["t"]), parse_question(q))
     print(f"\n## {q['query_id']}, t={q['t']:g}: ours says {said.value} ({said.reason})")
     asked = [(q[x]["frame_id"], q[x]["box_id"]) for x in ("box_a", "box_b") if q[x]]
-    stays = [memory.book.stays[memory.book.of[k]] for k in asked]
-    best = hypotheses(memory.book.stays, [s.index for s in stays], memory.linker)[0]
+    stays = [memory.now.stays[memory.now.of[k]] for k in asked]
+    best = hypotheses(memory.now.stays, [s.index for s in stays], memory.link)[0]
     names = [truth.boxes[f][b] for f, b in asked]
     start = {
         f"{side}'s first true place": np.array(truth.objects[n].placements[0].center)
@@ -116,9 +116,9 @@ def one(config, data, q):
         print(f"  {cut} of these boxes touch the edge of the image")
         for i in best.group(stay.index):
             if i != stay.index:
-                print(f"  linked with: {content(memory.book.stays[i], memory, truth, start)}")
+                print(f"  linked with: {content(memory.now.stays[i], memory, truth, start)}")
     if len(stays) == 2:
-        f, w = memory.linker.compare(*stays), memory.linker.s.weights["moved"]
+        f, w = memory.link.compare(*stays), memory.link.s.weights["moved"]
         parts = {n: round(w[i] * f[n], 2) for i, n in enumerate(FEATURES["moved"][:4])}
         total = sum(parts.values())
         print(f"\nlooks compared (0 is alike): {parts}, sum {total:.2f}, limit {ALIKE}")

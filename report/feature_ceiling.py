@@ -1,14 +1,14 @@
 """How much could a better look feature gain at most? READS GROUND TRUTH ON PURPOSE.
 
-Not part of the method. Our method runs as frozen, but its three matching models get one more
+Not part of the method. Our method runs as it is, but its three matching models get one more
 input: whether the two things truly differ. That is an upper bound for what a learned image
 feature could tell them, as long as the rest of the method stays as it is.
   kind  are they of different classes, such as a kettle and a toaster?
   look  do they look different? Only true twins count as alike.
 Weights, curves and threshold are fitted again on the other rooms, by the usual procedure.
-Development rooms only; added after the held-out run (docs/DECISIONS.md D37). No setting uses it.
+Development rooms only. No setting uses it. runs/phase5_ceiling_3rscan is the same for freeze-v2.
 Usage: python report/feature_ceiling.py run kind|look       (about 6 minutes each)
-       python report/feature_ceiling.py table > runs/phase5_facts/feature_ceiling.txt
+       python report/feature_ceiling.py table > runs/v3_facts/feature_ceiling.txt
 """
 
 import json
@@ -31,7 +31,7 @@ from psm.perception import Perceiver
 from psm.runner import answer_all, load_questions
 
 CONFIG, DATA = Path("configs/3rscan_dev.yaml"), Path("data/3rscan/dev")
-OUT, USUAL = Path("runs/phase5_ceiling_3rscan"), Path("runs/phase4_3rscan_leave_one_out")
+OUT, USUAL = Path("runs/v3_ceiling_3rscan"), Path("runs/v3_3rscan_leave_one_out")
 SAMPLES = 10_000
 
 
@@ -51,17 +51,13 @@ def add_hint(hint):
                     o.label if hint == "kind" else o.look
                 ] += 1
 
-    def features_and_hint(a, b, sa, sb):
+    def features_and_hint(a, b, sa, sb, *more):
         differ = a.true.most_common(1)[0][0] != b.true.most_common(1)[0][0]
-        return {"differ": float(differ), **features(a, b, sa, sb)}
-
-    def alike(self, a, b):
-        f, w = self.compare(a, b), self.s.weights["moved"]
-        return sum(w[i] * f[n] for i, n in enumerate(identity.FEATURES["moved"][:5]))
+        return {"differ": float(differ), **features(a, b, sa, sb, *more)}
 
     stays.StayBook.add = add_and_note
     identity.features = features_and_hint
-    identity.Linker.alike = alike
+    identity.LOOKS += 1  # the new input says something about the object itself
     identity.FEATURES = {k: ("differ", *v) for k, v in identity.FEATURES.items()}
 
 
@@ -83,14 +79,10 @@ def run(hint):
     config.pop("decision")
     rooms = load_questions(DATA / "queries.jsonl")
     with ProcessPoolExecutor(4, multiprocessing.get_context("spawn")) as pool:
-        found = list(pool.map(fit_identity.room_pairs, [(DATA, r) for r in rooms]))
-        jobs = []
-        for i, (room, questions) in enumerate(rooms.items()):
-            weights = {}
-            for kind in fit_identity.NAMES:
-                rest = [f[kind] for j, f in enumerate(found) if j != i]
-                b = fit_identity.fit(*(np.concatenate(c) for c in zip(*rest, strict=True)))
-                weights[kind] = [round(float(v), 3) for v in b]
+        found = list(pool.map(fit_identity.room_examples, [(DATA, r) for r in rooms]))
+        left_out, jobs = fit_identity.fit_all(found)[1], []
+        for own, (room, questions) in zip(left_out, rooms.items(), strict=True):
+            weights = fit_identity.as_json(*own)
             memory = config["memory"] | {"weights": weights}
             jobs.append((DATA / "obs" / room, questions, settings_of(config | {"memory": memory})))
         lines = [line for room in pool.map(one, jobs) for line in room]

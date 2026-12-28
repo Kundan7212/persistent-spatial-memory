@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# The extra tables for the held-out rooms, declared before the run (docs/DECISIONS.md D33).
+# The extra tables for the held-out rooms, declared before the run (docs/DECISIONS.md D33, D42).
 # Reads the finished held-out run and changes nothing in it. Refuses to run twice.
 # Usage: bash report/heldout_extra.sh synthetic|3rscan        (after scripts/heldout_run.sh)
 set -euo pipefail
 tier=$1
 python=.venv/Scripts/python; [ -x $python ] || python=.venv/bin/python
-config=configs/${tier}_heldout.yaml data=data/$tier/heldout run=runs/heldout_$tier
-out=runs/heldout_${tier}_extra
+config=configs/${tier}_heldout.yaml data=data/$tier/heldout_v3 run=runs/heldout_v3_$tier
+out=runs/heldout_v3_${tier}_extra
 [ -e $run/failures.txt ] || { echo "$run is not finished"; exit 1; }
 [ ! -e $out ] || { echo "$out exists: run once"; exit 1; }
 git diff --quiet HEAD -- report src configs || { echo "commit first"; exit 1; }

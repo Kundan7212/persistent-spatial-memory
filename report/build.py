@@ -21,7 +21,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 from records import load
 
 HERE, RUNS = Path("report"), Path("runs")
-FACTS, MORE = RUNS / "phase4_facts", RUNS / "phase5_facts"
+FACTS = RUNS / "v3_facts"  # development rooms, the present version
+OLD, MORE = RUNS / "phase4_facts", RUNS / "phase5_facts"  # the version tested first
+REAL, SYNTHETIC = "heldout_v3_3rscan", "heldout_v3_synthetic"
+REAL_MORE, SYNTHETIC_MORE = RUNS / f"{REAL}_extra", RUNS / f"{SYNTHETIC}_extra"
+DEV = {"3rscan": "v3_3rscan_leave_one_out", "synthetic": "v3_synthetic_leave_one_out"}
+OLD_DEV = {"3rscan": "phase4_3rscan_leave_one_out", "synthetic": "phase4_synthetic_leave_one_out"}
 NAMES = {
     "ours": "Ours",
     "single_hypothesis": "Ours, one explanation",
@@ -33,6 +38,10 @@ NAMES = {
     "no_answerability": "Look-alike rule for “unknown”",
     "no_position_spread": "Position spread",
     "no_visibility": "Seen-empty check",
+    "fitted_on_pairs": "Weights fitted on the choice",
+    "one_hop": "Second step of the search",
+    "sizes_as_measured": "Care with cut-off sizes",
+    "no_outlines": "Placing a box by its outline",
     "told": "Knowing a visit is still",
 }
 MAIN = [
@@ -189,6 +198,16 @@ def by_case(path):
     return table(["The question involves", "Questions", *names, "Ours minus HiPer-style"], out)
 
 
+def by_case_value(path, case, system):
+    rows = rows_of(path, "## Accuracy at 80% coverage by case")
+    return next(r[system] for r in rows if r["Case"] == case)
+
+
+def overturned(kind):
+    """How many right or wrong matches our method believed and later dropped."""
+    return read(FACTS / "overturned_synthetic.txt").count(f"{kind} match dropped")
+
+
 def as_built(path):
     rows = rows_of(path, "## The required baselines as built")
     names = {"all": "all", "same_object": "same object?", "left_right": "left or right?"}
@@ -212,7 +231,7 @@ def place_states():
     words = {"observed_now": "in view now", "remembered": "remembered", "refuted": "seen empty"}
     find = [
         {(r["System"], r["Status"]): r for r in rows_of(RUNS / f"heldout_{tier}_extra/places.txt")}
-        for tier in ("3rscan", "synthetic")
+        for tier in ("v3_3rscan", "v3_synthetic")
     ]
     out = []
     for s in ("ours", "persistence_map", "last_sighting"):
@@ -256,6 +275,32 @@ def inside_types(run, systems):
             for s, w in systems.items()
         ],
     )
+
+
+def two_versions():
+    """Both versions of our method on the same development questions."""
+    keys = (
+        ("accuracy_at_80", "Right at 80% coverage"),
+        ("coverage", "Answered"),
+        ("selective_accuracy", "Right when answering"),
+        ("correct_abstention", "Correct “unknown”"),
+        ("missed_answers", "Needless “unknown”"),
+    )
+    rows = []
+    for tier, where in (("3rscan", "Real"), ("synthetic", "Synthetic")):
+        for name, run in (("first version", OLD_DEV), ("present version", DEV)):
+            cells = [pct(run[tier], "ours", k) for k, _ in keys]
+            rows.append([f"{where}, {name}", *cells, num(run[tier], "ours", "aurc")])
+    return table(["Development rooms", *(n for _, n in keys), "AURC"], rows)
+
+
+def first_test():
+    """What the first version reached in its own held-out run."""
+    keys = ("coverage", "selective_accuracy", "accuracy_at_80")
+    names = ("answered", "right when answering", "right at 80%")
+    head = ["First version", *(f"{w}: {n}" for w in ("Real", "Synthetic") for n in names)]
+    runs = ("heldout_3rscan", "heldout_synthetic")
+    return table(head, [[label(s), *(pct(r, s, k) for r in runs for k in keys)] for s in MAIN])
 
 
 def to_write():
@@ -430,22 +475,27 @@ def legend():
     )
 
 
-def forest(path, not_told):
+def forest(path, not_told=None):
     """Points at 80% coverage lost when a part is taken out, with 95% intervals."""
-    order = ["no_calibration", "no_answerability", "single_hypothesis", "no_position_spread"]
-    order += ["no_visibility", "told"]
+    order = ["fitted_on_pairs", "no_calibration", "no_answerability", "single_hypothesis"]
+    order += ["one_hop", "sizes_as_measured", "no_outlines", "no_position_spread", "no_visibility"]
     rows = {r["Other system"]: r["Difference, points"] for r in rows_of(path)}
-    told = next(r for r in rows_of(not_told) if r["Other system"] == "ours")["Difference, points"]
-    mid, low, high = (-float(v) for v in re.findall(r"[+-]?\d+\.\d+", told))
-    rows["told"] = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
+    if not_told is not None:
+        told = next(r for r in rows_of(not_told) if r["Other system"] == "ours")
+        values = re.findall(r"[+-]?\d+\.\d+", told["Difference, points"])
+        mid, low, high = (-float(v) for v in values)
+        rows["told"] = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
+        order.append("told")
     w, h, left = 520, 30 + 24 * len(order), 200
-    x = lambda v: left + (v + 5) / 17 * (w - left - 90)  # noqa: E731
+    x = lambda v: left + (v + 5) / 20 * (w - left - 90)  # noqa: E731
     out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">']
     out.append(f'<path d="M{x(0)} 4V{h - 20}" stroke="#6b7280"/>')
-    for v in (-5, 0, 5, 10):
+    for v in (-5, 0, 5, 10, 15):
         out.append(text_at(x(v), h - 6, f"{v:+d}" if v else "0", 10))
     for i, name in enumerate(order):
         mid, low, high = map(float, re.findall(r"[+-]?\d+\.\d+", rows[name]))
+        if not -5 <= low <= high <= 15:
+            raise SystemExit(f"FAILED: {name} in {path} does not fit the drawing")
         line, clear = 18 + 24 * i, low > 0
         color = "#0b5cad" if clear else "#9ca3af"
         words = "Several explanations" if name == "single_hypothesis" else NAMES[name]
@@ -462,7 +512,7 @@ def pipeline():
     boxes = [
         ("Frames up to t", "colour, depth, pose,", "nameless boxes"),
         ("Stays", "one object at one place", "in one visit"),
-        ("30 explanations", "which stays are", "the same object"),
+        ("100 explanations", "which stays are", "the same object"),
         ("Seen empty?", "did depth pass through", "the old place"),
         ("Answer", "calibrated chance, frames,", "or “unknown”"),
     ]

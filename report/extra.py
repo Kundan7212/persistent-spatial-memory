@@ -3,7 +3,8 @@
 answers: runs chosen systems on a data folder. "raw" leaves out calibration and the fitted
          threshold, so a system answers as it was built. "not_told" runs ours without knowing that
          nothing moves during a 3RScan visit, with its own curves fitted on development rooms.
-tables:  by case, the baselines as built, outdated places, and what disagreements are about.
+tables:  by case, the baselines as built, outdated places, what disagreements are about, and how
+         well "unknown" is used when all systems answer equally often.
 Usage: python report/extra.py answers raw|not_told CONFIG DATA_DIR OUT_DIR
        python report/extra.py tables CONFIG DATA_DIR RUN_DIR RAW_RUN > FILE
 """
@@ -31,7 +32,8 @@ from psm.runner import answer_all, load_questions
 BASELINES = ("last_sighting", "latest_view")  # the two the assignment asks for
 SHOWN = ("ours", "persistence_map", "greedy_map", "last_sighting")
 CASES = ("moved", "appeared", "removed", "look_alike", "missed_detection")
-NOT_TOLD = Path("runs/phase5_not_told_3rscan/decision.json")
+NOT_TOLD = Path("runs/v3_not_told_3rscan/decision.json")
+LEVELS = (0.4, 0.5, 0.6, 0.7, 0.8)
 
 
 def one(job):
@@ -92,6 +94,31 @@ def by_case(judged, tags, seed):
         low, high = np.nanpercentile(gap[1:], [2.5, 97.5])
         cells = " | ".join(percent(values[s][0]) for s in SHOWN)
         print(f"| {c} | {count} | {cells} | {gap[0]:+.1f} ({low:+.1f} to {high:+.1f}) |")
+
+
+def equal_share(judged):
+    """Every system answers its surest share of the questions. Is "unknown" said where the frames
+    cannot settle the question, and not where they can?"""
+    print("\n## At an equal share of answers\n")
+    print("| System | Share answered | Right | Correct 'unknown' | Needless 'unknown' |")
+    print("| --- | --- | --- | --- | --- |")
+    for name in ("ours", "single_hypothesis", *SHOWN[1:]):
+        rows = judged[name]
+        guesses = sorted(
+            (r for r in rows if r.has_guess), key=lambda r: (-r.confidence, r.query_id)
+        )
+        for level in LEVELS:
+            given = guesses[: round(level * len(rows))]
+            if len(given) < round(level * len(rows)):
+                print(f"| {name} | {level:.0%} | - | - | - |")
+                continue
+            said = {r.query_id for r in given}
+            silent = {
+                k: np.mean([r.query_id not in said for r in rows if r.supported is k])
+                for k in (False, True)
+            }
+            cells = (np.mean([r.correct for r in given]), silent[False], silent[True])
+            print(f"| {name} | {level:.0%} | " + " | ".join(percent(x) for x in cells) + " |")
 
 
 def as_built(data, raw, scoring):
@@ -178,6 +205,7 @@ if __name__ == "__main__":
         rooms = len({q["room"] for q in queries})
         print(f"{rooms} rooms, {len(queries)} questions, {SAMPLES} resamples of whole rooms")
         by_case(judged, {q["query_id"]: q["case_tags"] for q in queries}, config["scoring"]["seed"])
+        equal_share(judged)
         as_built(data, raw, config["scoring"])
         outdated(judged, queries, data)
         guesses(judged, run)
