@@ -27,13 +27,20 @@ def test_the_answer_shown_is_the_committed_one(page):
     assert (shown["answer"], shown["guess"]) == (saved["value"], saved["guess"])
     assert shown["confidence"] == round(saved["confidence"], 3)
     assert shown["evidence"] == saved["evidence"]
-    assert shown["status"] == saved["location_status"] == {"a": "remembered", "b": "refuted"}
+    assert shown["status"] == saved["location_status"]
 
 
 def test_the_place_seen_empty_is_marked_on_the_map(page):
-    now = page["steps"][page["asked"]]["places"]
-    state = {p["who"]: p["state"] for p in now if p["last"]}
-    assert state == {"A": "past", "B": "empty"}
+    """B's place is found empty first. Later B is found elsewhere, and the empty place stays."""
+    empty = next(s for s in page["steps"] if s["status"] == {"a": "remembered", "b": "refuted"})
+    state = {p["who"]: p["state"] for p in empty["places"] if p["last"]}
+    assert state == {"A": "past", "B": "empty"} and empty["answer"] == "unknown"
+    then = page["steps"][page["asked"]]
+    assert empty["t"] < then["t"] and then["status"]["b"] != "refuted"
+    old, new = (
+        [p for p in then["places"] if p["who"] == "B" and p["last"] is x] for x in (False, True)
+    )
+    assert "empty" in {p["state"] for p in old} and new[0]["state"] != "empty"
 
 
 def test_no_step_shows_or_cites_a_later_frame(page):
@@ -56,7 +63,7 @@ def test_the_page_of_the_overturned_match(tmp_path):
 
 
 def test_every_reason_in_the_committed_answers_is_explained():
-    runs = [r for part in ("phase4_*", "heldout_*") for r in Path("runs").glob(part)]
+    runs = [r for part in ("phase4_*", "heldout_*", "v3_*") for r in Path("runs").glob(part)]
     files = [f for r in runs if (f := r / "predictions_ours.jsonl").exists()]
     used = {a["reason"].split(": ")[-1] for f in files for a in read_jsonl(f)}
     assert len(used) >= 12 and used <= set(WHY)

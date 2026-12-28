@@ -24,11 +24,13 @@ from psm.io import folder_hash, read_jsonl, read_room
 from psm.overturn import replay as replay_overturn
 from psm.runner import answer_one, cited_too_late, load_questions, run_room, summary
 from psm.schema import Answer, Question, parse_question
+from psm.serve import server
 from psm.store import AsOfStore
 from psm.synthetic.generate import generate
 from psm.systems import Settings
 from psm.threerscan import adapt
 
+FREEZE = "freeze-v3"
 SMALL = Path("data_small")
 OVERTURNED = SMALL / "overturned"
 WORKERS = 4
@@ -230,6 +232,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--run", type=Path, required=True)
     p.add_argument("--out", type=Path, default=Path("runs/explain"))
+    p = sub.add_parser("serve", help="answer questions over HTTP, with a page to click on")
+    p.add_argument("--config", type=Path, default=SMALL / "config.yaml")
+    p.add_argument("--data", type=Path, default=SMALL)
+    p.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
 
     if args.command == "replay":
@@ -241,12 +247,19 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "explain":
         return explain(args.data, args.run, args.query_id, args.out)
     config = read_config(args.config)
+    if args.command == "serve":
+        with server(args.data, settings_of(config), args.port) as http:
+            print(f"open http://127.0.0.1:{http.server_port}/  (Ctrl+C stops it)", flush=True)
+            try:
+                http.serve_forever()
+            except KeyboardInterrupt:
+                return None
     if args.command in ("disagreements", "failures"):
         return show_cases(config, args.data, args.run, args.out, args.command)
     if args.command in ("generate", "all"):
         d = config["data"]
-        if d["split"] == "heldout" and not _git("tag", "--list", "freeze-v2"):
-            sys.exit("held-out rooms cannot be prepared before the tag freeze-v2 exists")
+        if d["split"].startswith("heldout") and not _git("tag", "--list", FREEZE):
+            sys.exit(f"held-out rooms cannot be prepared before the tag {FREEZE} exists")
         if (args.data / "obs").exists():
             sys.exit(f"{args.data} already holds data; choose another folder")
         if d.get("source") == "3rscan":
