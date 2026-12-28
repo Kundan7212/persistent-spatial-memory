@@ -339,7 +339,7 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Moved objects:** 83.8% against 78.0% (5.8 points, 2.5 to 10.1).
 - **Not good:** questions about removed objects, 40.7% against 44.8% (-4.1, -14.8 to 4.7). At 80% of all questions answered, ours has fewer correct "unknown" than the HiPer-style map (22.4% against 26.3%); at 50%, more (69.2% against 54.2%). 34.4% of the answerable questions stay unanswered. All 17 left/right answers from outdated places are wrong.
 - **Typical mistake:** a thing of another kind near the old place is taken for the object, or two touching things are grouped as one (`runs/heldout_v3_3rscan_extra/notes.txt`).
-- **Added after the run:** `report/pair_mistakes.py` adds up "both swapped" and "one wrong" for look-alike pairs and gives an interval. It reads saved answers only. Nothing was changed or run again.
+- **Added after the run:** `report/pair_mistakes.py` adds up "both swapped" and "one wrong" for look-alike pairs and gives an interval. It reads saved answers only. Nothing was changed or run again. After a new visit on the held-out real rooms, any mistake: ours 1.4% of the surest 53% of pairs, HiPer-style map 24.6%. Whether this comes from the still-visit knowledge was checked on development rooms: 0.6% with it, 2.4% without, HiPer-style map 19.4% (`runs/v3_not_told_3rscan/exchange.txt`).
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.

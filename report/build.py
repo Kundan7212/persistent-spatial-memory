@@ -374,6 +374,16 @@ def exchange_rate(path, gap, system, key):
     return next(v for r in rows if r["System"] == system for k, v in r.items() if k.startswith(key))
 
 
+def mistake(rooms, system, gap=False):
+    """Look-alike pairs with any wrong link, or how far ours is from the system in points."""
+    rows = rows_of(FACTS / "pair_mistakes.txt")
+    row = next(r for r in rows if (r["Rooms"], r["System"]) == (rooms, system))
+    if not gap:
+        return row["Any mistake"]
+    a, b, c = re.findall(r"[+-]\d+\.\d+", row["Ours minus it, points"])
+    return f"difference {a} points, {b} to {c}"
+
+
 def noise(path, chosen):
     rows = [r for r in rows_of(path) if r["System"] in ("ours", "persistence_map")]
     inputs = [x for x in dict.fromkeys(r["Input"] for r in rows) if x in chosen]

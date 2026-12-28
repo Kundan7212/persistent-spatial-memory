@@ -8,6 +8,10 @@
 | real_dev | persistence_map | 322 | 51% | 19.4% | -18.8 (-36.8 to -12.1) |
 | real_dev | greedy_map | 322 | 51% | 16.4% | -15.8 (-31.0 to -7.9) |
 | real_dev | last_sighting | 322 | 51% | 23.6% | -23.0 (-40.0 to -15.4) |
+| real_dev_not_told | ours | 322 | 51% | 2.4% | - |
+| real_dev_not_told | persistence_map | 322 | 51% | 19.4% | -17.0 (-36.0 to -8.6) |
+| real_dev_not_told | greedy_map | 322 | 51% | 16.4% | -13.9 (-29.5 to -4.5) |
+| real_dev_not_told | last_sighting | 322 | 51% | 23.6% | -21.2 (-39.5 to -12.0) |
 | synthetic_dev | ours | 270 | 80% | 11.6% | - |
 | synthetic_dev | persistence_map | 270 | 80% | 14.9% | -3.4 (-8.3 to +1.4) |
 | synthetic_dev | greedy_map | 270 | 80% | 53.2% | -41.7 (-47.7 to -34.9) |

@@ -263,6 +263,9 @@ No, it is a small lead over a strong map, and a large one (28 points) over the r
 **Where does it still fail on real rooms?**
 When an object was removed: 40.7% at 80% coverage, and the HiPer-style map 44.8%. The typical mistake is a thing of another kind standing near the old place: a kitchen cabinet taken for a chair that was gone. The method knows only size and colour.
 
+**Two identical chairs, a new visit: how often do you mix them up?**
+Among the surest half of 801 real pairs, mine gets a link wrong in 1.4%, the HiPer-style map in 24.6%. To be fair: at its own threshold the HiPer-style map makes hardly any of these mistakes, but it then links fewer pairs (25% against 36%). And part of my advantage is knowing that a visit is still; on development rooms, without it, my rate goes from 0.6% to 2.4%, against 19.4%.
+
 **Did you beat HiPer?**
 No, and I do not say that. I beat a map that I built from its published rules, with colour instead of learned features. The real system might do better.
 
