@@ -1,0 +1,6 @@
+greedy_map: threshold 0.6315  (90% accuracy is out of reach at any threshold)
+last_sighting: threshold 0.9167
+latest_view: threshold 0.8729  (90% accuracy is out of reach at any threshold)
+ours: threshold 0.7721
+persistence_map: threshold 0.8218
+single_hypothesis: threshold 0.9656

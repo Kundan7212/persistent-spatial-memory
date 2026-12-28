@@ -1,0 +1,7 @@
+ours minus the other system, 12 rooms, 10000 resamples, 95% intervals
+| Other system | Its accuracy at 80% | Difference, points | Its AURC | Difference |
+| --- | --- | --- | --- | --- |
+| greedy_map | 67.9% | +14.2 (+9.4 to +19.3) | 0.269 | -0.150 (-0.231 to -0.063) |
+| last_sighting | 53.5% | +28.6 (+20.5 to +36.3) | 0.333 | -0.214 (-0.256 to -0.172) |
+| persistence_map | 74.5% | +7.6 (+2.8 to +12.3) | 0.191 | -0.072 (-0.105 to -0.039) |
+| single_hypothesis | 79.0% | +3.1 (+0.3 to +5.7) | 0.169 | -0.050 (-0.093 to -0.012) |

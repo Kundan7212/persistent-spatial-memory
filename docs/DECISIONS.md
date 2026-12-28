@@ -275,6 +275,46 @@ Going through the assignment once more showed that some work was not visible. Me
 - **A page per question** (`report/viewer.py`): no server, no library, observations only. Pages of 3RScan rooms contain its images and stay in `runs/explain/`, which git ignores.
 - **Rejected:** an HTTP API. The assignment does not ask for one, and `psm explain` and `answer_one` already answer a single question.
 
+## D38. A second version of the method, for objects that were moved (2026-12-28)
+- **Why now:** the held-out run (D36) confirmed that ours is worse on moved synthetic objects than the HiPer-style map, and the report could only guess the reason. Kundan asked for the known weaknesses to be fixed.
+- **How we keep it honest:** work on the branch `v3`, on development rooms only. The held-out rooms of `freeze-v2` are used up: they were not looked at for this, and the new version is not run on them. It gets its own tag `freeze-v3` and its own unseen rooms (D40). The report shows both held-out results, the first one unchanged.
+- **Gate, set before the work:** go on only if the development rooms improve and the real ones do not get worse.
+- **Cause, measured:** the matching weights were fitted on single pairs of sightings. Nearly all pairs are different objects, so 50 of 58 truly moved synthetic places (63 of 72 real) scored below "a new object", which cost nothing. In 47 of 108 synthetic "last seen" questions about moved objects this gave the old place, although our own memory had seen that place empty in 21 of them.
+- **Changes:**
+  1. The weights are fitted on the choice that is really made: which earlier object is this, or is it a new one? A new object in a later visit has a cost, fitted with the rest (`scripts/fit_identity.py`).
+  2. The search also asks what a possible match could be instead (`hops: 2`, stronger links only) and keeps 100 explanations. Before, a laptop could be taken for the bottle at the old place, because the bottle's own better match was not considered.
+  3. An object whose boxes always touch the picture's edge was never seen whole. Its size is then a lower limit and not held against a match. The distance moved is a new input.
+  4. An asked box without usable depth is placed by the outline of the known places of that visit, at the time of the question. This never enters the memory.
+  5. "They are two, because sightings linked to them were boxed together" has its own reason, and so its own calibration, apart from a direct sighting side by side. On real rooms it was right in 34 of 51 cases, the direct one in 33 of 40.
+- **What it costs:** the rule for the threshold is unchanged (90% right on left-out rooms). The better method reaches this with more answers, so it says "unknown" less often, also where the label says that the pictures cannot settle it. At an equal number of answers the two versions are about level in this; the tables show both.
+- **A bug found on the way, by reading and then by a test:** what was worked out with an asked box of change 4 could be reused for a later question. A replay would then have given another confidence. Fixed before any table was made (`tests/test_memory.py`).
+- **Two contradictions found with the viewer, and removed:** (a) the last places of A and B were chosen one by one, so both could be put at one spot. Now the likeliest *pair* of places is used, from explanations that keep A and B apart. (b) The check for a later look-alike took the object's sightings from an explanation in which the object had already moved on. Neither changes accuracy at 80% coverage by more than 0.1 points on development rooms. Adding up the sides over all explanations instead of using the likeliest pair was also tried: more confident, but worse ordered on real rooms (AURC 0.138 against 0.119), so rejected.
+- **The same rules for all:** rivals, baselines, labels, scoring and tolerance are untouched.
+
+## D39. Tried for the second version and rejected (2026-12-28, development rooms)
+- **A learned confidence** from named facts (visits passed, number of sightings, runner-up): the order of the answers got worse on synthetic rooms (AURC 0.107 to 0.117 against 0.076) and not better on real ones.
+- **More hand-made looks** (colours corrected for the light, colour ratios, gradient histograms): no consistent gain.
+- **Never answering when an unsettled reason is given:** more correct "unknown" (71.3% instead of 65.5% synthetic), but more than twice the needless ones. The common rule was kept.
+- **A lower overlap for joining boxes without depth to the memory** (0.35 instead of 0.5): +0.5 points on real rooms in one trial. Too small to act on.
+- **Learned image features:** see the measured upper limit in `runs/v3_facts/feature_ceiling.txt`.
+- These numbers are from trials outside the repository, except the last.
+
+## D40. New unseen rooms for the second version (2026-12-28)
+- **Synthetic:** a third family of rooms, shapes, colours and textures (`heldout_v3` in `src/psm/synthetic/world.py`). It shares nothing with the other two; a test checks this.
+- **Real:** all 47 validation rooms are used up. The new 20 come from the 3RScan training rooms that are not in our development set, by the same rule, sizes and strata as before, with a new salt, from metadata only (`scripts/make_splits.py`). Nothing of ours was trained on them. 72 visits.
+- **Consequence:** the two held-out results come from different rooms, so they may not be subtracted from each other. How much the second version adds is read from the development rooms, where both answered the same questions.
+
+## D41. An HTTP API after all (2026-12-28, replaces the last point of D37)
+- **Why:** Kundan asked for the extras. `psm serve` answers over HTTP and shows a page on which one can choose a moment, click two boxes and ask.
+- **Kept small:** the standard library only, one file and one page. It calls the same code as the evaluation; a test compares its answers with a replay from nothing, in any order of time. A box from later than the question is refused with status 409.
+- **Limits:** no login, listens only on the own computer, reads its data once at the start. Not meant to be put on a network.
+
+## D42. Tables of the second held-out run, declared before it (2026-12-28)
+- **Main run:** the same tables as for `freeze-v2` (`scripts/heldout_run.sh`). The comparisons are those of EVAL_PROTOCOL section 10.
+- **Extra tables:** those of D33 (`report/heldout_extra.sh`), and one new: right answers, correct and needless "unknown" when every system answers the same share of the questions (40 to 80%). It is there because the second version says "unknown" less often (D38), and a reader should see whether that is a worse method or only another threshold.
+- **Without the knowledge that a visit is still:** ours also runs without it, with curves and threshold fitted that way on the development rooms (`runs/v3_not_told_3rscan/decision.json`). The lead over the HiPer-style map is never quoted without this second number.
+- **Not repeated:** the version of `freeze-v2` is not run on the new rooms by default. If it were, that would be a third use of held-out rooms for one comparison that the development rooms already answer.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

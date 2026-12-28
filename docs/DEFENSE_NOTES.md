@@ -236,3 +236,34 @@ No. On real rooms the object is at that place in 74% of cases, against 69% for "
 
 **Does it scale?**
 Storing a frame costs about as much as reading it. The search for explanations grows with the number of remembered places: a median of 12 to 24 ms with about 90 places, at worst 283 ms. A whole building would need a limit on which places are compared. I have not built that.
+
+## The second version (`freeze-v3`)
+
+**Why is there a second version?**
+The first test showed that my method was worse than a simpler map on objects that were moved. I found the cause on the development rooms, changed the method there, froze it again, and tested it once on rooms neither version had used. Both test results are in the report.
+
+**What was the cause?**
+The matching weights were fitted on single pairs: "are these two sightings one object?" Almost all pairs are not, so the model found almost every move unlikely. But the method has to choose: which earlier object is this, or is it a new one? "A new one" cost nothing and won too often. In 21 synthetic questions my own memory had already seen the old place empty and still gave the old place as the answer.
+
+**What did you change?**
+The weights are now fitted on that choice, with a cost for "a new one". On synthetic development rooms this is by far the largest gain: without it the accuracy at 80% coverage is 78.8%, with it 86.7%.
+
+**Is this not tuning on the test set?**
+No, but it is a fair question. The first test told me *where* to look, not what to change. The rooms of that test were never opened for the new version, and it is not run on them. That is why it needed new rooms: a third family of synthetic looks, and 20 real rooms from a part of 3RScan I had not used.
+
+**May I subtract the two test results to see how much better the new version is?**
+No, they come from different rooms. The fair comparison is on the development rooms, where both versions answered the same questions.
+
+**What got worse?**
+It says "unknown" less often when the pictures cannot settle the question. The threshold asks for 90% right answers, and a better method reaches that with more answers. If only unsettled questions mattered, I would set the threshold higher. At an equal number of answers the two versions are about level in this.
+
+**What is a "hop" in your search?**
+First the method collects everything that could be the asked object. Then it asks for each of these what *else* it could be. Without the second step, a bottle standing where the laptop was could be taken for the laptop, because nobody noticed that the bottle matches another bottle much better.
+
+**How did you find the two contradictions in the left/right answer?**
+By looking at my own viewer. The map showed A and B at the same spot, which cannot be. The places had been chosen one by one. Now they are chosen as a pair. It hardly changes the numbers, but an answer must not contradict itself.
+
+### Questions to try without looking
+21. Why does "a new object" need a cost only in later visits, and not in the first one?
+22. An object whose boxes always touch the picture's edge looks smaller than it is. What does the method do with that?
+23. Why may an asked box without depth be placed for the question but not kept in the memory?

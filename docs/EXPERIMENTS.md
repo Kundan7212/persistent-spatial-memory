@@ -2,6 +2,12 @@
 
 | Run | What | Notes |
 |---|---|---|
+| `runs/v3_raw_{3rscan,synthetic}`, `runs/v3_{3rscan,synthetic}_leave_one_out` | Second version: as given, then with calibration and threshold fitted on the other rooms | **The main development tables** (D38). Rivals and baselines give the same answers as in `phase4_*` |
+| `runs/v3_{3rscan,synthetic}_dev` | Second version with the frozen settings | Fitted on the same rooms, so slightly flattering |
+| `runs/v3_ablation_{3rscan,synthetic}` | Second version with one part taken out at a time | D38 |
+| `runs/v3_not_told_3rscan` | Second version without knowing that a visit is still | Holds the curves used for the same table on held-out rooms |
+| `runs/v3_exchange_{3rscan,synthetic}` | Bonus B1 for the second version | |
+| `runs/v3_facts` | Every text table of the second version | `scripts/development_tables.sh`, `report/development_extra.sh` |
 | `runs/2026-12-26_ls_install_check` | Living Scenes encoder and matcher on CPU | Behaviour only, not a result |
 | `runs/2026-12-26_3rscan_probe` | Two development visits of 3RScan | Data check |
 | `runs/phase4_raw_{3rscan,synthetic}` | All six systems, each room with identity weights fitted without it, confidences as the systems give them | Input for the calibration |

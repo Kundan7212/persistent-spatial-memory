@@ -1,0 +1,11 @@
+piece: 420 of 3847 cases are positive; AUC on left-out rooms 0.889
+  cover_most +2.91, cover_least +1.82, gap -3.12, base -1.64, color -1.18, bias -0.40
+still: 1470 of 7888 cases are positive; AUC on left-out rooms 0.935
+  cover_most +2.33, cover_least +3.92, center +0.72, base -0.68, color -1.48, height -1.02, footprint -0.55, bias -2.49
+moved: 295 of 47830 cases are positive; AUC on left-out rooms 0.957
+  color -0.87, height -0.85, footprint -0.48, base -2.52, left +1.08, away -5.42, bias +11.56
+box: 27756 of 28951 cases are positive; AUC on left-out rooms 0.769
+  fit +2.23, runner_up -1.70, bias +1.36
+a new object in a later visit costs 0.00
+3133 choices, average log-likelihood on left-out rooms:
+  all -0.865, later visits -1.073
