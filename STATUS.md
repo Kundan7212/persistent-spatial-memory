@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-29, Phase 5 in progress. **There is now a second version of the method** (branch `v3`, tag `freeze-v3`), made because the first held-out test showed clear weaknesses. The first version and its results are untouched on `main` (tag `freeze-v2`) and can be submitted at any time.
+Last updated: 2026-12-29, Phase 5. **`main` holds the second version of the method** (tag `freeze-v3`), made because the first held-out test showed clear weaknesses. The first version and its report are kept at commit `9f7180d` (code: tag `freeze-v2`).
 
 ## Second version: where it stands
 | Item | State | Evidence |
@@ -12,6 +12,7 @@ Last updated: 2026-12-29, Phase 5 in progress. **There is now a second version o
 | **Second held-out test, real, run once** | ours 81.1%, HiPer-style map 77.7%, last sighting 53.0% at 80% coverage; 89.2% right answers (90% intended). Without the still-visit knowledge the lead over the HiPer-style map is 3.1 points (1.0 to 5.6), so by the rule written before the test it counts. Not better on removed objects | `runs/heldout_v3_3rscan/`, `runs/heldout_v3_3rscan_extra/`, D45 |
 | HTTP API with a page | done | `psm serve`, `tests/test_serve.py`, D41 |
 | Test with boxes from a real detector, development rooms | done: ours falls from 82.1% to 64.2% at 80% coverage, its lead over the HiPer-style map (3.8 points, -1.4 to 8.3) is not clear. With one box per thing, chosen afterwards: 71.7%, lead 5.2 (1.2 to 9.9) | `runs/v3_facts/detector_*.txt`, D43 |
+| All checks on 29 Dec | 175 tests, types, style, both replays, and the results tables of 16 runs written again and equal | `uv run pytest`, `python report/records.py check` |
 | Report, documents | complete draft, nothing pending; waits for your reading | `python report/build.py` |
 
 The sections below are about the first version.
@@ -84,6 +85,6 @@ Second version, held-out rooms:
 | 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-1. Merge `v3` into `main` here, after all checks.
-2. You: push `main`, `v3` and the tag `freeze-v3` (auto mode does not let Claude push). Then look at the checks on GitHub.
-3. You: read the report and try the practice questions in `docs/DEFENSE_NOTES.md`.
+1. You: push `main`, `v3` and the tag `freeze-v3` (auto mode does not let Claude push). Then the checks on GitHub have to pass.
+2. You: read the report and try the practice questions in `docs/DEFENSE_NOTES.md`.
+3. Then: your corrections, the decision about 3RScan pictures (24 Jan), the final PDF, reviewers invited, submission on 28 Jan.
