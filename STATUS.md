@@ -60,12 +60,13 @@ All numbers are from development rooms. Each room is decided by values fitted on
 - One label rule used places that no picture had shown. It had made our method look slightly better on synthetic rooms: unsupported wrong answers are 8.3%, not 7.6% (D35).
 
 ## Open problems
-- Our method leaves half of the answerable real questions without an answer.
-- On held-out synthetic rooms our method is level with the HiPer-style map, and worse on moved objects (7.9 points). All systems are too confident there.
-- With the frozen threshold the last-sighting baseline answers none of the real development questions. It is therefore also shown as built.
-- If another object stands where one used to be, our method can take it for the old one.
-- 2.9% of the held-out real boxes do not show their object, because the scan lacks what hides it (D36).
-- After a new visit, our method links one of two look-alikes wrongly more often than the HiPer-style map (B1).
+Second version, held-out rooms:
+- Removed objects: 40.7% at 80% coverage on real rooms, not better than the HiPer-style map (44.8%).
+- 34.4% of the answerable real questions stay without an answer.
+- All 17 real left/right answers that rest on an outdated place are wrong; on synthetic rooms 30 of 38.
+- On synthetic rooms the threshold gives 85.2% right answers instead of 90%, and 72.4% for "left or right".
+- Something of another kind near the old place can be taken for the object. Knowing the class would help by about 3 points on development rooms. That needs a third version and new held-out rooms, so it is written up as the next step and not done.
+- 2.8% of the real boxes do not show their object, because the scan lacks what hides it.
 - No person has checked the labels.
 
 ## What only you can do
@@ -73,7 +74,7 @@ All numbers are from development rooms. Each room is decided by values fitted on
 | # | Task | By |
 |---|---|---|
 | 1 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
-| 2 | Ask Big Vision: exact time on 30 January, and reviewers' GitHub usernames. (You confirmed on 27 Dec that using Claude is allowed) | 28 Dec |
+| 2 | Ask Big Vision: exact time on 30 January, and reviewers' GitHub usernames. (You confirmed on 27 Dec that using Claude is allowed) | **overdue, was 28 Dec** |
 | 3 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
 | 4 | Decide whether any 3RScan image goes in the report | 24 Jan |
 | 5 | Read the report draft; answer the practice questions | 25-27 Jan |
