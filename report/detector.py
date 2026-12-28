@@ -7,9 +7,13 @@ the questions need. Frozen settings, which were fitted with the usual boxes on t
 
 Truth is used only to score. A detector box counts as a sighting of an object if it overlaps that
 object's true box by half; "can the frames settle it?" is worked out again for what was boxed.
+
+"single" was added after the first result (D43): the detector boxes many things twice, whole and in
+part. Here the surer of two boxes stays if they share more than 0.6 of the smaller one, and not only
+if they share 0.6 of both together. Asked boxes count as the surest.
 Usage: python report/detector.py frames FRAMES.txt           which images the detector must read
-       python report/detector.py build DETECTED.jsonl        data/3rscan/{usual,detector}_boxes
-       python report/detector.py table > FILE                after `psm run` on both
+       python report/detector.py build DETECTED.jsonl        makes data/3rscan/*_boxes
+       python report/detector.py table > FILE                after `psm run` on all
 All steps after the detector itself: bash report/detector_run.sh DETECTED.jsonl
 """
 
@@ -34,8 +38,9 @@ from psm.store import AsOfStore
 from psm.threerscan import open_sequence
 
 EVERY, HALF = 4, 0.5
+SAME = 0.6  # as in report/detector_boxes.py
 CONFIG, DATA = Path("configs/3rscan_dev.yaml"), Path("data/3rscan/dev")
-MADE = {k: Path(f"data/3rscan/{k}_boxes") for k in ("usual", "detector")}
+MADE = {k: Path(f"data/3rscan/{k}_boxes") for k in ("usual", "detector", "single")}
 RUNS = Path("runs/v3_detector_3rscan")
 KINDS = ("same_object", "left_right", "last_seen")
 
@@ -93,6 +98,19 @@ def overlaps(a, b):
     return both / (area[0] + area[1] - both + 1e-9)
 
 
+def one_per_thing(boxes, own):
+    """`boxes` come surest first. Drops one that shares too much with an asked or a surer box."""
+    kept = []
+    for b in boxes:
+        x = np.array([*own, *kept]).reshape(-1, 4)
+        low, high = np.maximum(x[:, :2], b[:2]), np.minimum(x[:, 2:], b[2:])
+        both = np.clip(high - low, 0, None).prod(1)
+        area = np.minimum((x[:, 2:] - x[:, :2]).prod(1), (b[2] - b[0]) * (b[3] - b[1]))
+        if not (both > SAME * area).any():
+            kept.append(b)
+    return kept
+
+
 def matched(boxes, true):
     """Which object each box shows, one to one, best overlap first. None: no tracked object."""
     out = [None] * len(boxes)
@@ -108,7 +126,7 @@ def matched(boxes, true):
 def build_room(job):
     room, detected, true, questions = job
     source, truth = DATA / "obs" / room, load_truth(DATA / "truth" / f"{room}.json")
-    kept, count = chosen(room, read_jsonl(source / "frames.jsonl"), questions), np.zeros(5, int)
+    kept, count = chosen(room, read_jsonl(source / "frames.jsonl"), questions), {}
     asked = {}
     for q in questions:
         for b in (q["box_a"], q["box_b"]):
@@ -117,19 +135,22 @@ def build_room(job):
     lines = []
     for kind, folder in MADE.items():
         rng, records, owners = np.random.default_rng([4, *room.encode()]), [], {}
+        count[kind] = np.zeros(5, int)
         for r in kept:
             name = r["frame_id"]
             public, key = r["boxes"], truth.boxes[name]
-            if kind == "detector":
+            if kind != "usual":
                 own = [b for b in public if b["box_id"] in asked.get(name, ())]
-                found = detected[name]
+                given = found = detected[name]
+                if kind == "single":
+                    given = found = one_per_thing(given, [b["xyxy"] for b in own])
                 if own and found:
                     clear = overlaps(found, [b["xyxy"] for b in own]).max(1) < HALF
                     found = [b for b, c in zip(found, clear, strict=True) if c]
-                shown = matched(detected[name], true[name])
-                count += (1, len(detected[name]), sum(x is not None for x in shown), 0, 0)
-                count += (0, 0, 0, len(true[name]), len(own))
-                owner = dict(zip(map(tuple, detected[name]), shown, strict=True))
+                shown = matched(given, true[name])
+                count[kind] += (1, len(given), sum(x is not None for x in shown), 0, 0)
+                count[kind] += (0, 0, 0, len(true[name]), len(own))
+                owner = dict(zip(map(tuple, given), shown, strict=True))
                 public, extra = name_boxes([(str(owner[tuple(b)]), b) for b in found], rng)
                 taken = {b["box_id"] for b in own}
                 for b in public:  # asked boxes keep their name, so no other may have it
@@ -175,7 +196,10 @@ def build_room(job):
 
 
 def build(detected):
-    found = {x["frame_id"]: [b[:4] for b in x["boxes"]] for x in read_jsonl(detected)}
+    found = {
+        x["frame_id"]: [b[:4] for b in sorted(x["boxes"], key=lambda b: -b[4])]
+        for x in read_jsonl(detected)
+    }
     (names, config), questions = rooms(), read_jsonl(DATA / "queries.jsonl")
     meta = threerscan.load_metadata(Path(config["metadata"]))
     with ProcessPoolExecutor(5) as pool:
@@ -199,23 +223,25 @@ def build(detected):
         write_jsonl(folder / "queries.jsonl", questions)
         labels = [x for lines, _ in done for k, x in lines if k == kind]
         write_jsonl(folder / "truth" / "labels.jsonl", labels)
-    seen, boxes, right, true, own = sum(c for _, c in done).tolist()
     RUNS.mkdir(parents=True, exist_ok=True)
-    facts = {"frames": seen, "detector_boxes": boxes, "on_a_tracked_object": right}
-    facts |= {"visible_tracked_objects": true, "asked_boxes_added": own}
+    what = ("frames", "boxes", "on_a_tracked_object", "visible_tracked_objects", "asked_boxes")
+    facts = {
+        kind: dict(zip(what, sum(c[kind] for _, c in done).tolist(), strict=True))
+        for kind in MADE
+        if kind != "usual"
+    }
     (RUNS / "boxes.json").write_text(json.dumps(facts, indent=1) + "\n", newline="\n")
     print(facts)
 
 
 def table():
     scoring, facts = read_config(CONFIG)["scoring"], json.loads((RUNS / "boxes.json").read_text())
-    print(f"{facts['frames']} frames of 12 development rooms, 720 questions, frozen settings.")
-    share = facts["on_a_tracked_object"] / facts["visible_tracked_objects"]
-    print(
-        f"The detector gives {facts['detector_boxes'] / facts['frames']:.1f} boxes per frame and ",
-        end="",
-    )
-    print(f"finds {100 * share:.1f}% of the visible objects that the questions can be about.\n")
+    print("12 development rooms, 720 questions, frozen settings.\n")
+    print("| Boxes | Frames | Boxes per frame | Visible objects found |\n| --- | --- | --- | --- |")
+    for kind, f in facts.items():
+        share = f["on_a_tracked_object"] / f["visible_tracked_objects"]
+        print(f"| {kind} | {f['frames']} | {f['boxes'] / f['frames']:.1f} | {100 * share:.1f}% |")
+    print()
     head = ["Boxes", "System", "Answered", "Right", "At 80%", "Correct 'unknown'", "AURC"]
     print("| " + " | ".join([*head, *(f"{k} at 80%" for k in KINDS)]) + " |")
     print("| --- " * 10 + "|")
