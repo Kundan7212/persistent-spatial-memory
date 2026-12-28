@@ -1,7 +1,20 @@
 {
- "frames": 4484,
- "detector_boxes": 32082,
- "on_a_tracked_object": 8512,
- "visible_tracked_objects": 12334,
- "asked_boxes_added": 1085
+ "detector": {
+  "frames": 4484,
+  "boxes": 32082,
+  "on_a_tracked_object": 8512,
+  "visible_tracked_objects": 12334,
+  "asked_boxes": 1085,
+  "inside_another": 21604,
+  "tracked_inside_another": 1874
+ },
+ "single": {
+  "frames": 4484,
+  "boxes": 14882,
+  "on_a_tracked_object": 5117,
+  "visible_tracked_objects": 12334,
+  "asked_boxes": 1085,
+  "inside_another": 0,
+  "tracked_inside_another": 1874
+ }
 }

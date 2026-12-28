@@ -11,8 +11,8 @@ Last updated: 2026-12-29, Phase 5 in progress. **There is now a second version o
 | **Second held-out test, synthetic, run once** | ours 81.8%, HiPer-style map 74.9%, last sighting 65.9% at 80% coverage. But 85.2% right answers instead of 90%, and more answers from outdated places | `runs/heldout_v3_synthetic/`, D44 |
 | **Second held-out test, real, run once** | ours 81.1%, HiPer-style map 77.7%, last sighting 53.0% at 80% coverage; 89.2% right answers (90% intended). Without the still-visit knowledge the lead over the HiPer-style map is 3.1 points (1.0 to 5.6), so by the rule written before the test it counts. Not better on removed objects | `runs/heldout_v3_3rscan/`, `runs/heldout_v3_3rscan_extra/`, D45 |
 | HTTP API with a page | done | `psm serve`, `tests/test_serve.py`, D41 |
-| Test with boxes from a real detector | code written, not run: needs the OWLv2 weights (620 MB) and your OK | D43 |
-| Report, documents | second version in, real test marked as pending | `python report/build.py` |
+| Test with boxes from a real detector, development rooms | done: ours falls from 82.1% to 64.2% at 80% coverage, its lead over the HiPer-style map (3.8 points, -1.4 to 8.3) is not clear. With one box per thing, chosen afterwards: 71.7%, lead 5.2 (1.2 to 9.9) | `runs/v3_facts/detector_*.txt`, D43 |
+| Report, documents | complete draft, nothing pending; waits for your reading | `python report/build.py` |
 
 The sections below are about the first version.
 
@@ -60,6 +60,9 @@ All numbers are from development rooms. Each room is decided by values fitted on
 - One label rule used places that no picture had shown. It had made our method look slightly better on synthetic rooms: unsupported wrong answers are 8.3%, not 7.6% (D35).
 
 ## Open problems
+Second version:
+- **Not ready for a real detector:** it takes a thing and its part, boxed in one frame, for two things (D43). The repair would be a third version with new rooms; not done.
+
 Second version, held-out rooms:
 - Removed objects: 40.7% at 80% coverage on real rooms, not better than the HiPer-style map (44.8%).
 - 34.4% of the answerable real questions stay without an answer.
@@ -81,4 +84,6 @@ Second version, held-out rooms:
 | 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-Your OK for the downloads and for pushing the branch. Then: the one real test, the detector test, the last parts of the report, merge into `main`.
+1. Merge `v3` into `main` here, after all checks.
+2. You: push `main`, `v3` and the tag `freeze-v3` (auto mode does not let Claude push). Then look at the checks on GitHub.
+3. You: read the report and try the practice questions in `docs/DEFENSE_NOTES.md`.

@@ -119,9 +119,9 @@ def rows_of(path, heading=None):
     return out
 
 
-def lead(path, other):
+def lead(path, other, heading=None):
     """'6.9 points (3.8 to 10.6)': how far the first system is ahead at 80% coverage."""
-    row = next(r for r in rows_of(path) if r["Other system"] == other)
+    row = next(r for r in rows_of(path, heading) if r["Other system"] == other)
     a, b, c = re.findall(r"[+-]?\d+\.\d+", row["Difference, points"])
     return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
 
@@ -395,13 +395,27 @@ def noise(path, chosen):
 
 
 def with_detector():
-    """Usual boxes and those of a real detector, same frames and settings."""
-    boxes = {"usual": "labels", "detector": "detector"}
+    """Usual boxes, those of a real detector, and those with one box per thing. Same frames."""
+    boxes = {"usual": "labels", "detector": "detector", "single": "detector, one per thing"}
     order = ("last_sighting", "greedy_map", "persistence_map", "single_hypothesis", "ours")
-    find = {(r["Boxes"], r["System"]): r for r in rows_of(DETECTOR)}
-    keys = ("Answered", "Right", "At 80%", "AURC")
-    head = ["System", *(f"{k}, boxes from {b}" for k in keys for b in boxes.values())]
-    return table(head, [[label(s), *(find[(b, s)][k] for k in keys for b in boxes)] for s in order])
+    find = {(r["Boxes"], r["System"]): r for r in rows_of(DETECTOR, "| Boxes | System")}
+    head = [f"{k}: {b}" for k in ("Right at 80%", "Answered / right") for b in boxes.values()]
+
+    def cells(system):
+        own = [find[b, system] for b in boxes]
+        return [r["At 80%"] for r in own] + [f"{r['Answered']} / {r['Right']}" for r in own]
+
+    return table(["System", *head], [[label(s), *cells(s)] for s in order])
+
+
+def ours_with(boxes, column):
+    rows = rows_of(DETECTOR, "| Boxes | System")
+    return next(r[column] for r in rows if (r["Boxes"], r["System"]) == (boxes, "ours"))
+
+
+def detected(boxes, column, heading="| Boxes | Frames"):
+    """One cell of the detector tables, for a kind of boxes."""
+    return next(r[column] for r in rows_of(DETECTOR, heading) if r["Boxes"] == boxes)
 
 
 def gaps(path):

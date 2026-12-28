@@ -98,6 +98,18 @@ def overlaps(a, b):
     return both / (area[0] + area[1] - both + 1e-9)
 
 
+def nested(boxes):
+    """How many boxes lie to 80% or more inside another box of the same frame."""
+    x = np.array(boxes, dtype=float).reshape(-1, 4)
+    low, high = (
+        np.maximum(x[:, None, :2], x[None, :, :2]),
+        np.minimum(x[:, None, 2:], x[None, :, 2:]),
+    )
+    share = np.clip(high - low, 0, None).prod(-1) / ((x[:, 2:] - x[:, :2]).prod(1)[:, None] + 1e-9)
+    np.fill_diagonal(share, 0)
+    return int((share >= 0.8).any(1).sum())
+
+
 def one_per_thing(boxes, own):
     """`boxes` come surest first. Drops one that shares too much with an asked or a surer box."""
     kept = []
@@ -135,7 +147,7 @@ def build_room(job):
     lines = []
     for kind, folder in MADE.items():
         rng, records, owners = np.random.default_rng([4, *room.encode()]), [], {}
-        count[kind] = np.zeros(5, int)
+        count[kind] = np.zeros(7, int)
         for r in kept:
             name = r["frame_id"]
             public, key = r["boxes"], truth.boxes[name]
@@ -148,8 +160,9 @@ def build_room(job):
                     clear = overlaps(found, [b["xyxy"] for b in own]).max(1) < HALF
                     found = [b for b, c in zip(found, clear, strict=True) if c]
                 shown = matched(given, true[name])
-                count[kind] += (1, len(given), sum(x is not None for x in shown), 0, 0)
-                count[kind] += (0, 0, 0, len(true[name]), len(own))
+                count[kind] += (1, len(given), sum(x is not None for x in shown), 0, 0, 0, 0)
+                inside = nested(given), nested([b for _, b in true[name]])
+                count[kind] += (0, 0, 0, len(true[name]), len(own), *inside)
                 owner = dict(zip(map(tuple, given), shown, strict=True))
                 public, extra = name_boxes([(str(owner[tuple(b)]), b) for b in found], rng)
                 taken = {b["box_id"] for b in own}
@@ -225,6 +238,7 @@ def build(detected):
         write_jsonl(folder / "truth" / "labels.jsonl", labels)
     RUNS.mkdir(parents=True, exist_ok=True)
     what = ("frames", "boxes", "on_a_tracked_object", "visible_tracked_objects", "asked_boxes")
+    what += ("inside_another", "tracked_inside_another")
     facts = {
         kind: dict(zip(what, sum(c[kind] for _, c in done).tolist(), strict=True))
         for kind in MADE
@@ -237,16 +251,23 @@ def build(detected):
 def table():
     scoring, facts = read_config(CONFIG)["scoring"], json.loads((RUNS / "boxes.json").read_text())
     print("12 development rooms, 720 questions, frozen settings.\n")
-    print("| Boxes | Frames | Boxes per frame | Visible objects found |\n| --- | --- | --- | --- |")
+    print("| Boxes | Frames | Boxes per frame | Visible objects found | Lie inside another box |")
+    print("| --- | --- | --- | --- | --- |")
     for kind, f in facts.items():
         share = f["on_a_tracked_object"] / f["visible_tracked_objects"]
-        print(f"| {kind} | {f['frames']} | {f['boxes'] / f['frames']:.1f} | {100 * share:.1f}% |")
-    print()
+        inside = f["inside_another"] / f["boxes"]
+        print(f"| {kind} | {f['frames']} | {f['boxes'] / f['frames']:.1f} | ", end="")
+        print(f"{100 * share:.1f}% | {100 * inside:.1f}% |")
+    f = facts["detector"]
+    inside = f["tracked_inside_another"] / f["visible_tracked_objects"]
+    print(f"| true boxes of tracked objects | {f['frames']} | ", end="")
+    print(f"{f['visible_tracked_objects'] / f['frames']:.1f} | 100.0% | {100 * inside:.1f}% |\n")
     head = ["Boxes", "System", "Answered", "Right", "At 80%", "Correct 'unknown'", "AURC"]
     print("| " + " | ".join([*head, *(f"{k} at 80%" for k in KINDS)]) + " |")
     print("| --- " * 10 + "|")
-    for kind, folder in MADE.items():
-        for name, rows in judge_run(folder, RUNS / kind, scoring).items():
+    judged = {k: judge_run(folder, RUNS / k, scoring) for k, folder in MADE.items()}
+    for kind, systems in judged.items():
+        for name, rows in systems.items():
             parts = [
                 metrics([r for r in rows if r.type == k])
                 for k in ("same_object", "left_right", "last_seen")
@@ -263,6 +284,18 @@ def table():
                 "-" if (v := p["accuracy_at_80"]) is None else f"{100 * v:.1f}%" for p in parts
             ]
             print(f"| {kind} | {name} | " + " | ".join(cells) + " |")
+    print(
+        "\nBest guesses of ours for the 240 'same object?' questions, given as an answer or not.\n"
+    )
+    print("| Boxes | One object, called two | because boxed in one frame | Two, called one |")
+    print("| --- | --- | --- | --- |")
+    for kind, systems in judged.items():
+        saved = {a["query_id"]: a for a in read_jsonl(RUNS / kind / "predictions_ours.jsonl")}
+        wrong = [saved[r.query_id] for r in systems["ours"] if r.type == KINDS[0] and not r.correct]
+        apart = [a for a in wrong if a["guess"] == "different"]
+        beside = sum("seen_together" in a["reason"] for a in apart)
+        joined = sum(a["guess"] == "same" for a in wrong)
+        print(f"| {kind} | {len(apart)} | {beside} | {joined} |")
 
 
 if __name__ == "__main__":

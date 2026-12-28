@@ -1,3 +1,4 @@
+Boxes: detector
 ours minus the other system, 12 rooms, 10000 resamples, 95% intervals
 | Other system | Its accuracy at 80% | Difference, points | Its AURC | Difference |
 | --- | --- | --- | --- | --- |
@@ -5,3 +6,11 @@ ours minus the other system, 12 rooms, 10000 resamples, 95% intervals
 | last_sighting | 50.0% | +14.2 (+8.3 to +20.1) | 0.336 | -0.050 (-0.114 to +0.012) |
 | persistence_map | 60.4% | +3.8 (-1.4 to +8.3) | 0.308 | -0.022 (-0.070 to +0.040) |
 | single_hypothesis | 64.9% | -0.7 (-3.5 to +1.7) | 0.253 | +0.033 (+0.013 to +0.054) |
+Boxes: single
+ours minus the other system, 12 rooms, 10000 resamples, 95% intervals
+| Other system | Its accuracy at 80% | Difference, points | Its AURC | Difference |
+| --- | --- | --- | --- | --- |
+| greedy_map | 64.9% | +6.8 (+2.1 to +13.0) | 0.242 | -0.008 (-0.059 to +0.037) |
+| last_sighting | 53.0% | +18.8 (+13.0 to +25.3) | 0.318 | -0.085 (-0.141 to -0.026) |
+| persistence_map | 66.5% | +5.2 (+1.2 to +9.9) | 0.249 | -0.015 (-0.055 to +0.018) |
+| single_hypothesis | 70.8% | +0.9 (-1.4 to +4.3) | 0.197 | +0.037 (+0.004 to +0.069) |

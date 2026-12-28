@@ -14,6 +14,8 @@ Two versions, each frozen by a tag and tested once on rooms nobody had used befo
 
 The columns come from different rooms and may not be subtracted from each other. On real rooms only ours is told that nothing moves during a visit. Without that, the second version is still 3.1 points (1.0 to 5.6) ahead of the HiPer-style map; the first was level with it. Tables: `runs/heldout_*/table.md`. Reading and limits: `docs/DECISIONS.md` D36, D44 and D45, `docs/LIMITATIONS.md`.
 
+The real boxes come from 3RScan's labels, with noise added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead over the HiPer-style map is no longer clear (3.8 points, -1.4 to 8.3). Why, and what helps: D43.
+
 ## Try it (CPU, no weights, no download)
 
 ```

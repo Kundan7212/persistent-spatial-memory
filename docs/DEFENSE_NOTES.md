@@ -269,6 +269,15 @@ Among the surest half of 801 real pairs, mine gets a link wrong in 1.4%, the HiP
 **Did you beat HiPer?**
 No, and I do not say that. I beat a map that I built from its published rules, with colour instead of learned features. The real system might do better.
 
+**Your boxes come from the dataset's labels. Does it work with a real detector?**
+Not well yet, and I tested it. With OWLv2's boxes on the development rooms my accuracy at 80% coverage falls from 82.1% to 64.2%. The HiPer-style map falls too, from 72.6% to 60.4%, and I cannot say any more that mine is better (3.8 points, -1.4 to 8.3).
+
+**Why does it fall so much?**
+The detector boxes things and their parts: a cabinet and its drawers, a bed and its pillows, a desk twice. Two thirds of its boxes lie inside another box. My method believes that two boxes in one frame are two things. With clean boxes that is good evidence, with these it is wrong. One object is called two in 76 of 240 questions instead of 30.
+
+**Did you try to repair it?**
+One simple thing, once: of two boxes that share most of the smaller one, keep only the surer one. That gives 71.7%, 5.2 points above the HiPer-style map (1.2 to 9.9). I chose it after seeing the first result, so the first result stays the main one. The proper repair is in the method: a box inside another box proves nothing. That is a new version and would need new test rooms.
+
 **What did the second test show on synthetic rooms?**
 When every system must answer 80% of the questions, mine is right in 81.8%, the map built from HiPer's rules in 74.9%, last sighting in 65.9%. The lead over the HiPer-style map is 6.9 points, and the interval (1.3 to 11.6) does not include zero. On moved objects I am no longer behind (72.5% against 65.3%), but that interval includes zero, so I do not say "better" there.
 
@@ -291,3 +300,4 @@ By looking at my own viewer. The map showed A and B at the same spot, which cann
 21. Why does "a new object" need a cost only in later visits, and not in the first one?
 22. An object whose boxes always touch the picture's edge looks smaller than it is. What does the method do with that?
 23. Why may an asked box without depth be placed for the question but not kept in the memory?
+24. With one box per thing the detector finds only 41.5% of the visible objects instead of 69.0%, and still the answers get better. How can that be?
