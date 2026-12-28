@@ -502,8 +502,8 @@ def forest(path, not_told=None):
         mid, low, high = (-float(v) for v in values)
         rows["told"] = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
         order.append("told")
-    w, h, left = 520, 30 + 24 * len(order), 200
-    x = lambda v: left + (v + 5) / 20 * (w - left - 90)  # noqa: E731
+    w, h, left = 440, 30 + 24 * len(order), 178
+    x = lambda v: left + (v + 5) / 20 * (w - left - 92)  # noqa: E731
     out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">']
     out.append(f'<path d="M{x(0)} 4V{h - 20}" stroke="#6b7280"/>')
     for v in (-5, 0, 5, 10, 15):
@@ -520,7 +520,7 @@ def forest(path, not_told=None):
             f'<path d="M{x(low):.1f} {line}H{x(high):.1f}" stroke="{color}" stroke-width="2"/>'
         )
         out.append(f'<circle cx="{x(mid):.1f}" cy="{line}" r="4" fill="{color}"/>')
-        out.append(text_at(w - 86, line + 4, rows[name], 10, "start"))
+        out.append(text_at(w - 90, line + 4, rows[name], 9.5, "start"))
     return "".join(out) + "</svg>"
 
 

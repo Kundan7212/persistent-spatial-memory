@@ -1,6 +1,20 @@
 # Status
 
-Last updated: 2026-12-27, Phase 5 in progress. **The held-out run is done, once per tier, with tag `freeze-v2`.** The report is complete as a draft; you have not read it yet. Nothing may be tuned any more. About three weeks ahead of the plan.
+Last updated: 2026-12-28, Phase 5 in progress. **There is now a second version of the method** (branch `v3`, tag `freeze-v3`), made because the first held-out test showed clear weaknesses. The first version and its results are untouched on `main` (tag `freeze-v2`) and can be submitted at any time.
+
+## Second version: where it stands
+| Item | State | Evidence |
+|---|---|---|
+| Method changed on development rooms only, gate passed | synthetic 78.0% to 86.7% at 80% coverage, real 81.4% to 82.1%; answered on real rooms 35.4% to 51.8% | `runs/v3_*_leave_one_out/table.md`, D38 |
+| Lead over the HiPer-style map on real development rooms without the still-visit knowledge | 5.0 points (0.3 to 10.9), before 2.3 (-1.4 to 5.6) | `runs/v3_facts/not_told_3rscan.txt` |
+| Frozen before any new test room existed here | tag `freeze-v3` | `git show freeze-v3` |
+| **Second held-out test, synthetic, run once** | ours 81.8%, HiPer-style map 74.9%, last sighting 65.9% at 80% coverage. But 85.2% right answers instead of 90%, and more answers from outdated places | `runs/heldout_v3_synthetic/`, D44 |
+| **Second held-out test, real** | **not run**: needs 20 new 3RScan rooms, 2.74 GB, and your OK | `scripts/download_3rscan.py heldout_v3 --heldout-archives` |
+| HTTP API with a page | done | `psm serve`, `tests/test_serve.py`, D41 |
+| Test with boxes from a real detector | code written, not run: needs the OWLv2 weights (620 MB) and your OK | D43 |
+| Report, documents | second version in, real test marked as pending | `python report/build.py` |
+
+The sections below are about the first version.
 
 ## Phase 5 so far
 | Item | State | Evidence |
@@ -66,4 +80,4 @@ All numbers are from development rooms. Each room is decided by values fitted on
 | 6 | Invite reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-Practice questions for the defence, then your reading of the report.
+Your OK for the downloads and for pushing the branch. Then: the one real test, the detector test, the last parts of the report, merge into `main`.
