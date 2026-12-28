@@ -1,17 +1,22 @@
 """The memory rules, each on a small scene made by hand: squares 2 m away, a wall 4 m away."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import settings as limits
 from hypothesis import strategies as st
 
-from psm.memory.identity import Linker, MemorySettings, hypotheses
+from psm.io import read_room
+from psm.memory.identity import NEVER, Linker, MemorySettings, features, hypotheses, summary
 from psm.memory.stays import StayBook
 from psm.memory.system import Memory, SingleHypothesis
 from psm.perception import Perceiver
+from psm.runner import load_questions
 from psm.schema import Box, BoxRef, Question
 from psm.store import AsOfStore, ObservationLog
+from psm.systems import Settings
 from tests.conftest import SETTINGS, WEIGHTS, make_frame
 
 RED, BLUE = (200, 30, 30), (30, 30, 200)
@@ -131,6 +136,130 @@ def test_a_box_without_depth_is_recognised_by_its_outline():
     alone = log_of([shot(("z", LEFT, RED), no_depth=["z"])])
     a = ask(alone, "last_seen", ("f0", "z"))
     assert (a.value, a.guess, a.reason) == ("unknown", None, "box_not_placed")
+
+
+def test_two_objects_are_never_placed_at_one_spot(tiny):
+    """Each explanation keeps A and B apart, so their last places must differ too. Choosing the
+    likeliest place of each on its own could give the same one twice."""
+    asked = 0
+    for room, questions in load_questions(tiny / "queries.jsonl").items():
+        system, store = Memory(SETTINGS, Perceiver()), AsOfStore(read_room(tiny / "obs" / room)[0])
+        for q in sorted(questions, key=lambda q: q.t):
+            system.answer(store.view(q.t), q)
+            if q.type == "left_right" and system.found:
+                asked += 1
+                assert system.found[0].stay.index != system.found[1].stay.index
+    assert asked > 5
+    # A and B side by side, then one thing alone in a later visit that could be either.
+    both = shot(("a", LEFT, RED), ("b", RIGHT, RED))
+    log = log_of([both] * 3, [shot(("z", 30, RED), hidden=[LEFT, RIGHT])] * 4)
+    system, view = Memory(SETTINGS, Perceiver()), AsOfStore(log).view(float("inf"))
+    system.answer(
+        view, Question("q", "r", view.t, "left_right", BoxRef("f0", "a"), BoxRef("f0", "b"))
+    )
+    assert system.found[0].stay.index != system.found[1].stay.index
+
+
+def book_of(log):
+    book, see = StayBook(), Perceiver()
+    for frame in AsOfStore(log).view(float("inf")).frames:
+        book.add(frame, see(frame), see.look(frame))
+    return book
+
+
+def test_asking_about_a_box_without_depth_does_not_change_the_memory():
+    """Drawn over half of a known place it is too weak to be remembered, but it can be asked."""
+
+    def half():
+        load, _ = shot(("a", LEFT, RED), no_depth=["a"], hidden=[LEFT + 13])
+        return load, [Box("z", (LEFT + 13, 25, LEFT + 43, 55))]
+
+    log = log_of([shot(("a", LEFT, RED), ("b", RIGHT, BLUE))] * 3 + [half()])
+    asked, not_asked = Memory(SETTINGS, Perceiver()), Memory(SETTINGS, Perceiver())
+    view = AsOfStore(log).view(float("inf"))
+    before = Question("q", "r", view.t, "last_seen", BoxRef("f3", "z"), None)
+    after = Question("q2", "r", view.t, "last_seen", BoxRef("f0", "a"), None)
+    a = asked.answer(view, before)
+    assert a.guess is not None and a.reason != "box_not_placed"
+    assert ("f3", "z") not in asked.book.of
+    assert asked.answer(view, after).record() == not_asked.answer(view, after).record()
+    # Without this rule there is no answer at all.
+    off = Settings(memory={"weights": WEIGHTS, "outlines": False})
+    assert Memory(off, Perceiver()).answer(view, before).reason == "box_not_placed"
+
+
+def test_asking_about_a_box_without_depth_leaves_nothing_behind_for_later_frames():
+    """The asked box counts as one more box of a known place, for this question only. The next real
+    box of that place must not be mistaken for it, or a replay would give another answer."""
+    load, _ = shot(("a", LEFT, RED), no_depth=["a"], hidden=[LEFT + 13])
+    lost = (load, [Box("z", (LEFT + 13, 25, LEFT + 43, 55))])
+    red, half_blue = shot(("a", LEFT, RED)), shot(("a", LEFT + 6, BLUE))
+    log = log_of([red] * 3, [red, lost, half_blue])
+    store = AsOfStore(log)
+    view, last = store.view(101.0 + 3), store.view(float("inf"))
+    assert (view.frames[-1].frame_id, last.frames[-1].frame_id) == ("f4", "f5")
+    busy = Memory(SETTINGS, Perceiver())
+    pair = (BoxRef("f0", "a"), BoxRef("f4", "z"))
+    busy.answer(view, Question("q", "r", view.t, "same_object", *pair))
+    later = Question("q2", "r", last.t, "same_object", BoxRef("f0", "a"), BoxRef("f3", "a"))
+    fresh = Memory(SETTINGS, Perceiver())
+    assert busy.answer(last, later).record() == fresh.answer(last, later).record()
+
+
+def two_stays(small_is_cut):
+    """The same corner of a red thing: all of it, and a part that may run out of the picture."""
+
+    def part():
+        x = 0 if small_is_cut else 10
+        color, depth = np.full((80, 100, 3), 128, np.uint8), np.full((80, 100), 4.0, np.float32)
+        color[25:55, x : x + 15], depth[25:55, x : x + 15] = RED, 2.0
+        return color, depth
+
+    x = 0 if small_is_cut else 10
+    small = (part, [Box("s", (x, 25, x + 15, 55))])
+    return book_of(log_of([shot(("a", LEFT, RED))] * 2, [small] * 2)).stays
+
+
+def test_a_thing_cut_off_by_the_picture_is_not_called_smaller():
+    for cut in (False, True):
+        whole, small = two_stays(cut)
+        assert whole.whole and small.whole is not cut
+        f = features(whole, small, summary(whole), summary(small))
+        g = features(small, whole, summary(small), summary(whole))
+        assert f["footprint"] == pytest.approx(g["footprint"])
+        assert (f["footprint"] < 0.01) is cut
+        old = features(whole, small, summary(whole), summary(small), cut_sizes=False)
+        assert old["footprint"] > 0.3
+
+
+def test_a_new_object_costs_something_only_in_a_later_visit():
+    seen, later = [shot(("a", LEFT, RED))] * 3, [shot(("b", RIGHT, RED), hidden=[LEFT])] * 3
+
+    def share_same(log, cost):
+        stays = book_of(log).stays
+        assert len(stays) == 2
+        kept = hypotheses(stays, [0, 1], Linker(MemorySettings(WEIGHTS | {"new": [cost]})))
+        return sum(h.weight for h in kept if 1 in h.group(0))
+
+    for log, matters in ((log_of(seen, later), True), (log_of(seen + later), False)):
+        free, dear = share_same(log, 0.0), share_same(log, 2.0)
+        assert (dear > free + 0.05) is matters
+
+
+def test_what_a_possible_match_could_be_instead_is_asked_too(monkeypatch):
+    """A blue thing stands where the asked red one stood. In an earlier visit an equal blue thing
+    stood elsewhere. Only the second hop brings that one in, and with it the better explanation."""
+    stays = [replace(s, index=i, together={}) for i, s in enumerate(two_stays(False) * 2)][:3]
+    for i, s in enumerate(stays):
+        s.visit, s.frames = (0, 0, 1)[i], [(10.0 * i, f"x{i}"), (10.0 * i + 1, f"y{i}")]
+    odds = {(0, 1): NEVER, (0, 2): 1.0, (1, 2): 4.0}
+    share = {}
+    for hops in (1, 2):
+        linker = Linker(MemorySettings(WEIGHTS, hops=hops))
+        monkeypatch.setattr(linker, "odds", lambda a, b, left: odds[(a.index, b.index)])
+        kept = hypotheses(stays, [0], linker)
+        share[hops] = sum(h.weight for h in kept if 2 in h.group(0))
+    assert share[1] > 0.7 and share[2] < 0.1
 
 
 things = st.lists(

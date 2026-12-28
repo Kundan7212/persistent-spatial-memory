@@ -21,7 +21,7 @@ def test_held_out_settings_equal_development_settings(tier):
     a, b = dev.pop("data"), held.pop("data")
     assert dev == held
     assert {k for k in a | b if a.get(k) != b.get(k)} == ROOMS[tier]
-    assert (a["split"], b["split"]) == ("dev", "heldout")
+    assert (a["split"], b["split"]) == ("dev", "heldout_v3")
 
 
 @pytest.mark.parametrize("tier", ROOMS)

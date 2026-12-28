@@ -41,6 +41,10 @@ class Memory:
         self.s, self.perceive = settings, perceive
         self.m = MemorySettings(**settings.memory)
         self.book, self.linker = StayBook(self.m.visibility), Linker(self.m)
+        # What the current question uses. These differ from the above only if an asked box had to be
+        # added to the book for this question; what was worked out with it must not be kept.
+        self.now, self.link = self.book, self.linker
+        self.found: list[Whereabouts] = []  # where the asked objects were last, as answered
         self.read, self.t = 0, float("-inf")
 
     def answer(self, view: View, question: Question) -> Answer:
@@ -52,14 +56,18 @@ class Memory:
         self.read = len(view.frames)
 
         refs = [question.box_a] + ([question.box_b] if question.box_b else [])
-        for ref in refs:
-            view.box(ref)  # raises if the question itself points past t
-        keys = [(r.frame_id, r.box_id) for r in refs]
-        if any(k not in self.book.of for k in keys):
+        boxes = [view.box(ref) for ref in refs]  # raises if the question points past t
+        keys, self.now, self.found = [(r.frame_id, r.box_id) for r in refs], self.book, []
+        for (name, box_id), box in zip(keys, boxes, strict=True):
+            if self.m.outlines and (name, box_id) not in self.now.of:
+                frame = view.frame(name)
+                self.now = self.now.with_outline(frame, box, self.perceive.look(frame))
+        self.link = self.linker if self.now is self.book else Linker(self.m)
+        if any(k not in self.now.of for k in keys):
             return finish(question, self.s, None, 0.0, [], "box_not_placed")
-        asked = [self.book.stays[self.book.of[k]] for k in keys]
+        asked = [self.now.stays[self.now.of[k]] for k in keys]
         sure = [self._box_sure(r) for r in refs]
-        kept = hypotheses(self.book.stays, [s.index for s in asked], self.linker)
+        kept = hypotheses(self.now.stays, [s.index for s in asked], self.link)
         if question.type == "same_object":
             return self._same(question, asked, sure, kept)
         if question.type == "last_seen":
@@ -68,7 +76,7 @@ class Memory:
 
     def _box_sure(self, ref: BoxRef) -> float:
         """Chance that this box was put in the right stay, from its fit and the runner-up's."""
-        best, second = self.book.fit[(ref.frame_id, ref.box_id)]
+        best, second = self.now.fit[(ref.frame_id, ref.box_id)]
         w = self.m.weights["box"]
         return 1 / (1 + exp(-(w[0] * best + w[1] * second + w[2])))
 
@@ -95,7 +103,7 @@ class Memory:
 
     def _chain(self, group: tuple[int, ...], a: Stay, b: Stay) -> list[str]:
         """Frames on both sides of each link between two stays, and any that saw a place empty."""
-        stays = [self.book.stays[i] for i in group]
+        stays = [self.now.stays[i] for i in group]
         ends = sorted((stays.index(a), stays.index(b)))
         stays = stays[ends[0] : ends[1] + 1]
         out = []
@@ -108,14 +116,17 @@ class Memory:
     def _apart(self, a: Stay, b: Stay, best: Hypothesis) -> tuple[str | None, list[str]]:
         """Evidence that two stays are different objects, beyond not having been linked.
 
-        The proof may lie between other stays of the two objects. The frames then also show how
-        each asked stay is linked to the stay in the proof.
+        The proof may lie between other stays of the two objects. It is then only as good as the
+        links to them, so it gets a reason of its own, and with it its own calibration. The frames
+        also show how each asked stay is linked to the stay in the proof.
         """
         ours, theirs = best.group(a.index), best.group(b.index)
         why, proof, pair = self._groups_apart(ours, theirs)
         if pair is None:
             return why, proof
-        i, j = (self.book.stays[x] for x in pair)
+        i, j = (self.now.stays[x] for x in pair)
+        if set(pair) != {a.index, b.index}:
+            why = f"{why}_by_links"
         return why, self._chain(ours, a, i) + self._chain(theirs, b, j) + proof
 
     def _groups_apart(
@@ -124,42 +135,51 @@ class Memory:
         """Reason, frames, and the two stays that give the proof, one of each object."""
         for i in ours:
             for j in theirs:
-                if j in self.book.stays[i].together:
-                    return "seen_together", [self.book.stays[i].together[j]], (i, j)
-        visits = {self.book.stays[i].visit: i for i in ours}
-        shared = [(visits[v], j) for j in theirs if (v := self.book.stays[j].visit) in visits]
+                if j in self.now.stays[i].together:
+                    return "seen_together", [self.now.stays[i].together[j]], (i, j)
+        visits = {self.now.stays[i].visit: i for i in ours}
+        shared = [(visits[v], j) for j in theirs if (v := self.now.stays[j].visit) in visits]
         if shared and not self.m.moves_within_visit:
             i, j = shared[0]
-            proof = [self.book.stays[i].last_frame, self.book.stays[j].last_frame]
+            proof = [self.now.stays[i].last_frame, self.now.stays[j].last_frame]
             return "two_places_in_one_visit", proof, (i, j)
-        stays = self.book.stays
-        if max(self.linker.alike(stays[i], stays[j]) for i in ours for j in theirs) < ALIKE:
+        stays = self.now.stays
+        if max(self.link.alike(stays[i], stays[j]) for i in ours for j in theirs) < ALIKE:
             return "looks_different", [], None
         return None, [], None
 
     # -- where? ------------------------------------------------------------------------------
 
+    def _last(self, h: Hypothesis, stay: Stay) -> int:
+        """Where this explanation says that the object was last."""
+        return max(h.group(stay.index), key=lambda i: (self.now.stays[i].end, i))
+
     def _where(self, view: View, stay: Stay, kept: list[Hypothesis]) -> Whereabouts:
         share: dict[int, float] = defaultdict(float)
         for h in kept:
-            last = max(h.group(stay.index), key=lambda i: (self.book.stays[i].end, i))
-            share[last] += h.weight
+            share[self._last(h, stay)] += h.weight
         top = max(share, key=lambda i: (share[i], -i))
-        last_stay = self.book.stays[top]
+        return self._at(view, stay, top, share[top] / sum(share.values()), kept)
+
+    def _at(
+        self, view: View, stay: Stay, top: int, sure: float, kept: list[Hypothesis]
+    ) -> Whereabouts:
+        """What is known about the place `top`, taken as the object's last one."""
+        last_stay = self.now.stays[top]
         if last_stay.last_frame == view.frames[-1].frame_id:
             status = "observed_now"
         else:
             status = "refuted" if was_left(last_stay) else "remembered"
-        group = next(g for h in kept if top in (g := h.group(stay.index)))
+        group = next(h.group(stay.index) for h in kept if self._last(h, stay) == top)
         settled = status == "observed_now" or not self.m.answerability
         rival = None if settled else self._rival(group, last_stay)
-        return Whereabouts(last_stay, share[top] / sum(share.values()), status, rival)
+        return Whereabouts(last_stay, sure, status, rival)
 
     def _rival(self, group: tuple[int, ...], last: Stay) -> Stay | None:
         """The best-looking stay seen after `last` that nothing proves to be another object."""
-        later = [s for s in self.book.stays if s.end > last.end and s.index not in group]
+        later = [s for s in self.now.stays if s.end > last.end and s.index not in group]
         open_ = [s for s in later if self._groups_apart(group, (s.index,))[0] is None]
-        return max(open_, key=lambda s: (self.linker.alike(last, s), -s.index), default=None)
+        return max(open_, key=lambda s: (self.link.alike(last, s), -s.index), default=None)
 
     def _evidence(self, first: BoxRef, w: Whereabouts) -> list[str]:
         frames = [first.frame_id, w.stay.last_frame]
@@ -173,6 +193,7 @@ class Memory:
         self, view: View, q: Question, stay: Stay, sure: float, kept: list[Hypothesis]
     ) -> Answer:
         w = self._where(view, stay, kept)
+        self.found = [w]
         value = {
             "frame_id": w.stay.last_frame,
             "t": w.stay.end,
@@ -182,6 +203,14 @@ class Memory:
         if w.rival:
             confidence, reason = confidence * UNPROVEN, "later_lookalike"
         return finish(q, self.s, value, confidence, frames, reason, {"a": w.status})
+
+    def _left(self, i: int, j: int) -> float:
+        """Chance that the first place is left of the second, given the error of both."""
+        first, second = self.now.stays[i], self.now.stays[j]
+        gap = float(second.center[0] - first.center[0])
+        if not self.m.position_spread:
+            return float(gap >= 0)
+        return 0.5 * (1 + erf(gap / sqrt(blur(first) ** 2 + blur(second) ** 2) / sqrt(2)))
 
     def _left_right(
         self,
@@ -195,14 +224,17 @@ class Memory:
         apart = [h for h in kept if b.index not in h.group(a.index)]
         if a is b or not apart:
             return finish(q, self.s, None, 0.0, [], "both_boxes_on_one_object")
-        found = [self._where(view, s, apart) for s in asked]
-        gap = float(found[1].stay.center[0] - found[0].stay.center[0])
-        spread = sqrt(sum(blur(w.stay) ** 2 for w in found))
-        p = 0.5 * (1 + erf(gap / spread / sqrt(2)))
+        # Each explanation places both, never at one spot. The likeliest pair of places is used.
+        share: dict[tuple[int, int], float] = defaultdict(float)
+        for h in apart:
+            share[(self._last(h, a), self._last(h, b))] += h.weight
+        whole = sum(share.values())
+        top = max(share, key=lambda k: (share[k], -k[0], -k[1]))
+        p, trust = self._left(*top), sure[0] * sure[1] * share[top] / whole
+        self.found = found = [
+            self._at(view, s, i, share[top] / whole, apart) for s, i in zip(asked, top, strict=True)
+        ]
         guess, p = ("left", p) if p >= 0.5 else ("right", 1 - p)
-        if not self.m.position_spread:
-            p = 1.0
-        trust = sure[0] * sure[1] * found[0].sure * found[1].sure
         confidence, reason = 0.5 + trust * (p - 0.5), "current_places"
         visit = view.frames[-1].visit
         if any(w.status == "refuted" for w in found):

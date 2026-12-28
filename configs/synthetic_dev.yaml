@@ -43,7 +43,7 @@ matching:
   threshold: 0.5
 memory:                       # our method only
   weights: configs/identity_synthetic.json   # fitted by scripts/fit_identity.py
-  beam: 30                    # explanations kept; single_hypothesis keeps 1
+  beam: 100                   # explanations kept; single_hypothesis keeps 1
   moves_within_visit: true
 rivals:                       # best of scripts/tune_rivals.py on the development rooms
   greedy_map: {near: 0.05, similar: 0.9}

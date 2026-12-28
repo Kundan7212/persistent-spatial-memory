@@ -1,16 +1,20 @@
 """Which stays are the same object? Several answers are kept while the evidence allows several.
 
-Every pair of stays gets a log-odds of being one object. It comes from one of three small logistic
-models, whose weights are fitted on development rooms (scripts/fit_identity.py):
+Every pair of stays gets a log-odds of being one object. It comes from one of three small linear
+models:
 
   piece   two stays of one visit: two views of one thing, never boxed side by side
   still   stays of different visits at the same place, not seen empty in between
-  moved   stays at different places: looks and height only, and whether the old place was seen empty
+  moved   stays at different places: looks, size, how far, and whether the old place was seen empty
 
 A hypothesis groups stays into objects. Stays are added in time order; each one joins an object or
-starts a new one, and the best `beam` hypotheses survive. Nothing is stored between queries: the
-hypotheses are rebuilt from the stays known at time t, so later evidence can overturn an earlier
-match without touching the answers already given.
+starts a new one, and the best `beam` hypotheses survive. A new object in a later visit has a cost:
+most things found there have been in the room before. The weights and this cost are fitted together
+on development rooms, on whole choices between all known objects and a new one
+(scripts/fit_identity.py), because that is the choice made here.
+
+Nothing is stored between queries: the hypotheses are rebuilt from the stays known at time t, so
+later evidence can overturn an earlier match without touching the answers already given.
 """
 
 from __future__ import annotations
@@ -25,23 +29,29 @@ from psm.visibility import EMPTY_FRAMES
 
 NEVER = -30.0  # log-odds that rule a link out
 FAINT = -3.0  # links weaker than this are not followed
-HOPS = 1  # only stays that could be the asked ones; more spends the beam on other objects
+NEAR = 0.1  # metres: moves shorter than this all count the same
+HOPS = 2  # the asked stays, what could be the same as they are, and what else those could be
+LIKELY = 0.0  # the second hop follows only links stronger than this
 FEATURES = {
     "piece": ("cover_most", "cover_least", "gap", "base", "color"),
-    "still": ("cover_most", "cover_least", "center", "base", "color"),
-    "moved": ("color", "height", "footprint", "base", "left"),
+    "still": ("cover_most", "cover_least", "center", "base", "color", "height", "footprint"),
+    "moved": ("color", "height", "footprint", "base", "left", "away"),
 }
+LOOKS = 4  # the first inputs of "moved" describe the object itself, not where it is
 
 
 @dataclass(frozen=True)
 class MemorySettings:
-    weights: dict[str, list[float]]  # one weight per feature, then the bias
-    beam: int = 30
+    weights: dict[str, list[float]]  # one weight per feature, then the bias; and the cost "new"
+    beam: int = 100
     moves_within_visit: bool = True  # False for 3RScan, whose visits are single still scans
     # Switches for the ablations (docs/EVAL_PROTOCOL.md section 8). All on in our method.
     visibility: bool = True  # notice that a remembered place was seen empty
     answerability: bool = True  # doubt an answer that nothing seen has settled
     position_spread: bool = True  # allow for error in the two positions of a left/right question
+    hops: int = HOPS  # 1: do not ask what else a possible match could be
+    cut_sizes: bool = True  # do not hold it against an object that it was only seen in part
+    outlines: bool = True  # recognise an asked box without depth by the outline of known places
 
 
 def summary(s: Stay) -> tuple[Array, Array, Array]:
@@ -49,8 +59,14 @@ def summary(s: Stay) -> tuple[Array, Array, Array]:
     return low, high, s.color / s.color.sum()
 
 
-def features(a: Stay, b: Stay, sa: tuple[Array, ...], sb: tuple[Array, ...]) -> dict[str, float]:
-    """What can be compared between two stays; `a` is the earlier one."""
+def features(
+    a: Stay, b: Stay, sa: tuple[Array, ...], sb: tuple[Array, ...], cut_sizes: bool = True
+) -> dict[str, float]:
+    """What can be compared between two stays; `a` is the earlier one.
+
+    A stay whose boxes all touch the image border was never seen whole: it may be larger than
+    measured. Being smaller than the other is then no difference.
+    """
     (la, ha, ca), (lb, hb, cb) = sa, sb
     gap = float(np.linalg.norm(np.maximum(0, np.maximum(la - hb, lb - ha))))
     one = two = 0.0
@@ -58,16 +74,22 @@ def features(a: Stay, b: Stay, sa: tuple[Array, ...], sb: tuple[Array, ...]) -> 
         one = float(np.average(np.isfinite(b.distance(a.points)), weights=a.hits))
         two = float(np.average(np.isfinite(a.distance(b.points)), weights=b.hits))
     da, db = np.maximum(ha - la, 0.05), np.maximum(hb - lb, 0.05)
-    flat = np.abs(np.log(np.sort(da[:2]) / np.sort(db[:2]))).sum()
+    larger = np.log(np.r_[np.sort(da[:2]), da[2]] / np.r_[np.sort(db[:2]), db[2]])
+    if cut_sizes and not a.whole:
+        larger = np.maximum(larger, 0)
+    if cut_sizes and not b.whole:
+        larger = np.minimum(larger, 0)
+    away = float(np.linalg.norm(la + ha - lb - hb)) / 2
     return {
         "cover_most": max(one, two),
         "cover_least": min(one, two),
         "gap": min(gap, 1.0),
-        "center": min(float(np.linalg.norm(la + ha - lb - hb)) / 2, 2.0),
+        "center": min(away, 2.0),
+        "away": float(np.log(max(away, NEAR) / NEAR)),
         "base": min(abs(float(la[2] - lb[2])), 1.0),
         "color": float(np.sqrt(max(0.0, 1.0 - np.sqrt(ca * cb).sum()))),
-        "height": min(abs(float(np.log(da[2] / db[2]))), 2.0),
-        "footprint": min(float(flat), 3.0),
+        "height": min(abs(float(larger[2])), 2.0),
+        "footprint": min(float(np.abs(larger[:2]).sum()), 3.0),
     }
 
 
@@ -100,7 +122,8 @@ class Linker:
     def compare(self, a: Stay, b: Stay) -> dict[str, float]:
         key, size = (a.index, b.index), (len(a.frames), len(b.frames))
         if key not in self._features or self._features[key][0] != size:
-            self._features[key] = (size, features(a, b, self._about(a), self._about(b)))
+            found = features(a, b, self._about(a), self._about(b), self.s.cut_sizes)
+            self._features[key] = (size, found)
         return self._features[key][1]
 
     def _score(self, kind: str, f: dict[str, float]) -> float:
@@ -109,10 +132,10 @@ class Linker:
 
     def alike(self, a: Stay, b: Stay) -> float:
         """How well looks, size and height above the floor agree, wherever the two stand. 0 is
-        perfect; the score is that of the "moved" model without its bias."""
+        perfect; the score is that part of the "moved" model."""
         f = self.compare(a, b)
         w = self.s.weights["moved"]
-        return sum(w[i] * f[n] for i, n in enumerate(FEATURES["moved"][:4]))
+        return sum(w[i] * f[n] for i, n in enumerate(FEATURES["moved"][:LOOKS]))
 
     def odds(self, a: Stay, b: Stay, left: float) -> float:
         """`a` starts before `b`; `left` says when a's place was found empty."""
@@ -150,6 +173,7 @@ def hypotheses(stays: list[Stay], asked: list[int], linker: Linker) -> list[Hypo
     order = sorted(
         {i for pair in odds for i in pair} | set(asked), key=lambda i: (stays[i].start, i)
     )
+    first, cost = min(s.visit for s in stays), linker.s.weights["new"][0]
     beam: list[tuple[float, tuple[int, ...]]] = [(0.0, ())]  # score, object number per stay
     for n, b in enumerate(order):
         rows = [
@@ -158,8 +182,9 @@ def hypotheses(stays: list[Stay], asked: list[int], linker: Linker) -> list[Hypo
         links = [r for r in rows if r[1] > FAINT]
         clashes = [(k, o) for k, o, together in rows if together and o < 0]
         grown = []
+        birth = 0.0 if stays[b].visit == first else cost
         for score, labels in beam:
-            grown.append((score, (*labels, max(labels, default=-1) + 1)))
+            grown.append((score - birth, (*labels, max(labels, default=-1) + 1)))
             best: dict[int, tuple[float, int]] = {}
             for k, o, _ in links:
                 best[labels[k]] = max(best.get(labels[k], (NEVER, -1)), (o, k))
@@ -185,7 +210,9 @@ def hypotheses(stays: list[Stay], asked: list[int], linker: Linker) -> list[Hypo
 
 
 def _nearby(stays: list[Stay], asked: list[int], linker: Linker) -> dict[tuple[int, int], float]:
-    """Log-odds, earlier stay first, between all stays within HOPS links of the asked ones."""
+    """Log-odds, earlier stay first, between the stays that matter: the asked ones, those that
+    could be the same object, and those that could in turn be the same as these. Without the last,
+    a bottle could only be taken for the laptop that stood there, not for the bottle it is."""
     left = [left_at(s) for s in stays]
 
     def odds(i: int, j: int) -> tuple[tuple[int, int], float]:
@@ -193,10 +220,10 @@ def _nearby(stays: list[Stay], asked: list[int], linker: Linker) -> dict[tuple[i
         return (a, b), linker.odds(stays[a], stays[b], left[a])
 
     found = set(asked)
-    edge = found
-    for _ in range(HOPS):
+    edge, limit = found, FAINT
+    for _ in range(linker.s.hops):
         edge = {
-            j for i in edge for j in range(len(stays)) if j not in found and odds(i, j)[1] > FAINT
+            j for i in edge for j in range(len(stays)) if j not in found and odds(i, j)[1] > limit
         }
-        found = found | edge
+        found, limit = found | edge, LIKELY
     return dict(odds(i, j) for i in found for j in found if i < j)

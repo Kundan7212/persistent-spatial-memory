@@ -10,6 +10,7 @@ Whether two stays are the same object is a separate question: see identity.py.
 
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -17,7 +18,7 @@ from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree
 
 from psm.perception import Detection, Look
-from psm.schema import Array, Frame
+from psm.schema import Array, Box, Frame
 from psm.visibility import EMPTY_FRAMES, seen_past
 
 REACH = 0.10  # metres: a surface point this close to a stay may belong to it
@@ -27,6 +28,7 @@ MIN_FIT = 0.2  # weakest fit (votes + outline overlap, at most 2) that can join 
 OUTLINE_POINTS = 300  # surface points used to draw a stay's outline
 PLACE_POINTS = 150  # surface points used to test whether a place is empty
 NEARBY = 1.0  # metres: stays further than this from a box are not compared with it
+BORDER = 4  # pixels: a box this close to the edge of the colour image may be cut off
 SURE_PLACE = 3  # boxes needed before "seen empty" is believed; see docs/DECISIONS.md D23
 
 
@@ -40,6 +42,7 @@ class Stay:
     frames: list[tuple[float, str]] = field(default_factory=list)
     together: dict[int, str] = field(default_factory=dict)  # stay boxed beside it -> a frame
     empty: list[tuple[float, str]] = field(default_factory=list)  # frames that saw it empty
+    whole: bool = False  # at least one box with depth did not touch the image border
     tree: cKDTree | None = None
     low: Array = field(default_factory=lambda: np.full(3, np.inf))
     high: Array = field(default_factory=lambda: np.full(3, -np.inf))
@@ -163,6 +166,10 @@ class StayBook:
                 self.stays.append(stay)
                 self.fit[key] = (2.0, float(fits[i].max(initial=0.0)))
             stay.add(d)
+            w, h = look.size
+            stay.whole |= bool(
+                d.xyxy[:2].min() >= BORDER and (d.xyxy[2:] <= [w - BORDER, h - BORDER]).all()
+            )
             self.of[key] = stay.index
             seen.append(stay)
         seen += self._without_depth(frame, look, [s for s in here if s not in seen])
@@ -192,6 +199,29 @@ class StayBook:
                 stay.frames.append((frame.t, frame.frame_id))
                 seen.append(stay)
         return seen
+
+    def with_outline(self, frame: Frame, box: Box, look: Look) -> StayBook:
+        """The same book with one more box in it: an asked one that holds no usable depth.
+
+        The places of its visit known by now are drawn into its frame, and the best fit is taken.
+        A copy, so that what is remembered never depends on which questions were asked.
+        """
+        key = (frame.frame_id, box.box_id)
+        taken = {self.of.get((frame.frame_id, b.box_id)) for b in frame.boxes}
+        fits = []
+        for s in self.stays:
+            if s.visit == frame.visit and s.index not in taken:
+                shape = outline(s, frame, look)
+                fits.append((0.0 if shape is None else overlap(np.array(box.xyxy), shape), s.index))
+        fits.sort(key=lambda x: (-x[0], x[1]))
+        if not fits or fits[0][0] <= 0:
+            return self
+        book, stay = copy(self), copy(self.stays[fits[0][1]])
+        stay.frames = sorted([*stay.frames, (frame.t, frame.frame_id)])
+        book.stays = [stay if s.index == stay.index else s for s in self.stays]
+        book.of = {**self.of, key: stay.index}
+        book.fit = {**self.fit, key: (fits[0][0], fits[1][0] if len(fits) > 1 else 0.0)}
+        return book
 
     def _fits(
         self, frame: Frame, found: tuple[Detection, ...], look: Look, here: list[Stay]

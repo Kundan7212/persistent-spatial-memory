@@ -154,7 +154,7 @@ def check_room(job):
     return moved, None
 
 
-@pytest.mark.parametrize("split", ["dev", "heldout"])
+@pytest.mark.parametrize("split", ["dev", "heldout", "heldout_v3"])
 @pytest.mark.parametrize("tier", ["synthetic", "3rscan"])
 def test_labels_do_not_depend_on_unseen_changes(tier, split):
     data = Path("data") / tier / split
