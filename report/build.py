@@ -59,6 +59,7 @@ COLORS = {
     "last_sighting": "#6b7280",
 }
 PENDING = '<span class="pending">[pending: held-out run]</span>'
+DETECTOR = FACTS / "detector_3rscan.txt"  # written by report/detector.py table
 
 
 class Missing(Exception):
@@ -68,7 +69,7 @@ class Missing(Exception):
 def read(path):
     path = Path(path)
     if not path.exists():
-        if "heldout" in path.as_posix():
+        if "heldout" in path.as_posix() or path == DETECTOR:
             raise Missing
         raise SystemExit(f"FAILED: the report needs {path}")
     return path.read_text(encoding="utf-8")
@@ -371,6 +372,16 @@ def noise(path, chosen):
         ["Input", "Ours", "HiPer-style map"],
         [[x, find[(x, "ours")], find[(x, "persistence_map")]] for x in inputs],
     )
+
+
+def with_detector():
+    """Usual boxes and those of a real detector, same frames and settings."""
+    boxes = {"usual": "labels", "detector": "detector"}
+    order = ("last_sighting", "greedy_map", "persistence_map", "single_hypothesis", "ours")
+    find = {(r["Boxes"], r["System"]): r for r in rows_of(DETECTOR)}
+    keys = ("Answered", "Right", "At 80%", "AURC")
+    head = ["System", *(f"{k}, boxes from {b}" for k in keys for b in boxes.values())]
+    return table(head, [[label(s), *(find[(b, s)][k] for k in keys for b in boxes)] for s in order])
 
 
 def gaps(path):

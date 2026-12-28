@@ -137,11 +137,16 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <p><b>Calibration helps by choosing which questions to answer.</b> Within one question type, accuracy at 80% coverage on real rooms changes by at most two points, up or down. The gain comes from making confidences comparable between types, so that the hard “last seen” questions are left out first:</p>
 {{inside_types("v3_ablation_3rscan", {"no_calibration": "Without calibration", "ours": "<b>Ours</b>"})}}
 <p><b>Would learned image features help?</b> CEILINGTEXT</p>
-<h3>Time, noise and disputed labels</h3>
+<h3>Time and noise</h3>
 <p>Accuracy at 80% coverage by how long ago the object was boxed, real development rooms:</p>
 {{gaps(FACTS/"gap_3rscan.txt")}}
 <p>3RScan’s poses were refined offline over whole recordings, so they may carry information from later frames, which no test of my code can detect. Adding error to them changes little:</p>
 {{noise(FACTS/"robustness_3rscan.txt", ["as recorded","each frame 3 cm, 1 deg","each visit 6 cm, 1 deg"])}}
+<h3>With boxes from a real detector</h3>
+<p>All other real boxes come from 3RScan’s labels, with noise. Here OWLv2 [8], an open-vocabulary detector, finds them, asked for one fixed list of household words. Each question keeps the boxes it asks about, as in the assignment. Development rooms, frozen settings, nothing fitted on detector boxes; both columns use the same frames, every fourth one and those the questions need.</p>
+{{with_detector()}}
+<p>{{to_write()}}</p>
+<h3>Disputed labels</h3>
 <p>What counts as answerable rests on three judgement calls. Reversing each one, real development rooms:</p>
 {{flips(FACTS/"labels_3rscan.txt")}}
 
@@ -213,5 +218,5 @@ code{font:8.8pt Consolas,monospace} .pair{display:flex;gap:4mm;break-inside:avoi
 <p><b>AI tools.</b> Claude Code (Anthropic) was used throughout: for the literature search, the code, running the experiments, the blind check of labels and drafting this report. I set the goals and constraints, approved each phase and its design decisions, and am responsible for the content. The correction of the label rule before the held-out run was decided by Claude, at my request to follow common practice. The decisions, dead ends and corrected claims are logged in <code>docs/DECISIONS.md</code>.</p>
 
 <h2>References</h2>
-<p style="font-size:8.6pt">[1] Living Scenes, <a href="https://arxiv.org/abs/2312.09138">arXiv 2312.09138</a>. [2] ConceptGraphs, <a href="https://arxiv.org/abs/2309.16650">2309.16650</a>. [3] Out of Sight, Not Out of Mind, <a href="https://arxiv.org/abs/2404.05072">2404.05072</a>. [4] Khronos, <a href="https://arxiv.org/abs/2402.13817">2402.13817</a>. [5] HiPer, <a href="https://arxiv.org/abs/2611.07662">2611.07662</a>. [6] SafeVantage, <a href="https://arxiv.org/abs/2609.36906">2609.36906</a>. [7] RIO / 3RScan, <a href="https://arxiv.org/abs/1908.06109">1908.06109</a>.</p>
+<p style="font-size:8.6pt">[1] Living Scenes, <a href="https://arxiv.org/abs/2312.09138">arXiv 2312.09138</a>. [2] ConceptGraphs, <a href="https://arxiv.org/abs/2309.16650">2309.16650</a>. [3] Out of Sight, Not Out of Mind, <a href="https://arxiv.org/abs/2404.05072">2404.05072</a>. [4] Khronos, <a href="https://arxiv.org/abs/2402.13817">2402.13817</a>. [5] HiPer, <a href="https://arxiv.org/abs/2611.07662">2611.07662</a>. [6] SafeVantage, <a href="https://arxiv.org/abs/2609.36906">2609.36906</a>. [7] RIO / 3RScan, <a href="https://arxiv.org/abs/1908.06109">1908.06109</a>. [8] OWLv2, <a href="https://arxiv.org/abs/2306.09683">2306.09683</a>.</p>
 </html>
