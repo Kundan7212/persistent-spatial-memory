@@ -1,0 +1,10 @@
+syn_dev_06, configs/synthetic_dev.yaml. A = syn_dev_06_v0_0028 b779, B = syn_dev_06_v1_0014 b513
+
+| Question | Asked at t | Answer | Confidence | Why | Places | Can be settled |
+| --- | --- | --- | --- | --- | --- | --- |
+| Same object? | 1004.7 | unknown | 54% | sightings linked to them were boxed in one frame, so they are two | - | no: identity_ambiguous |
+| Is A left or right of B now? | 1004.7 | unknown | 33% | a place has not been looked at again in this visit | A remembered, not in view, B in view now | no: identity_ambiguous |
+| Where and when was A last seen? | 1004.7 | unknown | 62% | something seen later could be the same object | A remembered, not in view | no: identity_ambiguous |
+| Same object? | 1008.3 | different | 94% | sightings linked to them were boxed in one frame, so they are two | - | yes, different |
+| Is A left or right of B now? | 1008.3 | left | 97% | both places are known | A in view now, B in view now | yes, left |
+| Where and when was A last seen? | 1008.3 | at x = 3.2 m, y = 2.9 m, t = 1008.3 | 94% | this is the last place where it was seen | A in view now | yes, 1008.3 |

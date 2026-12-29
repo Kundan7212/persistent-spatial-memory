@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import charts
+from charts import pipeline  # noqa: F401  (used by report.html)
 from records import load
 
 HERE, RUNS = Path("report"), Path("runs")
@@ -52,14 +54,10 @@ MAIN = [
     "single_hypothesis",
     "ours",
 ]
-COLORS = {
-    "ours": "#0b5cad",
-    "persistence_map": "#d9730d",
-    "greedy_map": "#7a5195",
-    "last_sighting": "#6b7280",
-}
 PENDING = '<span class="pending">[pending: held-out run]</span>'
 DETECTOR = FACTS / "detector_3rscan.txt"  # written by report/detector.py table
+LOOKS = FACTS / "features.txt"  # written by report/features.py table
+FOUR = ("ours", "persistence_map", "greedy_map", "last_sighting")
 
 
 class Missing(Exception):
@@ -69,7 +67,7 @@ class Missing(Exception):
 def read(path):
     path = Path(path)
     if not path.exists():
-        if "heldout" in path.as_posix() or path == DETECTOR:
+        if "heldout" in path.as_posix() or path in (DETECTOR, LOOKS):
             raise Missing
         raise SystemExit(f"FAILED: the report needs {path}")
     return path.read_text(encoding="utf-8")
@@ -80,10 +78,10 @@ def metric(run, system, key, part="all"):
 
 
 def pct(run, system, key, part="all"):
+    """A share in percent. '(max 6%)': 80% is out of reach, the system has no more guesses."""
     v = metric(run, system, key, part)
     if v is None and key == "accuracy_at_80":
-        most = metric(run, system, "max_coverage", part)
-        return f"not reached (max {100 * most:.0f}%)"
+        return f"(max {100 * metric(run, system, 'max_coverage', part):.0f}%)"
     return "–" if v is None else f"{100 * v:.1f}%"
 
 
@@ -119,45 +117,54 @@ def rows_of(path, heading=None):
     return out
 
 
-def lead(path, other, heading=None):
-    """'6.9 points (3.8 to 10.6)': how far the first system is ahead at 80% coverage."""
-    row = next(r for r in rows_of(path, heading) if r["Other system"] == other)
-    a, b, c = re.findall(r"[+-]?\d+\.\d+", row["Difference, points"])
+def cell(path, column, heading=None, **where):
+    """One cell of a saved table: the first row whose columns have the given values."""
+    rows = rows_of(path, heading)
+    return next(r[column] for r in rows if all(r[k] == v for k, v in where.items()))
+
+
+def points(text):
+    """'+5.8 (+0.4 to +12.1)' as '5.8 points (0.4 to 12.1)'."""
+    a, b, c = re.findall(r"[+-]?\d+\.\d+", text)
     return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
 
 
-def table(head, rows, first_left=True):
+def lead(path, other, heading=None):
+    """'6.9 points (3.8 to 10.6)': how far the first system is ahead at 80% coverage."""
+    row = next(r for r in rows_of(path, heading) if r["Other system"] == other)
+    return points(row["Difference, points"])
+
+
+def table(head, rows, wrap=False):
+    """The first column to the left, numbers to the right. `wrap`: the first column holds text."""
+
     def line(cells, tag):
-        kinds = ["l"] + ["r"] * (len(cells) - 1) if first_left else ["l"] * len(cells)
+        kinds = ["l"] + ["r"] * (len(cells) - 1)
         return "".join(f'<{tag} class="{k}">{c}</{tag}>' for c, k in zip(cells, kinds, strict=True))
 
     body = "".join(
         f"<tr{' class=ours' if 'Ours</b>' in str(r[0]) else ''}>{line(r, 'td')}</tr>" for r in rows
     )
-    return f"<table><thead><tr>{line(head, 'th')}</tr></thead><tbody>{body}</tbody></table>"
+    kind = "" if wrap else ' class="n"'
+    return f"<table{kind}><thead><tr>{line(head, 'th')}</tr></thead><tbody>{body}</tbody></table>"
 
 
 def label(system):
     return "<b>Ours</b>" if system == "ours" else NAMES[system]
 
 
-def results(run, part="all"):
-    head = ["System", "Answered", "Right when answering", "Right at 80% coverage"]
-    head += ["Correct “unknown”", "Needless “unknown”", "AURC", "ECE"]
-    keys = ("coverage", "selective_accuracy", "accuracy_at_80")
-    more = ("correct_abstention", "missed_answers")
-    return table(
-        head,
-        [
-            [
-                label(s),
-                *(pct(run, s, k, part) for k in keys + more),
-                num(run, s, "aurc", part),
-                num(run, s, "ece", part),
-            ]
-            for s in MAIN
-        ],
-    )
+def results(run, compare):
+    """The table the assignment asks for, with how far ours is ahead at 80% coverage."""
+    head = ["System", "Answered", "Right when answering", "Correct “unknown”", "Needless “unknown”"]
+    head += ["Right at 80% coverage", "Ours ahead, points", "AURC", "ECE"]
+    keys = ("coverage", "selective_accuracy", "correct_abstention", "missed_answers")
+    out = []
+    for s in MAIN:
+        reached = metric(run, s, "accuracy_at_80") is not None
+        ahead = short(compare, s) if reached and s != "ours" else "–"
+        cells = [*(pct(run, s, k) for k in keys), pct(run, s, "accuracy_at_80"), ahead]
+        out.append([label(s), *cells, num(run, s, "aurc"), num(run, s, "ece")])
+    return table(head, out)
 
 
 TYPES = (
@@ -177,7 +184,7 @@ def by_type(runs):
         rows.append([f"<b>{name}</b>", *[""] * (2 * len(keys))])
         for s in MAIN:
             cells = [pct(run, s, k, part) for run in runs for k in keys]
-            rows.append([label(s), *(c.replace("not reached (max ", "(max&nbsp;") for c in cells)])
+            rows.append([label(s), *cells])
     return table(head, rows)
 
 
@@ -220,12 +227,20 @@ def as_built(path):
     )
 
 
-def outdated(path):
-    rows = {r["System"]: r for r in rows_of(path, "## Outdated places")}
-    return table(
-        ["System", "Left/right answers given", "A or B had moved or left", "Of these wrong"],
-        [[label(s), *list(rows[s].values())[1:4]] for s in MAIN],
-    )
+def outdated():
+    """Left/right answers about places that were no longer true, both kinds of rooms."""
+    found = [
+        {r["System"]: list(r.values())[1:4] for r in rows_of(f / "extra.txt", "## Outdated places")}
+        for f in (REAL_MORE, SYNTHETIC_MORE)
+    ]
+    names = ("left/right answers", "A or B had moved or left", "of these wrong")
+    head = ["System", *(f"{w}: {n}" for w in ("Real", "Synthetic") for n in names)]
+    return table(head, [[label(s), *found[0][s], *found[1][s]] for s in MAIN])
+
+
+def there(more, state):
+    """How often an object really was at a place that ours reported with this state."""
+    return cell(more / "places.txt", "Share there", System="ours", Status=state)
 
 
 def place_states():
@@ -249,10 +264,22 @@ def place_states():
 def hint(version, key):
     """What knowing the truth about looks would give at most (report/feature_ceiling.py)."""
     row = next(r for r in rows_of(FACTS / "feature_ceiling.txt") if r["Version"] == version)
-    if key != "Minus ours":
-        return row[key]
-    a, b, c = re.findall(r"[+-]?\d+\.\d+", row[key])
-    return f"{float(a):.1f} points ({float(b):.1f} to {float(c):.1f})"
+    return points(row[key]) if key == "Minus ours" else row[key]
+
+
+def limit(tier, share, column):
+    """The third version's two limits against the present one (runs/v4_facts, D46)."""
+    return cell(RUNS / f"v4_facts/limits_{tier}.txt", column, System="ours", Share=share)
+
+
+def trial(tried, column):
+    """One of the tries with a detector's boxes for the third version (D46)."""
+    return cell(RUNS / "v4_facts/trials.txt", column, Tried=tried)
+
+
+def opposite(rooms, column):
+    """Questions that ours and its version with one explanation answer the opposite way."""
+    return cell(SYNTHETIC_MORE / "opposite.txt", column, Rooms=rooms)
 
 
 def growth(path):
@@ -267,6 +294,17 @@ def growth(path):
             for r in rows
         ],
     )
+
+
+def speed():
+    """Milliseconds per question for every system, and what reading a frame costs."""
+    runs = (("Real rooms", REAL), ("Synthetic rooms", SYNTHETIC))
+    head = ["Second test", "Read one frame, ms", *(f"{NAMES[s]}, ms per question" for s in MAIN)]
+    rows = []
+    for name, run in runs:
+        costs = [cost(run, "query_ms", s) for s in MAIN]
+        rows.append([name, cost(run, "perception_ms_per_frame"), *costs])
+    return table(head, rows)
 
 
 def inside_types(run, systems):
@@ -328,11 +366,6 @@ def first_test():
     head = ["First version", *(f"{w}: {n}" for w in ("Real", "Synthetic") for n in names)]
     runs = ("heldout_3rscan", "heldout_synthetic")
     return table(head, [[label(s), *(pct(r, s, k) for r in runs for k in keys)] for s in MAIN])
-
-
-def to_write():
-    """An explanation that can only be written after the held-out run."""
-    raise Missing
 
 
 def ambiguity(run):
@@ -457,42 +490,52 @@ def flips(path):
             ]
             for r in rows
         ],
+        wrap=True,
     )
 
 
 def cost(run, key, system=None):
     c = json.loads(read(RUNS / run / "run.json"))["cost"]
-    return f"{c[key][system] if system else c[key]:.0f}"
+    v = c[key][system] if system else c[key]
+    return f"{v:.0f}" if v >= 1 else f"{v:.1f}"
 
 
-def listing(path, heading, limit=14, both=True):
-    """The first case under a heading of `psm failures` or `psm disagreements`, as printed.
-    `both=False` leaves out what the one-explanation version said."""
-    text = read(path)
-    block = text[text.index(f"## {heading}") :].split("\n## ")[0].strip().splitlines()
-    lines = [x for x in block[1:] if "frames drawn in" not in x][:limit]
-    if not both:
-        cut = [i for i, x in enumerate(lines) if x.strip().startswith("single_hypothesis:")]
-        lines = lines[: cut[0]] if cut else lines
-    return f"<pre>{html.escape(chr(10).join([block[0].strip('# '), *lines]))}</pre>"
+# -- pictures and charts: charts.py draws, these gather the values ---------------------------
+
+
+def image(path):
+    data = base64.b64encode(Path(path).read_bytes()).decode()
+    kind = "jpeg" if Path(path).suffix == ".jpg" else "png"
+    return f'<img src="data:image/{kind};base64,{data}">'
 
 
 def picture(path, caption):
-    data = base64.b64encode(Path(path).read_bytes()).decode()
-    return (
-        f'<figure><img src="data:image/png;base64,{data}">'
-        f"<figcaption>{caption}</figcaption></figure>"
+    return f"<figure>{image(path)}<figcaption>{caption}</figcaption></figure>"
+
+
+def figure(drawing, caption):
+    return f"<figure>{drawing}<figcaption>{caption}</figcaption></figure>"
+
+
+def frames(*shown):
+    """Frames side by side, each with its own words."""
+    cells = "".join(picture(HERE / f"figures/{name}", words) for name, words in shown)
+    return f'<div class="frames">{cells}</div>'
+
+
+def example(question, time, column):
+    """One cell of report/cases.py's table on the example of page 1."""
+    rows = rows_of(FACTS / "example.txt")
+    times = sorted({float(r["Asked at t"]) for r in rows})
+    row = next(
+        r for r in rows if r["Question"] == question and float(r["Asked at t"]) == times[time]
     )
+    return row[column]
 
 
-# -- drawings --------------------------------------------------------------------------------
-
-
-def text_at(x, y, words, size=11, anchor="middle", fill="#1f2937", extra=""):
-    return (
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" '
-        f'fill="{fill}" {extra}>{words}</text>'
-    )
+def example_gap():
+    times = sorted({float(r["Asked at t"]) for r in rows_of(FACTS / "example.txt")})
+    return f"{times[-1] - times[0]:.1f}"
 
 
 def curve(rows):
@@ -507,95 +550,133 @@ def curve(rows):
 def coverage_plot(run, title):
     if not (RUNS / run).exists():
         raise Missing
-    judged, w, h, left, top = load(RUNS / run), 330, 215, 42, 24
-    x = lambda v: left + v * (w - left - 12)  # noqa: E731
-    y = lambda v: top + (1 - (v - 0.4) / 0.6) * (h - top - 36)  # noqa: E731
-    out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">', text_at(w / 2, 13, title, 12)]
-    for v in (0.4, 0.6, 0.8, 1.0):
-        out.append(f'<path d="M{x(0)} {y(v)}H{x(1)}" stroke="#e5e7eb"/>')
-        out.append(text_at(x(0) - 5, y(v) + 4, f"{100 * v:.0f}%", 10, "end"))
-    for v in (0, 0.2, 0.4, 0.6, 0.8, 1.0):
-        out.append(text_at(x(v), h - 22, f"{100 * v:.0f}%", 10))
-    out.append(f'<path d="M{x(0.8)} {top}V{y(0.4)}" stroke="#9ca3af" stroke-dasharray="3 3"/>')
-    out.append(text_at(x(0.5), h - 6, "share of questions answered", 10))
-    for system, color in COLORS.items():
-        c, a = curve(judged[system])
-        keep = (c > 0.03) & (a >= 0.4)
-        path = "L".join(f"{x(i):.1f} {y(j):.1f}" for i, j in zip(c[keep], a[keep], strict=True))
-        out.append(f'<path d="M{path}" fill="none" stroke="{color}" stroke-width="1.8"/>')
-    return "".join(out) + "</svg>"
+    judged = load(RUNS / run)
+    return charts.curves(title, {s: curve(judged[s]) for s in charts.COLORS})
 
 
 def legend():
-    return (
-        '<p class="legend">'
-        + "".join(
-            f'<span><i style="background:{c}"></i>{NAMES[s]}</span>' for s, c in COLORS.items()
-        )
-        + "</p>"
+    return charts.legend(NAMES)
+
+
+def short(path, other):
+    """'3.4 (1.2 to 5.9)': the lead without its unit."""
+    return lead(path, other).replace(" points", "")
+
+
+def ranking():
+    """The main result: both kinds of rooms of the second test, at 80% coverage."""
+    panels = []
+    for name, run in (("Real rooms", REAL), ("Synthetic rooms", SYNTHETIC)):
+        shares = {}
+        for s in (*FOUR, "latest_view"):
+            most = f"has a guess for only {pct(run, s, 'max_coverage')}"
+            shares[s] = metric(run, s, "accuracy_at_80") or most
+        leads = {s: short(RUNS / run / "compare.txt", s) for s in FOUR[1:]}
+        rooms = re.search(r"(\d+) rooms", read(RUNS / run / "table.md"))[1]
+        panels.append((f"{name}: {rooms} rooms, {count(run):,} questions", shares, leads))
+    return charts.ranking(panels, {s: NAMES[s] for s in (*FOUR, "latest_view")})
+
+
+def unmatched():
+    """What had become of the objects that the published matcher left unmatched on real rooms."""
+    text = read(RUNS / "repro_3rscan/output.txt").split("== hungarian matching ==")[0]
+    whole = int(
+        re.search(r"\((\d+) of (\d+)\)", text[text.index("old place never looked at: ") :])[2]
     )
+    count_of = lambda words: int(re.search(rf"{words}: \S+ \((\d+) of {whole}\)", text)[1])  # noqa: E731
+    still = count_of("still in the later scan, so not removed")
+    unseen = count_of("not in the scan, old place never looked at")
+    gone = count_of("listed as removed") + count_of("not in the scan, old place empty")
+    parts = [
+        ("still in the room", still, "#b45309", "white"),
+        ("old place never looked at", unseen, "#d5d9e0", charts.INK),
+        ("cannot be told", whole - still - unseen - gone, "#eceef2", charts.INK),
+        ("shown to be gone", gone, charts.COLORS["ours"], "white"),
+    ]
+    return charts.segments(parts)
 
 
-def forest(path, not_told=None):
+def by_case_chart():
+    """Ours minus the HiPer-style map at 80% coverage, by what the question involves."""
+    panels = []
+    for name, folder in (("Real rooms", REAL_MORE), ("Synthetic rooms", SYNTHETIC_MORE)):
+        rows = []
+        for r in rows_of(folder / "extra.txt", "## Accuracy at 80% coverage by case"):
+            gap = r["ours minus persistence_map"]
+            if "nan" in gap:
+                rows.append((CASE[r["Case"]], None, 0, 0, f"{r['Questions']} questions, too few"))
+                continue
+            values = [float(v) for v in re.findall(r"[+-]?\d+\.\d+", gap)]
+            words = f"{r['ours']} / {r['persistence_map']}"
+            rows.append((CASE[r["Case"]], *values, words))
+        panels.append((name, rows))
+    return charts.intervals(panels, -20, 20, 10, head="ours / the map")
+
+
+def exchange_chart():
+    """Look-alikes exchanged or half exchanged, at the same coverage: three tests side by side."""
+    test, real = FACTS / "exchange_synthetic.txt", RUNS / REAL / "exchange.txt"
+    panels = []
+    for path, gap, name, rooms in (
+        (test, "short", "After 2 to 10 seconds", "synthetic"),
+        (test, "long", "After a new visit", "synthetic"),
+        (real, "long", "After a new visit", "held-out real"),
+    ):
+        at = next(
+            k for k in rows_of(path, f"## {gap} gap, all pairs")[0] if k.startswith("Swapped at")
+        )
+        share = at.removeprefix("Swapped at ").removesuffix(" coverage")
+        value = lambda s, k, p=path, g=gap: float(exchange_rate(p, g, s, k).rstrip("%")) / 100  # noqa: E731
+        words = f"{rooms}, {pairs(path, gap)} pairs, {share} linked"
+        found = {s: (value(s, "Swapped at"), value(s, "Half swapped")) for s in FOUR}
+        panels.append(((name, words), found))
+    names = {s: NAMES[s].replace(" (required)", "") for s in FOUR}
+    most = max(a + b for _, found in panels for a, b in found.values())
+    return charts.mistakes(panels, names, most)
+
+
+def detector_chart():
+    """Accuracy at 80% coverage with three kinds of boxes."""
+    rows = {(r["Boxes"], r["System"]): r for r in rows_of(DETECTOR, "| Boxes | System")}
+    kinds = [("full", "boxes from labels"), ("hollow", "boxes of a detector")]
+    kinds.append(("diamond", "the same, one box per thing"))
+    order = ("usual", "detector", "single")
+    found = [
+        (s, NAMES[s], [float(rows[b, s]["At 80%"].rstrip("%")) / 100 for b in order]) for s in FOUR
+    ]
+    return charts.shifts(kinds, found, 45, 85)
+
+
+def forest():
     """Points at 80% coverage lost when a part is taken out, with 95% intervals."""
     order = ["fitted_on_pairs", "no_calibration", "no_answerability", "single_hypothesis"]
     order += ["one_hop", "sizes_as_measured", "no_outlines", "no_position_spread", "no_visibility"]
-    rows = {r["Other system"]: r["Difference, points"] for r in rows_of(path)}
-    if not_told is not None:
-        told = next(r for r in rows_of(not_told) if r["Other system"] == "ours")
-        values = re.findall(r"[+-]?\d+\.\d+", told["Difference, points"])
-        mid, low, high = (-float(v) for v in values)
-        rows["told"] = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
-        order.append("told")
-    w, h, left = 440, 30 + 24 * len(order), 178
-    x = lambda v: left + (v + 5) / 20 * (w - left - 92)  # noqa: E731
-    out = [f'<svg viewBox="0 0 {w} {h}" width="{w}">']
-    out.append(f'<path d="M{x(0)} 4V{h - 20}" stroke="#6b7280"/>')
-    for v in (-5, 0, 5, 10, 15):
-        out.append(text_at(x(v), h - 6, f"{v:+d}" if v else "0", 10))
-    for i, name in enumerate(order):
-        mid, low, high = map(float, re.findall(r"[+-]?\d+\.\d+", rows[name]))
-        if not -5 <= low <= high <= 15:
-            raise SystemExit(f"FAILED: {name} in {path} does not fit the drawing")
-        line, clear = 18 + 24 * i, low > 0
-        color = "#0b5cad" if clear else "#9ca3af"
-        words = "Several explanations" if name == "single_hypothesis" else NAMES[name]
-        out.append(text_at(left - 12, line + 4, words, 11, "end"))
-        out.append(
-            f'<path d="M{x(low):.1f} {line}H{x(high):.1f}" stroke="{color}" stroke-width="2"/>'
-        )
-        out.append(f'<circle cx="{x(mid):.1f}" cy="{line}" r="4" fill="{color}"/>')
-        out.append(text_at(w - 90, line + 4, rows[name], 9.5, "start"))
-    return "".join(out) + "</svg>"
-
-
-def pipeline():
-    boxes = [
-        ("Frames up to t", "colour, depth, pose,", "nameless boxes"),
-        ("Stays", "one object at one place", "in one visit"),
-        ("100 explanations", "which stays are", "the same object"),
-        ("Seen empty?", "did depth pass through", "the old place"),
-        ("Answer", "calibrated chance, frames,", "or “unknown”"),
-    ]
-    w, step, wide = 720, 145, 128
-    out = [f'<svg viewBox="0 0 {w} 82" width="100%">']
-    for i, (a, b, c) in enumerate(boxes):
-        x = 4 + i * step
-        out.append(
-            f'<rect x="{x}" y="8" width="{wide}" height="62" rx="6" fill="#eef4fb" '
-            'stroke="#0b5cad"/>'
-        )
-        out.append(text_at(x + wide / 2, 28, a, 12, extra='font-weight="600"'))
-        out += [text_at(x + wide / 2, 45, b, 9.5), text_at(x + wide / 2, 58, c, 9.5)]
-        if i:
-            out.append(
-                f'<path d="M{x - 15} 39H{x - 4}m-5-4l5 4l-5 4" stroke="#374151" fill="none"/>'
+    panels = []
+    for name, tier in (("Real rooms", "3rscan"), ("Synthetic rooms", "synthetic")):
+        rows = rows_of(FACTS / f"ablation_{tier}.txt")
+        found = {r["Other system"]: r["Difference, points"] for r in rows}
+        shown = []
+        for part in order:
+            words = "Several explanations" if part == "single_hypothesis" else NAMES[part]
+            values = [float(v) for v in re.findall(r"[+-]?\d+\.\d+", found[part])]
+            shown.append((words, *values, found[part]))
+        if tier == "3rscan":
+            told = next(
+                r for r in rows_of(FACTS / "not_told_3rscan.txt") if r["Other system"] == "ours"
             )
-    return "".join(out) + "</svg>"
+            values = re.findall(r"[+-]?\d+\.\d+", told["Difference, points"])
+            mid, low, high = (-float(v) for v in values)
+            words = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
+            shown.append((NAMES["told"], mid, high, low, words))
+        else:
+            shown.append((NAMES["told"], None, 0, 0, "not so in these rooms"))
+        panels.append((name, shown))
+    return charts.intervals(panels, -5, 15, 5, left=178)
 
 
-def build():
-    text, missing = read(HERE / "report.html"), 0
+def written():
+    """The report with every {{ expression }} filled in, and how many parts still wait."""
+    missing = 0
 
     def fill(m):
         nonlocal missing
@@ -605,13 +686,18 @@ def build():
             missing += 1
             return PENDING
 
-    done = re.sub(r"\{\{(.+?)\}\}", fill, text, flags=re.S)
-    note = '<p class="draft">Draft: the held-out results are not in yet.</p>' if missing else ""
+    done = re.sub(r"\{\{(.+?)\}\}", fill, read(HERE / "report.html"), flags=re.S)
+    note = '<p class="draft">Draft: some results are not in yet.</p>' if missing else ""
+    return done.replace("<!--draft-->", note), missing
+
+
+def build():
+    done, missing = written()
     out = HERE / "out"
     out.mkdir(exist_ok=True)
     page = (out / "report.html").resolve()
-    page.write_text(done.replace("<!--draft-->", note), encoding="utf-8", newline="\n")
-    print(f"{page.name}: {missing} parts wait for the held-out run")
+    page.write_text(done, encoding="utf-8", newline="\n")
+    print(f"{page.name}: {missing} parts wait for a result")
     known = [
         "google-chrome",
         "chromium",

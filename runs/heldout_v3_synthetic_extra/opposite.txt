@@ -1,0 +1,14 @@
+Both our method and its version with one explanation gave an answer.
+
+| Rooms | Both answered | Opposite answers | Ours right | The other right |
+| --- | --- | --- | --- | --- |
+| Real | 27 | 0 | 0 | 0 |
+| Synthetic | 279 | 15 | 12 | 2 |
+
+First synthetic case in which ours is right: syn_heldout_v3_01_q014, same_object, t=1003.33
+  ours: different 0.96 (seen_together_by_links) ['syn_heldout_v3_01_v0_0013', 'syn_heldout_v3_01_v1_0005', 'syn_heldout_v3_01_v0_0042', 'syn_heldout_v3_01_v1_0006']
+  single_hypothesis: same 0.92 (linked_stays) ['syn_heldout_v3_01_v0_0013', 'syn_heldout_v3_01_v1_0005', 'syn_heldout_v3_01_v0_0042', 'syn_heldout_v3_01_v1_0000']
+
+First synthetic case in which single_hypothesis is right: syn_heldout_v3_01_q034, left_right, t=2002.33
+  ours: right 0.83 (current_places) ['syn_heldout_v3_01_v2_0004', 'syn_heldout_v3_01_v2_0007', 'syn_heldout_v3_01_v0_0017']
+  single_hypothesis: left 0.89 (current_places) ['syn_heldout_v3_01_v2_0004', 'syn_heldout_v3_01_v2_0007', 'syn_heldout_v3_01_v0_0017', 'syn_heldout_v3_01_v2_0006']

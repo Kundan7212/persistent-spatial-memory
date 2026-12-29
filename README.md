@@ -1,39 +1,62 @@
 # Persistent spatial memory
 
-Recognises objects across visits to a room, remembers where each was last seen, and answers using only what the camera had seen by the time of the question. If the frames cannot settle it, the answer is "unknown".
+A camera visits a room several times. This system recognises objects across visits, remembers where each was last seen, and answers questions using only what the camera had seen by then. If the frames cannot settle a question, the answer is "unknown".
 
-Two versions, each frozen by a tag and tested once on rooms nobody had used before. The first test (`freeze-v2`) showed that a simpler map was better at objects that had been moved. The second version (`freeze-v3`) repairs that.
+![The answer to "do these boxes show the same object?" goes from "same" to "unknown" to "different" as new frames come in](report/figures/overturn.gif)
 
-| Right answers when 80% of the questions must be answered | Second version, real rooms | Second version, synthetic | First version, real rooms | First version, synthetic |
+*New frames overturn a match the method was 98% sure of. Asked again for the earlier moment, it still gives the old answer: later frames never change it. Synthetic clip, found by search and not staged; run it with `uv run psm overturn`.*
+
+## Results
+
+Final test of the submitted version, run once in rooms no version had used before. Every system must answer the 80% of the questions it is surest of; the table shows how many of these answers are right.
+
+| | Real rooms (20 from 3RScan, 1,200 questions) | Ours ahead, points | Synthetic rooms (16, 960 questions) | Ours ahead, points |
 |---|---|---|---|---|
-| Ours | **81.1%** | **81.8%** | 79.1% | 74.6% |
-| Map built from HiPer's published rules | 77.7% | 74.9% | 76.0% | 74.6% |
-| Map built from ConceptGraphs' published rules | 68.1% | 75.4% | 71.2% | 73.2% |
-| Last sighting (required baseline) | 53.0% | 65.9% | 53.1% | 62.1% |
-| Latest view (required baseline) | not reached | not reached | not reached | not reached |
+| **Ours** | **81.1%** | | **81.8%** | |
+| Map built from HiPer's published rules | 77.7% | 3.4 (1.2 to 5.9) | 74.9% | 6.9 (1.3 to 11.6) |
+| Map built from ConceptGraphs' published rules | 68.1% | 13.0 (8.2 to 17.7) | 75.4% | 6.4 (1.6 to 10.9) |
+| Last sighting (required baseline) | 53.0% | 28.1 (23.0 to 33.4) | 65.9% | 15.9 (9.6 to 21.2) |
+| Latest view (required baseline) | 80% not reached | | 80% not reached | |
 
-The columns come from different rooms and may not be subtracted from each other. On real rooms only ours is told that nothing moves during a visit. Without that, the second version is still 3.1 points (1.0 to 5.6) ahead of the HiPer-style map; the first was level with it. Tables: `runs/heldout_*/table.md`. Reading and limits: `docs/DECISIONS.md` D36, D44 and D45, `docs/LIMITATIONS.md`.
+In brackets: 95% intervals over rooms. The two maps are not those systems, only built after their published rules.
 
-The real boxes come from 3RScan's labels, with noise added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead over the HiPer-style map is no longer clear (3.8 points, -1.4 to 8.3). Why, and what helps: D43.
+**Read these with it:**
 
-## Try it (CPU, no weights, no download)
+- On real rooms only ours is told that nothing moves during a visit. Without that it is 3.1 points (1.0 to 5.6) ahead of the HiPer-style map.
+- This is the second version. The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and it was worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
+- **Main weakness:** one confidence threshold for all three types of question. On synthetic rooms only 72.4% of the "left or right" answers are right, although 90% was asked for over all types together.
+- **Not solved:** the real boxes come from 3RScan's labels, with errors added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer clear.
+
+More limits: `docs/LIMITATIONS.md`. Every claim with its command and file: `docs/CLAIMS.md`.
+
+## Ten minutes for a reviewer
+
+Runs on a laptop CPU. No weights, no download beyond the pinned packages.
 
 ```
 pip install uv
 uv sync --locked
 uv run psm replay --small
-uv run pytest
-```
-
-`replay --small` reruns a small committed clip and fails unless every answer and the results table match the committed ones.
-
-## Ask it yourself
-
-```
+uv run psm explain syn_dev_00_q015 --data data_small --run data_small/expected
+uv run psm overturn
+uv run python report/records.py check
 uv run psm serve
 ```
 
-Open http://127.0.0.1:8000. Choose a moment with the slider, click two boxes, and ask. The page shows the answer, how sure it is, why, and the frames it rests on. A box from later than the chosen moment is refused. The same over HTTP:
+| Asked for | Where to look | Command above |
+|---|---|---|
+| **Research depth:** the reproduced result informs a design decision or exposes a limitation | Report, section 2; `repro/living_scenes/README.md` | |
+| **System design:** a remembered position is not a current one | Report, sections 4 and 5; every answer says "in view now", "remembered" or "seen empty" | `psm explain`, `psm serve` |
+| **Evaluation rigor:** ambiguous cases, held-out rooms, accuracy with coverage | Report, sections 5, 6 and 8; `docs/EVAL_PROTOCOL.md`; `runs/heldout_v3_*/table.md` | `records.py check` writes the tables again from the saved answers |
+| **Reproducibility:** replay a query, inspect its evidence, regenerate the table | `runs/explain/` after `psm explain` | `psm replay --small`, `psm explain`, `records.py check` |
+| An answer never cites a future frame | Report, section 7; `src/psm/store.py`; `tests/test_causality.py` | `uv run pytest tests/test_causality.py` |
+| **Bonus:** exchanged look-alikes; new evidence overturns a match | Report, section 9 | `psm overturn` |
+
+`replay --small` reruns a small committed clip and fails unless every answer and the results table match the committed ones. `psm explain` answers one question again from nothing, checks it against the saved answer, and draws the frames it relied on.
+
+## Ask it yourself
+
+`uv run psm serve`, then open http://127.0.0.1:8000. Choose a moment with the slider, click two boxes, and ask. The page shows the answer, how sure it is, why, and the frames it rests on. A box from later than the chosen moment is refused. The same over HTTP:
 
 ```
 curl -s http://127.0.0.1:8000/rooms/syn_dev_00/frames?t=2
@@ -42,34 +65,17 @@ curl -s http://127.0.0.1:8000/ask -d '{"room": "syn_dev_00", "type": "last_seen"
 
 Any other data folder: `--config CONFIG --data DATA_DIR`. All addresses are listed in `src/psm/serve.py`. It has no login and listens on this computer only.
 
-## See it change its mind
+## Watch one answer over time
 
-```
-uv run psm overturn
-```
+`uv run python report/viewer.py` writes two pages to `runs/explain/`: the question above and the overturned match. A slider steps through the frames; the page shows the answer after each one, its evidence, and what is remembered. For any other question: `uv run python report/viewer.py CONFIG DATA_DIR QUERY_ID`.
 
-New frames overturn a match the method was 98% sure of. Asking the old question at its old time still gives the old answer. Explained in `data_small/overturned/README.md`.
+![At the time of the question A and B are only remembered, so the answer is "unknown". The grey part of the curve comes from later frames, which the answer may not use](report/figures/viewer.png)
 
-## Look at one query (no download needed)
-
-```
-uv run psm explain syn_dev_00_q015 --data data_small --run data_small/expected
-uv run python report/viewer.py
-```
-
-`psm explain` answers the query again from nothing, checks it against the saved answer, and draws the frames it relied on in `runs/explain/`.
-
-`report/viewer.py` writes two pages to the same folder: this query and the overturned match. Open them in a browser. A slider steps through the frames. The page shows the answer after each one, its evidence, and what is remembered. For any other query: `uv run python report/viewer.py CONFIG DATA_DIR QUERY_ID`.
-
-![B was seen in the first visit. Its place has since been seen empty, so the answer is "unknown"](report/figures/viewer.png)
+*At the time of the question both places are only remembered, so the answer is "unknown". The grey part shows what later frames would have added; the answer may not use them.*
 
 ## Check the results tables without 3RScan
 
-```
-uv run python report/records.py check
-```
-
-Writes the results table of each main run again from the committed per-question records, intervals included, and compares (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files.
+`uv run python report/records.py check` writes the results table of each main run again from the committed per-question records, intervals included, and compares (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files. `uv run pytest` runs all tests.
 
 ## Regenerate the synthetic development results (about 2 minutes)
 
