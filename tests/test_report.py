@@ -36,8 +36,8 @@ def test_the_readme_says_what_the_held_out_runs_say():
     alone = build.lead(build.REAL_MORE / "compare_not_told.txt", "persistence_map")
     weak = build.pct(build.SYNTHETIC, "ours", "selective_accuracy", "left_right")
     boxes = [build.ours_with(kind, "At 80%") for kind in ("usual", "detector")]
-    learned = build.looks_gap("ours", "persistence_map_features")
-    assert all(words in readme for words in (alone, weak, learned, *boxes))
+    learned = [build.looks_gap(s, "persistence_map_features") for s in ("ours", "ours_not_told")]
+    assert all(words in readme for words in (alone, weak, *learned, *boxes))
 
 
 def test_the_assumptions_document_names_the_frozen_settings():

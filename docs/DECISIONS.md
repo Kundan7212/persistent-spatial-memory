@@ -391,6 +391,7 @@ Going through the assignment once more showed that some work was not visible. Me
 | `greedy_map` | 67.9% | 67.4% | -0.5 (-3.8 to 1.7) | +14.9 (8.7 to 21.4) | +15.1 (9.5 to 21.9) |
 
 - Without the knowledge that a visit is still, against the HiPer-style map with features: ours as submitted +4.0 (-1.0 to 8.7), which may be nothing; ours with features +6.9 (2.8 to 10.2).
+- So both advantages taken away at once, the lead of the submitted method over that map is not certain. The report says so.
 - **I expected** ours to gain little, the maps more, and the lead to shrink. The first was right, the second was not: no system gains measurably, and the lead over the HiPer-style map goes from 7.8 to 6.9 points.
 - **Not planned, seen in the table:** without the knowledge that a visit is still, features bring ours from 79.3% to 82.3% (+3.0, 0.3 to 4.7), as far as that knowledge does. With features ours also answers more (54.2% instead of 50.1%) and declines less of what cannot be settled (58.4% instead of 65.5%).
 - **Settings of the maps:** the best were on the edge of the grid, so it was extended once, and nothing better was found. For the HiPer-style map the best weight of place against looks is then the published one, 0.25 (its published similarity limit of 0.5 is nearly as good as the best one, 0.3: AURC 0.243 against 0.240). With colour it needed 2, eight times as much weight on place. That is a sign that the map works as its authors meant it.

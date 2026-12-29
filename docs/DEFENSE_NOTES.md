@@ -231,7 +231,7 @@ Not fully. Boxes are drawn from the scanned model. If a door the scan does not c
 I tested it, on the real development rooms: frozen DINOv2 features for my method and for both maps, everything fitted and tuned again, the rules written down first. The features do tell objects apart much better than colour. Still nobody gained measurably: mine +0.2 points, the HiPer-style map +0.9, the ConceptGraphs-style map -0.5, all intervals include zero. So I left them out: simpler, no network, nothing lost that I could measure. Even knowing the true kind of every object would add only 2.8 points (0.2 to 5.7).
 
 **Is your lead then only there because the maps had no learned features?**
-That was my worry too, and I expected the lead to shrink. It hardly does: against the HiPer-style map with DINOv2 it is 6.9 points (2.3 to 10.1) on development rooms, before 7.8. It says nothing about the original systems.
+That was my worry too, and I expected the lead to shrink. It hardly does: against the HiPer-style map with DINOv2 it is 6.9 points (2.3 to 10.1) on development rooms, before 7.8. But if I also take away what only my method is told, that a visit is still, 4.0 points are left (-1.0 to 8.7), and that may be nothing. With DINOv2 in my method too it is 6.9 again (2.8 to 10.2). It says nothing about the original systems.
 
 **Was there anything where learned features did help?**
 Yes, one thing I had not planned to look at. If my method is not told that a visit is still, features bring it from 79.3% to 82.3%, as far as that knowledge does. So with learned features it may not need to be told.
