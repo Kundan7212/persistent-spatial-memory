@@ -2,6 +2,8 @@
 
 A camera visits a room several times. This system recognises objects across visits, remembers where each was last seen, and answers questions using only what the camera had seen by then. If the frames cannot settle a question, the answer is "unknown".
 
+**Report:** [report/report.pdf](report/report.pdf), 20 pages; the first page holds the task and the main result.
+
 ![The answer to "do these boxes show the same object?" goes from "same" to "unknown" to "different" as new frames come in](report/figures/overturn.gif)
 
 *New frames overturn a match the method was 98% sure of. Asked again for the earlier moment, it still gives the old answer: later frames never change it. Synthetic clip, found by search and not staged; run it with `uv run psm overturn`.*
@@ -23,8 +25,9 @@ In brackets: 95% intervals over rooms. The two maps are not those systems, only 
 **Read these with it:**
 
 - On real rooms only ours is told that nothing moves during a visit. Without that it is 3.1 points (1.0 to 5.6) ahead of the HiPer-style map.
-- This is the second version. The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and it was worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
-- **Main weakness:** one confidence threshold for all three types of question. On synthetic rooms only 72.4% of the "left or right" answers are right, although 90% was asked for over all types together.
+- Learned features do not close the gap. With DINOv2 instead of colours, on development rooms, that map does not gain measurably, and ours, without them, stays 6.9 points (2.3 to 10.1) ahead.
+- This is the second version. The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and in synthetic rooms it was clearly worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
+- **Main weakness:** "left or right" is answered too boldly. One confidence threshold serves all types of question. On synthetic rooms only 72.4% of the "left or right" answers are right, although 90% was asked for over all types together. One threshold per type would repair that only in part.
 - **Not solved:** the real boxes come from 3RScan's labels, with errors added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer clear.
 
 More limits: `docs/LIMITATIONS.md`. Every claim with its command and file: `docs/CLAIMS.md`.
@@ -56,7 +59,11 @@ uv run psm serve
 
 ## Ask it yourself
 
-`uv run psm serve`, then open http://127.0.0.1:8000. Choose a moment with the slider, click two boxes, and ask. The page shows the answer, how sure it is, why, and the frames it rests on. A box from later than the chosen moment is refused. The same over HTTP:
+`uv run psm serve`, then open http://127.0.0.1:8000. Choose a moment with the slider, click two boxes, and ask. The page shows the answer, how sure it is, why, and the frames it rests on. A box from later than the chosen moment is refused.
+
+![The page: a frame with boxes, the question, and the answer “left” with 97% and three evidence frames](report/figures/serve.png)
+
+The picture shows the example of the report's first page, in the synthetic room `syn_dev_06`: the barrel seen in the first visit is the left one of the two. The same over HTTP:
 
 ```
 curl -s http://127.0.0.1:8000/rooms/syn_dev_00/frames?t=2
@@ -75,7 +82,7 @@ Any other data folder: `--config CONFIG --data DATA_DIR`. All addresses are list
 
 ## Check the results tables without 3RScan
 
-`uv run python report/records.py check` writes the results table of each main run again from the committed per-question records, intervals included, and compares (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files. `uv run pytest` runs all tests.
+`uv run python report/records.py check` writes the results table of each main run again from the committed per-question records, intervals included, and compares (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files, into `report/out/`. `uv run pytest` runs all tests.
 
 ## Regenerate the synthetic development results (about 2 minutes)
 
@@ -92,8 +99,7 @@ python scripts/download_3rscan.py dev
 uv run psm all --config configs/3rscan_dev.yaml --data data/3rscan/dev --out runs/my_real_run
 ```
 
-
-`psm disagreements` and `psm failures` list cases chosen by fixed rules, with their frames. `scripts/development_tables.sh` rebuilds every development table.
+`psm disagreements` and `psm failures` list cases chosen by fixed rules, with their frames. `scripts/development_tables.sh` made the frozen settings and the first development tables; `report/left_out_again.sh` makes the development tables of the report.
 
 ## Where things are
 

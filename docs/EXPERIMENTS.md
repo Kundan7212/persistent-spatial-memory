@@ -5,12 +5,16 @@
 | `runs/heldout_v3_3rscan`, `runs/heldout_v3_3rscan_extra` | **Second held-out test**, 20 real rooms, 1,200 queries, code of `freeze-v3`, run once | **Main result.** D45 |
 | `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44 |
 | `runs/heldout_{3rscan,synthetic}`, `runs/heldout_{3rscan,synthetic}_extra` | **First held-out test**, 20 real and 16 synthetic rooms, code of `freeze-v2`, run once | Result of the first version. D36, D37 |
-| `runs/v3_raw_{3rscan,synthetic}`, `runs/v3_{3rscan,synthetic}_leave_one_out` | Second version: as given, then with calibration and threshold fitted on the other rooms | **The main development tables** (D38). Rivals and baselines give the same answers as in `phase4_*` |
+| `runs/v3_clean_{3rscan,synthetic}_leave_one_out`, `runs/v3_clean_raw_{3rscan,synthetic}`, `runs/v3_clean_ablation_{3rscan,synthetic}`, `runs/v3_clean_not_told_3rscan`, `runs/v3_clean_facts` | Second version on development rooms, every room truly left out | **The development tables of the report** (D48). `bash report/left_out_again.sh TIER` |
+| `runs/v3_clean_ceiling_3rscan` | Second version told the true class or the true look, same corrected fit | Upper limit, reads truth on purpose. Not a result |
+| `runs/v3_features_3rscan`, `runs/v3_facts/features*.txt` | Learned image features (DINOv2-small) in ours and in the two maps, 12 real development rooms | D47. Rules written before the run. Nothing in the submitted method uses it |
+| `runs/v4_facts` | A third version, tried on development rooms | D46. Not used; code on the branch `v4` |
+| `runs/v3_raw_{3rscan,synthetic}`, `runs/v3_{3rscan,synthetic}_leave_one_out` | Second version: as given, then with calibration and threshold fitted on the other rooms | The first development tables (D38). The frozen curves and thresholds come from them. For three rooms the weights had not been fitted without the room (D48) |
 | `runs/v3_{3rscan,synthetic}_dev` | Second version with the frozen settings | Fitted on the same rooms, so slightly flattering |
 | `runs/v3_ablation_{3rscan,synthetic}` | Second version with one part taken out at a time | D38 |
 | `runs/v3_not_told_3rscan` | Second version without knowing that a visit is still | Holds the curves used for the same table on held-out rooms. `exchange.*`: the look-alike pairs without that knowledge |
 | `runs/v3_exchange_{3rscan,synthetic}` | Bonus B1 for the second version | |
-| `runs/v3_ceiling_3rscan` | Second version told the true class or the true look | Upper limit, reads truth on purpose. Not a result |
+| `runs/v3_ceiling_3rscan` | The same upper limit with the first fit | Replaced by `runs/v3_clean_ceiling_3rscan` (D48) |
 | `runs/v3_detector_3rscan` | Real development rooms with the usual boxes, the boxes of OWLv2, and those with one box per thing; every fourth frame and those the questions need; frozen settings | D43. A test of robustness, not a main result |
 | `runs/v3_facts` | Every text table of the second version | `scripts/development_tables.sh`, `report/development_extra.sh` |
 | `runs/2026-12-26_ls_install_check` | Living Scenes encoder and matcher on CPU | Behaviour only, not a result |

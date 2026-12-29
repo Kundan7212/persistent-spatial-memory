@@ -2,8 +2,10 @@
 
 import re
 import sys
+from pathlib import Path
 
 import pytest
+import yaml
 
 sys.path.insert(0, "report")
 import build
@@ -22,3 +24,25 @@ def test_the_build_stops_when_an_output_says_something_else(tmp_path):
     assert build.seen("38", saved, "38 of 143") == "38"
     with pytest.raises(SystemExit, match="no longer says"):
         build.seen("39", saved, "39 of 143")
+
+
+def test_the_readme_says_what_the_held_out_runs_say():
+    readme = Path("README.md").read_text(encoding="utf-8")
+    for run in (build.REAL, build.SYNTHETIC):
+        for system in build.FOUR:
+            assert build.pct(run, system, "accuracy_at_80") in readme
+            if system != "ours":
+                assert build.short(build.RUNS / run / "compare.txt", system) in readme
+    alone = build.lead(build.REAL_MORE / "compare_not_told.txt", "persistence_map")
+    weak = build.pct(build.SYNTHETIC, "ours", "selective_accuracy", "left_right")
+    boxes = [build.ours_with(kind, "At 80%") for kind in ("usual", "detector")]
+    learned = build.looks_gap("ours", "persistence_map_features")
+    assert all(words in readme for words in (alone, weak, learned, *boxes))
+
+
+def test_the_assumptions_document_names_the_frozen_settings():
+    text = Path("docs/ASSUMPTIONS.md").read_text(encoding="utf-8")
+    frozen = yaml.safe_load(Path("configs/frozen.yaml").read_text())
+    for tier in ("3rscan", "synthetic"):
+        assert f"{frozen['confidence_threshold'][tier]['ours']}" in text.split("In the first")[0]
+    assert f"at most {100 * frozen['position_tolerance_m']:.0f} cm outside" in text

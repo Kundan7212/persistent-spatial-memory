@@ -27,7 +27,8 @@ FACTS = RUNS / "v3_facts"  # development rooms, the present version
 OLD, MORE = RUNS / "phase4_facts", RUNS / "phase5_facts"  # the version tested first
 REAL, SYNTHETIC = "heldout_v3_3rscan", "heldout_v3_synthetic"
 REAL_MORE, SYNTHETIC_MORE = RUNS / f"{REAL}_extra", RUNS / f"{SYNTHETIC}_extra"
-DEV = {"3rscan": "v3_3rscan_leave_one_out", "synthetic": "v3_synthetic_leave_one_out"}
+DEV = {"3rscan": "v3_clean_3rscan_leave_one_out", "synthetic": "v3_clean_synthetic_leave_one_out"}
+CLEAN = RUNS / "v3_clean_facts"  # their tables, with every room truly left out (D48)
 OLD_DEV = {"3rscan": "phase4_3rscan_leave_one_out", "synthetic": "phase4_synthetic_leave_one_out"}
 NAMES = {
     "ours": "Ours",
@@ -145,8 +146,8 @@ def table(head, rows, wrap=False):
     body = "".join(
         f"<tr{' class=ours' if 'Ours</b>' in str(r[0]) else ''}>{line(r, 'td')}</tr>" for r in rows
     )
-    kind = "" if wrap else ' class="n"'
-    return f"<table{kind}><thead><tr>{line(head, 'th')}</tr></thead><tbody>{body}</tbody></table>"
+    top = f"<table class={'w' if wrap else 'n'}><thead><tr>{line(head, 'th')}</tr></thead>"
+    return f"{top}<tbody>{body}</tbody></table>"
 
 
 def label(system):
@@ -263,13 +264,14 @@ def place_states():
 
 def hint(version, key):
     """What knowing the truth about looks would give at most (report/feature_ceiling.py)."""
-    row = next(r for r in rows_of(FACTS / "feature_ceiling.txt") if r["Version"] == version)
+    row = next(r for r in rows_of(CLEAN / "feature_ceiling.txt") if r["Version"] == version)
     return points(row[key]) if key == "Minus ours" else row[key]
 
 
 def limit(tier, share, column):
-    """The third version's two limits against the present one (runs/v4_facts, D46)."""
-    return cell(RUNS / f"v4_facts/limits_{tier}.txt", column, System="ours", Share=share)
+    """The third version's two limits against the present one (D46), on the corrected answers."""
+    path = RUNS / f"v4_facts/limits_{tier}_corrected.txt"
+    return cell(path, column, System="ours", Share=share)
 
 
 def trial(tried, column):
@@ -299,7 +301,7 @@ def growth(path):
 def speed():
     """Milliseconds per question for every system, and what reading a frame costs."""
     runs = (("Real rooms", REAL), ("Synthetic rooms", SYNTHETIC))
-    head = ["Second test", "Read one frame, ms", *(f"{NAMES[s]}, ms per question" for s in MAIN)]
+    head = ["Milliseconds", "Read one frame", *(f"One question: {NAMES[s]}" for s in MAIN)]
     rows = []
     for name, run in runs:
         costs = [cost(run, "query_ms", s) for s in MAIN]
@@ -324,6 +326,13 @@ def inside_types(run, systems):
             for s, w in systems.items()
         ],
     )
+
+
+def within_a_type(run, other):
+    """The largest change of accuracy at 80% coverage inside one question type, in points."""
+    kinds = ("same_object", "left_right", "last_seen")
+    at_80 = [[metric(run, s, "accuracy_at_80", k) for k in kinds] for s in ("ours", other)]
+    return f"{max(100 * abs(a - b) for a, b in zip(*at_80, strict=True)):.1f} points"
 
 
 def equal_share():
@@ -357,6 +366,90 @@ def two_versions():
             cells = [pct(run[tier], "ours", k) for k, _ in keys]
             rows.append([f"{where}, {name}", *cells, num(run[tier], "ours", "aurc")])
     return table(["Development rooms", *(n for _, n in keys), "AURC"], rows)
+
+
+def looks(system, column="At 80%"):
+    """One number of the test with learned features (D47)."""
+    return cell(LOOKS, column, System=system)
+
+
+def looks_gap(this, minus):
+    where = {"This": this, "minus this": minus}
+    return points(cell(LOOKS, "Points at 80% coverage", "| This | minus this", **where))
+
+
+def cue(pairs, name):
+    """How well one cue alone tells one object from two (AUC), on pairs of sightings."""
+    return cell(FACTS / "features_pairs.txt", name, Pairs=pairs)
+
+
+def with_looks():
+    """Colour against learned features, for the two maps and for ours."""
+    head = ["Right at 80% coverage", "With colour", "With features", "Gain, points"]
+    rows = []
+    for s in ("greedy_map", "persistence_map", "ours"):
+        gap = looks_gap(f"{s}_features", s).replace(" points", "")
+        ahead = "–" if s == "ours" else looks_gap("ours", f"{s}_features").replace(" points", "")
+        best = "–" if s == "ours" else looks_gap("ours_features", f"{s}_features")
+        rows.append(
+            [label(s), looks(s), looks(f"{s}_features"), gap, ahead, best.replace(" points", "")]
+        )
+    ours = ["Ours as submitted ahead of it", "Ours with features ahead of it"]
+    return table([*head, *ours], rows)
+
+
+def corrected():
+    """Ours on development rooms with the first fit of the left-out weights, and corrected (D48)."""
+    keys = (
+        ("accuracy_at_80", "Right at 80% coverage"),
+        ("coverage", "Answered"),
+        ("selective_accuracy", "Right when answering"),
+        ("correct_abstention", "Correct “unknown”"),
+        ("missed_answers", "Needless “unknown”"),
+    )
+    rows = []
+    for tier, where in (("3rscan", "Real"), ("synthetic", "Synthetic")):
+        for name, run in (("before", f"v3_{tier}_leave_one_out"), ("corrected", DEV[tier])):
+            cells = [pct(run, "ours", k) for k, _ in keys]
+            ahead = FACTS if name == "before" else CLEAN
+            gap = short(ahead / f"compare_{tier}.txt", "persistence_map")
+            cells += [num(run, "ours", "aurc"), num(run, "ours", "ece"), gap]
+            rows.append([f"{where}, {name}", *cells])
+    names = [n for _, n in keys]
+    return table(["Ours", *names, "AURC", "ECE", "Ahead of the HiPer-style map, points"], rows)
+
+
+def typed(rooms, limit, question, column):
+    """One threshold for all questions, or one for each type, on development rooms (D49)."""
+    return cell(CLEAN / "per_type.txt", column, Rooms=rooms, Limit=limit, Question=question)
+
+
+def per_type():
+    keys = {"Answered": "answered", "Right": "right", "Correct 'unknown'": "correct “unknown”"}
+    limits = {"one for all": "One threshold", "one per type": "One per type"}
+    head = ["Rooms: question", *(f"{n}: {k}" for n in limits.values() for k in keys.values())]
+    rows = []
+    for rooms, where in (("3rscan", "Real"), ("synthetic", "Synthetic")):
+        for question in ("all", "same object?", "left or right?", "last seen?"):
+            cells = [typed(rooms, limit, question, k) for limit in limits for k in keys]
+            rows.append([f"{where}: {question}", *cells])
+    return table(head, rows)
+
+
+def fewer(rooms, column):
+    """How far the present version is below the first when both give the same number of answers."""
+    where = {"Tier": rooms}
+    text = cell(
+        CLEAN / "per_type.txt", column, "As many answers as the first version gave", **where
+    )
+    middle, low, high = (-float(v) for v in re.findall(r"[+-]\d+\.\d+", text))
+    return f"{middle:.1f} points ({high:.1f} to {low:.1f})"
+
+
+def wrong_answers(run, system, kind):
+    """How many answers of one type were wrong."""
+    given = metric(run, system, "coverage", kind) * count(run, kind)
+    return round(given * (1 - metric(run, system, "selective_accuracy", kind)))
 
 
 def first_test():
@@ -593,7 +686,10 @@ def unmatched():
         ("cannot be told", whole - still - unseen - gone, "#eceef2", charts.INK),
         ("shown to be gone", gone, charts.COLORS["ours"], "white"),
     ]
-    return charts.segments(parts)
+    words = (
+        f"The paper’s rule would call all {whole} of them “removed or added”. Shown to be gone were"
+    )
+    return figure(charts.segments(parts), f"{words} {gone}.")
 
 
 def by_case_chart():
@@ -604,7 +700,7 @@ def by_case_chart():
         for r in rows_of(folder / "extra.txt", "## Accuracy at 80% coverage by case"):
             gap = r["ours minus persistence_map"]
             if "nan" in gap:
-                rows.append((CASE[r["Case"]], None, 0, 0, f"{r['Questions']} questions, too few"))
+                rows.append((CASE[r["Case"]], None, 0, 0, f"too few ({r['Questions']})"))
                 continue
             values = [float(v) for v in re.findall(r"[+-]?\d+\.\d+", gap)]
             words = f"{r['ours']} / {r['persistence_map']}"
@@ -653,7 +749,7 @@ def forest():
     order += ["one_hop", "sizes_as_measured", "no_outlines", "no_position_spread", "no_visibility"]
     panels = []
     for name, tier in (("Real rooms", "3rscan"), ("Synthetic rooms", "synthetic")):
-        rows = rows_of(FACTS / f"ablation_{tier}.txt")
+        rows = rows_of(CLEAN / f"ablation_{tier}.txt")
         found = {r["Other system"]: r["Difference, points"] for r in rows}
         shown = []
         for part in order:
@@ -662,14 +758,14 @@ def forest():
             shown.append((words, *values, found[part]))
         if tier == "3rscan":
             told = next(
-                r for r in rows_of(FACTS / "not_told_3rscan.txt") if r["Other system"] == "ours"
+                r for r in rows_of(CLEAN / "not_told_3rscan.txt") if r["Other system"] == "ours"
             )
             values = re.findall(r"[+-]?\d+\.\d+", told["Difference, points"])
             mid, low, high = (-float(v) for v in values)
             words = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
             shown.append((NAMES["told"], mid, high, low, words))
         else:
-            shown.append((NAMES["told"], None, 0, 0, "not so in these rooms"))
+            shown.append((NAMES["told"], None, 0, 0, "does not apply"))
         panels.append((name, shown))
     return charts.intervals(panels, -5, 15, 5, left=178)
 

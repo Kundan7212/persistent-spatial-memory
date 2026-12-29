@@ -2,6 +2,8 @@
 
 Plain-language answers you should be able to give yourself. Updated at every gate.
 
+**Start with the part "The second version".** That is the submitted method (tag `freeze-v3`). The parts before it grew with the first version (tag `freeze-v2`); where a number belongs only to the first version, the answer says so.
+
 ## Phase 0
 
 **Why 3RScan as the main dataset, and what is wrong with it?**
@@ -101,16 +103,16 @@ For 3 of 966 places where the object had not moved. It finds 51 of the 189 place
 ## Phase 3
 
 **How does your method work, in four sentences?**
-Boxes are grouped into "stays": one object at one place in one visit. Each pair of stays gets a score for being the same object, and the 30 best ways of grouping them are kept. A remembered place counts as empty only if later frames looked through it. If something seen later could be the same object and nothing rules it out, the answer is "unknown".
+Boxes are grouped into "stays": one object at one place in one visit. Each pair of stays gets a score for being the same object, and the 100 best ways of grouping them are kept (30 in the first version). A remembered place counts as empty only if later frames looked through it. If something seen later could be the same object and nothing rules it out, the answer is "unknown".
 
 **What decides whether two stays are the same object?**
 Mostly place. If the same place holds a similar surface in the next visit, and it was not seen empty in between, it is the same object. For something at a new place only looks and size are left, and on real rooms those are weak.
 
 **Is this machine learning?**
-Only a little: three logistic models with five inputs each, plus one with two. I can read every weight. No images are used for training and no network is involved.
+Only a little: three logistic models with five to seven inputs, one with two, and one cost for "a new object". That is 25 numbers, and I can read every one. No images are used for training and no network is involved.
 
 **How do you know the weights did not just memorise your rooms?**
-I answered every room with weights fitted on the other 11. Accuracy stayed at 86%. But I also chose rules by hand while looking at these rooms, so only the held-out run is a real test.
+On the development rooms, every room is answered with weights fitted on the others. I found an error in exactly this step, late, and repaired it (see "What was wrong with your development tables?"). But I also chose rules by hand while looking at these rooms, so only the held-out runs are a real test. Their rooms were in no fit.
 
 **Is the comparison with the baselines fair?**
 They get the same frames, boxes, positions and colours. My method uses more of the depth data, was fitted on development rooms, and knows that a 3RScan visit is still. That is the point of a method, but I say it openly.
@@ -125,33 +127,33 @@ Two measurements. Colour hardly helps on real rooms, so I moved to 3D place. And
 16. Why does your method answer only about half of the questions? Is that good or bad?
 
 **Did you compare with anything stronger than the required baselines?**
-Yes, two methods built from the rules of ConceptGraphs and HiPer. On real rooms mine is ahead at 80% coverage by 9.0 and 5.6 points. On synthetic rooms the HiPer-style one is level with mine.
+Yes, two methods built from the rules of ConceptGraphs and HiPer. In the second test mine is ahead of them at 80% coverage by 13.0 and 3.4 points on real rooms, and by 6.4 and 6.9 on synthetic ones. In the first test the HiPer-style one was level with mine on synthetic rooms.
 
 **So you beat HiPer?**
-No. I used its matching and belief rules with colour features and one fixed survival rate. The real system uses DINOv2 and learns survival per object. My claim is only about the rules, on the same inputs.
+No. I used its matching and belief rules with colour features and one fixed survival rate. The real system uses DINOv2 and learns survival per object. I later gave my HiPer-style map DINOv2 features too, and it did not gain measurably. But it is still my map and not their system. My claim is only about the rules, on the same inputs.
 
-**Why are you level on synthetic rooms?**
-My method says "unknown" more often there. That makes its given answers more reliable (94% right against 84%), but it does not gain when everyone must answer 80% of the questions.
+**Why were you level on synthetic rooms in the first test?**
+The first version says "unknown" more often there. That makes its given answers more reliable (94% right against 84%), but it does not gain when everyone must answer 80% of the questions.
 
 ## Phase 4
 
 **What does your confidence of 0.85 mean?**
-That about 85% of answers with that confidence were right on development rooms. Each system's own confidence goes through a small fitted curve. I check it on rooms the curve never saw: the average gap between confidence and truth (ECE) is 0.03 for my method on real rooms.
+That about 85% of answers with that confidence were right on development rooms. Each system's own confidence goes through a small fitted curve. I check it on rooms the curve never saw: on the held-out rooms of the second test the average gap between confidence and truth (ECE) is 0.06, on real and on synthetic ones.
 
 **How did you choose when to say "unknown"?**
 I wrote the rule first: the lowest threshold at which at least 90% of the given answers are right, on rooms left out of the fit. Every system gets its own threshold by the same rule.
 
-**Your method answers only 35% of the real questions. Is that useful?**
-It is the price of being right 90% of the time. 41% of the real development questions cannot be settled from the frames at all. It still leaves half of the answerable ones unanswered, which I report as a weakness.
+**Your method answers only 55% of the real questions. Is that useful?**
+It is the price of being right about 90% of the time. 35% of the real test questions cannot be settled from the frames at all. It still leaves a third of the answerable ones unanswered, which I report as a weakness. (The first version answered 37% and left half of them.)
 
 **Which parts of your design actually matter?**
-On real rooms, three. Knowing that a visit is still (+4.7), calibration (+7.5 points at 80% coverage) and the rule that a possible look-alike seen later means "unknown" (+4.2). Keeping several explanations gives +0.9 with an interval that includes zero, and checking for empty places gives nothing measurable.
+In the submitted version, in points at 80% coverage on development rooms. Real rooms: keeping several explanations (+3.6), knowing that a visit is still (+3.0), and placing boxes without depth by their outline (+1.9). Synthetic rooms: fitting the weights on the real choice (+8.1), several explanations (+4.3), the look-alike rule (+3.1), and the second step of the search (+2.5). Calibration (+3.6 real, +1.3 synthetic), the check for empty places and the care with cut-off sizes have intervals that touch zero, so I do not claim that they help. In the first version it was different: there calibration and the look-alike rule helped on real rooms, and several explanations did not.
 
-**You said earlier that several explanations help by 4.7 points. What happened?**
-That was before calibration. The version with one explanation was mostly too sure of itself, and calibration repairs that. I corrected the claim.
+**Your statement about several explanations changed twice. Why?**
+First I measured +4.7 points without calibration. With calibration only +0.9 was left in the first version, so I took the claim back. In the second version the weights are fitted on the real choice, and now several explanations help again: +3.6 on real rooms (0.5 to 6.1) and +4.3 on synthetic ones (1.7 to 7.8). Each time I wrote what the current tables say.
 
 **Why keep parts that did not help?**
-Removing them because of these numbers would be tuning on the development rooms. They are also what lets a new frame overturn an old match, which the replay shows. I say openly that they are not shown to improve accuracy.
+Removing them because of these numbers would be tuning on the development rooms. Calibration also gives the confidence its meaning, and without the check for empty places the system could not say that a place is no longer valid. I say openly that these parts are not shown to improve accuracy.
 
 **What is a "turned guess"?**
 If calibration says a "same" is more likely wrong than right, the better guess is "different". It counts only when every system is forced to answer 80% of the questions. It is never given as an answer, because no frame supports it.
@@ -162,13 +164,13 @@ If calibration says a "same" is more likely wrong than right, the better guess i
 ## Phase 5
 
 **Your method knows that nothing moves during a visit. Do the others?**
-No. That is worth 4.7 points on real rooms. Without it my lead over the HiPer-style map is 2.3 points and could be zero. The lead over the required baseline stays at 23 points. I report both next to each other.
+No. On real development rooms that knowledge is worth 3.0 points. In the second test the lead over the HiPer-style map is 3.4 points with it and 3.1 (1.0 to 5.6) without it, and I report both next to each other. In the first test it mattered more: without it only 0.5 points were left, which could be nothing.
 
 **Why does calibration help?**
-It makes confidences comparable between question types. "Last seen" questions are hard, and with calibration they are left out first. Within one type the answers do not get better.
+It makes confidences comparable between question types. "Last seen" questions are hard, and with calibration they are left out first. Within one type the answers do not get better. In the submitted version its gain at 80% coverage is not certain (+3.6 on real rooms, -0.9 to 6.4). It is needed anyway: without it the threshold would have no meaning.
 
 **Where is your method worse than a simpler one?**
-On synthetic questions about objects that moved: 63% against 77% for the HiPer-style map. It often doubts that a similar object elsewhere is the same one. I have not tested whether that is the whole reason.
+The submitted version: on real questions about objects that were removed, 40.7% against 44.8% for the HiPer-style map (the interval includes zero). The first version: on synthetic questions about objects that moved. That is what the second version repaired.
 
 **Did anyone else check this work?**
 An AI reviewer without my context, after the freeze. It found these points. No setting was changed because of them.
@@ -226,13 +228,19 @@ Another object stands where the old one was. A kettle was taken for a toaster, o
 Not fully. Boxes are drawn from the scanned model. If a door the scan does not contain hides a toilet, the toilet still gets a box. This affects 2.9% of the boxes and 31 of 1,200 questions, the same for all systems. I found it after the run, so I report it and changed nothing.
 
 **Why no DINOv2 or CLIP? The assignment allows frozen features.**
-I measured the most they could give, by telling my matching models the true class of every object, which no real feature can beat. In the first version that added 1.2 points at 80% coverage, and the interval included zero, so I left features out. In the second version it would add 3.3 points (0.2 to 5.9), most of it on "last seen" questions. So good features are now the most promising next step. I found this after the freeze. Using it would need a third version and new test rooms again.
+I tested it, on the real development rooms: frozen DINOv2 features for my method and for both maps, everything fitted and tuned again, the rules written down first. The features do tell objects apart much better than colour. Still nobody gained measurably: mine +0.2 points, the HiPer-style map +0.9, the ConceptGraphs-style map -0.5, all intervals include zero. So I left them out: simpler, no network, nothing lost that I could measure. Even knowing the true kind of every object would add only 2.8 points (0.2 to 5.7).
+
+**Is your lead then only there because the maps had no learned features?**
+That was my worry too, and I expected the lead to shrink. It hardly does: against the HiPer-style map with DINOv2 it is 6.9 points (2.3 to 10.1) on development rooms, before 7.8. It says nothing about the original systems.
+
+**Was there anything where learned features did help?**
+Yes, one thing I had not planned to look at. If my method is not told that a visit is still, features bring it from 79.3% to 82.3%, as far as that knowledge does. So with learned features it may not need to be told.
 
 **How do you tell a remembered place from a current one?**
-Each place has a state. "In view now": the newest frame shows it. "Remembered": it was seen before and nobody has looked since. "Seen empty": at least two later frames looked through the spot. On held-out rooms "seen empty" was right in 14 of 17 real and all 48 synthetic cases, and then I never say left or right.
+Each place has a state. "In view now": the newest frame shows it. "Remembered": it was seen before and nobody has looked since. "Seen empty": at least two later frames looked through the spot. In the second test the object really was there in 80% of the real places "in view now", in 65% of the remembered ones, and in none of the 4 "seen empty" ones (synthetic: none of 16). After "seen empty" I never say left or right. In the first test "seen empty" was right in 14 of 17 real and all 48 synthetic cases.
 
 **Is "in view now" always right?**
-No. On real rooms the object is at that place in 74% of cases, against 69% for "remembered". In 7 of the 12 misses my method took another object for it, in 5 it was the right object but the place was off.
+No, in 80% of the real cases of the second test (74% in the first). Of its 14 misses, my method took another object for it in 6, and in 8 it was the right object but the place was off.
 
 **Does it scale?**
 Storing a frame costs a little less than reading it, about 3 against 4 ms. The search for explanations grows with the number of remembered places: 2 ms with 34 of them, 40 ms with 93, at worst 292 ms. A whole building would need a limit on which places are compared. I have not built that.
@@ -246,7 +254,7 @@ The first test showed that my method was worse than a simpler map on objects tha
 The matching weights were fitted on single pairs: "are these two sightings one object?" Almost all pairs are not, so the model found almost every move unlikely. But the method has to choose: which earlier object is this, or is it a new one? "A new one" cost nothing and won too often. In 21 synthetic questions my own memory had already seen the old place empty and still gave the old place as the answer.
 
 **What did you change?**
-The weights are now fitted on that choice, with a cost for "a new one". On synthetic development rooms this is by far the largest gain: without it the accuracy at 80% coverage is 78.8%, with it 86.7%.
+The weights are now fitted on that choice, with a cost for "a new one". On synthetic development rooms this is by far the largest gain: without it the accuracy at 80% coverage is 78.8%, with it 86.8%.
 
 **Is this not tuning on the test set?**
 No, but it is a fair question. The first test told me *where* to look, not what to change. The rooms of that test were never opened for the new version, and it is not run on them. That is why it needed new rooms: a third family of synthetic looks, and 20 real rooms from a part of 3RScan I had not used.
@@ -267,7 +275,7 @@ When an object was removed: 40.7% at 80% coverage, and the HiPer-style map 44.8%
 Among the surest half of 801 real pairs, mine gets a link wrong in 1.4%, the HiPer-style map in 24.6%. To be fair: at its own threshold the HiPer-style map makes hardly any of these mistakes, but it then links fewer pairs (25% against 36%). And part of my advantage is knowing that a visit is still; on development rooms, without it, my rate goes from 0.6% to 2.4%, against 19.4%.
 
 **Did you beat HiPer?**
-No, and I do not say that. I beat a map that I built from its published rules, with colour instead of learned features. The real system might do better.
+No, and I do not say that. I beat a map that I built from its published rules. The real system might do better.
 
 **Your boxes come from the dataset's labels. Does it work with a real detector?**
 Not well yet, and I tested it. With OWLv2's boxes on the development rooms my accuracy at 80% coverage falls from 82.1% to 64.2%. The HiPer-style map falls too, from 72.6% to 60.4%, and I cannot say any more that mine is better (3.8 points, -1.4 to 8.3).
@@ -288,7 +296,25 @@ I asked for 90% right answers and got 85.2%. New shapes and colours made the met
 No, they come from different rooms. The fair comparison is on the development rooms, where both versions answered the same questions.
 
 **What got worse?**
-It says "unknown" less often when the pictures cannot settle the question. The threshold asks for 90% right answers, and a better method reaches that with more answers. If only unsettled questions mattered, I would set the threshold higher. At an equal number of answers the two versions are about level in this.
+It says "unknown" less often when the pictures cannot settle the question: on real development rooms in 66% of these questions, the first version in 86%. Two reasons. The threshold asks for 90% right answers, and a better method reaches that with more answers. But also at an equal number of answers it declines fewer of them on real rooms (77% against 86%); on synthetic rooms the two are about level. My confidence says how likely an answer is right, not whether the pictures prove it, and the second version guesses better. If only unsettled questions mattered, I would add a second limit, as the third version did.
+
+**Show me a case where your method and the alternative give opposite answers.**
+The alternative keeps only the single best explanation. On the held-out synthetic rooms both answered 279 questions, 15 times with opposite answers: mine was right in 12, the alternative in 2, neither in 1. The report shows the first case each way. In one, a barrel appears in visit 2 and the best explanation is that A moved there. The alternative settles on that. Mine keeps the other explanation, and when an identical barrel shows up at A's old place it changes to it: "different", which is right. In the other I am wrong: before visit 3 barrel B was moved away and an identical one put exactly in its place. Nobody could have seen that, and the alternative was right by luck. On real rooms the two never contradict each other. I counted this after the test, and I say so.
+
+**You tried a third version. Why do you not submit it?**
+I had written down what it must reach before I built it, and it needed both parts. One was reached: it says "unknown" to 80% of the unanswerable real questions instead of 66%, but it answers fewer questions, and about half of that gain is only a stricter setting. The other was not: with a detector's boxes it got 85% of its answers right, and I had asked for 88%. So I kept the version that had passed its test and wrote down what failed.
+
+**What was wrong with your development tables?**
+On development rooms I fit the weights once for every room, without that room. To save time each fit started from the weights of all rooms. For three of the 28 rooms the search stopped right at the start, so these rooms had not been left out at all. I noticed it because three rooms had exactly the same weights in a later experiment. I wrote a fit that never sees the room, a test that changes the left-out room and requires the same weights, and made all development tables again. Accuracy at 80% coverage hardly changed (real 82.1% to 82.3%, synthetic 86.7% to 86.8%); on real rooms the order of the answers had looked a bit better than it is (AURC 0.119 to 0.130). The two held-out tests are not affected: their rooms were in no fit.
+
+**Why did you not repair the frozen thresholds after finding that error?**
+They were fitted on the first answers, and the test was run with them. Changing them now would be another version, and it would need new test rooms. The corrected ones differ little: 0.76 instead of 0.77 on real rooms, 0.65 for both on synthetic ones.
+
+**Your main weakness is one threshold for all types. Why not one per type?**
+I measured it on development rooms. On synthetic rooms it would decline 79% of the unanswerable questions instead of 63%, but answer 58% of all questions instead of 72%, and "left or right" would be right in 85% instead of 83%. On real rooms hardly anything changes. So it is not a simple cure. Most of these mistakes come from a place that was out of date, and there the method needs a better estimate of whether something still stands where it was.
+
+**What would you do next?**
+First, outlines instead of boxes, and the idea that one box can be part of another thing: that is what a real detector needs. Second, the chance that a remembered place is still right, depending on the kind of object and the time. Third, learned features where nobody can say when the room stands still. Each of these is a new version and needs rooms that no version has seen.
 
 **What is a "hop" in your search?**
 First the method collects everything that could be the asked object. Then it asks for each of these what *else* it could be. Without the second step, a bottle standing where the laptop was could be taken for the laptop, because nobody noticed that the bottle matches another bottle much better.

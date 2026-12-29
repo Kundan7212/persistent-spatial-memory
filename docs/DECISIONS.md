@@ -286,7 +286,7 @@ Going through the assignment once more showed that some work was not visible. Me
   3. An object whose boxes always touch the picture's edge was never seen whole. Its size is then a lower limit and not held against a match. The distance moved is a new input.
   4. An asked box without usable depth is placed by the outline of the known places of that visit, at the time of the question. This never enters the memory.
   5. "They are two, because sightings linked to them were boxed together" has its own reason, and so its own calibration, apart from a direct sighting side by side. On real rooms it was right in 34 of 51 cases, the direct one in 33 of 40.
-- **What it costs:** the rule for the threshold is unchanged (90% right on left-out rooms). The better method reaches this with more answers, so it says "unknown" less often, also where the label says that the pictures cannot settle it. At an equal number of answers the two versions are about level in this; the tables show both.
+- **What it costs:** the rule for the threshold is unchanged (90% right on left-out rooms). The better method reaches this with more answers, so it says "unknown" less often, also where the label says that the pictures cannot settle it. At an equal number of answers the two versions are about level in this; the tables show both. **Corrected 2026-12-29: true for synthetic rooms only.** Held to as many answers as the first version gives, the second declines 76.5% of the unanswerable real questions, the first 85.7% (-9.2 points, -15.1 to -2.3); on synthetic rooms 80.1% against 83.1% (-3.0, -10.7 to 4.7) (`report/per_type.py`; with the tables from before D48 the same picture). I had written the sentence without measuring it on real rooms.
 - **A bug found on the way, by reading and then by a test:** what was worked out with an asked box of change 4 could be reused for a later question. A replay would then have given another confidence. Fixed before any table was made (`tests/test_memory.py`).
 - **Two contradictions found with the viewer, and removed:** (a) the last places of A and B were chosen one by one, so both could be put at one spot. Now the likeliest *pair* of places is used, from explanations that keep A and B apart. (b) The check for a later look-alike took the object's sightings from an explanation in which the object had already moved on. Neither changes accuracy at 80% coverage by more than 0.1 points on development rooms. Adding up the sides over all explanations instead of using the likeliest pair was also tried: more confident, but worse ordered on real rooms (AURC 0.138 against 0.119), so rejected.
 - **The same rules for all:** rivals, baselines, labels, scoring and tolerance are untouched.
@@ -368,6 +368,7 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Not all of that gain is the new check.** The second version, only made so strict that it answers as many questions, would decline 72.4% / 74.9%. The check itself adds 5.8 points (0.4 to 12.1) on real rooms; on synthetic ones 4.1 (-2.3 to 10.7), which may be nothing.
 - **What the gate says:** it asked for (a) and (b) together, so by the rule as written the second version is submitted and this is reported as tried. Part (a) does not depend on part (b). Whether it gets a test of its own is Kundan's decision; if it does, the report must say that the rule was split after the results were known.
 - **Decision (29 Dec 2026):** no test of its own. The rule asked for both parts and one failed. Most of the gain in part (a) is only a stricter setting, and accuracy at 80% coverage does not change. The second version stays, and the report says what the third one tried. Code: branch `v4`; the detector trials: tag `v4-detector-trial`. Here only the tables: `runs/v4_facts/`.
+- **Added after D48:** these numbers rest on the first fit of the left-out weights. Part (a) was computed again from the corrected answers with the same code (`limits_*_corrected.txt`), real / synthetic: correct "unknown" 65.5% to 79.5% / 63.0% to 79.3%, right 90.1% / 91.5%, answered 50.1% to 42.1% / 72.3% to 62.3%; against the present version made equally strict +6.8 points (2.9 to 10.8) / +4.4 (-1.1 to 10.3). So on real rooms about half of the gain is only a stricter setting, on synthetic ones most of it. Nothing changes in the decision. The tries of part (b) were not repeated.
 
 ## D47. Would learned image features help? Fixed before anything was computed (2026-12-29)
 - **Question:** the assignment allows optional frozen features, and all looks here are a colour histogram and a rough size. Two things follow. Ours might be better with learned features (D39 only measured an upper limit). And the comparison may be unfair: ConceptGraphs and HiPer were built for CLIP and DINOv2 features, and our maps in their style get colour instead.
@@ -379,6 +380,51 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Compared,** at 80% coverage, with 95% intervals over rooms: (1) ours with features against ours; (2) each map with features against itself; (3) ours as submitted against each map with features; (4) ours with features against each map with features. (3) and (4) against the HiPer-style map also without the knowledge that a visit is still (D42).
 - **Expected:** ours gains little. Knowing the true class would add 3.3 points (0.2 to 5.9), and features know less than that. The maps gain more than ours, because looks weigh more in their rules. Our lead over them shrinks.
 - **What follows from it:** nothing in the submitted method, its settings or its held-out results changes. One model, one way of cutting the picture, one try. All four comparisons go into the report, also if a map with features passes ours.
+
+**What came out** (`report/features.py`, `runs/v3_facts/features*.txt`; ours with the corrected fit of D48, made again before any accuracy was looked at).
+- **The features do carry more than colour.** Telling one object from two by a single cue, AUC: at another place 0.87 against 0.69 for colour, near the same place 0.86 against 0.75. So the test was not lost by a weak input.
+
+| At 80% coverage, real development rooms | With colour | With features | Gain | Ours as submitted ahead | Ours with features ahead |
+|---|---|---|---|---|---|
+| `ours` | 82.3% | 82.5% | +0.2 (-1.2 to 2.1) | - | - |
+| `persistence_map` | 74.5% | 75.3% | +0.9 (-3.0 to 5.9) | +6.9 (2.3 to 10.1) | +7.1 (3.1 to 10.1) |
+| `greedy_map` | 67.9% | 67.4% | -0.5 (-3.8 to 1.7) | +14.9 (8.7 to 21.4) | +15.1 (9.5 to 21.9) |
+
+- Without the knowledge that a visit is still, against the HiPer-style map with features: ours as submitted +4.0 (-1.0 to 8.7), which may be nothing; ours with features +6.9 (2.8 to 10.2).
+- **I expected** ours to gain little, the maps more, and the lead to shrink. The first was right, the second was not: no system gains measurably, and the lead over the HiPer-style map goes from 7.8 to 6.9 points.
+- **Not planned, seen in the table:** without the knowledge that a visit is still, features bring ours from 79.3% to 82.3% (+3.0, 0.3 to 4.7), as far as that knowledge does. With features ours also answers more (54.2% instead of 50.1%) and declines less of what cannot be settled (58.4% instead of 65.5%).
+- **Settings of the maps:** the best were on the edge of the grid, so it was extended once, and nothing better was found. For the HiPer-style map the best weight of place against looks is then the published one, 0.25 (its published similarity limit of 0.5 is nearly as good as the best one, 0.3: AURC 0.243 against 0.240). With colour it needed 2, eight times as much weight on place. That is a sign that the map works as its authors meant it.
+- **Reading:** on these rooms the lead does not come from giving the maps colour instead of learned features. It does not show how the original systems would do.
+- **Limits:** development rooms, one small model, one way of cutting the pictures, small pictures.
+
+## D48. Three development rooms had not been left out of the weights (found 2026-12-29, after both tests)
+- **What was wrong:** on development rooms the matching weights are fitted once for every room, without it. To save time, `scripts/fit_identity.py` starts each of these fits at the weights of *all* rooms. The loss has kinks, because an object counts by its best pair. If the start lies on one, the search for better weights stops at once, and the room keeps weights that have seen it. This happened for `rio_dev_11`, `syn_dev_10` and `syn_dev_13`; `rio_dev_02` moved by at most 0.003. All other rooms got weights of their own, but from a start that knew them.
+- **How it was found:** in the test with learned features (D47) three rooms had exactly the same weights, which cannot be right.
+- **Not affected: both held-out tests.** Their rooms were in no fit. The submitted weights come from all development rooms, as intended. The first version neither: its fit starts from zero.
+- **Affected:** the development tables of the second version (D38, D39, D42), of the third (D46), and a little the frozen curves and thresholds, which were fitted on these answers. The frozen values stay as they are; changing them now would make another version.
+- **Repair:** `report/left_out.py` starts each fit from the simple first fit on the *other* rooms and gives it as many steps as the fit on all rooms. `tests/test_left_out.py` changes the left-out room and requires the same weights. `scripts/` stays as frozen. All development tables that need such weights were made again with the frozen code (`report/left_out_again.sh`, `runs/v3_clean_*`); the report uses these.
+- **What it changed for ours** (before, after). The other systems have no such weights, and their answers came out the same.
+
+| | Real rooms | Synthetic rooms |
+|---|---|---|
+| Right at 80% coverage | 82.1%, 82.3% | 86.7%, 86.8% |
+| Answered | 51.8%, 50.1% | 71.4%, 72.3% |
+| Right when answering | 88.5%, 88.9% | 89.6%, 89.8% |
+| Correct "unknown" | 63.1%, 65.5% | 64.4%, 63.0% |
+| AURC (lower is better) | 0.119, 0.130 | 0.077, 0.077 |
+| ECE | 0.032, 0.052 | 0.033, 0.033 |
+| Threshold | 0.7721, 0.7616 | 0.6536, 0.6469 |
+
+- **Reading:** accuracy at 80% coverage and the gate of D38 hold. On real rooms the order of the answers and the calibration had looked a little better than they are.
+- **Lesson:** a result that is "left out" needs a test that changes what was left out. The labels and the causality had such a test, the weights had none.
+
+## D49. One threshold for each type of question: measured, not used (2026-12-29)
+- **Why:** the report named the common threshold as the main weakness (D44) and a target per type as the next step. A next step should be measured before it is praised.
+- **How:** the same rule (90% right on the other rooms), once for all questions and once for each type. Saved answers of the development rooms, corrected weights (`report/per_type.py`, `runs/v3_clean_facts/per_type.txt`).
+- **Synthetic rooms:** correct "unknown" rises from 63.0% to 78.7%, but only 58.2% of the questions are answered instead of 72.3%, and needless "unknown" goes from 6.4% to 19.4%. "Left or right" is right in 85.1% instead of 83.1%, for half as many answers.
+- **Real rooms:** hardly any change (correct "unknown" 65.5% to 67.2%; "left or right" 86.9% to 86.2% right).
+- **Reading:** the common threshold lets weak answers through, but it is not the whole cause. Of the 43 wrong "left or right" answers in the second synthetic test 30 rest on a place that was out of date. The missing piece is a better estimate of whether something nobody looks at is still where it was. The report now says so. The method is not changed.
+- **Also measured with it:** is the second version worse than the first at saying "unknown", or only bolder? Both, on real rooms. See the correction in D38. The confidence is fitted to the chance of being right, and a good guess can be right without proof; the second version guesses better. The second limit of the third version (D46) is the repair that was tried.
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
