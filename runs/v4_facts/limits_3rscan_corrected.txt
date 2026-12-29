@@ -1,0 +1,27 @@
+12 rooms, 10000 resamples, 95% intervals, percent and points
+| System | Share | Old limit | Old, made as strict | New limits | New minus as strict |
+| --- | --- | --- | --- | --- | --- |
+| greedy_map | answered | 51.9 | 7.4 | 7.4 | +0.0 (-3.3 to +3.8) |
+| greedy_map | right | 79.4 | 71.7 | 66.0 | -5.7 (-20.8 to +9.4) |
+| greedy_map | correct 'unknown' | 45.1 | 90.4 | 96.2 | +5.8 (+2.9 to +8.5) |
+| greedy_map | needless 'unknown' | 50.1 | 94.1 | 90.2 | -4.0 (-9.6 to +0.8) |
+| last_sighting | answered | 1.9 | 4.3 | 4.3 | +0.0 (-2.4 to +2.8) |
+| last_sighting | right | 78.6 | 74.2 | 80.6 | +6.5 (-9.3 to +27.0) |
+| last_sighting | correct 'unknown' | 99.7 | 98.6 | 100.0 | +1.4 (+0.0 to +3.0) |
+| last_sighting | needless 'unknown' | 97.0 | 93.7 | 92.7 | -0.9 (-5.5 to +2.9) |
+| latest_view | answered | 0.1 | 0.1 | 0.1 | +0.0 (-0.4 to +0.4) |
+| latest_view | right | 0.0 | 0.0 | 0.0 | +0.0 (+0.0 to +0.0) |
+| latest_view | correct 'unknown' | 100.0 | 100.0 | 100.0 | +0.0 (+0.0 to +0.0) |
+| latest_view | needless 'unknown' | 99.8 | 99.8 | 99.8 | +0.0 (-0.7 to +0.6) |
+| ours | answered | 50.1 | 42.1 | 42.1 | +0.0 (-2.6 to +2.4) |
+| ours | right | 88.9 | 91.1 | 90.1 | -1.0 (-5.0 to +3.1) |
+| ours | correct 'unknown' | 65.5 | 72.7 | 79.5 | +6.8 (+2.9 to +10.8) |
+| ours | needless 'unknown' | 39.1 | 47.8 | 43.1 | -4.7 (-7.9 to -1.4) |
+| persistence_map | answered | 21.7 | 22.1 | 22.1 | +0.0 (-0.6 to +0.6) |
+| persistence_map | right | 89.1 | 89.3 | 88.7 | -0.6 (-1.9 to +0.1) |
+| persistence_map | correct 'unknown' | 81.6 | 80.9 | 80.9 | +0.0 (-1.0 to +1.0) |
+| persistence_map | needless 'unknown' | 76.1 | 75.9 | 75.9 | +0.0 (-0.7 to +0.7) |
+| single_hypothesis | answered | 27.9 | 31.5 | 31.5 | +0.0 (-4.7 to +4.2) |
+| single_hypothesis | right | 81.6 | 89.0 | 87.2 | -1.8 (-4.5 to +1.5) |
+| single_hypothesis | correct 'unknown' | 78.5 | 75.4 | 84.3 | +8.9 (+2.7 to +15.9) |
+| single_hypothesis | needless 'unknown' | 67.7 | 63.7 | 57.6 | -6.1 (-10.6 to -2.0) |

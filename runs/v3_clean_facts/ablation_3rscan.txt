@@ -1,0 +1,12 @@
+ours minus the other system, 12 rooms, 10000 resamples, 95% intervals
+| Other system | Its accuracy at 80% | Difference, points | Its AURC | Difference |
+| --- | --- | --- | --- | --- |
+| fitted_on_pairs | 81.4% | +0.9 (-1.7 to +2.4) | 0.136 | -0.006 (-0.027 to +0.013) |
+| no_answerability | 82.5% | -0.2 (-1.4 to +0.9) | 0.139 | -0.009 (-0.023 to +0.009) |
+| no_calibration | 78.6% | +3.6 (-0.9 to +6.4) | 0.142 | -0.012 (-0.048 to +0.021) |
+| no_outlines | 80.4% | +1.9 (+0.3 to +3.6) | 0.142 | -0.012 (-0.019 to -0.004) |
+| no_position_spread | 81.6% | +0.7 (-0.5 to +0.9) | 0.142 | -0.011 (-0.022 to -0.000) |
+| no_visibility | 82.1% | +0.2 (-1.0 to +0.7) | 0.124 | +0.006 (+0.002 to +0.012) |
+| one_hop | 81.9% | +0.3 (-1.2 to +1.6) | 0.145 | -0.015 (-0.043 to +0.015) |
+| single_hypothesis | 78.6% | +3.6 (+0.5 to +6.1) | 0.174 | -0.043 (-0.076 to -0.009) |
+| sizes_as_measured | 81.9% | +0.3 (-1.7 to +1.9) | 0.138 | -0.008 (-0.026 to +0.007) |

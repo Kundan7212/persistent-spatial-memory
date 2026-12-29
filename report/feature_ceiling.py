@@ -6,9 +6,10 @@ feature could tell them, as long as the rest of the method stays as it is.
   kind  are they of different classes, such as a kettle and a toaster?
   look  do they look different? Only true twins count as alike.
 Weights, curves and threshold are fitted again on the other rooms, by the usual procedure.
-Development rooms only. No setting uses it. runs/phase5_ceiling_3rscan is the same for freeze-v2.
+Development rooms only. No setting uses it. runs/phase5_ceiling_3rscan is the same for freeze-v2,
+runs/v3_ceiling_3rscan the same with the first fit of the left-out weights (D48).
 Usage: python report/feature_ceiling.py run kind|look       (about 6 minutes each)
-       python report/feature_ceiling.py table > runs/v3_facts/feature_ceiling.txt
+       python report/feature_ceiling.py table > runs/v3_clean_facts/feature_ceiling.txt
 """
 
 import json
@@ -31,7 +32,7 @@ from psm.perception import Perceiver
 from psm.runner import answer_all, load_questions
 
 CONFIG, DATA = Path("configs/3rscan_dev.yaml"), Path("data/3rscan/dev")
-OUT, USUAL = Path("runs/v3_ceiling_3rscan"), Path("runs/v3_3rscan_leave_one_out")
+OUT, USUAL = Path("runs/v3_clean_ceiling_3rscan"), Path("runs/v3_clean_3rscan_leave_one_out")
 SAMPLES = 10_000
 
 
@@ -66,6 +67,7 @@ if os.environ.get("PSM_HINT"):  # also set in the worker processes, which import
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import fit_identity  # noqa: E402  (must see the added input)
 from fit_decision import fit_system  # noqa: E402
+from left_out import fit_left_out  # noqa: E402
 
 
 def one(job):
@@ -80,8 +82,8 @@ def run(hint):
     rooms = load_questions(DATA / "queries.jsonl")
     with ProcessPoolExecutor(4, multiprocessing.get_context("spawn")) as pool:
         found = list(pool.map(fit_identity.room_examples, [(DATA, r) for r in rooms]))
-        left_out, jobs = fit_identity.fit_all(found)[1], []
-        for own, (room, questions) in zip(left_out, rooms.items(), strict=True):
+        jobs = []
+        for own, (room, questions) in zip(fit_left_out(found, pool), rooms.items(), strict=True):
             weights = fit_identity.as_json(*own)
             memory = config["memory"] | {"weights": weights}
             jobs.append((DATA / "obs" / room, questions, settings_of(config | {"memory": memory})))

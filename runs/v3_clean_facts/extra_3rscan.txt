@@ -1,0 +1,77 @@
+12 rooms, 720 questions, 10000 resamples of whole rooms
+
+## Accuracy at 80% coverage by case (a question can have several)
+
+| Case | Questions | ours | persistence_map | greedy_map | last_sighting | ours minus persistence_map |
+| --- | --- | --- | --- | --- | --- | --- |
+| moved | 386 | 84.5% | 71.6% | 69.0% | 59.9% | +12.9 (+5.5 to +18.6) |
+| appeared | 22 | 77.3% | 88.6% | 77.3% | 73.9% | -11.4 (-50.0 to +0.0) |
+| removed | 47 | 34.6% | 34.6% | 33.5% | 26.6% | +0.0 (+0.0 to +17.9) |
+| look_alike | 497 | 84.7% | 77.7% | 73.4% | 56.8% | +6.9 (+1.6 to +13.6) |
+| missed_detection | 540 | 81.2% | 73.4% | 68.1% | 54.2% | +7.9 (+3.0 to +13.4) |
+
+## At an equal share of answers
+
+| System | Share answered | Right | Correct 'unknown' | Needless 'unknown' |
+| --- | --- | --- | --- | --- |
+| ours | 40% | 91.0% | 73.0% | 51.1% |
+| ours | 50% | 90.3% | 65.2% | 39.6% |
+| ours | 60% | 86.3% | 52.9% | 31.1% |
+| ours | 70% | 85.1% | 35.8% | 26.0% |
+| ours | 80% | 82.3% | 21.8% | 18.7% |
+| single_hypothesis | 40% | 89.9% | 68.3% | 54.3% |
+| single_hypothesis | 50% | 84.2% | 59.7% | 43.3% |
+| single_hypothesis | 60% | 81.2% | 47.4% | 34.9% |
+| single_hypothesis | 70% | 81.9% | 30.7% | 29.5% |
+| single_hypothesis | 80% | 78.6% | 20.5% | 19.7% |
+| persistence_map | 40% | 78.5% | 63.8% | 57.4% |
+| persistence_map | 50% | 80.0% | 59.7% | 43.3% |
+| persistence_map | 60% | 79.9% | 49.1% | 33.7% |
+| persistence_map | 70% | 77.0% | 35.5% | 26.2% |
+| persistence_map | 80% | 74.5% | 25.9% | 15.9% |
+| greedy_map | 40% | 79.9% | 52.9% | 64.9% |
+| greedy_map | 50% | 79.4% | 47.8% | 51.5% |
+| greedy_map | 60% | 74.8% | 37.9% | 41.5% |
+| greedy_map | 70% | 72.2% | 28.7% | 30.9% |
+| greedy_map | 80% | 67.9% | 21.5% | 19.0% |
+| last_sighting | 40% | 73.3% | 61.8% | 58.8% |
+| last_sighting | 50% | 71.1% | 46.8% | 52.2% |
+| last_sighting | 60% | 68.1% | 36.2% | 42.6% |
+| last_sighting | 70% | 59.7% | 27.6% | 31.6% |
+| last_sighting | 80% | 53.5% | 17.1% | 22.0% |
+
+## The required baselines as built, without calibration or fitted threshold
+
+| System | Part | Answered | Accuracy of answers | Correct 'unknown' |
+| --- | --- | --- | --- | --- |
+| last_sighting | all | 41.7% | 45.3% | 78.2% |
+| last_sighting | same_object | 87.1% | 54.1% | 3.1% |
+| last_sighting | left_right | 6.2% | 66.7% | 94.4% |
+| last_sighting | last_seen | 31.7% | 17.1% | 72.3% |
+| latest_view | all | 1.8% | 30.8% | 98.3% |
+| latest_view | same_object | 0.0% | - | 100.0% |
+| latest_view | left_right | 0.0% | - | 100.0% |
+| latest_view | last_seen | 5.4% | 30.8% | 94.0% |
+
+## Outdated places: answered left/right questions where A or B had moved or left
+
+| System | Answered | Outdated | Of these wrong | First wrong ones |
+| --- | --- | --- | --- | --- |
+| greedy_map | 184 | 34 | 18 | rio_dev_09_q036, rio_dev_09_q030, rio_dev_09_q038 |
+| last_sighting | 4 | 0 | 0 | - |
+| latest_view | 0 | 0 | 0 | - |
+| ours | 122 | 9 | 8 | rio_dev_01_q025, rio_dev_01_q023, rio_dev_01_q032 |
+| persistence_map | 71 | 9 | 3 | rio_dev_02_q025, rio_dev_08_q022, rio_dev_02_q028 |
+| single_hypothesis | 80 | 15 | 12 | rio_dev_01_q025, rio_dev_01_q028, rio_dev_01_q023 |
+
+48 left/right questions are of this kind.
+
+## Disagreements between ours and single_hypothesis
+
+205 questions; in 192 both have the same best guess and only one gives it.
+Questions where the best guesses themselves differ, first of each kind by query ID:
+
+- guesses differ: 68
+- only ours right: 32, first rio_dev_00_q002
+- only the other right: 9, first rio_dev_02_q024
+- of the 205 different answers, ours is right in 183
