@@ -1,0 +1,35 @@
+Ours on development rooms, each room decided by values fitted on the other rooms.
+
+| Rooms | Limit | Question | Answered | Right | Correct 'unknown' | Needless 'unknown' |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3rscan | one for all | all | 50.1% | 88.9% | 65.5% | 39.1% |
+| 3rscan | one for all | same object? | 73.8% | 91.0% | 53.1% | 22.1% |
+| 3rscan | one for all | left or right? | 50.8% | 86.9% | 58.4% | 22.6% |
+| 3rscan | one for all | last seen? | 25.8% | 87.1% | 85.5% | 68.2% |
+| 3rscan | one per type | all | 51.1% | 88.3% | 67.2% | 36.3% |
+| 3rscan | one per type | same object? | 82.9% | 89.4% | 43.8% | 13.0% |
+| 3rscan | one per type | left or right? | 45.4% | 86.2% | 63.5% | 29.0% |
+| 3rscan | one per type | last seen? | 25.0% | 88.3% | 84.3% | 70.1% |
+| 3rscan | as many as the first gave | all | 35.4% | 92.5% | 76.5% | 56.4% |
+| 3rscan | as many as the first gave | same object? | 59.2% | 93.7% | 56.2% | 38.5% |
+| 3rscan | as many as the first gave | left or right? | 36.7% | 90.9% | 71.3% | 40.3% |
+| 3rscan | as many as the first gave | last seen? | 10.4% | 92.0% | 95.2% | 86.6% |
+| synthetic | one for all | all | 72.3% | 89.8% | 63.0% | 6.4% |
+| synthetic | one for all | same object? | 91.6% | 96.9% | 32.7% | 3.4% |
+| synthetic | one for all | left or right? | 42.5% | 83.1% | 77.5% | 5.6% |
+| synthetic | one for all | last seen? | 82.8% | 85.3% | 40.8% | 9.8% |
+| synthetic | one per type | all | 58.2% | 92.1% | 78.7% | 19.4% |
+| synthetic | one per type | same object? | 95.0% | 95.1% | 21.8% | 1.5% |
+| synthetic | one per type | left or right? | 20.9% | 85.1% | 93.1% | 42.7% |
+| synthetic | one per type | last seen? | 58.8% | 89.9% | 76.3% | 30.3% |
+| synthetic | as many as the first gave | all | 57.6% | 93.1% | 80.1% | 19.6% |
+| synthetic | as many as the first gave | same object? | 90.0% | 97.2% | 36.4% | 4.5% |
+| synthetic | as many as the first gave | left or right? | 26.6% | 84.7% | 90.5% | 29.2% |
+| synthetic | as many as the first gave | last seen? | 56.2% | 90.6% | 80.3% | 32.4% |
+
+As many answers as the first version gave: present minus first, points, 95% intervals
+
+| Tier | Right | Correct 'unknown' | Needless 'unknown' |
+| --- | --- | --- | --- |
+| 3rscan | +2.7 (-1.3 to +7.1) | -9.2 (-15.1 to -2.3) | +6.3 (-0.7 to +11.9) |
+| synthetic | +3.1 (-0.8 to +7.4) | -3.0 (-10.7 to +4.7) | +1.8 (-3.7 to +7.2) |
