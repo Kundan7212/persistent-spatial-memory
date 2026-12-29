@@ -9,6 +9,7 @@ DINOv2 vector per box first.
 Curves and thresholds by the usual procedure for all.
 Usage: python report/features.py maps [NEAR SIMILAR PLACE SIMILAR SURVIVE lists for a second grid]
        PSM_LOOKS=1 python report/features.py ours
+       PSM_LOOKS=1 python report/features.py pairs > runs/v3_facts/features_pairs.txt
        python report/features.py table > runs/v3_facts/features.txt
 """
 
@@ -37,7 +38,8 @@ from psm.store import AsOfStore
 
 CONFIG, DATA = Path("configs/3rscan_dev.yaml"), Path("data/3rscan/dev")
 OUT = Path("runs/v3_features_3rscan")
-USUAL, NOT_TOLD = Path("runs/v3_3rscan_leave_one_out"), Path("runs/v3_not_told_3rscan")
+USUAL = Path("runs/v3_clean_3rscan_leave_one_out")
+NOT_TOLD = Path("runs/v3_clean_not_told_3rscan")
 COLOURS = HUES * SATS + GREYS
 SAMPLES = 10_000
 # Both grids of scripts/tune_rivals.py together.
@@ -103,6 +105,7 @@ if os.environ.get("PSM_LOOKS"):  # also set in the worker processes, which impor
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import fit_identity  # noqa: E402  (must see the added input)
 from fit_decision import fit_system  # noqa: E402
+from left_out import fit_left_out  # noqa: E402
 
 if os.environ.get("PSM_LOOKS"):
     fit_identity.Perceiver = lambda: WithFeatures(keep_colours=True)
@@ -141,7 +144,7 @@ def ours():
     rooms = load_questions(DATA / "queries.jsonl")
     with ProcessPoolExecutor(4, multiprocessing.get_context("spawn")) as pool:
         found = list(pool.map(fit_identity.room_examples, [(DATA, r) for r in rooms]))
-        left_out, jobs, fitted = fit_identity.fit_all(found)[1], [], {}
+        jobs, fitted, left_out = [], {}, fit_left_out(found, pool)
         for (theta, box), (room, questions) in zip(left_out, rooms.items(), strict=True):
             fitted[room] = fit_identity.as_json(theta, box)
             memory = config["memory"] | {"weights": fitted[room]}
@@ -156,6 +159,23 @@ def ours():
     for i, name in enumerate(("ours_features", "ours_features_not_told")):
         save(own / name, name, [line for room in done for line in room[i]])
         decide(name, config)
+
+
+def pairs():
+    """How well each cue alone tells one object from two, for stays of different visits."""
+    rooms = load_questions(DATA / "queries.jsonl")
+    with ProcessPoolExecutor(4, multiprocessing.get_context("spawn")) as pool:
+        found = list(pool.map(fit_identity.room_examples, [(DATA, r) for r in rooms]))
+    print("Reads the truth. AUC of one input alone: 0.5 is chance, 1 is perfect.\n")
+    print("| Pairs | Number | The same object | Learned features | Colour | Height | Footprint |")
+    print("| --- " * 7 + "|")
+    for kind, words in (("moved", "at another place"), ("still", "near the same place")):
+        x, y, w = (np.concatenate(c) for c in zip(*(p[kind] for p, _ in found), strict=True))
+        cells = [
+            f"{fit_identity.auc(-x[:, identity.FEATURES[kind].index(cue)], y, w):.2f}"
+            for cue in ("look", "color", "height", "footprint")
+        ]
+        print(f"| {words} | {len(y)} | {int(y.sum())} | " + " | ".join(cells) + " |")
 
 
 def of_maps(job):
@@ -268,10 +288,10 @@ def table():
 if __name__ == "__main__":
     if sys.argv[1] == "table":
         table()
-    elif sys.argv[1] == "ours":
+    elif sys.argv[1] in ("ours", "pairs"):
         if not os.environ.get("PSM_LOOKS"):
             raise SystemExit("start it with PSM_LOOKS=1 in the environment")
-        ours()
+        ours() if sys.argv[1] == "ours" else pairs()
     else:
         more = [[float(x) for x in a.split(",")] for a in sys.argv[2:]]
         maps(

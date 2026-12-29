@@ -1,0 +1,6 @@
+Reads the truth. AUC of one input alone: 0.5 is chance, 1 is perfect.
+
+| Pairs | Number | The same object | Learned features | Colour | Height | Footprint |
+| --- | --- | --- | --- | --- | --- | --- |
+| at another place | 47830 | 295 | 0.87 | 0.69 | 0.70 | 0.69 |
+| near the same place | 7888 | 1470 | 0.86 | 0.75 | 0.74 | 0.72 |

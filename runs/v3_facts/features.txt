@@ -1,0 +1,25 @@
+12 development rooms, 720 questions, 10000 resamples
+
+| System | At 80% | AURC | Answered | Right | Correct 'unknown' | same_object at 80% | left_right at 80% | last_seen at 80% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ours | 82.3% | 0.130 | 50.1% | 88.9% | 65.5% | 91.7% | 82.8% | 63.5% |
+| ours_features | 82.5% | 0.126 | 54.2% | 87.9% | 58.4% | 91.1% | 82.3% | 65.6% |
+| ours_not_told | 79.3% | 0.152 | 25.1% | 82.3% | 83.3% | 89.6% | 82.3% | 65.1% |
+| ours_features_not_told | 82.3% | 0.129 | 53.2% | 88.5% | 57.0% | 91.1% | 81.8% | 66.1% |
+| persistence_map | 74.5% | 0.191 | 21.7% | 89.1% | 81.6% | 80.2% | 76.6% | 52.1% |
+| persistence_map_features | 75.3% | 0.175 | 22.6% | 89.0% | 79.9% | 85.9% | 79.7% | 55.2% |
+| greedy_map | 67.9% | 0.269 | 51.9% | 79.4% | 45.1% | 77.1% | - | 44.3% |
+| greedy_map_features | 67.4% | 0.228 | 12.9% | 84.9% | 82.3% | 78.6% | - | 40.6% |
+
+| This | minus this | Points at 80% coverage |
+| --- | --- | --- |
+| ours_features | ours | +0.2 (-1.2 to +2.1) |
+| ours_features_not_told | ours_not_told | +3.0 (+0.3 to +4.7) |
+| persistence_map_features | persistence_map | +0.9 (-3.0 to +5.9) |
+| greedy_map_features | greedy_map | -0.5 (-3.8 to +1.7) |
+| ours | persistence_map_features | +6.9 (+2.3 to +10.1) |
+| ours_not_told | persistence_map_features | +4.0 (-1.0 to +8.7) |
+| ours | greedy_map_features | +14.9 (+8.7 to +21.4) |
+| ours_features | persistence_map_features | +7.1 (+3.1 to +10.1) |
+| ours_features_not_told | persistence_map_features | +6.9 (+2.8 to +10.2) |
+| ours_features | greedy_map_features | +15.1 (+9.5 to +21.9) |
