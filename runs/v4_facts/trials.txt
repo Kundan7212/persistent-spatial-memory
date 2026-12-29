@@ -1,0 +1,11 @@
+| Tried | At 80% | Answered | Right | Correct 'unknown' | HiPer-style at 80% | Lead |
+| --- | --- | --- | --- | --- | --- | --- |
+| Labelled boxes, for comparison | 80.2% | 22.4% | 83.9% | 88.9% | 72.4% | +7.8 (+3.5 to +12.7) |
+| Detector: curves and limits fitted on its boxes | 64.1% | 16.7% | 83.3% | 90.6% | 56.2% | +7.8 (+3.3 to +12.5) |
+| Detector: also weights; a box inside another is no proof | 64.1% | 15.0% | 82.4% | 90.9% | 56.6% | +7.6 (+3.1 to +12.8) |
+| One box per thing: weights, curves, limits fitted on them | 72.0% | 21.1% | 84.9% | 89.9% | 66.3% | +5.7 (+1.4 to +10.1) |
+| One box per thing: also the detector's names | 69.6% | 18.2% | 84.0% | 83.8% | 64.4% | +5.2 (+1.2 to +9.6) |
+| Ceiling: one box per thing, grouped by the truth | 81.1% | 36.7% | 90.9% | 79.5% |  |  |
+| Ceiling: labelled boxes, grouped by the truth | 90.6% | 51.0% | 95.4% | 76.7% |  |  |
+
+With the names, of 720 best guesses 49 became right and 59 wrong.
