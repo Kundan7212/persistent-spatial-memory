@@ -427,6 +427,13 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Reading:** the common threshold lets weak answers through, but it is not the whole cause. Of the 43 wrong "left or right" answers in the second synthetic test 30 rest on a place that was out of date. The missing piece is a better estimate of whether something nobody looks at is still where it was. The report now says so. The method is not changed.
 - **Also measured with it:** is the second version worse than the first at saying "unknown", or only bolder? Both, on real rooms. See the correction in D38. The confidence is fitted to the chance of being right, and a good guess can be right without proof; the second version guesses better. The second limit of the third version (D46) is the repair that was tried.
 
+## D50. Report laid out for the reader, and how its examples were chosen (2026-12-29)
+- **Layout:** page 1 shows the task, the main result and its limits. Then a table that says where each point of the assignment is answered. Long tables are in the appendix. Every number is still filled in from saved outputs by `report/build.py`.
+- **The example on page 1 was picked by hand,** from a synthetic development room, because it explains the task well. The report says so. It is no evidence.
+- **All other cases are picked by a rule** (`report/cases.py`): the most confident failure of each kind, or the first case in the order of the questions.
+- **Chosen after the test:** the comparison with the version that keeps one explanation, where both answer and say the opposite. On the held-out synthetic rooms this happens in 15 of 279 questions; ours is right in 12, the other in 2, neither in 1. On the held-out real rooms both answer only 27 questions, and never say the opposite. The report shows the first case each way, also the one that ours gets wrong.
+- **Nothing was run on held-out rooms for it.** The saved answers were read and their frames drawn.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).
