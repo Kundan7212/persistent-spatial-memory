@@ -1,0 +1,491 @@
+{
+ "config": {
+  "data": {
+   "split": "dev",
+   "rooms": 16,
+   "seed": 1,
+   "scene": {
+    "visits": 3,
+    "seconds": 16,
+    "fps": 3,
+    "width": 320,
+    "height": 240,
+    "focal": 260,
+    "camera_height": 1.4,
+    "stops": 4,
+    "seconds_per_target": 2.6,
+    "groups": [
+     1,
+     2
+    ],
+    "group_size": [
+     2,
+     3
+    ],
+    "singles": [
+     3,
+     5
+    ],
+    "p_move": 0.25,
+    "p_remove": 0.12,
+    "p_appear": 0.15,
+    "p_silent_swap": 0.1,
+    "p_move_during_visit": 0.35,
+    "min_pixels": 400,
+    "min_unoccluded": 0.3,
+    "box_jitter": 0.05,
+    "miss_rate": 0.1,
+    "depth_noise": 1.0,
+    "depth_holes": 0.05,
+    "max_depth": 6.0,
+    "pose_noise_m": 0.01,
+    "pose_noise_deg": 0.3,
+    "visit_shift_m": 0.02,
+    "visit_shift_deg": 0.4
+   }
+  },
+  "queries": {
+   "seed": 1,
+   "per_type_per_room": 20
+  },
+  "systems": [
+   "latest_view",
+   "last_sighting",
+   "greedy_map",
+   "persistence_map",
+   "ours",
+   "single_hypothesis"
+  ],
+  "matching": {
+   "appearance_gate": 0.35,
+   "distance_scale": 1.0,
+   "distance_cap": 2.0,
+   "threshold": 0.5
+  },
+  "memory": {
+   "weights": {
+    "piece": [
+     1.424,
+     0.247,
+     -2.882,
+     2.215,
+     0.36,
+     0.382
+    ],
+    "still": [
+     3.907,
+     3.653,
+     -1.267,
+     -0.116,
+     -1.763,
+     -0.106,
+     -0.464,
+     -0.469
+    ],
+    "moved": [
+     -4.194,
+     -2.946,
+     0.006,
+     0.829,
+     0.79,
+     -0.85,
+     3.141
+    ],
+    "new": [
+     0.575
+    ],
+    "box": [
+     2.089,
+     -1.689,
+     3.092
+    ]
+   },
+   "beam": 100,
+   "moves_within_visit": true
+  },
+  "rivals": {
+   "greedy_map": {
+    "near": 0.05,
+    "similar": 0.9
+   },
+   "persistence_map": {
+    "place": 2.0,
+    "similar": 0.5,
+    "survive": 0.95
+   }
+  },
+  "decision": {
+   "latest_view": {
+    "threshold": 0.7334,
+    "curves": {
+     "last_seen": {
+      "slope": 1.9859,
+      "bias": -1.0921,
+      "reasons": {
+       "matched_in_latest_view": -0.0109
+      }
+     },
+     "left_right": {
+      "slope": 1.3316,
+      "bias": 1.1729,
+      "reasons": {
+       "matched_in_latest_view": 0.0117
+      }
+     },
+     "same_object": {
+      "slope": 0.8767,
+      "bias": 1.0969,
+      "reasons": {
+       "matched_in_latest_view": 0.011
+      }
+     }
+    },
+    "settled": 0.7586,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.7444,
+      "bias": 0.3022,
+      "reasons": {
+       "matched_in_latest_view": 0.003
+      }
+     },
+     "left_right": {
+      "slope": 1.087,
+      "bias": 0.3086,
+      "reasons": {
+       "matched_in_latest_view": 0.0031
+      }
+     },
+     "same_object": {
+      "slope": 0.1393,
+      "bias": 1.2809,
+      "reasons": {
+       "matched_in_latest_view": 0.0128
+      }
+     }
+    }
+   },
+   "last_sighting": {
+    "threshold": 0.7496,
+    "curves": {
+     "last_seen": {
+      "slope": 0.957,
+      "bias": 0.0743,
+      "reasons": {
+       "last_position": 0.0007
+      }
+     },
+     "left_right": {
+      "slope": 0.7005,
+      "bias": 0.3201,
+      "reasons": {
+       "last_positions": 0.0032
+      }
+     },
+     "same_object": {
+      "slope": 0.9594,
+      "bias": -0.3758,
+      "reasons": {
+       "different_tracks": -1.6424,
+       "same_track": 1.6386
+      }
+     }
+    },
+    "settled": 0.0469,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.9252,
+      "bias": 0.9723,
+      "reasons": {
+       "last_position": 0.0097
+      }
+     },
+     "left_right": {
+      "slope": 0.816,
+      "bias": -0.5181,
+      "reasons": {
+       "last_positions": -0.0052
+      }
+     },
+     "same_object": {
+      "slope": 0.7088,
+      "bias": 0.0849,
+      "reasons": {
+       "different_tracks": -0.7788,
+       "same_track": 0.7796
+      }
+     }
+    }
+   },
+   "greedy_map": {
+    "threshold": 0.8015,
+    "curves": {
+     "last_seen": {
+      "slope": 0.6641,
+      "bias": -0.5519,
+      "reasons": {
+       "last_mapped_place": -0.0055
+      }
+     },
+     "left_right": {
+      "slope": 1.3566,
+      "bias": -1.4127,
+      "reasons": {
+       "mapped_places": -0.0141
+      }
+     },
+     "same_object": {
+      "slope": 0.7279,
+      "bias": 0.5011,
+      "reasons": {
+       "different_mapped_objects": -1.4335,
+       "same_mapped_object": 1.4385
+      }
+     }
+    },
+    "settled": 0.0096,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.1049,
+      "bias": 0.9169,
+      "reasons": {
+       "last_mapped_place": 0.0091
+      }
+     },
+     "left_right": {
+      "slope": 1.7738,
+      "bias": -2.8072,
+      "reasons": {
+       "mapped_places": -0.0281
+      }
+     },
+     "same_object": {
+      "slope": 0.9874,
+      "bias": -0.4775,
+      "reasons": {
+       "different_mapped_objects": -0.9078,
+       "same_mapped_object": 0.903
+      }
+     }
+    }
+   },
+   "persistence_map": {
+    "threshold": 0.693,
+    "curves": {
+     "last_seen": {
+      "slope": 0.5118,
+      "bias": 0.738,
+      "reasons": {
+       "last_mapped_place": 0.0074
+      }
+     },
+     "left_right": {
+      "slope": 0.2373,
+      "bias": 0.2127,
+      "reasons": {
+       "mapped_places": 0.0021
+      }
+     },
+     "same_object": {
+      "slope": 0.0722,
+      "bias": 2.426,
+      "reasons": {
+       "different_mapped_objects": -0.5996,
+       "same_mapped_object": 0.6238
+      }
+     }
+    },
+    "settled": 0.0548,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.8413,
+      "bias": 0.6717,
+      "reasons": {
+       "last_mapped_place": 0.0067
+      }
+     },
+     "left_right": {
+      "slope": 0.5396,
+      "bias": -0.7207,
+      "reasons": {
+       "mapped_places": -0.0072
+      }
+     },
+     "same_object": {
+      "slope": 0.7239,
+      "bias": -0.8873,
+      "reasons": {
+       "different_mapped_objects": -1.5175,
+       "same_mapped_object": 1.5086
+      }
+     }
+    }
+   },
+   "ours": {
+    "threshold": 0.6249,
+    "curves": {
+     "last_seen": {
+      "slope": 0.4196,
+      "bias": 0.7656,
+      "reasons": {
+       "last_stay": -0.1096,
+       "later_lookalike": 0.1173
+      }
+     },
+     "left_right": {
+      "slope": 0.551,
+      "bias": 0.1972,
+      "reasons": {
+       "current_places": 0.1105,
+       "later_lookalike": 1.0137,
+       "not_rechecked_this_visit": -0.6316,
+       "place_seen_empty": -0.4907
+      }
+     },
+     "same_object": {
+      "slope": 0.6788,
+      "bias": 0.2084,
+      "reasons": {
+       "could_have_moved": 0.204,
+       "linked_stays": 0.876,
+       "looks_different": -0.5694,
+       "same_stay": 0.3037,
+       "seen_together": 0.3056,
+       "seen_together_by_links": -1.117
+      }
+     }
+    },
+    "settled": 0.4902,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.8173,
+      "bias": 0.2839,
+      "reasons": {
+       "last_stay": -0.7108,
+       "later_lookalike": 0.7136
+      }
+     },
+     "left_right": {
+      "slope": 0.8237,
+      "bias": -1.539,
+      "reasons": {
+       "current_places": 0.15,
+       "later_lookalike": 1.3736,
+       "not_rechecked_this_visit": -1.4175,
+       "place_seen_empty": -0.1215
+      }
+     },
+     "same_object": {
+      "slope": 0.5888,
+      "bias": -0.5838,
+      "reasons": {
+       "could_have_moved": 0.2033,
+       "linked_stays": -0.5655,
+       "looks_different": -0.258,
+       "same_stay": 0.2309,
+       "seen_together": 0.7354,
+       "seen_together_by_links": -0.3518
+      }
+     }
+    }
+   },
+   "single_hypothesis": {
+    "threshold": 0.8348,
+    "curves": {
+     "last_seen": {
+      "slope": 0.2378,
+      "bias": 0.3568,
+      "reasons": {
+       "last_stay": -0.4103,
+       "later_lookalike": 0.4138
+      }
+     },
+     "left_right": {
+      "slope": 0.3495,
+      "bias": -0.2498,
+      "reasons": {
+       "current_places": -0.0325,
+       "later_lookalike": 1.0702,
+       "not_rechecked_this_visit": -0.378,
+       "place_seen_empty": -0.6623
+      }
+     },
+     "same_object": {
+      "slope": 0.3755,
+      "bias": 0.2374,
+      "reasons": {
+       "could_have_moved": 0.1341,
+       "linked_stays": -0.2862,
+       "looks_different": -0.4321,
+       "same_stay": 0.9879,
+       "seen_together": 0.9418,
+       "seen_together_by_links": -1.3431
+      }
+     }
+    },
+    "settled": 0.0236,
+    "settled_curves": {
+     "last_seen": {
+      "slope": 0.2075,
+      "bias": 0.3735,
+      "reasons": {
+       "last_stay": -0.3895,
+       "later_lookalike": 0.3932
+      }
+     },
+     "left_right": {
+      "slope": 0.3642,
+      "bias": -1.813,
+      "reasons": {
+       "current_places": 0.2807,
+       "later_lookalike": 1.3875,
+       "not_rechecked_this_visit": -1.4329,
+       "place_seen_empty": -0.2534
+      }
+     },
+     "same_object": {
+      "slope": 0.4089,
+      "bias": -0.6094,
+      "reasons": {
+       "could_have_moved": 0.156,
+       "linked_stays": -1.5509,
+       "looks_different": -0.1944,
+       "same_stay": 0.9271,
+       "seen_together": 1.2715,
+       "seen_together_by_links": -0.6155
+      }
+     }
+    }
+   }
+  },
+  "scoring": {
+   "box_margin": 0.05,
+   "position_tolerance": 0.25,
+   "bootstrap": 10000,
+   "seed": 0
+  }
+ },
+ "config_sha256": "5866bfd189463be696ff6b74700a99924cc34704842ef1f086d70cc20095b91f",
+ "observations_sha256": "e5e3af187c68a9e70ff09f7c307e45d0f2cd7ba49a123ebb158f3313c53b64b0",
+ "queries_sha256": "6f491646d3e56b6b0fde0efa114de5d502b34eabbe3e73c1e9a0cb10da14ab92",
+ "commit": "50bbdd965b9e6e9196f99a85ccf8a47a4090b492",
+ "uncommitted_changes": false,
+ "queries": 960,
+ "wall_seconds": 43.9,
+ "workers": 4,
+ "cost": {
+  "perception_ms_per_frame": 31.718079253475178,
+  "query_ms": {
+   "latest_view": 0.12813291668862803,
+   "last_sighting": 1.1903142708736898,
+   "greedy_map": 6.81481052088202,
+   "persistence_map": 11.511041250044704,
+   "ours": 44.74599875008304,
+   "single_hypothesis": 17.824013437530084
+  },
+  "peak_python_memory_mb": 12.292765,
+  "peak_gpu_memory_mb": 0
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26300-SP0"
+}

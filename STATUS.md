@@ -10,6 +10,7 @@ Last updated: 2026-12-29, Phase 5. **`main` holds the second version of the meth
 | "Can this be answered?" check | goal reached on development rooms: correct "unknown" 63.1% to 78.2% (real), 64.4% to 79.0% (synthetic), but fewer answers: 51.8% to 42.6%, 71.4% to 62.3%. Accuracy at 80% coverage unchanged | `runs/v4_facts/limits_*.txt` |
 | How much of it is the new check, not only more caution | 5.8 points (0.4 to 12.1) real, 4.1 (-2.3 to 10.7) synthetic | same |
 | Held-out test | none. No test room opened, nothing downloaded | |
+| All checks on branch `v4`, 29 Dec | 177 tests, types, style, both replays, and the results tables of 20 runs written again and equal. Guess, confidence and evidence equal the second version's for all 1,680 development questions and six systems | `uv run pytest`, `python report/records.py check` |
 
 The rule written before the work asked for both parts, so without a new decision the second version is submitted and this is reported as tried.
 
