@@ -30,6 +30,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Here, with all rooms | the whole suite passed, among it causality on three real rooms and the labels of all 6,000 questions |
 | Results tables of 21 runs, written again from the saved answers | equal |
 | Style and types | clean |
+| GitHub, after the upload | same as this computer; its automatic tests pass for `main`, `v3` and `v4`. The tag `v4-detector-trial` stops at the style check: trial scripts, not submitted |
 | Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
 
 ## Corrected
@@ -52,8 +53,8 @@ Each repair would be another version and needs rooms that no version has seen.
 ## What only you can do
 | # | Task | By |
 |---|---|---|
-| 1 | **The repository on GitHub can be opened by anyone, and its `main` still holds the first version.** Make it private (Settings, General, Danger Zone, Change visibility), then push: `git -C E:\BV_Project push origin main v3 v4 v4-detector-trial` (the report and the log name the last two) | now |
-| 2 | Ask Big Vision: exact time on 30 January, and the reviewers' GitHub usernames | **overdue, was 28 Dec** |
+| 1 | **Make the repository on GitHub private** (Settings, General, Danger Zone, Change visibility). Everything was uploaded on 29 December, but anyone can still open it | now |
+| 2 | Big Vision has answered and named the reviewers. Still to be written here: the exact time on 30 January | now |
 | 3 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
 | 4 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
 | 5 | Decide whether any 3RScan picture goes in the report (now: none) | 24 Jan |
@@ -61,6 +62,6 @@ Each repair would be another version and needs rooms that no version has seen.
 | 7 | Invite the reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-1. You: task 1. Then Claude checks that GitHub holds the same as this computer and that its checks pass.
+1. You: task 1.
 2. You: read the report and say what to change.
 3. Then: the final PDF, reviewers invited, submission on 28 January.
