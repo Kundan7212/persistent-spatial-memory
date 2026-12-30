@@ -20,6 +20,16 @@ All 'last seen' questions with a place, best guesses included.
 ours, observed_now but not there: 14. In 8 of them the object was boxed in
 that frame and the place was off; in 6 another object was taken for it.
 
+## Answered 'last seen' questions more than 0.5 m off: what stood there then?
+
+| System | Answered | More than 0.5 m off | the object | another object | nothing |
+| --- | --- | --- | --- | --- | --- |
+| ours | 138 | 16 | 7 | 6 | 3 |
+| persistence_map | 12 | 4 | 1 | 2 | 1 |
+| greedy_map | 0 | 0 | 0 | 0 | 0 |
+| last_sighting | 0 | 0 | 0 | 0 | 0 |
+| latest_view | 0 | 0 | 0 | 0 | 0 |
+
 ## Left or right now, by the status our method gives
 
 The same questions for every system. A pair takes the weaker of its two statuses.

@@ -67,6 +67,27 @@ def why_not_there(queries, answers, truths, margin):
     return len(wrong), real
 
 
+def far_off(judged, answers, asked, truths, margin, limit=0.5):
+    """What stood at a "last seen" place that is more than `limit` metres off, when it was seen."""
+    out = Counter()
+    for r in judged:
+        if not r.answered or r.position_error is None or r.position_error <= limit:
+            continue
+        q, a = asked[r.query_id], answers[r.query_id]
+        truth, box, place = truths[q["room"]], q["box_a"], np.array(a["guess"]["position"])
+        thing = truth.boxes[box["frame_id"]][box["box_id"]]
+        near = set()
+        for name, o in truth.objects.items():
+            i = o.at(a["guess"]["t"])
+            if i is not None:
+                points = np.array(o.placements[i].points)
+                outside = np.maximum(points.min(axis=0) - place, place - points.max(axis=0))
+                if np.linalg.norm(np.maximum(0, outside)) <= margin:
+                    near.add(name)
+        out["the object" if thing in near else "another object" if near else "nothing"] += 1
+    return out
+
+
 def weakest(answer):
     """The status of a left/right answer is that of its less certain place."""
     found = answer["location_status"].values()
@@ -94,6 +115,15 @@ def tables(queries, saved, judged, truths, margin):
     wrong, real = why_not_there(queries, answers, truths, margin)
     yield f"\nours, observed_now but not there: {wrong}. In {real} of them the object was boxed in"
     yield f"that frame and the place was off; in {wrong - real} another object was taken for it."
+    asked = {q["query_id"]: q for q in queries}
+    yield "\n## Answered 'last seen' questions more than 0.5 m off: what stood there then?\n"
+    yield "| System | Answered | More than 0.5 m off | the object | another object | nothing |"
+    yield "| --- " * 6 + "|"
+    for name in SHOWN:
+        given = [r for r in judged[name] if r.answered and r.position_error is not None]
+        far = far_off(judged[name], saved[name], asked, truths, margin)
+        cells = [far[k] for k in ("the object", "another object", "nothing")]
+        yield f"| {name} | {len(given)} | {sum(cells)} | {' | '.join(map(str, cells))} |"
     kind = {
         q["query_id"]: weakest(answers[q["query_id"]]) for q in queries if q["type"] == "left_right"
     }
