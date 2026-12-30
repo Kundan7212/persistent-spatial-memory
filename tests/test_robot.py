@@ -443,7 +443,7 @@ def test_an_empty_place_on_a_counter_is_noticed_by_the_labels():
     old = np.column_stack([grid.reshape(-1, 2), np.full(144, 1.0)])
     stays = [
         Placement(0, 5, [0, 0, 1], old.tolist()),
-        Placement(6, 9, [3, 0, 1], (old + [3, 0, 0]).tolist()),
+        Placement(6, 9, [3, 0, 1], (old + np.array([3, 0, 0])).tolist()),
     ]
     truth = RoomTruth("r", "robot", 1.0, 1.0, False, {"tin": TrueObject("tin", "tin", stays)}, {})
     wrong = np.eye(4)
