@@ -643,7 +643,8 @@ def clip(told, data, out):
             list(pool.map(pages, jobs))
         drawn = [Path(folder) / f"{i:05}.jpg" for i in chosen]
         shown, file = video.Stored([*drawn, *[drawn[-1]] * 25]), out.with_suffix(".mp4")
-        size = video.write(shown, file, fps=10, bitrate=5_000_000)
+        fps = 10 if len(drawn) < 700 else 20  # about a minute
+        size = video.write(shown, file, fps, bitrate=2_000_000, wait=900)
         print(f"{file}: {len(drawn)} of {len(steps)} moments, {size / 1e6:.1f} MB")
         few = video.Stored([*drawn[:: max(1, len(drawn) // 90)], drawn[-1]])
         few = [p.resize((960, 600), Image.Resampling.LANCZOS) for p in few]

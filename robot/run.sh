@@ -4,8 +4,8 @@
 # Before it, about 2.5 GB of traffic and 1 GB of disk, no GPU:
 #   python robot/fetch.py ROOM --labels scene2 scene3 scene4 scene5 scene6    ROOM: kitchen, living
 #   python robot/fetch.py ROOM scene2 scene3 scene4 scene5 scene6
-#   python robot/convert.py kitchen living
-# Usage: bash robot/run.sh labels                    boxes from labels, with noise; both frozen sets
+# Usage: bash robot/run.sh rooms                     writes the rooms and their truth
+#        bash robot/run.sh labels                    boxes from labels, with noise; both frozen sets
 #        bash robot/run.sh detector DETECTED.jsonl   boxes from a detector (robot/detected.py)
 set -euo pipefail
 python=.venv/Scripts/python; [ -x $python ] || python=.venv/bin/python
@@ -26,6 +26,9 @@ once() {  # CONFIG DATA OUT
 }
 
 case $1 in
+rooms)
+  mkdir -p runs/robot_facts
+  $python robot/convert.py kitchen living | tee runs/robot_facts/rooms.txt ;;
 labels)
   $python -m psm.cli make-queries --config robot/synthetic_set.yaml --data $rooms
   mkdir -p runs/robot_facts
