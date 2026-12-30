@@ -564,6 +564,18 @@ def test_the_picture_of_the_input_shows_the_boxes_of_the_data(tmp_path, monkeypa
     assert len(drawn) == len({f.visit for f in frames})
 
 
+def test_the_visits_are_shown_side_by_side():
+    frames = AsOfStore(read_room(Path("data_small/obs/syn_dev_00"))[0]).view(float("inf")).frames
+    visits = [[f for f in frames if f.visit == v] for v in sorted({f.visit for f in frames})]
+    whole, last = show.abreast(visits, 0.5), [own[-1] for own in visits]
+    assert whole.size == (show.W, show.H)
+    for k, f in enumerate(last):  # the picture of the last moment is where it belongs
+        x, y = 24 + k * 414, 70
+        mine = np.asarray(show.abreast(visits, 1.0).crop((x, y, x + 404, y + 303)), float)
+        small = Image.fromarray(f.images()[0]).resize((404, 303))
+        assert np.median(np.abs(mine - np.asarray(small, float))) < 6
+
+
 def test_a_decision_is_shown_with_earlier_places_only():
     small = Path("data_small")
     config, room = read_config(small / "config.yaml"), "syn_dev_00"

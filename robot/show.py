@@ -9,7 +9,8 @@ is put together from the robot's own pictures. Names of things are the data set'
 boxes only, and gives numbers. Whether an answer is right is judged as in the evaluation, and shown.
 Writes OUT.json (every answer), OUT_given.jpg (what the method gets at a moment), OUT.jpg (the whole
 story in one picture), OUT_frames.jpg (pictures in order of time), OUT_above.jpg (the counter after
-every visit), OUT.mp4 and OUT.webp (shorter).
+every visit), OUT_visits.mp4 (all visits side by side, without answers), OUT.mp4 and OUT.webp
+(shorter).
 """
 
 import json
@@ -51,7 +52,7 @@ HUES = (  # one per object, in the order of their first sighting
     (30, 110, 190), (230, 130, 20), (20, 140, 110), (150, 80, 180), (170, 140, 0),
     (0, 150, 180), (200, 80, 140), (110, 120, 40), (90, 90, 200), (140, 90, 60),
 )  # fmt: skip
-PLAIN = (120, 126, 138)
+PLAIN, YELLOW = (120, 126, 138), (255, 200, 0)
 CAMERA, STRIP = (24, 64, 480, 360), 752  # left, top, width, height; top of the row of answers
 STRIDE = 3  # every third picture is laid into the view from above
 
@@ -339,7 +340,7 @@ def from_above(page, above, picture, step, frame, left, top, wide, view=True):
     rays = edges @ np.linalg.inv(k).T @ pose[:3, :3].T
     ends = pose[:3, 3] + rays * ((step["at"][2] - pose[2, 3]) / rays[:, 2])[:, None]
     if view:
-        page.line([np.clip(put(p[:2]), low, high) for p in ends], (255, 200, 0), 2)
+        page.line([np.clip(put(p[:2]), low, high) for p in ends], YELLOW, 2)
     for number, x, y, now, gone in step["others"]:
         (x, y), color = put([x, y]), hue(number)
         page.ring(x, y, 11, fill=color if now else "white", outline=color, width=FINE * 3)
@@ -556,6 +557,46 @@ def given(room, data, out, visits=3):
     saved(sheet, out.with_name(f"{out.name}_given.jpg"))
 
 
+BESIDE = """A robot passes by, three pictures a second.
+In between somebody moves things.
+
+Yellow: the boxes the method gets.
+They have no names, and some are missing.
+
+Pictures: ObChange, TU Wien, CC BY 4.0"""
+
+
+def abreast(visits, share):
+    """One picture of every visit, taken at the same share of its time, with its boxes."""
+    page, wide, high = Page(), 404, 303
+    page.text(24, 18, "The same furniture in every visit. What has changed?", 24)
+    for k, own in enumerate(visits):
+        f, x, y = own[round(share * (len(own) - 1))], 24 + k % 3 * 414, 70 + k // 3 * 347
+        color = f.images()[0]
+        page.paste(Image.fromarray(color), x, y, wide, high)
+        for b in f.boxes:
+            at = [wide / color.shape[1] * v + (x, y)[i % 2] for i, v in enumerate(b.xyxy)]
+            page.box(at, outline=YELLOW, width=FINE * 2)
+        page.text(x, y + high + 6, f"visit {k + 1}, {f.t:.0f} s after the first picture", 15)
+    for i, words in enumerate(BESIDE.split("\n")):
+        page.text(858, 421 + 27 * i, words, 17, INK if i < 6 else SOFT)
+    return page.done()
+
+
+def beside(room, data, out):
+    """OUT_visits.mp4: all visits side by side."""
+    frames, _ = frames_of({"room": room}, data)
+    visits = [[f for f in frames if f.visit == v] for v in sorted({f.visit for f in frames})]
+    count, file = max(map(len, visits)), out.with_name(f"{out.name}_visits.mp4")
+    with tempfile.TemporaryDirectory() as folder:
+        files = [Path(folder) / f"{n:05}.jpg" for n in range(count)]
+        for n, page in enumerate(files):
+            abreast(visits, n / (count - 1)).save(page, quality=95, subsampling=0)
+        fps = 10 if count < 400 else 20
+        size = video.write(video.Stored(files), file, fps, bitrate=2_500_000, wait=900)
+    print(f"{file}: {count} moments of {len(visits)} visits, {size / 1e6:.1f} MB")
+
+
 def stills(told, data, out, columns=6):
     """OUT_frames.jpg: how the pictures come in, one row a visit, with what the memory makes of
     every box. OUT_above.jpg: the room from above at the end of every visit."""
@@ -628,6 +669,7 @@ def main(config, data, room, thing, out):
     told = story(config, data, room, thing)
     out.with_suffix(".json").write_text(json.dumps(told), newline="\n")
     given(room, data, out)
+    beside(room, data, out)
     summary(told, data, out)
     stills(told, data, out)
     clip(told, data, out)
