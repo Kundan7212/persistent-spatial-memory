@@ -1,0 +1,29 @@
+# The robot recordings, answered with the settings frozen for configs/3rscan_heldout.yaml.
+# The second one (D52): fitted on furniture and still pictures. Only ours is told that nothing moves
+# during a visit, as on 3RScan.
+# Everything from `systems` on equals that file; tests/test_robot.py checks this. Nothing was fitted here.
+data:
+  source: ObChange, TU Wien, doi 10.48436/y3ggy-hxp10, CC BY 4.0
+  made_by: python robot/fetch.py, then python robot/convert.py
+queries:
+  seed: 1
+  per_type_per_room: 40
+systems: [latest_view, last_sighting, greedy_map, persistence_map, ours, single_hypothesis]
+matching:
+  appearance_gate: 0.35
+  distance_scale: 1.0
+  distance_cap: 2.0
+  threshold: 0.5
+memory:                       # our method only
+  weights: configs/identity_3rscan.json   # fitted by scripts/fit_identity.py
+  beam: 100                   # explanations kept; single_hypothesis keeps 1
+  moves_within_visit: false   # every 3RScan visit is one still scan
+rivals:                       # best of scripts/tune_rivals.py on the development rooms
+  greedy_map: {near: 0.05, similar: 0.9}
+  persistence_map: {place: 2.0, similar: 0.3, survive: 0.99}
+decision: configs/decision_3rscan.json   # calibration and threshold per system, by scripts/fit_decision.py
+scoring:
+  box_margin: 0.05           # metres outside the object's true box that still count (D19)
+  position_tolerance: 0.25   # old rule, distance to the centre; still reported
+  bootstrap: 10000
+  seed: 0

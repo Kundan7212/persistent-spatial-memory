@@ -467,6 +467,13 @@ Going through the assignment once more showed that some work was not visible. Me
   5. Three frames per second, as in the synthetic rooms. Boxes come from the labelled surface points that the depth picture confirms, with the usual misses (10%) and loose edges (5%), and new box names in every frame.
   6. 40 questions per type and room from the same generator. Whether something without a label in a visit was absent is decided from the dataset's own description, before the first run. If it does not say, the state is "not recorded", as in 3RScan.
   7. One run. Reported whatever comes out, room by room, as counts. Never pooled with the other rooms and never called held-out.
+- **Added while the conversion was built on the kitchen, still before any system has seen this data and before the living area was opened:**
+  8. *Fetching.* Nobody needs the whole files. `robot/fetch.py` enters the compressed recordings in the middle and takes only the blocks with the wanted moments: about 1 MB per moment instead of 1.1 to 2.3 GB per recording. Bytes that are not certain are never used (`robot/midstream.py` says how it knows). Limit: 5 GB of traffic in all.
+  9. *Camera pose.* The robot's own: wheels, joints and localisation, as recorded, interpolated to the moment of the depth picture. If a whole moment is left out and filled in from its neighbours, the camera is off by 0.8 mm (median) and by 11 mm at most. The pose is **not corrected** for the systems, although it drifts against the authors' reconstruction: a point 1 m ahead of the camera is off by 1.1 cm (median) and by 6 cm at most.
+  10. *Boxes.* That drift would put a box 11 pixels (median) and at most 38 pixels beside its object. So for the boxes alone, the labelled surface is first laid onto each depth picture. On real pictures this takes a known error of 9 mm down to 0.3 mm.
+  11. *Positions* are judged in the frame of the dataset, with the usual tolerance (5 cm around the object's box). The robot's drift counts against every system alike.
+  12. *Absent.* The authors write that every object of their set is labelled in all recordings, and they count one that is labelled in only one of two recordings as new or removed. So an object without a label was not on the furniture: absent. In the kitchen, all five visits show the same counter, to within 4 cm on every side.
+  13. A box needs 400 visible pixels and 30% of the object unhidden, as in the synthetic rooms. An object found within 5 cm of its old place has not moved. The lens bends the picture by 2.3 pixels at most, which is ignored.
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.

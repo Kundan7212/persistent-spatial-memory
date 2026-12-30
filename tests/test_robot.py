@@ -1,0 +1,383 @@
+"""Reading single moments out of a robot recording, and turning them into a room."""
+
+import json
+import struct
+import sys
+import zipfile
+import zlib
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+from PIL import Image
+from scipy.spatial.transform import Rotation
+
+sys.path.insert(0, "robot")
+import bag
+import convert
+import fetch
+import midstream
+
+from psm.io import read_room
+
+WIDE, HIGH = 320, 240
+
+
+def picture(rng, k):
+    """A soft pattern with sensor noise, so that it is packed about as well as a real picture."""
+    x, y = np.meshgrid(np.arange(WIDE), np.arange(HIGH))
+    soft = 120 + 60 * np.sin(x / 40 + k / 5) + 40 * np.cos(y / 30)
+    color = np.stack([soft + 20 * i for i in range(3)], axis=2) + rng.normal(0, 3, (HIGH, WIDE, 3))
+    depth = 1500 + 2 * x + y + 10 * k + rng.normal(0, 2, (HIGH, WIDE))
+    return np.clip(color, 0, 255).astype(np.uint8), depth.astype(np.uint16)
+
+
+# -- a small recording in the ROS bag format ----------------------------------------------------
+
+
+def field(**values):
+    out = b"".join(
+        struct.pack("<I", len(k) + 1 + len(v)) + k.encode() + b"=" + v for k, v in values.items()
+    )
+    return struct.pack("<I", len(out)) + out
+
+
+def record(data, **header):
+    return field(**header) + struct.pack("<I", len(data)) + data
+
+
+def clock(t):
+    return struct.pack("<II", int(t), round((t % 1) * 1e9))
+
+
+def text(s):
+    return struct.pack("<I", len(s)) + s.encode()
+
+
+def message_header(t, frame):
+    return struct.pack("<I", 0) + clock(t) + text(frame)
+
+
+def image_message(t, pixels):
+    code, wide = ("rgb8", 3 * WIDE) if pixels.ndim == 3 else ("16UC1", 2 * WIDE)
+    data = pixels.tobytes()
+    return (
+        message_header(t, "camera")
+        + struct.pack("<II", HIGH, WIDE)
+        + text(code)
+        + b"\0"
+        + struct.pack("<II", wide, len(data))
+        + data
+    )
+
+
+def camera_message(t):
+    k = [300.0, 0, WIDE / 2, 0, 300.0, HIGH / 2, 0, 0, 1]
+    return (
+        message_header(t, convert.CAMERA)
+        + struct.pack("<II", HIGH, WIDE)
+        + text("plumb_bob")
+        + struct.pack("<I5d", 5, *[0.0] * 5)
+        + struct.pack("<9d", *k)
+    )
+
+
+def pose_message(t, parent, child, x):
+    return (
+        struct.pack("<I", 1)
+        + message_header(t, parent)
+        + text(child)
+        + struct.pack("<7d", x, 0, 0, 0, 0, 0, 1)
+    )
+
+
+TOPICS = {
+    0: "/camera_info", 1: "/tf_static", 2: "/tf",
+    3: "/rgb/image_raw", 4: "/depth_registered/image_raw",
+}  # fmt: skip
+
+
+def make_bag(blocks):
+    """The same layout as the real files: blocks, then the list of topics and blocks. As there, a
+    few blocks hold one picture only, and those are packed less or more well than the others."""
+    rng = np.random.default_rng(0)
+    out = bytearray(b"#ROSBAG V2.0\n")
+    size = 4096 + 8
+    out += b" " * size  # the first record is written last: it names the place of the list
+    chunks, pictures = [], []
+    for k in range(blocks):
+        t = 100.0 + k / 30
+        color, depth = picture(rng, k)
+        pictures.append((color, depth))
+        shown = {23: [3], 24: [3], 25: [4], 26: [4]}.get(k, [3, 4])
+        rows = [
+            (2, t, pose_message(t, "map", "odom", 0.1 * k)),
+            *[(4, t + 0.01, image_message(t, depth))] * (4 in shown),
+        ]
+        if k == 0:
+            still = pose_message(t, "odom", convert.CAMERA, 0)
+            rows = [(0, t, camera_message(t)), (1, t, still), *rows]
+        rows += [(3, t + 0.02, image_message(t + 0.005, color))] * (3 in shown)
+        body, known = b"", set()
+        for c, when, data in rows:
+            if k == 0 or (k == 1 and c not in known):
+                body += record(
+                    field(topic=b"x")[4:],
+                    conn=struct.pack("<I", c),
+                    op=b"\x07",
+                    topic=TOPICS[c].encode(),
+                )
+                known.add(c)
+            body += record(data, conn=struct.pack("<I", c), op=b"\x02", time=clock(when))
+        chunks.append((len(out), rows[0][1], rows[-1][1], [c for c, _, _ in rows]))
+        out += record(body, compression=b"none", op=b"\x05", size=struct.pack("<I", len(body)))
+        out += record(
+            b"\0" * 12,
+            conn=struct.pack("<I", 2),
+            count=struct.pack("<I", 1),
+            op=b"\x04",
+            ver=struct.pack("<I", 1),
+        )
+    end = len(out)
+    for c, name in TOPICS.items():
+        out += record(
+            field(topic=b"x")[4:], conn=struct.pack("<I", c), op=b"\x07", topic=name.encode()
+        )
+    for place, a, b, conns in chunks:
+        counts = b"".join(struct.pack("<II", c, conns.count(c)) for c in sorted(set(conns)))
+        out += record(
+            counts,
+            chunk_pos=struct.pack("<Q", place),
+            count=struct.pack("<I", len(set(conns))),
+            end_time=clock(b),
+            op=b"\x06",
+            start_time=clock(a),
+            ver=struct.pack("<I", 1),
+        )
+    head = field(
+        chunk_count=struct.pack("<I", blocks),
+        conn_count=struct.pack("<I", len(TOPICS)),
+        index_pos=struct.pack("<Q", end),
+        op=b"\x03",
+    )
+    first = head + struct.pack("<I", size - len(head) - 4)
+    out[13 : 13 + len(first)] = first
+    return bytes(out), pictures
+
+
+class Local:
+    """Stands in for the server."""
+
+    def __init__(self, path):
+        self.data, self.asked = path.read_bytes(), 0
+
+    def part(self, at, count):
+        self.asked += count
+        return self.data[at : at + count]
+
+
+@pytest.fixture(scope="module")
+def recording(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("bag")
+    data, pictures = make_bag(40)
+    with zipfile.ZipFile(folder / "a.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("GH/scene2.bag", data)
+    remote = Local(folder / "a.zip")
+    with zipfile.ZipFile(folder / "a.zip") as z:
+        return fetch.Recording(remote, z.getinfo("GH/scene2.bag")), remote, pictures, len(data)
+
+
+def test_what_is_read_from_the_middle_is_certain_and_right(recording):
+    r, remote, _, _ = recording
+    packed = remote.data[r.begin : r.begin + r.packed]
+    whole = np.frombuffer(zlib.decompress(packed, -15), np.uint8)
+    for at in np.linspace(100_000, len(packed) - 900_000, 7).astype(int):
+        piece = packed[at : at + 800_000]
+        out, known, places = midstream.decode(piece, midstream.find(piece))
+        assert not known[:32768].all(), "the first bytes may copy from what is not known"
+        assert known[-len(out) // 3 :].all(), "after a while nothing depends on it any more"
+        tail = out[-5000:].tobytes()
+        origin = whole.tobytes().rfind(tail) + 5000 - len(out)
+        same = whole[origin : origin + len(out)] == out
+        assert same[known].all() and not same.all()
+        assert len(places) and places[-1][1] <= len(out)
+
+
+def test_single_moments_are_fetched_with_little_traffic(recording, tmp_path):
+    r, remote, pictures, _ = recording
+    about = json.loads(json.dumps(r.open()))
+    assert len(about["chunks"]) == 40 and about["camera"]["size"] == [WIDE, HIGH]
+    reader = fetch.Reader(r, about)
+    todo = fetch.wanted(reader.chunks, reader.topics, 3.0)
+    assert todo == [0, 10, 20, 30]  # 30 pictures a second, three wanted
+    remote.asked = 0
+    for k in todo:
+        row = fetch.save(reader, k, tmp_path)
+        assert np.array_equal(np.asarray(Image.open(tmp_path / row["depth"])), pictures[k][1])
+        color = np.asarray(Image.open(tmp_path / row["color"])).astype(int)
+        assert abs(color - pictures[k][0]).mean() < 3  # stored as JPEG
+        assert row["t_depth"] == pytest.approx(100 + k / 30, abs=1e-6)
+        assert any(p[2] == "odom" and p[3][0] == pytest.approx(0.1 * k) for p in row["poses"])
+    assert remote.asked < 0.7 * r.packed
+
+
+@pytest.mark.parametrize("order", [(12, 24, 35), (35, 28, 21, 3), (24, 30, 2), (39, 0, 26, 23)])
+def test_any_block_is_found_from_any_other(recording, order):
+    r, remote, pictures, _ = recording
+    reader = fetch.Reader(r, json.loads(json.dumps(r.open())))
+    for k in order:
+        remote.asked = 0
+        out, begin, end = reader.block(k)
+        shown = [
+            bag.image(d)
+            for t, d in fetch.messages(out, begin, end, dict(reader.topics))
+            if t.endswith("image_raw")
+        ]
+        assert shown and all(100 + k / 30 - 1e-6 <= t <= 100 + k / 30 + 0.006 for t, _ in shown)
+        for _, p in shown:
+            assert np.array_equal(p, pictures[k][0 if p.ndim == 3 else 1])
+        assert remote.asked < 5 * 200_000 + 170_000, "it needs a few tries at most"
+
+
+def test_traffic_stops_at_the_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch, "LIMIT", 1000)
+    remote = fetch.Remote.__new__(fetch.Remote)
+    remote.total, remote.size, remote.url = 900, 10**6, "https://nowhere.test/x"
+    with pytest.raises(fetch.TrafficLimit):
+        remote.part(0, 200)
+
+
+# -- from moments to a room ---------------------------------------------------------------------
+
+K = np.array([[300.0, 0, 160], [0, 300, 120], [0, 0, 1]])
+GRID = np.stack(np.meshgrid(np.linspace(-1, 1, 161), np.linspace(-1, 1, 161)), -1).reshape(-1, 2)
+
+
+def side(center, right, down, half):
+    """Points and normals of a flat piece of surface with these half sides."""
+    right, down = np.array(right, float), np.array(down, float)
+    points = center + GRID[:, :1] * half[0] * right + GRID[:, 1:] * half[1] * down
+    return points, np.tile(np.cross(down, right), (len(points), 1))
+
+
+def box_at(x):
+    """The sides that can be in view of a box 20 cm wide, 30 cm high and 8 cm deep, 1 m away.
+    Seen from the front only, nothing would tell how far to the left or right it is."""
+    return [
+        side([x, 0.25, 1.0], [1, 0, 0], [0, 1, 0], (0.10, 0.15)),
+        side([x, 0.10, 1.04], [1, 0, 0], [0, 0, -1], (0.10, 0.04)),
+        side([x - 0.1, 0.25, 1.04], [0, 0, -1], [0, 1, 0], (0.04, 0.15)),
+        side([x + 0.1, 0.25, 1.04], [0, 0, 1], [0, 1, 0], (0.04, 0.15)),
+    ]
+
+
+ROOM = [
+    side([0.2, 0, 1.6], [1, 0, 0], [0, 1, 0], (1.6, 1.2)),
+    side([0.2, 0.4, 1.0], [1, 0, 0], [0, 0, -1], (1.6, 0.6)),
+]
+
+
+def seen(parts, pose, hide):
+    """What a depth camera measures, in mm: the nearest surface along the ray of every pixel."""
+    v, u = np.mgrid[0:240, 0:320]
+    rays = np.stack([(u - 160) / 300, (v - 120) / 300, np.ones(u.shape)], -1) @ pose[:3, :3].T
+    depth = np.full(u.shape, np.inf)
+    for points, normals in parts:
+        middle, n, corner = points.mean(0), normals[0], points[-1]
+        z = (n @ (middle - pose[:3, 3])) / np.where(abs(rays @ n) < 1e-9, 1e-9, rays @ n)
+        at = pose[:3, 3] + rays * z[..., None]
+        inside = (abs(at - middle) <= abs(corner - middle) + 1e-6).all(-1) & (z > 0.2)
+        depth = np.where(inside, np.minimum(depth, z), depth)
+    if hide:
+        depth[:] = 0.4
+    return np.where(np.isfinite(depth), 1000 * depth, 0).round().astype(np.uint16)
+
+
+def write_scene(root, scene, x, start, hidden=(), drift=0.0):
+    """Six pictures by a camera that moves to the right and looks down a little. With a drift the
+    robot is wrong about its position, more and more, by up to `drift` degrees and centimetres."""
+    raw, labels = root / "raw/kitchen" / scene, root / "labels/Kitchen" / scene / "0"
+    labels.mkdir(parents=True)
+    (raw / "color").mkdir(parents=True)
+    (raw / "depth").mkdir()
+    thing, parts = box_at(x), [*box_at(x), *ROOM]
+    table = np.zeros((3 + sum(len(p) for p, _ in parts), 8), "<f4")
+    table[:3] = np.nan  # as in the real files
+    table[3:, :3] = np.concatenate([p for p, _ in parts])
+    table[3:, 4:7] = np.concatenate([n for _, n in parts])
+    names = "x y z rgb normal_x normal_y normal_z curvature"
+    head = f"# .PCD\nFIELDS {names}\nSIZE{' 4' * 8}\nTYPE{' F' * 8}\nCOUNT{' 1' * 8}\n"
+    head += f"POINTS {len(table)}\nDATA binary\n"
+    (labels / "surface.pcd").write_bytes(head.encode() + table.tobytes())
+    mine = " ".join(str(i) for i in range(2, 3 + sum(len(p) for p, _ in thing)))
+    (labels / "objects.txt").write_text(f"tin {mine} false\n\n")
+    rows = []
+    for i in range(6):
+        t = start + i / 3
+        off = drift * i / 5
+        true = np.eye(4)
+        true[:3, :3] = Rotation.from_euler("x", -10, degrees=True).as_matrix()
+        true[0, 3] = 0.02 * i
+        Image.fromarray(seen(parts, true, i in hidden)).save(raw / f"depth/{i}.png")
+        Image.fromarray(np.full((240, 320, 3), 90, np.uint8)).save(raw / f"color/{i}.jpg")
+        turn = Rotation.from_euler("y", off, degrees=True) * Rotation.from_matrix(true[:3, :3])
+        said = [0.02 * i + 0.0012 + off / 100, 0, off / 100, *turn.as_quat().tolist()]
+        row = {"block": i, "color": f"color/{i}.jpg", "depth": f"depth/{i}.png"}
+        poses = [[t + 0.02, "map", "odom", said]]
+        rows.append({**row, "t_color": t, "t_depth": t, "poses": poses})
+    (raw / "frames.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    fixed = [[0, "odom", convert.CAMERA, [0, 0, 0, 0, 0, 0, 1]]]
+    about = {"camera": {"k": K.ravel().tolist()}, "fixed": fixed}
+    (raw / "recording.json").write_text(json.dumps(about))
+
+
+def test_a_room_with_a_thing_that_was_moved(tmp_path, monkeypatch):
+    for name, value in (("RAW", tmp_path / "raw"), ("LABELS", tmp_path / "labels")):
+        monkeypatch.setattr(convert, name, value)
+    for name, value in (("MISS_RATE", 0.0), ("JITTER", 0.0), ("WORKERS", 1)):
+        monkeypatch.setattr(convert, name, value)
+    write_scene(tmp_path, "scene2", -0.4, 1000.0)
+    write_scene(tmp_path, "scene3", -0.4, 1100.0, drift=3.0)
+    write_scene(tmp_path, "scene4", 0.3, 1200.0, hidden=(2,))
+    line = convert.convert("kitchen", tmp_path / "rooms", ["scene2", "scene3", "scene4"])
+    assert "18 frames in 3 visits, 1 objects, 17 boxes" in line, line  # hidden once
+    log, manifest = read_room(tmp_path / "rooms/obs/robot_kitchen")
+    frames = log._frames
+    assert "CC BY 4.0" in manifest["source"]
+    times = [0, 1 / 3, 2 / 3, 1, 4 / 3, 5 / 3, 100]
+    assert [f.t for f in frames[:7]] == pytest.approx(times, abs=1e-3)
+    # between two pose samples the camera is where it should be at that moment
+    assert frames[3].world_from_camera[0, 3] == pytest.approx(0.06, abs=0.001)
+    # a robot that is wrong about its position stays wrong: nobody corrects it for the systems
+    assert frames[11].world_from_camera[0, 3] == pytest.approx(0.1 + 0.03, abs=0.002)
+    truth = json.loads((tmp_path / "rooms/truth/robot_kitchen.json").read_text())
+    stays = truth["objects"]["tin"]["placements"]
+    assert [(p["t0"], round(p["center"][0], 2)) for p in stays] == [(0, -0.4), (200, 0.3)]
+    assert stays[0]["t1"] == pytest.approx(100 + 5 / 3, abs=1e-3)  # it had not moved in visit 2
+    # and yet the boxes lie on the thing, where the drift alone would make 25 pixels
+    # (steep sides and the outermost 1% are cut off)
+    corners = np.array([[x, y, z] for x in (-0.1, 0.1) for y in (0.1, 0.4) for z in (1.0, 1.08)])
+    turn = Rotation.from_euler("x", -10, degrees=True).as_matrix()
+    for i, f in enumerate(frames):
+        for b in f.boxes:
+            shift = np.array([(0.3 if f.visit == 2 else -0.4) - 0.02 * (i % 6), 0, 0])
+            c = (corners + shift) @ turn
+            u, v = (300 * c[:, j] / c[:, 2] + (160, 120)[j] for j in (0, 1))
+            right = (max(u.min(), 0), v.min(), min(u.max(), 320), min(v.max(), 240))
+            assert b.xyxy == pytest.approx(right, abs=6), (f.frame_id, right)
+            assert truth["boxes"][f.frame_id][b.box_id] == "tin"
+    assert frames[14].boxes == ()
+
+
+@pytest.mark.parametrize("name", ["synthetic", "3rscan"])
+def test_nothing_is_set_anew_for_the_robot(name):
+    robot = yaml.safe_load(Path(f"robot/{name}_set.yaml").read_text())
+    frozen = yaml.safe_load(Path(f"configs/{name}_heldout.yaml").read_text())
+    assert set(robot) == set(frozen)
+    assert {k for k in frozen if robot[k] != frozen[k]} == {"data", "queries"}
+    assert robot["queries"] == {"seed": 1, "per_type_per_room": 40}
+
+
+def test_times_are_read_as_ros_writes_them():
+    assert bag.seconds(clock(1567960522.604321)) == pytest.approx(1567960522.604321, abs=1e-6)
