@@ -24,7 +24,7 @@ Reported separately. Never pooled into one headline number.
 | Tier | Data | Role | Can we redistribute it? |
 |---|---|---|---|
 | A1 | 3RScan | Main real evidence. Still frames with poses, **no timestamps, not video** | No |
-| A2 | ObChange (TU Wien) kitchen: real robot RGB-D with a clock | Source of the real CPU replay clip, if it passes its check. Examples only, no headline number | Yes, CC-BY-4.0 with credit |
+| A2 | ObChange (TU Wien), kitchen and living area: real robot RGB-D with a clock | Dropped at Gate 2 (D20), taken up again on 31 December as one test of the frozen method on another camera and as a clip that may be shown (D52). No headline number | Yes, CC-BY-4.0 with credit |
 | B | Own captures | Only if a real depth device is borrowed | Yes |
 | C | Synthetic generator | Controlled experiments, bonus B1, CPU replay. **Not evidence about real rooms** | Yes |
 
@@ -50,7 +50,7 @@ Consequence to state in the report: this over-represents hard rooms on purpose, 
 
 **Second version (D38, D40).** The rooms above were used once, for `freeze-v2`. The second version is tested on 20 other rooms: the same eligibility, strata and counts on the **train** split without the 12 development rooms, salt `psm-heldout-v3`. 72 visits, 2.7 GB zipped. Chosen from metadata only, before the tag `freeze-v3`.
 
-**ObChange.** Kitchen only, as a replay example. Nothing from it is called held-out.
+**ObChange.** Kitchen and living area, five visits each, by the rules of D52. The kitchen serves to build the conversion. Nothing from it is called held-out.
 
 **Synthetic.** Held-out layouts use a separate room-shape family. Held-out appearances use separate colour, texture and shape families. A test asserts both are disjoint from development. The second version uses a third family that is disjoint from both.
 

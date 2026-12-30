@@ -434,6 +434,40 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Chosen after the test:** the comparison with the version that keeps one explanation, where both answer and say the opposite. On the held-out synthetic rooms this happens in 15 of 279 questions; ours is right in 12, the other in 2, neither in 1. On the held-out real rooms both answer only 27 questions, and never say the opposite. The report shows the first case each way, also the one that ours gets wrong.
 - **Nothing was run on held-out rooms for it.** The saved answers were read and their frames drawn.
 
+## D51. The method drawn, and its matching space measured (2026-12-31)
+- **Why:** the report had one small flow chart. It never said what two places are compared by, that there is no learned embedding, or how places help to settle identities. The assignment asks for exactly this ("choose what to remember and what evidence warrants updating an object's identity or location").
+- **New in section 4:** the architecture; one comparison input by input; what the kept explanations hold at two moments of the example on page 1; what a later depth picture says about an old place; the formula for left and right. `report/cases.py` and `report/space.py` write the numbers (`runs/v3_facts/inside.json`, `space.json`, `space.txt`), `report/drawings.py` draws them, `tests/test_drawings.py` checks that the drawn columns add up to the log-odds.
+- **Measured on the 12 real development rooms** (55,718 pairs of places from different visits, weights fitted without the room itself). How often does a pair of one object score higher than a pair of two?
+
+| | against a look-alike | against any other object | best earlier place is right (838 places) |
+|---|---|---|---|
+| Colours alone | 0.65 | 0.77 | 34.4% |
+| Learned features alone (DINOv2, D47) | 0.70 | 0.90 | 66.9% |
+| All evidence of the submitted method | 0.89 | 0.95 | 82.0% |
+
+- **Reading:** looks tell look-alikes apart only poorly, learned or not. Look-alikes are things of the same kind and size, or listed by 3RScan as interchangeable; so they may differ in colour.
+- **Not expected:** weighing 100 explanations does not find the right earlier place more often than the best single pair does (80.7% against 82.0%). What they are worth shows in the answers (one explanation instead of many costs 3.6 points on real rooms). The report says both.
+- **Corrected while measuring:** the first run sorted the pairs by measured distance. A thing that had stayed but was measured badly then counted as "at another place" (671 pairs instead of 295). The groups now follow the truth. No number of that run is used.
+- **Other gaps in the report, now filled:** what each baseline and map does (section 5); how exact the positions are, and what stood at those far off (of 39 synthetic answers more than half a metre off, 26 give the place of another object; `report/places.py`); the noise tests as a chart (results of 28 December); the frame of the room and its x-axis; all 25 fitted numbers (appendix F); the laptop.
+- **Outside proof of the freeze** (`runs/freeze_on_github.txt`): the log of GitHub's automatic checks shows when each tag arrived there. Three of the four held-out runs started after that. The second synthetic one started 39 minutes before; for it there is only the local history.
+- **Unchanged:** method, settings, tests. Nothing was run on held-out rooms; their saved answers were read once more.
+
+## D52. A second real dataset after all: recordings of a robot (2026-12-31, rules written before any system has seen it)
+- **Why again:** D8 and D20 had dropped ObChange for three reasons: 11 to 13 GB of disk for two rooms, labels that sit on reconstructed table tops and not on images, and no look-alikes. The first two no longer hold.
+  - The recordings can be read as a stream and thinned while they arrive. One then needs about 40 MB of disk instead of 1.1 to 2.3 GB. The traffic stays.
+  - The labels do fit the images. In the first 20 frames of one kitchen recording the measured depth lies 0 and 1 mm (median) from the labelled surface of the two objects in view. Later frames are not checked yet.
+- **What it can show:** another camera, carried by a robot, with a real clock; small things (cans, boxes, cups, balls) that somebody carried from one piece of furniture to another between visits. Its licence (CC BY 4.0) allows showing pictures, so a reviewer could replay a *real* clip, which 3RScan forbids.
+- **What it cannot show:** look-alikes. A name that appears twice in a recording is one object, seen in two reconstructions. And with two rooms there are no intervals over rooms.
+- **Rules:**
+  1. Kitchen and living area, recordings `scene2` to `scene6`: five visits each. `scene1` has no labels. The conversion is built on the kitchen. The living area is opened only when the conversion is committed.
+  2. Nothing is fitted, tuned or chosen on this data. Weights, curves, thresholds and all settings stay as frozen, for all six systems.
+  3. There are two frozen sets, and both are run. The **main one is the synthetic set**, because there too things are carried around between visits and the frames are a video with a clock. With it, ours is not told that nothing moves during a visit, so all systems know the same. The 3RScan set (furniture, still pictures, ours is told) comes second. This is written down now, because choosing afterwards would be tuning.
+  4. Expected: with the 3RScan set our method will hardly ever link a thing that was carried more than about 2 m. There, distance counts far more against a move (weight -4.08 instead of -0.85).
+     And with both sets a place on a table will rarely be found *seen empty* once a small thing is gone. The rule asks that more than 80% of the depth readings lie 10 cm or more behind the old surface. For a can of 12 cm, seen from 30 degrees above, the table top is that far behind only 58% of it. The rule was made for bins and furniture; it stays as it is.
+  5. Three frames per second, as in the synthetic rooms. Boxes come from the labelled surface points that the depth picture confirms, with the usual misses (10%) and loose edges (5%), and new box names in every frame.
+  6. 40 questions per type and room from the same generator. Whether something without a label in a visit was absent is decided from the dataset's own description, before the first run. If it does not say, the state is "not recorded", as in 3RScan.
+  7. One run. Reported whatever comes out, room by room, as counts. Never pooled with the other rooms and never called held-out.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

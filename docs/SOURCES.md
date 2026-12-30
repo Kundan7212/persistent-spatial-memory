@@ -71,7 +71,18 @@ HiPer's 23 and our metadata count of 96 validation removals differ. I do not kno
 
 [ObChange](https://researchdata.tuwien.ac.at/records/y3ggy-hxp10), TU Wien, **CC-BY-4.0**. An HSR robot with an Asus Xtion RGB-D camera visits five rooms at least five times each. Static, moved, removed and new objects can be told apart. 117 GB in total; kitchen has 6 visits at about 1.1 GB zipped each. Raw recordings are described as holding colour, depth, intrinsics and the robot's transforms.
 
-**Not yet verified:** pose quality, whether surface labels can be projected into frames, whether any room contains look-alike objects.
+**Checked on 31 December** (partial reads of the archives): each recording is one ROS bag of about 50 s at 30 pictures per second, 640 x 480 colour and depth of the same camera, with calibration, a real clock and the robot's transforms into one map frame for all visits. Labels are surface points of each object in that frame. In the first 20 frames of kitchen `scene6` the depth lies 0 and 1 mm (median) from the labelled surface of the two objects in view. There are no look-alikes: a repeated name is one object seen in several reconstructions. Sizes inside the archives, `scene2` to `scene6`: kitchen 5.5 GB, living area 10.7 GB, office about 7 GB. The server allows partial reads, but answers "too many requests" to several at once.
+
+**Other real datasets looked at on 31 December, for a second test:**
+
+| Dataset | Why not |
+|---|---|
+| [ETH ASL change detection](https://projects.asl.ethz.ch/datasets/change-detection/), CC BY 4.0 | Repeated visits with depth and poses, 7.0 to 31.0 GB, but no labels of objects |
+| [MultiScan](https://3dlg-hcvc.github.io/multiscan) | CC BY-NC, needs an account; no statement that object numbers last over scans |
+| [SceneDiff](https://arxiv.org/abs/2512.16908) | Colour video pairs, no depth, no poses |
+| [FOCUS](https://arxiv.org/html/2610.05639v1) | Closest to our questions, but simulated, and no download found |
+| Rescan | No poses and no licence |
+| KTH long-term dataset | Fits best on paper, but its server could not be reached |
 
 ## 6. Phone
 
