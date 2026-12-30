@@ -8,19 +8,28 @@ import io
 import json
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from PIL import Image
 
 CHROME = (
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
 )
 PAGE = """<!doctype html><meta charset="utf-8"><title>clip</title><script type="module">
-const send = (to, body) => fetch(to, {method: "POST", body});
+const ask = async (to, options) => {  // a request may fail when the network changes: try again
+  for (let n = 0; ; n++) {
+    try { return await fetch(to, options); } catch (e) { if (n === 6) throw `${e} at ${to}`; }
+    await new Promise(r => setTimeout(r, 200 * (n + 1)));
+  }
+};
+const send = (to, body) => ask(to, {method: "POST", body});
 try {
-  const {count, width, height, fps, bitrate} = await (await fetch("/info")).json();
+  const {count, width, height, fps, bitrate} = await (await ask("/info")).json();
   const pieces = [];
   let about = null, wrong = null;
   const encoder = new VideoEncoder({
@@ -37,7 +46,7 @@ try {
   if (!(await VideoEncoder.isConfigSupported(settings)).supported) throw "H.264 is not offered";
   encoder.configure(settings);
   for (let i = 0; i < count && !wrong; i++) {
-    const picture = await createImageBitmap(await (await fetch("/picture/" + i)).blob());
+    const picture = await createImageBitmap(await (await ask("/picture/" + i)).blob());
     const frame = new VideoFrame(picture, {timestamp: Math.round(i * 1e6 / fps)});
     encoder.encode(frame, {keyFrame: i % (2 * fps) === 0});
     frame.close();
@@ -51,6 +60,27 @@ try {
   await send("/done", "");
 } catch (e) { await send("/failed", String(e)); }
 </script>"""
+
+
+class Stored:
+    """Pictures on disk, opened one at a time, so that a long clip needs little memory."""
+
+    def __init__(self, files: list[Path]) -> None:
+        self.files = files
+
+    def __len__(self) -> int:
+        return len(self.files)
+
+    def __getitem__(self, i: int) -> Image.Image:
+        with Image.open(self.files[i]) as picture:
+            return picture.convert("RGB")
+
+
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        """Closing the browser breaks its open connections; anything else is told."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
 
 
 def atom(name: bytes, *parts: bytes) -> bytes:
@@ -110,7 +140,7 @@ def pack(pieces: list[tuple[bool, bytes]], about: bytes, size: tuple[int, int], 
 
 def write(pictures, out: Path, fps: int, bitrate: int = 4_000_000, wait: float = 300) -> int:
     """Encode the PIL pictures, all of one size with even sides. Returns the size of the file."""
-    size, got = pictures[0].size, {"pieces": []}
+    size, got = pictures[0].size, {"pieces": {}}
     if any(p.size != size for p in pictures) or size[0] % 2 or size[1] % 2:
         raise ValueError("a clip needs pictures of one size with even sides")
     info = {
@@ -123,6 +153,8 @@ def write(pictures, out: Path, fps: int, bitrate: int = 4_000_000, wait: float =
     ended = threading.Event()
 
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"  # the connection stays open
+
         def log_message(self, *_):
             pass
 
@@ -151,14 +183,14 @@ def write(pictures, out: Path, fps: int, bitrate: int = 4_000_000, wait: float =
             if step[1] == "about":
                 got["about"] = body
             elif step[1] == "piece":
-                got["pieces"].append((step[2] == "1", int(step[3]), body))
+                got["pieces"][int(step[3])] = step[2] == "1", body
             elif step[1] == "failed":
                 got["failed"] = body.decode()
             self.reply("text/plain", b"")
             if step[1] in ("done", "failed"):
                 ended.set()
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = Server(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     program = next((c for c in CHROME if Path(c).exists()), None)
     if program is None:
@@ -180,12 +212,12 @@ def write(pictures, out: Path, fps: int, bitrate: int = 4_000_000, wait: float =
             server.shutdown()
     if not in_time or "failed" in got:
         raise SystemExit(f"no clip: {got.get('failed', 'the browser did not finish in time')}")
-    times = [at for _, at, _ in got["pieces"]]
+    times = list(got["pieces"])
     if len(times) != len(pictures) or times != sorted(times):
         raise SystemExit(
             f"no clip: {len(times)} of {len(pictures)} pictures came back, or not in order"
         )
-    data = pack([(key, d) for key, _, d in got["pieces"]], got["about"], size, fps)
+    data = pack(list(got["pieces"].values()), got["about"], size, fps)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(data)
     return len(data)

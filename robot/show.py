@@ -11,9 +11,9 @@ Writes OUT.json (every answer), OUT.jpg (the whole story in one picture), OUT_fr
 in order of time), OUT_above.jpg (the counter after every visit), OUT.mp4 and OUT.webp (shorter).
 """
 
-import io
 import json
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from itertools import pairwise
@@ -468,32 +468,27 @@ def moving(steps, frames):
 
 
 def pages(job):
-    """The pages of one visit as JPEG bytes, by number of the step."""
-    told, data, visit, chosen = job
-    log, _ = read_room(data / "obs" / told["room"])
-    frames = AsOfStore(log).view(float("inf")).frames
-    by_name = {f.frame_id: f for f in frames}
+    """Draws the pages of one visit into a folder, each named by the number of its step."""
+    told, data, visit, chosen, folder = job
+    frames, by_name = frames_of(told, data)
     above = Above([f for f in frames if f.visit == 0], LAYOUTS[told["room"]])
     steps = told["steps"]
-    show = lambda name: Image.fromarray(by_name[name].images()[0])  # noqa: E731
-    first = crop(
-        show(told["first"][0]),
-        next(b.xyxy for b in by_name[told["first"][0]].boxes if b.box_id == told["first"][1]),
-    )
-    order, out, seen = [f for f in frames if f.visit <= visit], {}, 0
+
+    def cutting(name, box):
+        return crop(Image.fromarray(by_name[name].images()[0]), box)
+
+    name, box = told["first"]
+    first = cutting(name, next(b.xyxy for b in by_name[name].boxes if b.box_id == box))
+    order, seen = [f for f in frames if f.visit <= visit], 0
     for i in [i for i in chosen if steps[i]["visit"] == visit]:
         s, frame = steps[i], by_name[steps[i]["frame"]]
         while seen < len(order) and order[seen].t <= frame.t:
             if seen % STRIDE == 0:
                 above.add(order[seen])
             seen += 1
-        last = crop(show(s["view"][0]), s["view"][1])
-        file = io.BytesIO()
-        draw(told, i, show(s["frame"]), above, first, last, frame).save(
-            file, "PNG", compress_level=1
-        )
-        out[i] = file.getvalue()
-    return out
+        picture = Image.fromarray(frame.images()[0])
+        page = draw(told, i, picture, above, first, cutting(*s["view"]), frame)
+        page.save(folder / f"{i:05}.jpg", quality=95, subsampling=0)
 
 
 def frames_of(told, data):
@@ -584,18 +579,19 @@ def main(config, data, room, thing, out):
 
 
 def clip(told, data, out):
+    """OUT.mp4 with every moment worth showing, and OUT.webp with about 90 of them."""
     steps, by_name = told["steps"], frames_of(told, data)[1]
     chosen = moving(steps, by_name)
-    jobs = [(told, data, v, chosen) for v in sorted({s["visit"] for s in steps})]
-    with ProcessPoolExecutor(4) as pool:
-        found = {k: v for part in pool.map(pages, jobs) for k, v in part.items()}
-    pictures = [Image.open(io.BytesIO(found[i])).convert("RGB") for i in chosen]
-    end = [pictures[-1]] * 25
-    file = out.with_suffix(".mp4")
-    size = video.write([*pictures, *end], file, fps=10, bitrate=5_000_000)
-    print(f"{file}: {len(pictures)} of {len(steps)} moments, {size / 1e6:.1f} MB")
-    few = [*pictures[:: max(1, len(pictures) // 90)], pictures[-1]]
-    few = [p.resize((960, 600), Image.Resampling.LANCZOS) for p in few]
+    with tempfile.TemporaryDirectory() as folder:
+        jobs = [(told, data, v, chosen, Path(folder)) for v in sorted({s["visit"] for s in steps})]
+        with ProcessPoolExecutor(4) as pool:
+            list(pool.map(pages, jobs))
+        drawn = [Path(folder) / f"{i:05}.jpg" for i in chosen]
+        shown, file = video.Stored([*drawn, *[drawn[-1]] * 25]), out.with_suffix(".mp4")
+        size = video.write(shown, file, fps=10, bitrate=5_000_000)
+        print(f"{file}: {len(drawn)} of {len(steps)} moments, {size / 1e6:.1f} MB")
+        few = video.Stored([*drawn[:: max(1, len(drawn) // 90)], drawn[-1]])
+        few = [p.resize((960, 600), Image.Resampling.LANCZOS) for p in few]
     wait, file = [200] * (len(few) - 1) + [3000], out.with_suffix(".webp")
     few[0].save(
         file, save_all=True, append_images=few[1:], duration=wait, loop=0, quality=70, method=4

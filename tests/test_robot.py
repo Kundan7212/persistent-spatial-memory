@@ -3,9 +3,11 @@
 import json
 import struct
 import sys
+import threading
 import zipfile
 import zlib
 from collections import Counter
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import numpy as np
@@ -389,6 +391,34 @@ def test_nothing_is_set_anew_for_the_robot(name):
     assert set(robot) == set(frozen)
     assert {k for k in frozen if robot[k] != frozen[k]} == {"data", "queries"}
     assert robot["queries"] == {"seed": 1, "per_type_per_room": 40}
+
+
+def test_the_first_request_waits_as_long_as_the_server_says(tmp_path, monkeypatch, capsys):
+    asked = []
+
+    class Server(BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.headers["Range"])
+            self.send_response(429 if len(asked) == 1 else 206)
+            self.send_header("Retry-After", "1")
+            self.send_header("Content-Range", "bytes 0-0/12345")
+            self.send_header("Content-Length", "1")
+            self.end_headers()
+            self.wfile.write(b"x")
+
+        def log_message(self, *_):
+            pass
+
+    monkeypatch.setattr(fetch, "TRAFFIC", tmp_path / "traffic.txt")
+    monkeypatch.setattr(fetch, "PACE", 0.01)
+    server = HTTPServer(("127.0.0.1", 0), Server)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        remote = fetch.Remote(f"http://127.0.0.1:{server.server_port}/recording.zip")
+    finally:
+        server.shutdown()
+    assert remote.size == 12345 and asked == ["bytes=0-0"] * 2
+    assert "waiting 1 s" in capsys.readouterr().out
 
 
 def test_the_counts_come_from_the_saved_answers(tmp_path, capsys):

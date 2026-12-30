@@ -50,6 +50,9 @@ CHAIN = (
 STILL = re.compile(r"head_rgbd|head_l_stereo|base_link")
 
 
+PACE = 1.05  # seconds from one request to the next: the server allows 60 a minute, 1000 an hour
+
+
 class TrafficLimit(Exception):
     pass
 
@@ -58,9 +61,21 @@ class Remote(io.RawIOBase):
     """A file on the server, read in parts. Every byte is counted."""
 
     def __init__(self, url: str) -> None:
-        ask = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
-        with urllib.request.urlopen(ask, timeout=60) as r:
-            self.size, self.url = int(r.headers["Content-Range"].split("/")[1]), r.url
+        ask = urllib.request.Request(url, headers={"Range": "bytes=0-0", "User-Agent": "python"})
+        for _ in range(8):
+            time.sleep(PACE)
+            try:
+                with urllib.request.urlopen(ask, timeout=60) as r:
+                    self.size, self.url = int(r.headers["Content-Range"].split("/")[1]), r.url
+                break
+            except urllib.error.HTTPError as e:
+                if e.code != 429:
+                    raise
+                wait = int(e.headers.get("Retry-After") or 60)
+                print(f"   answer 429, waiting {wait} s", flush=True)
+                time.sleep(min(wait, 3700))
+        else:
+            raise SystemExit("the server does not answer")
         self.at, self.line, self.last = 0, None, 0.0
         TRAFFIC.parent.mkdir(parents=True, exist_ok=True)
         lines = TRAFFIC.read_text().split() if TRAFFIC.exists() else []
@@ -73,14 +88,14 @@ class Remote(io.RawIOBase):
         where = urllib.parse.urlsplit(self.url)
         wanted = {"Range": f"bytes={at}-{at + count - 1}", "User-Agent": "python"}
         for attempt in range(8):
-            time.sleep(max(0.0, self.last + 0.4 - time.time()))
+            time.sleep(max(0.0, self.last + PACE - time.time()))
+            self.last = time.time()
             try:
                 if self.line is None:
                     self.line = http.client.HTTPSConnection(where.netloc, timeout=90)
                 self.line.request("GET", f"{where.path}?{where.query}", headers=wanted)
                 answer = self.line.getresponse()
                 data = answer.read()
-                self.last = time.time()
                 if answer.status == 206 and len(data) == count:
                     self.total += count
                     with TRAFFIC.open("a") as f:
