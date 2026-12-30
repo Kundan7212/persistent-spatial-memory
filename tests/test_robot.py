@@ -386,6 +386,10 @@ def test_a_room_with_a_thing_that_was_moved(tmp_path, monkeypatch):
             assert b.xyxy == pytest.approx(right, abs=6), (f.frame_id, right)
             assert truth["boxes"][f.frame_id][b.box_id] == "tin"
     assert frames[14].boxes == ()
+    # what a system may read names nobody: not the thing, and every picture has new box names
+    assert "tin" not in (tmp_path / "rooms/obs/robot_kitchen/frames.jsonl").read_text()
+    names = [b.box_id for f in frames for b in f.boxes]
+    assert len(set(names)) >= len(names) - 1 == 16
 
 
 def test_a_room_with_the_boxes_of_a_detector(tmp_path, monkeypatch, capsys):

@@ -23,6 +23,7 @@ once() {  # CONFIG DATA OUT
   for what in disagreements failures; do
     $python -m psm.cli $what --config $1 --data $2 --run $3 --out $3/cases > $3/$what.txt
   done
+  $python report/places.py $1 $2 $3 > $3/places.txt
 }
 
 case $1 in
