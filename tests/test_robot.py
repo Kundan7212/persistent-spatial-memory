@@ -5,6 +5,7 @@ import struct
 import sys
 import zipfile
 import zlib
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -18,8 +19,17 @@ import bag
 import convert
 import fetch
 import midstream
+import show
+import table
+import video
 
+from psm.cli import read_config, settings_of
+from psm.eval.truth import load_truth
 from psm.io import read_room
+from psm.memory.system import Memory
+from psm.perception import Perceiver
+from psm.schema import BoxRef, Question
+from psm.store import AsOfStore
 
 WIDE, HIGH = 320, 240
 
@@ -377,6 +387,68 @@ def test_nothing_is_set_anew_for_the_robot(name):
     assert set(robot) == set(frozen)
     assert {k for k in frozen if robot[k] != frozen[k]} == {"data", "queries"}
     assert robot["queries"] == {"seed": 1, "per_type_per_room": 40}
+
+
+def test_the_counts_come_from_the_saved_answers(tmp_path, capsys):
+    """On the small synthetic clip, whose table is part of the repository."""
+    small = Path("data_small")
+    for file in (small / "expected").glob("predictions_*.jsonl"):
+        (tmp_path / file.name).write_bytes(file.read_bytes())
+    scoring = yaml.safe_load((small / "config.yaml").read_text())["scoring"]
+    (tmp_path / "run.json").write_text(json.dumps({"config": {"scoring": scoring}}))
+    table.main(small, tmp_path)
+    expected = (small / "expected/table.md").read_text().splitlines()
+    head = next(x for x in expected if x.startswith("| System")).split(" | ")
+    row = dict(
+        zip(head, next(x for x in expected if x.startswith("| ours")).split(" | "), strict=True)
+    )
+    found = json.loads((tmp_path / "counts.json").read_text())
+    parts = [systems["ours"] for systems in found.values()]
+    total = {k: sum(c[k] for c in parts) for k in parts[0] if k != "by_kind"}
+    assert total["questions"] == int(row["Queries"]) == total["settled"] + total["unsettled"]
+    assert f"{100 * total['answered'] / total['questions']:.1f}%" == row["Answered"]
+    share = total["answered_right"] / total["answered"]
+    assert f"{100 * share:.1f}%" == row["Accuracy of answers"]
+    assert sum(a for c in parts for a, _ in c["by_kind"].values()) == total["right"]
+    assert "Ours, one explanation" in capsys.readouterr().out
+
+
+def test_the_clip_shows_what_the_method_answers():
+    """Every moment shown is the answer of a fresh memory that has seen the pictures up to then."""
+    small = Path("data_small")
+    config = read_config(small / "config.yaml")
+    room = sorted(p.name for p in (small / "obs").iterdir())[0]
+    truth = load_truth(small / "truth" / f"{room}.json")
+    seen = Counter(o for boxes in truth.boxes.values() for o in boxes.values())
+    told = show.story(config, small, room, seen.most_common(1)[0][0])
+    steps, store = told["steps"], AsOfStore(read_room(small / "obs" / room)[0])
+    assert len(steps) > 20 and {s["visit"] for s in steps} > {steps[0]["visit"]}
+    for s in steps[:: len(steps) // 5]:
+        view = store.view(s["t"])
+        question = Question("q", room, s["t"], "last_seen", BoxRef(*told["first"]))
+        fresh = Memory(settings_of(config).of("ours"), Perceiver())
+        answer = fresh.answer(view, question)
+        assert (answer.value != "unknown", answer.confidence) == (s["says"], s["confidence"])
+        assert answer.guess["frame_id"] == s["seen"][0]
+        assert s["path"][-1][1:] == pytest.approx(s["at"][:2], abs=1e-3)  # it ends at the answer
+        assert s["seen"][1] <= s["t"] and s["view"][0] in {f.frame_id for f in view.frames}
+        assert len({n for n, *_ in s["others"]}) == len(s["others"])  # every object once
+
+
+def test_a_clip_is_an_ordinary_mp4_file():
+    pieces = [(True, b"first"), (False, b"xy"), (False, b"z")]
+    data = video.pack(pieces, b"SETUP", (1280, 800), fps=10)
+    found, at = {}, 0
+    while at < len(data):
+        size, name = struct.unpack_from(">I4s", data, at)
+        found[name], at = data[at + 8 : at + size], at + size
+    assert list(found) == [b"ftyp", b"moov", b"mdat"] and at == len(data)
+    moov = found[b"moov"]
+    start = struct.unpack_from(">I", moov, moov.index(b"stco") + 12)[0]
+    assert data[start : start + 8] == b"firstxyz"  # where the list says that the pictures begin
+    assert struct.unpack_from(">4I", moov, moov.index(b"stsz") + 8) == (0, 3, 5, 2)
+    units, length = struct.unpack_from(">II", moov, moov.index(b"mvhd") + 16)
+    assert length / units == pytest.approx(0.3)  # three pictures, ten a second
 
 
 def test_times_are_read_as_ros_writes_them():
