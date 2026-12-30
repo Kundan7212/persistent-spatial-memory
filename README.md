@@ -2,7 +2,7 @@
 
 A camera visits a room several times. This system recognises objects across visits, remembers where each was last seen, and answers questions using only what the camera had seen by then. If the frames cannot settle a question, the answer is "unknown".
 
-**Report:** [report/report.pdf](report/report.pdf), 20 pages; the first page holds the task and the main result.
+**Report:** [report/report.pdf](report/report.pdf), 25 pages, of which 6 are appendices; the first page holds the task and the main result.
 
 ![The answer to "do these boxes show the same object?" goes from "same" to "unknown" to "different" as new frames come in](report/figures/overturn.gif)
 
@@ -31,6 +31,16 @@ In brackets: 95% intervals over rooms. The two maps are not those systems, only 
 - **Not solved:** the real boxes come from 3RScan's labels, with errors added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer clear.
 
 More limits: `docs/LIMITATIONS.md`. Every claim with its command and file: `docs/CLAIMS.md`.
+
+## How it works
+
+![Architecture: frames enter through a door that lets nothing later than the question pass; one row of boxes asks who an object is, the other where it is; both meet in the answer](report/figures/architecture.png)
+
+- **Matching space: no learned embedding.** Two identical bins look the same to any network. So every place where something stood is described by what can be measured: its surface, size, height, 29 colour shares, and whether it was seen empty later. Weighted sums of the differences give the odds that two places show one object. On real development rooms, a pair of one object beats a pair of two look-alikes 65% of the time by colours, 70% by learned features (DINOv2), and 89% by all evidence.
+- **Explanations.** Pairs can contradict each other, so the 100 best ways to sort all places into objects are weighed against each other, again for every question. New frames can overturn a match; old answers stay as they were.
+- **Spatial reasoning.** A place is *in view now*, *remembered*, or *seen empty*, and it counts as empty only if later depth passed through it. A bin found where A stood makes it unlikely that the one across the room is A.
+
+The report draws each of these with the real numbers of one example (section 4).
 
 ## Ten minutes for a reviewer
 
@@ -115,10 +125,10 @@ uv run psm all --config configs/3rscan_dev.yaml --data data/3rscan/dev --out run
 | `src/psm/calibrate.py` | Confidence to chance of being right, and to "unknown" |
 | `configs/frozen.yaml` | Position tolerance and confidence thresholds fixed before the final test |
 | `configs/identity_*.json`, `configs/decision_*.json` | Fitted values, written by `scripts/fit_identity.py` and `scripts/fit_decision.py` |
-| `src/psm/eval/` | Labels, scorer, tables. The only code that reads ground truth |
+| `src/psm/eval/` | Labels, scorer, tables. The only part of the system that reads ground truth |
 | `src/psm/synthetic/` | Synthetic rooms |
 | `src/psm/threerscan.py` | Turns 3RScan rooms into the same format |
-| `report/` | Builds the report, checks the records, and the viewer |
+| `report/` | Builds the report and its drawings, checks the records, and the viewer |
 | `repro/living_scenes/` | Reproduction of a published matcher, and our diagnostic |
 | `splits/` | 3RScan rooms for development, reproduction and the final test |
 | `docs/EVAL_PROTOCOL.md` | What counts as correct, and what counts as answerable |

@@ -217,26 +217,30 @@ def legend(names, colors=None):
     )
 
 
-def pipeline():
-    boxes = [
-        ("Frames up to t", "colour, depth, pose,", "nameless boxes"),
-        ("Places", "one object at one place", "in one visit"),
-        ("100 explanations", "which places belong", "to the same object"),
-        ("Seen empty?", "did depth pass through", "the old place"),
-        ("Answer", "calibrated chance, frames,", "or “unknown”"),
-    ]
-    w, step, wide = 720, 145, 128
-    out = []
-    for i, (a, b, c) in enumerate(boxes):
-        x = 4 + i * step
-        out.append(
-            f'<rect x="{x}" y="4" width="{wide}" height="62" rx="6" fill="#eef4fb" '
-            f'stroke="{COLORS["ours"]}"/>'
-        )
-        out.append(bold(x + wide / 2, 24, a, 12, "middle"))
-        out += [text_at(x + wide / 2, 41, b, 9.5), text_at(x + wide / 2, 54, c, 9.5)]
-        if i:
-            out.append(
-                f'<path d="M{x - 15} 35H{x - 4}m-5-4l5 4l-5 4" stroke="#374151" fill="none"/>'
-            )
-    return svg(out, w, 72)
+def levels(panels, low, high):
+    """Right answers while one thing gets worse. `panels`: (title, words under the steps,
+    {system: values as shares}). The values of the first two systems are written beside them."""
+    left, gap, top, tall = 30, 20, 26, 104
+    room, out = (WIDE - left - gap * (len(panels) - 1)) / len(panels), []
+    y = lambda v: top + tall * (high - 100 * v) / (high - low)  # noqa: E731
+    for p, (title, steps, found) in enumerate(panels):
+        start = left + p * (room + gap)
+        x = [start + 14 + i * (room - 28) / (len(steps) - 1) for i in range(len(steps))]
+        out.append(bold(start, 11, title, 10.5))
+        for v in range(low, high + 1, 10):
+            out.append(f'<path d="M{start:.1f} {y(v / 100):.1f}h{room:.1f}" stroke="{GRID}"/>')
+            if not p:
+                out.append(text_at(left - 5, y(v / 100) + 3, f"{v}%", 9, "end", SOFT))
+        for at, words in zip(x, steps, strict=True):
+            out.append(text_at(at, top + tall + 13, words, 9, fill=SOFT))
+        for n, (system, values) in enumerate(found.items()):
+            if not all(low <= 100 * v <= high for v in values):
+                raise SystemExit(f"FAILED: {title}, {system} does not fit the drawing")
+            way = "L".join(f"{a:.1f} {y(v):.1f}" for a, v in zip(x, values, strict=True))
+            style = f'fill="none" stroke="{COLORS[system]}" stroke-width="2"'
+            out.append(f'<path d="M{way}" {style}/>')
+            for a, v in zip(x, values, strict=True):
+                out.append(f'<circle cx="{a:.1f}" cy="{y(v):.1f}" r="3" fill="{COLORS[system]}"/>')
+                if n < 2:
+                    out.append(text_at(a, y(v) - 6, f"{100 * v:.0f}", 9))
+    return svg(out, WIDE, top + tall + 18)

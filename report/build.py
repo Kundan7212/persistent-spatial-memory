@@ -19,8 +19,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import charts
-from charts import pipeline  # noqa: F401  (used by report.html)
+import drawings
 from records import load
+
+from psm.memory.identity import FEATURES
 
 HERE, RUNS = Path("report"), Path("runs")
 FACTS = RUNS / "v3_facts"  # development rooms, the present version
@@ -593,6 +595,212 @@ def cost(run, key, system=None):
     return f"{v:.0f}" if v >= 1 else f"{v:.1f}"
 
 
+# -- the method (section 4): drawings.py draws, these gather the values ----------------------
+
+ON_MAP = {0: ("A", 1), 1: ("rack", 0), 2: ("C", 1), 4: ("D", -1), 5: ("box", 0)}
+ON_MAP |= {6: ("E", 1), 7: ("B", 1), 8: ("A", 1)}  # place number -> name, side it stands on
+B_CAN_BE = {"2": "C", "0": "A", "4": "D", "new": "new", "1": "rack"}
+
+
+def moments():
+    """What the method holds at the two moments of page 1's example (report/cases.py)."""
+    return json.loads(read(FACTS / "inside.json"))
+
+
+def compared():
+    """B against every place of the first visit, input by input."""
+    rows = [(7, "B"), (0, "A"), (2, "C"), (4, "D"), (3, "E"), (1, "rack")]
+    size = ["height", "footprint", "base"]
+    terms = {"start": ["bias"], "colours": ["color"], "size,|height": size}
+    return drawings.compared(
+        moments()[0], rows, terms | {"how|far": ["away"], "place|empty": ["left"]}
+    )
+
+
+def inside():
+    """The example from above at both moments: places, what B can be, and the answers."""
+    found, answers = moments(), []
+    for n in (0, 1):
+        ask = lambda q, column, n=n: example(q, n, column)  # noqa: E731
+        last = ask("Where and when was A last seen?", "Answer")
+        if last != "unknown":
+            last = ask("Where and when was A last seen?", "Places").removeprefix("A ")
+        rows = [("Same as A?", "Same object?", None)]
+        rows += [("A left or right of B?", "Is A left or right of B now?", None)]
+        rows += [("A last seen?", "Where and when was A last seen?", last)]
+        answers.append([(w, a or ask(q, "Answer"), ask(q, "Confidence")) for w, q, a in rows])
+    titles = [f"{found[0]['t'] % 1000:.1f} seconds into visit 2", f"{example_gap()} seconds later"]
+    words = [
+        "A’s old place is not in view, C’s old place is empty",
+        "A bin stands at A’s old place",
+    ]
+    return drawings.inside(found, [ON_MAP, ON_MAP], titles, words, B_CAN_BE, answers)
+
+
+def b_is(n, key):
+    """How much of the weight takes B for this earlier thing, at the first or second moment."""
+    share = 100 * moments()[n]["b_is"][key]
+    return f"{share:.0f}%" if share >= 1 else f"{share:.1f}%"
+
+
+def against(n):
+    """How much of the weight says that A and B are two objects."""
+    return f"{100 * (1 - moments()[n]['b_is']['0']):.0f}%"
+
+
+def turned(n):
+    """How often "different" is right by its curve, where the best guess was turned around."""
+    return f"{100 - int(example('Same object?', n, 'Confidence').rstrip('%'))}%"
+
+
+def to_b(n, place):
+    """Log-odds that this place and B show one object."""
+    return drawings.signed(moments()[n]["places"][place]["to_b"]["odds"])
+
+
+def space():
+    """How well colours, learned features and all evidence tell objects apart, real rooms."""
+    found = json.loads(read(FACTS / "space.json"))
+    apart = lambda k: [(found[k]["edges"][0], "far apart"), (found[k]["edges"][-1], "alike")]  # noqa: E731
+    low = found["all"]["edges"][0]
+    ticks = [(low, f"{low:.0f} or less".replace("-", "−")), (0, "0"), (5, "+5")]
+    return drawings.space(
+        [
+            ("Colours alone", "distance of the 29 bins", found["colour"], apart("colour")),
+            (
+                "Learned features alone",
+                "DINOv2: tested, not used",
+                found["learned"],
+                apart("learned"),
+            ),
+            ("All evidence", "log-odds of the submitted method", found["all"], ticks),
+        ]
+    )
+
+
+def alike(measure, against="look-alikes"):
+    """How often a pair of one object scores higher than a pair of two (AUC)."""
+    both = json.loads(read(FACTS / "space.json"))[measure]["auc"]
+    return f"{both[against == 'look-alikes']:.2f}"
+
+
+def space_cell(measure, column):
+    return cell(FACTS / "space.txt", column, "| Best by", **{"Best by": measure}).split(" of ")[0]
+
+
+def space_table():
+    """The matching space in numbers, by what became of the object."""
+    names = {"colour": "Colours", "learned": "Learned features", "all": "All evidence"}
+    kinds = {
+        "it moved, against things elsewhere": "moved",
+        "it stayed, against things within 1 m": "stayed",
+    }
+    rows, path = [], FACTS / "space.txt"
+    for measure, name in names.items():
+        cells = [name]
+        for pairs_, became in kinds.items():
+            at = {"Pairs": pairs_, "Measure": measure}
+            cells += [cell(path, c, **at) for c in ("AUC", "AUC against them")]
+            cells.append(space_cell(measure, f"It {became}"))
+        rows.append(cells)
+    both = [space_cell("explanations", f"It {became}") for became in kinds.values()]
+    rows.append(["All evidence, 100 explanations", "", "", both[0], "", "", both[1]])
+    parts = ("against any", "against look-alikes", "best place right")
+    return table(["", *(f"{b.capitalize()}: {w}" for b in kinds.values() for w in parts)], rows)
+
+
+def fitted():
+    """All 25 fitted numbers of the matching, real and synthetic."""
+    words = {
+        "bias": "Start",
+        "cover_most": "Overlap of the surfaces, larger share",
+        "cover_least": "Overlap of the surfaces, smaller share",
+        "gap": "Gap between the surfaces, m",
+        "center": "Distance of the centres, m",
+        "away": "Distance of the centres, log(d / 10 cm)",
+        "left": "Old place was seen empty (0 or 1)",
+        "color": "Distance of the colours (0 to 1)",
+        "base": "Difference in height above the floor, m",
+        "height": "Difference in height, log",
+        "footprint": "Difference in length and width, logs",
+    }
+    kinds = {"piece": "Same visit", "still": "Still there", "moved": "Moved"}
+    tiers = {t: json.loads(read(f"configs/identity_{t}.json")) for t in ("3rscan", "synthetic")}
+    value = lambda v: f"{v:.2f}".replace("-", "−")  # noqa: E731
+    rows = []
+    for key, name in words.items():
+        cells = [name]
+        for kind in kinds:
+            names = (*FEATURES[kind], "bias")
+            for t in tiers.values():
+                cells.append(value(t[kind][names.index(key)]) if key in names else "")
+        rows.append(cells)
+    head = [f"{k}, {t}" for k in kinds.values() for t in ("real", "synthetic")]
+    return table(["What is compared", *head], rows)
+
+
+def fitted_more(tier):
+    """The cost of a new object, and the three numbers for how surely a box is in its place."""
+    w = json.loads(read(f"configs/identity_{tier}.json"))
+    a, b, c = (f"{abs(v):.2f}" for v in w["box"])
+    return f"{w['new'][0]:.2f}; {a} · best fit − {b} · second-best fit + {c}"
+
+
+def position_errors():
+    """Distance from the true centre, of the answered questions."""
+    order, rows = ("latest_view", "last_sighting", "persistence_map", "ours"), []
+    for name, run in (("Real", REAL), ("Synthetic", SYNTHETIC)):
+        found = {r["System"]: r for r in rows_of(RUNS / run / "table.md", "## Position error")}
+        for s in order:
+            if (r := found[s])["Median"] == "-":
+                continue
+            words = f"{name}: {NAMES[s].replace(' (required)', '')}"
+            cells = [f"<b>{words}</b>" if s == "ours" else words]
+            cells.append(pct(run, s, "coverage", "last_seen"))
+            keys = ("Median", "90th pct", "95th pct", "Within 0.05 of the true box")
+            rows.append(cells + [r[k] for k in keys])
+    head = ["", "Answered", "Median, m", "90% are below, m", "95% are below, m"]
+    return table([*head, "At most 5 cm outside the true box"], rows)
+
+
+def noise_chart():
+    """Accuracy at 80% coverage while the input gets worse, synthetic development rooms."""
+    rows = rows_of(FACTS / "robustness_synthetic.txt")
+    find = {(r["Input"], r["System"]): float(r["At 80%"].rstrip("%")) / 100 for r in rows}
+    usual = "as developed"
+    shown = [
+        ("Boxes missing", {"0%": "no missed boxes", "10%": usual, "25%": "25% missed boxes"}),
+        ("Box edges off by", {"5%": usual, "10%": "box edges off by 10%"}),
+        ("Error of the pose", {"1 cm": usual, "3 cm": "pose noise x3", "6 cm": "pose noise x6"}),
+        ("Noise of the depth", {"×1": usual, "×3": "depth noise x3", "×6": "depth noise x6"}),
+    ]
+    shown[0][1]["40%"], shown[1][1]["20%"] = "40% missed boxes", "box edges off by 20%"
+    panels = [
+        (title, list(steps), {s: [find[k, s] for k in steps.values()] for s in FOUR})
+        for title, steps in shown
+    ]
+    return charts.levels(panels, 60, 95)
+
+
+def noisy(name, system="ours"):
+    return cell(FACTS / "robustness_synthetic.txt", "At 80%", Input=name, System=system)
+
+
+def worst_noise():
+    """The most that any worse input costs our method, in points."""
+    rows = rows_of(FACTS / "robustness_synthetic.txt")
+    values = [float(r["At 80%"].rstrip("%")) for r in rows if r["System"] == "ours"]
+    return f"{values[0] - min(values):.1f}"
+
+
+def noise_leads():
+    """'6.1 and 9.0': least and largest lead over the HiPer-style map, over all inputs."""
+    rows = rows_of(FACTS / "robustness_synthetic.txt")
+    find = {(r["Input"], r["System"]): float(r["At 80%"].rstrip("%")) for r in rows}
+    gaps_ = [v - find[i, "persistence_map"] for (i, s), v in find.items() if s == "ours"]
+    return f"{min(gaps_):.1f} and {max(gaps_):.1f}"
+
+
 # -- pictures and charts: charts.py draws, these gather the values ---------------------------
 
 
@@ -627,8 +835,8 @@ def example(question, time, column):
 
 
 def example_gap():
-    times = sorted({float(r["Asked at t"]) for r in rows_of(FACTS / "example.txt")})
-    return f"{times[-1] - times[0]:.1f}"
+    first, last = (m["t"] for m in moments())
+    return f"{last - first:.1f}"
 
 
 def curve(rows):
@@ -809,6 +1017,17 @@ def build():
     target = f"--print-to-pdf={out.resolve() / 'report.pdf'}"
     subprocess.run([browser, *options, target, page.as_uri()], check=True, capture_output=True)
     print("report.pdf written")
+    # The same architecture as a picture, for the README.
+    page = page.with_name("architecture.html")
+    look = "body{margin:12px;width:660px} text{font-family:'Segoe UI',Arial,sans-serif}"
+    head = f"<!doctype html><meta charset=utf-8><style>{look}</style>"
+    page.write_text(head + drawings.architecture(), encoding="utf-8", newline="\n")
+    options = ["--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2"]
+    target = f"--screenshot={(HERE / 'figures/architecture.png').resolve()}"
+    size = "--window-size=684,384"
+    subprocess.run(
+        [browser, *options, size, target, page.as_uri()], check=True, capture_output=True
+    )
 
 
 if __name__ == "__main__":

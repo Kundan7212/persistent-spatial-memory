@@ -2,6 +2,8 @@
 
 example      three questions about a development room, asked twice: before and after the camera has
              looked again. Picked by hand, to explain the task.
+inside       the same room from the inside, at the same two moments: every place, in which state it
+             is, and which earlier object the kept explanations take B for.
 opposite     second held-out test: questions to which our method and its version with one
              explanation both gave an answer, and the answers contradict each other. The first one
              in which ours is right and the first one in which the other is right are drawn.
@@ -14,6 +16,7 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from records import load
 from viewer import places
@@ -24,7 +27,8 @@ from psm.eval.make_queries import label
 from psm.eval.truth import load_truth
 from psm.explain import STATUS, WHY
 from psm.io import read_jsonl, read_room
-from psm.memory.system import Memory
+from psm.memory.identity import FEATURES, NEVER, hypotheses, left_at, was_left
+from psm.memory.system import Memory, blur
 from psm.perception import Perceiver
 from psm.runner import answer_one
 from psm.schema import BoxRef, Question, parse_question
@@ -137,6 +141,76 @@ def example():
     print("\n".join(lines))
 
 
+def inside():
+    """What our method holds when the example is asked: for the drawing in the method section."""
+    config, data, room = EXAMPLE
+    settings, log = settings_of(read_config(config)), read_room(data / "obs" / room)[0]
+    frames, store = AsOfStore(log).view(float("inf")), AsOfStore(log)
+    truth = load_truth(data / "truth" / f"{room}.json")  # only to call things by their names
+    memory, moments = Memory(settings.of("ours"), Perceiver()), []
+    for name in (B.frame_id, LATER):
+        now = frames.frame(name)
+        memory.answer(store.view(now.t), Question("inside", room, now.t, "same_object", A, B))
+        stays, of, link = memory.now.stays, memory.now.of, memory.link
+        a, b = (of[(r.frame_id, r.box_id)] for r in (A, B))
+        kept = hypotheses(stays, [a, b], link)
+        shares = {}
+        for h in kept:
+            earlier = [i for i in h.group(b) if stays[i].visit < stays[b].visit]
+            key = str(earlier[0]) if earlier else "new"
+            shares[key] = shares.get(key, 0.0) + h.weight
+        places = []
+        for s in stays:
+            key = next(k for k, i in of.items() if i == s.index)
+            low, high = s.corners()
+            pair = {}
+            if s.visit < stays[b].visit:
+                f = {**link.compare(s, stays[b]), "left": float(was_left(s))}
+                *weights, bias = link.s.weights["moved"]
+                parts = zip(weights, FEATURES["moved"], strict=True)
+                pair = {n: round(w * f[n], 2) for w, n in parts} | {"bias": bias}
+                pair["metres"] = round(float(np.linalg.norm(s.center - stays[b].center)), 2)
+                gone = left_at(s) < stays[b].start
+                pair["still"] = NEVER if gone else round(link._score("still", f), 2)
+                pair["odds"] = round(link.odds(s, stays[b], left_at(s)), 2)
+            places.append(
+                {
+                    "is": truth.objects[truth.boxes[key[0]][key[1]]].label,
+                    "visit": s.visit + 1,
+                    "low": [round(float(v), 3) for v in low],
+                    "high": [round(float(v), 3) for v in high],
+                    "blur": round(blur(s), 3),
+                    "boxes": len(s.frames),
+                    "look": np.round(s.color / s.color.sum(), 4).tolist(),
+                    "state": "now"
+                    if s.last_frame == name
+                    else "empty"
+                    if was_left(s)
+                    else "remembered",
+                    "to_b": pair,
+                }
+            )
+        eye, ahead = now.world_from_camera[:2, 3], now.world_from_camera[:2, 2]
+        half = now.images()[0].shape[1] / 2 / now.k_color[0, 0]
+        moments.append(
+            {
+                "t": now.t,
+                "eye": [round(float(v), 3) for v in eye],
+                "ahead": [round(float(v), 3) for v in ahead / np.linalg.norm(ahead)],
+                "half_width": round(float(half), 4),
+                "a": a,
+                "b": b,
+                "places": places,
+                "b_is": {k: round(v, 4) for k, v in sorted(shares.items(), key=lambda x: -x[1])},
+                "explanations": len(kept),
+                "left": round(memory._left(a, b), 6),
+            }
+        )
+    (FACTS / "inside.json").write_text(json.dumps(moments, indent=1) + "\n", newline="\n")
+    for m in moments:
+        print(m["t"], m["explanations"], "explanations, B is", m["b_is"], "left", m["left"])
+
+
 def opposite():
     lines = ["Both our method and its version with one explanation gave an answer.", ""]
     lines += ["| Rooms | Both answered | Opposite answers | Ours right | The other right |"]
@@ -215,6 +289,7 @@ def overturned():
 
 if __name__ == "__main__":
     example()
+    inside()
     opposite()
     failures()
     overturned()
