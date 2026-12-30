@@ -513,12 +513,18 @@ def test_the_counts_come_from_the_saved_answers(tmp_path, capsys):
     )
     found = json.loads((tmp_path / "counts.json").read_text())
     parts = [systems["ours"] for systems in found.values()]
-    total = {k: sum(c[k] for c in parts) for k in parts[0] if k != "by_kind"}
+    total = {k: sum(c[k] for c in parts) for k in parts[0] if k[:3] not in ("by_", "at_")}
     assert total["questions"] == int(row["Queries"]) == total["settled"] + total["unsettled"]
     assert f"{100 * total['answered'] / total['questions']:.1f}%" == row["Answered"]
     share = total["answered_right"] / total["answered"]
     assert f"{100 * share:.1f}%" == row["Accuracy of answers"]
+    assert f"{100 * parts[0]['at_80']:.1f}%" == row["Accuracy at 80% coverage"]  # one room
     assert sum(a for c in parts for a, _ in c["by_kind"].values()) == total["right"]
+    asked = [json.loads(x) for x in (small / "queries.jsonl").read_text().splitlines()]
+    tags = [set(q["case_tags"]) for q in asked]
+    cases = {k: sum(c["by_case"][k][1] for c in parts) for k in table.CASES}
+    assert cases["moved"] == sum("moved" in t for t in tags) > 0
+    assert cases["none"] == sum(not t & {"moved", "removed", "appeared"} for t in tags) > 0
     assert "Ours, one explanation" in capsys.readouterr().out
     # and once more from the committed records alone; one wrong number is noticed
     records.export(small / "config.yaml", small, tmp_path)
