@@ -368,7 +368,7 @@ By looking at my own viewer. The map showed A and B at the same spot, which cann
 All my real evidence came from 3RScan: furniture, camera positions computed afterwards over the whole recording, no clock, and pictures I may not show. The robot recordings differ in all four points: small things on tables, positions as the robot knew them at that moment, a real clock, and a free licence. The method was already frozen, so nothing could be fitted on them.
 
 **What exactly is in them?**
-A Toyota robot with a depth camera passes the same furniture five times. I took two rooms: a kitchen counter, 50 seconds a visit, five visits in 17 minutes; and a living area, 100 seconds a visit. Between visits somebody moves cans, boxes, cups and balls. There are no two things of the same kind, so they cannot test look-alikes.
+A Toyota robot with a depth camera passes the same furniture five times. I took two rooms: a kitchen counter, 50 seconds a visit, five visits in 17 minutes; and a living area, 100 seconds a visit. Between visits somebody moves cans, boxes, cups and balls. No two things are alike (the cups differ in colour and size), so they cannot test look-alikes.
 
 **Did you need 16 GB for it?**
 No. The recordings are zipped, and normally one must read a zipped file from its start. I enter it in the middle: look for the end of a block, try every possible starting bit, and accept only text and lengths that fit together. That gives single moments for about 1 MB each. Bytes that are not certain are never used (`robot/midstream.py`).

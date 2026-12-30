@@ -323,7 +323,8 @@ def convert(room: str, out: Path, scenes: list[str], rate: float = RATE) -> str:
         "room": name,
         "tier": "robot",
         "clock": "seconds since the first picture",
-        "source": "ObChange, TU Wien, doi 10.48436/y3ggy-hxp10, CC BY 4.0; thinned, boxes added",
+        "source": "Edith Langer, ObChange, TU Wien, https://doi.org/10.48436/y3ggy-hxp10, "
+        "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); thinned, boxes added",
         "color_format": "jpg",
         "k_color": k,
         "k_depth": k,
