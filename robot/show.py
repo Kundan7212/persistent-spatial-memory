@@ -517,13 +517,14 @@ def given(room, data, out, visits=3):
     picture with the most boxes."""
     frames, _ = frames_of({"room": room}, data)
     wide, high, left = 400, 300, 24
-    sheet = Page(2 * wide + 420, 58 + visits * (high + 16) + 44)
-    sheet.text(left, 16, "What the method is given, moment by moment, and nothing else", 24)
     chosen = [
-        max((f for f in frames if f.visit == v), key=lambda f: len(f.boxes)) for v in range(visits)
+        max((f for f in frames if f.visit == v), key=lambda f: len(f.boxes))
+        for v in sorted({f.visit for f in frames})[:visits]
     ]
     readings = np.concatenate([d[d > 0] for f in chosen for d in [f.images()[1]]])
     near, end = np.round(np.percentile(readings, [1, 99]), 1)
+    sheet = Page(2 * wide + 420, 58 + len(chosen) * (high + 16) + 44)
+    sheet.text(left, 16, "What the method is given, moment by moment, and nothing else", 24)
     for v, f in enumerate(chosen):
         top, second = 58 + v * (high + 16), left + wide + 12
         color, depth = f.images()
@@ -536,7 +537,7 @@ def given(room, data, out, visits=3):
         eye, ahead = f.world_from_camera[:3, 3], f.world_from_camera[:3, 2]
         down = np.degrees(np.arcsin(-ahead[2]))
         lines = (
-            (f"visit {v + 1}", 20, INK),
+            (f"visit {f.visit + 1}", 20, INK),
             (f"{f.t:.2f} s after the first picture", 17, INK),
             ("the camera, as the robot believes it:", 15, SOFT),
             ("at {:.2f}, {:.2f}, {:.2f} m".format(*eye), 17, INK),
@@ -546,7 +547,7 @@ def given(room, data, out, visits=3):
         )
         for n, (words, size, fill) in enumerate(lines):
             sheet.text(second + wide + 16, top + 4 + 30 * n, words, size, fill)
-    y = 58 + visits * (high + 16)
+    y = 58 + len(chosen) * (high + 16)
     sheet.text(left, y, "colour picture", 15, SOFT)
     sheet.text(left + wide + 12, y, f"distance: {near:.1f} m", 15, SOFT)
     ramp = far(np.tile(np.linspace(near, end, 200), (12, 1)), near, end)

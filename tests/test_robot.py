@@ -522,7 +522,7 @@ def test_the_picture_of_the_input_shows_the_boxes_of_the_data(tmp_path, monkeypa
     for visit, boxes in enumerate(drawn):
         mine = [[[*b.xyxy, 0] for b in f.boxes] for f in frames if f.visit == visit]
         assert boxes in mine and len(boxes) == max(map(len, mine))
-    assert len(drawn) == 3
+    assert len(drawn) == len({f.visit for f in frames})
 
 
 def test_a_decision_is_shown_with_earlier_places_only():
