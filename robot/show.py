@@ -7,10 +7,10 @@ last seen?") after every later picture, from the pictures up to then and with th
 The clip shows the camera picture, the answer with its evidence, and the counter from above, which
 is put together from the robot's own pictures. Names of things are the data set's: the method sees
 boxes only, and gives numbers. Whether an answer is right is judged as in the evaluation, and shown.
-Writes OUT.json (every answer), OUT_given.jpg (what the method gets at a moment), OUT.jpg (the whole
-story in one picture), OUT_frames.jpg (pictures in order of time), OUT_above.jpg (the counter after
-every visit), OUT_visits.mp4 (all visits side by side, without answers), OUT.mp4 and OUT.webp
-(shorter).
+Writes OUT.json (every answer), OUT_given.jpg (what the method gets at a moment), OUT_things.jpg
+(every thing once per visit), OUT.jpg (the whole story in one picture), OUT_frames.jpg (pictures in
+order of time), OUT_above.jpg (the counter after every visit), OUT_visits.mp4 (all visits side by
+side, without answers), OUT.mp4 and OUT.webp (shorter).
 """
 
 import json
@@ -557,6 +557,40 @@ def given(room, data, out, visits=3):
     saved(sheet, out.with_name(f"{out.name}_given.jpg"))
 
 
+def things(room, data, out, cell=116, most=10):
+    """OUT_things.jpg: what has to be recognised again. Every thing once per visit, in its largest
+    box, away from the border if there is one. The names are for the reader: the method has none."""
+    frames, by_name = frames_of({"room": room}, data)
+    truth, best, begin = load_truth(data / "truth" / f"{room}.json"), {}, {}
+    for f in frames:
+        begin.setdefault(f.visit, f.t)
+        for b in f.boxes:
+            (x0, y0, x1, y1), k = b.xyxy, (truth.boxes[f.frame_id][b.box_id], f.visit)
+            size = f.k_color[0, 2] * 2 - 6 > x1 and f.k_color[1, 2] * 2 - 6 > y1 > y0 > 3 < x0
+            best[k] = max(best.get(k, ()), (size, (x1 - x0) * (y1 - y0), f.frame_id, b.xyxy))
+    names = list(dict.fromkeys(name for name, _ in best))  # in the order of their first box
+    rows, high = [names[i : i + most] for i in range(0, len(names), most)], len(begin) * cell + 36
+    sheet = Page(84 + cell * len(rows[0]) + 24, 56 + len(rows) * high)
+    sheet.text(24, 14, "What has to be recognised again: every thing once per visit", 24)
+    for r, row in enumerate(rows):
+        top = 56 + r * high
+        for v, t in begin.items():
+            sheet.text(24, top + 24 + cell * v + cell / 2, f"visit {v + 1}", 15, SOFT, "lm")
+            for n, name in enumerate(row):
+                x, y = 84 + cell * n, top + 24 + cell * v
+                if (name, v) in best:
+                    _, _, frame, box = best[name, v]
+                    picture = crop(Image.fromarray(by_name[frame].images()[0]), box, room=0.1)
+                    sheet.paste(picture, x, y, cell - 6, cell - 6)
+                else:
+                    words = "not there" if truth.objects[name].at(t) is None else "no box"
+                    sheet.text(x + cell / 2 - 3, y + cell / 2 - 3, words, 14, SOFT, "mm")
+        for n, name in enumerate(row):
+            words = name.partition("_")[2].replace("_", " ").replace("cups", "cup") or name
+            sheet.text(84 + cell * n, top, words, 14)
+    saved(sheet, out.with_name(f"{out.name}_things.jpg"))
+
+
 BESIDE = """A robot passes by, three pictures a second.
 In between somebody moves things.
 
@@ -668,6 +702,7 @@ def main(config, data, room, thing, out):
     told = story(config, data, room, thing)
     out.with_suffix(".json").write_text(json.dumps(told), newline="\n")
     given(room, data, out)
+    things(room, data, out)
     beside(room, data, out)
     summary(told, data, out)
     stills(told, data, out)

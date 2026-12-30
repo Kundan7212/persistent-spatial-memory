@@ -591,6 +591,28 @@ def test_the_picture_of_the_input_shows_the_boxes_of_the_data(tmp_path, monkeypa
     assert len(drawn) == len({f.visit for f in frames})
 
 
+def test_every_thing_is_shown_once_per_visit(tmp_path, monkeypatch):
+    """The sheet has one place for every thing in every visit: a picture, or why there is none."""
+    small, room = Path("data_small"), "syn_dev_00"
+    truth, said, pasted = load_truth(small / f"truth/{room}.json"), [], []
+    write, paste = show.Page.text, show.Page.paste
+    monkeypatch.setattr(
+        show.Page, "text", lambda self, x, y, w, *a: (said.append(w), write(self, x, y, w, *a))
+    )
+    monkeypatch.setattr(show.Page, "paste", lambda *a: (pasted.append(a[1]), paste(*a)))
+    show.things(room, small, tmp_path / "x")
+    frames = AsOfStore(read_room(small / "obs" / room)[0]).view(float("inf")).frames
+    boxed = {(o, f.visit) for f in frames for o in truth.boxes[f.frame_id].values()}
+    begin = [min(f.t for f in frames if f.visit == v) for v in (0, 1)]
+    things = {o for o, _ in boxed}
+    empty = [truth.objects[o].at(t) is None for o in things for v, t in enumerate(begin)
+             if (o, v) not in boxed]  # fmt: skip
+    assert len(pasted) == len(boxed) and len(boxed) > len(things) > 5
+    assert said.count("not there") == sum(empty)
+    assert said.count("no box") == len(empty) - sum(empty)
+    assert (tmp_path / "x_things.jpg").stat().st_size > 10_000
+
+
 def test_the_visits_are_shown_side_by_side():
     frames = AsOfStore(read_room(Path("data_small/obs/syn_dev_00"))[0]).view(float("inf")).frames
     visits = [[f for f in frames if f.visit == v] for v in sorted({f.visit for f in frames})]
