@@ -67,14 +67,19 @@ def differs(a, b, where=""):
     return None if a == b else f"{where}: {a} is not {b}"
 
 
-def check(run: Path) -> None:
-    saved, judged = json.loads((run / "metrics.json").read_text()), load(run)
+def same_answers(run: Path, judged: dict[str, list[Row]]) -> None:
+    """The answers judged are the committed ones."""
     for system, rows in judged.items():
         answers = {a["query_id"]: a for a in read_jsonl(run / f"predictions_{system}.jsonl")}
         for r in rows:
             a = answers[r.query_id]
             if (a["value"] != "unknown", a["confidence"]) != (r.answered, r.confidence):
                 raise SystemExit(f"FAILED: {run}: {system} {r.query_id} was judged differently")
+
+
+def check(run: Path) -> None:
+    saved, judged = json.loads((run / "metrics.json").read_text()), load(run)
+    same_answers(run, judged)
     with tempfile.TemporaryDirectory() as name:
         new = Path(name)
         (new / "truth").mkdir()
@@ -97,7 +102,9 @@ if __name__ == "__main__":
         export(*map(Path, sys.argv[2:5]))
     else:
         runs = [Path(x) for x in sys.argv[2:]] or sorted(
-            p.parent for p in Path("runs").glob("*/judged.jsonl")
+            p.parent
+            for p in Path("runs").glob("*/judged.jsonl")
+            if (p.parent / "metrics.json").exists()  # the robot runs: robot/table.py check
         )
         for folder in runs:
             check(folder)

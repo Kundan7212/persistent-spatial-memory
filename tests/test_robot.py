@@ -23,6 +23,7 @@ import decide
 import detected
 import fetch
 import midstream
+import records
 import replay
 import show
 import table
@@ -489,6 +490,14 @@ def test_the_counts_come_from_the_saved_answers(tmp_path, capsys):
     assert f"{100 * share:.1f}%" == row["Accuracy of answers"]
     assert sum(a for c in parts for a, _ in c["by_kind"].values()) == total["right"]
     assert "Ours, one explanation" in capsys.readouterr().out
+    # and once more from the committed records alone; one wrong number is noticed
+    records.export(small / "config.yaml", small, tmp_path)
+    table.main("check", tmp_path)
+    assert "written again, equal" in capsys.readouterr().out
+    text = (tmp_path / "counts.md").read_text(encoding="utf-8")
+    (tmp_path / "counts.md").write_text(text.replace(" of ", " of 1"), encoding="utf-8")
+    with pytest.raises(SystemExit, match="says something else"):
+        table.main("check", tmp_path)
 
 
 def test_the_clip_shows_what_the_method_answers():
