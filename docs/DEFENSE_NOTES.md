@@ -362,6 +362,12 @@ First the method collects everything that could be the asked object. Then it ask
 **How did you find the two contradictions in the left/right answer?**
 By looking at my own viewer. The map showed A and B at the same spot, which cannot be. The places had been chosen one by one. Now they are chosen as a pair. It hardly changes the numbers, but an answer must not contradict itself.
 
+### Questions to try without looking
+21. Why does "a new object" need a cost only in later visits, and not in the first one?
+22. An object whose boxes always touch the picture's edge looks smaller than it is. What does the method do with that?
+23. Why may an asked box without depth be placed for the question but not kept in the memory?
+24. With one box per thing the detector finds only 41.5% of the visible objects instead of 69.0%, and still the answers get better. How can that be?
+
 ## The robot recordings (D52)
 
 **Why a second real data set, so late?**
@@ -387,9 +393,3 @@ Yes. It uses the 10 cm too, and I left it as it is. A mug that is gone from a co
 
 **How exact is the robot's own position?**
 Not very. Against the authors' reconstruction, a point one metre ahead is off by 1.1 cm in the kitchen (median) and by 6 cm at most. I do not correct that for the systems, because a robot would not have a correction either. Only the boxes are placed with a corrected position; otherwise they would lie beside the things.
-
-### Questions to try without looking
-21. Why does "a new object" need a cost only in later visits, and not in the first one?
-22. An object whose boxes always touch the picture's edge looks smaller than it is. What does the method do with that?
-23. Why may an asked box without depth be placed for the question but not kept in the memory?
-24. With one box per thing the detector finds only 41.5% of the visible objects instead of 69.0%, and still the answers get better. How can that be?
