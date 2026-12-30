@@ -627,7 +627,7 @@ def beside(room, data, out):
         for n, page in enumerate(files):
             abreast(visits, n / (count - 1)).save(page, quality=95, subsampling=0)
         fps = 10 if count < 400 else 20
-        size = video.write(video.Stored(files), file, fps, bitrate=2_500_000, wait=900)
+        size = video.write(video.Stored(files), file, fps, bitrate=2_000_000, wait=900)
     print(f"{file}: {count} moments of {len(visits)} visits, {size / 1e6:.1f} MB")
 
 
@@ -720,7 +720,7 @@ def clip(told, data, out):
         drawn = [Path(folder) / f"{i:05}.jpg" for i in chosen]
         shown, file = video.Stored([*drawn, *[drawn[-1]] * 25]), out.with_suffix(".mp4")
         fps = 10 if len(drawn) < 700 else 20  # about a minute
-        size = video.write(shown, file, fps, bitrate=2_000_000, wait=900)
+        size = video.write(shown, file, fps, bitrate=1_000_000, wait=900)
         print(f"{file}: {len(drawn)} of {len(steps)} moments, {size / 1e6:.1f} MB")
         few = video.Stored([*drawn[:: max(1, len(drawn) // 90)], drawn[-1]])
         few = [p.resize((960, 600), Image.Resampling.LANCZOS) for p in few]
