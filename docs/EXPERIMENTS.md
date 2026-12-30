@@ -17,6 +17,8 @@
 | `runs/v3_ceiling_3rscan` | The same upper limit with the first fit | Replaced by `runs/v3_clean_ceiling_3rscan` (D48) |
 | `runs/v3_detector_3rscan` | Real development rooms with the usual boxes, the boxes of OWLv2, and those with one box per thing; every fourth frame and those the questions need; frozen settings | D43. A test of robustness, not a main result |
 | `runs/v3_facts` | Every text table of the second version | `scripts/development_tables.sh`, `report/development_extra.sh` |
+| `runs/v3_facts/space.*`, `inside.json` | The matching space on real development rooms, and what the method holds in the example of the report | Reads truth. D51; `report/space.py`, `report/cases.py` |
+| `runs/freeze_on_github.txt` | When GitHub received each frozen version, and when the held-out runs started | D51 |
 | `runs/2026-12-26_ls_install_check` | Living Scenes encoder and matcher on CPU | Behaviour only, not a result |
 | `runs/2026-12-26_3rscan_probe` | Two development visits of 3RScan | Data check |
 | `runs/phase4_raw_{3rscan,synthetic}` | All six systems, each room with identity weights fitted without it, confidences as the systems give them | Input for the calibration |

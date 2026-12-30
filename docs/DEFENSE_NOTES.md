@@ -2,7 +2,7 @@
 
 Plain-language answers you should be able to give yourself. Updated at every gate.
 
-**Start with the part "The second version".** That is the submitted method (tag `freeze-v3`). The parts before it grew with the first version (tag `freeze-v2`); where a number belongs only to the first version, the answer says so.
+**Start with the parts "The method at a whiteboard" and "The second version".** That is the submitted method (tag `freeze-v3`). The parts before it grew with the first version (tag `freeze-v2`); where a number belongs only to the first version, the answer says so.
 
 ## Phase 0
 
@@ -244,6 +244,46 @@ No, in 80% of the real cases of the second test (74% in the first). Of its 14 mi
 
 **Does it scale?**
 Storing a frame costs a little less than reading it, about 3 against 4 ms. The search for explanations grows with the number of remembered places: 2 ms with 34 of them, 40 ms with 93, at worst 292 ms. A whole building would need a limit on which places are compared. I have not built that.
+
+## The method at a whiteboard
+
+Draw two rows: *who* on top (see, places, matching, explanations), *where* below (look again, seen empty, state), and both meeting in the answer. Report section 4 has the same picture.
+
+**Where is your embedding space for re-identification?**
+There is no learned one, on purpose. A network turns a picture into a vector and tells how alike two things look. Two identical bins look the same, so it cannot decide between them. I describe each place by what can be measured: surface, size, height above the floor, 29 colour shares, and whether it was seen empty later. Two places are compared by their differences, and a weighted sum gives the log-odds that both show one object. Every match can be explained by its sum.
+
+**Can you show that this is better than an embedding?**
+On the 12 real development rooms I compared 55,718 pairs of places. A pair of one object beats a pair of two look-alikes in 65% of cases by colours, in 70% by DINOv2 features, and in 89% by all my evidence. A coin gives 50%. For things of different kinds the learned features are clearly better than colours (90% against 77%), and I tested them inside the whole method too: no measurable gain in the answers.
+
+**Why three sums and not one?**
+Two places can belong to one object in three ways: two views of it in one visit, it is still there in a later visit, or it was moved. Overlap means a lot if it stayed and nothing if it was moved.
+
+**Take me through one match.**
+Page 1, bin B in visit 2. Colours and size fit three bins of visit 1 equally well, and all three are about equally far. What puts bin C first is that its old place was seen empty: +0.8. That is still not proof, so the answer is "unknown".
+
+**And then?**
+3.7 seconds later the camera sees a bin standing where A stood. Nothing about B has changed. But if that one is A, B is not. The share of the explanations that take B for A falls from 24% to 0.3%, and the answer becomes "different". That is spatial reasoning settling an identity.
+
+**What is an explanation, and why 100?**
+A way to sort all places that matter into objects. Pairs alone can contradict each other. I keep the 100 best and weigh them. With only the best one the method is 3.6 points worse on real development rooms and 4.3 on synthetic ones.
+
+**Do explanations find the right match more often?**
+No, and the report says so: 80.7% against 82.0% for the best single pair. They help the answers: with only the best one, accuracy at 80% coverage is lower (see above). My reading is that they keep a second story open until something settles it, as in the example on page 1.
+
+**When do you call a place empty?**
+When at least two later depth pictures pass through it: most of the old surface is in the picture, and more than 80% of the readings there lie 10 cm or more behind it. Hidden, out of the picture, or no depth: that says nothing. A missing box says nothing either.
+
+**How do you decide left or right?**
+Both last places are in one frame, that of the first visit, and its x-axis counts, not the camera's view. I take the distance along x and the error of both positions, and that gives the chance that A is left. If a place was not looked at in this visit, confidence is cut to 40%, and if it was seen empty to 10%.
+
+**In the first answer 76% speak for "different". Why "unknown"?**
+Because the proof rests on links that may be wrong. On development rooms, with this kind of proof and this confidence, "different" was right in only 46% of the cases by the fitted curve. So it is not given.
+
+**Which numbers did you set by hand, and which are fitted?**
+Fitted on development rooms: 25 matching weights, the confidence curves, the threshold. Set by hand, also on development rooms: the 10 cm and two frames for "empty", the cuts to 10, 40 and 45%, the number of explanations. All were frozen before the test.
+
+**How exact are the positions?**
+Half of the "last seen" answers are within 13 cm of the true centre on real held-out rooms, 90% within half a metre. The large errors on synthetic rooms are mostly the place of another object, not bad measurements.
 
 ## The second version (`freeze-v3`)
 
