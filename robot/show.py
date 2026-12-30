@@ -367,7 +367,7 @@ def from_above(page, above, picture, step, frame, left, top, wide, view=True):
     page.text(x, y, "A", 17, "white" if now else RED, "mm")
 
 
-def strip(page, told, i, left, top, wide, high=16):
+def strip(page, told, i, left, top, wide, high=16, size=13):
     """All moments so far: what was said, and below it where the answer was wrong."""
     steps, visits = told["steps"], sorted({s["visit"] for s in told["steps"]})
     gap = 8
@@ -381,7 +381,7 @@ def strip(page, told, i, left, top, wide, high=16):
         if n == i:
             page.line([(x, top - 4), (x, top + high + 9)], INK, 2)
         if n == 0 or s["visit"] != steps[n - 1]["visit"]:
-            page.text(x, top + high + 9, f"visit {s['visit'] + 1}", 13, SOFT)
+            page.text(x, top + high + 9, f"visit {s['visit'] + 1}", size, SOFT)
 
 
 def ago(seconds):
@@ -449,11 +449,11 @@ def draw(told, i, picture, above, first, last, frame):
     return page.done()
 
 
-def legend(page, left, top):
+def legend(page, left, top, step=126, size=13):
     for k, (color, words) in enumerate([*STATES.values(), ((220, 0, 0), "answer is wrong")]):
-        x, y = left + 126 * (k % 3), top + 20 * (k // 3)
-        page.box([x, y + 2, x + 12, y + 14], fill=color)
-        page.text(x + 17, y, words.split(",")[0].removesuffix(" since"), 13, SOFT)
+        x, y = left + step * (k % 3), top + (size + 7) * (k // 3)
+        page.box([x, y + 2, x + size - 1, y + size + 1], fill=color)
+        page.text(x + size + 4, y, words.split(",")[0].removesuffix(" since"), size, SOFT)
 
 
 def moving(steps, frames):
@@ -637,11 +637,11 @@ def summary(told, data, out):
     across, gap = (len(visits), 10) if look.turned else (2, 14)
     room = look.map[2] if look.turned else look.map[0] - 24 - 24
     wide = (room - gap * (across - 1)) / across
-    step = 0.75 * wide + 46
+    step = 0.75 * wide + 54
     below = 24 + step * -(-len(visits) // across)
     left, top = (24, below) if look.turned else (look.map[0], 24)
     end = max(below, top + look.map[3]) + 12
-    page = Page(W, round(end + 62))
+    page = Page(W, round(end + 66))
     for n, v in enumerate(visits):
         s = [s for s in steps if s["visit"] == v][-1]
         x, y = 24 + n % across * (wide + gap), 24 + n // across * step
@@ -649,17 +649,16 @@ def summary(told, data, out):
         name, box = s["view"] if found else (s["frame"], None)
         picture = Image.fromarray(by_name[name].images()[0])
         camera(page, picture, [[*box, "A"]] if box else [], x, y, wide)
-        page.text(x, y + step - 42, f"Visit {v + 1}, {by_name[name].t:.0f} s", 15)
-        words = "found at" if found else "not found: remembered at"
-        place = "{} x {:.2f}, y {:.2f} m".format(words, *s["at"])
-        page.text(x, y + step - 23, place, 13, SOFT)
+        page.text(x, y + step - 50, f"Visit {v + 1}, {by_name[name].t:.0f} s", 18)
+        words = "found at" if found else "remembered at"
+        page.text(x, y + step - 28, "{} {:.2f}, {:.2f} m".format(words, *s["at"]), 17, SOFT)
     above = Above([f for f in frames if f.visit == 0], look)
     for f in [f for f in frames if f.visit == visits[-1]][::STRIDE]:
         above.add(f)
     picture, frame = Image.fromarray(above.image), by_name[steps[-1]["frame"]]
     from_above(page, above, picture, steps[-1], frame, left, top, look.map[2], view=False)
-    strip(page, told, len(steps) - 1, 24, end, 860)
-    legend(page, 908, end)
+    strip(page, told, len(steps) - 1, 24, end, 770, size=17)
+    legend(page, 818, end, 152, 17)
     saved(page, out.with_suffix(".jpg"))
 
 

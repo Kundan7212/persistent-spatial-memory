@@ -73,6 +73,13 @@ HiPer's 23 and our metadata count of 96 validation removals differ. I do not kno
 
 **Checked on 31 December** (partial reads of the archives): each recording is one ROS bag of about 50 s at 30 pictures per second, 640 x 480 colour and depth of the same camera, with calibration, a real clock and the robot's transforms into one map frame for all visits. Labels are surface points of each object in that frame. In the first 20 frames of kitchen `scene6` the depth lies 0 and 1 mm (median) from the labelled surface of the two objects in view. There are no look-alikes: a repeated name is one object seen in several reconstructions. Sizes inside the archives, `scene2` to `scene6`: kitchen 5.5 GB, living area 10.7 GB, office about 7 GB. The server allows partial reads, but answers "too many requests" to several at once.
 
+**Used on 31 December, with the rules of D52.** Paper: E. Langer, T. Patten, M. Vincze, *Where Does It Belong? Autonomous Object Mapping in Open-World Settings*, Frontiers in Robotics and AI 9, 2022, [828732](https://doi.org/10.3389/frobt.2022.828732). Data: E. Langer, *ObChange*, version 1, [10.48436/y3ggy-hxp10](https://doi.org/10.48436/y3ggy-hxp10).
+- Taken: kitchen and living area, recordings `scene2` to `scene6`, three moments per second, and the label files. FETCHED
+- How: `robot/fetch.py` reads the compressed recordings from the middle and takes only the blocks with the wanted moments, one request at a time, at the pace the server asks for. Whole files would have been 16 GB.
+- Kept in `data/robot/` (not in git). The colour pictures are saved as JPEG (quality 95, no colour thinning), the depth pictures with their original values as PNG.
+- What the licence asks for (credit, link, a note of what was changed) stands beside every picture that is shown: report, README, `showcase/README.md`, `data_robot/obs/*/manifest.json`.
+- People: none in the pictures, except shoes and lower legs mirrored in the door of the microwave.
+
 **Other real datasets looked at on 31 December, for a second test:**
 
 | Dataset | Why not |

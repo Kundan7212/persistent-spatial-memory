@@ -362,6 +362,29 @@ First the method collects everything that could be the asked object. Then it ask
 **How did you find the two contradictions in the left/right answer?**
 By looking at my own viewer. The map showed A and B at the same spot, which cannot be. The places had been chosen one by one. Now they are chosen as a pair. It hardly changes the numbers, but an answer must not contradict itself.
 
+## The robot recordings (D52)
+
+**Why a second real data set, so late?**
+All my real evidence came from 3RScan: furniture, camera positions computed afterwards over the whole recording, no clock, and pictures I may not show. The robot recordings differ in all four points: small things on tables, positions as the robot knew them at that moment, a real clock, and a free licence. The method was already frozen, so nothing could be fitted on them.
+
+**What exactly is in them?**
+A Toyota robot with a depth camera passes the same furniture five times. I took two rooms: a kitchen counter, 50 seconds a visit, five visits in 17 minutes; and a living area, 100 seconds a visit. Between visits somebody moves cans, boxes, cups and balls. There are no two things of the same kind, so they cannot test look-alikes.
+
+**Did you need 16 GB for it?**
+No. The recordings are zipped, and normally one must read a zipped file from its start. I enter it in the middle: look for the end of a block, try every possible starting bit, and accept only text and lengths that fit together. That gives single moments for about 1 MB each. Bytes that are not certain are never used (`robot/midstream.py`).
+
+**Which settings did you use? You have two frozen sets.**
+The synthetic one, and I wrote that down before the run. There, too, things are carried about between visits and the pictures are a video with a clock. The 3RScan set was fitted on furniture, where a move over two metres is very unlikely. I ran it as well, as the second result. Choosing after the run would have been tuning.
+
+**You changed a label rule for this data. Is that allowed?**
+It was changed before any system had answered, and it changes neither the questions nor whether an answer is right. It only says whether the pictures can settle a question. The old rule calls a place empty if the depth lies 10 cm behind the old surface. When a mug is gone, the counter is only a few centimetres behind its place. So the label said "nobody can know" where every picture shows an empty counter. Now the label asks what a viewer sees: the place is in view, nothing hides it, and the thing is not there. The old labels are kept.
+
+**Then your method has the same weakness?**
+Yes. It uses the 10 cm too, and I left it as it is. A mug that is gone from a counter is hardly ever "seen empty" for it. That is a real limit for small things, and repairing it would be a new version.
+
+**How exact is the robot's own position?**
+Not very. Against the authors' reconstruction, a point one metre ahead is off by 1.1 cm in the kitchen (median) and by 6 cm at most. I do not correct that for the systems, because a robot would not have a correction either. Only the boxes are placed with a corrected position; otherwise they would lie beside the things.
+
 ### Questions to try without looking
 21. Why does "a new object" need a cost only in later visits, and not in the first one?
 22. An object whose boxes always touch the picture's edge looks smaller than it is. What does the method do with that?

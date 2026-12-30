@@ -123,13 +123,13 @@ def draw(told, data, out):
         page.paste(crop(show(d["view"][0]), d["view"][1]), 24, top + 30, 190, 190)
         page.box([24, top + 30, 214, top + 220], outline=RED, width=FINE * 4)
         words = f"Visit {d['visit'] + 1}, {d['t']:.0f} s: something stands at"
-        page.text(24, top, f"{words} x {d['at'][0]:.2f}, y {d['at'][1]:.2f} m. What is it?", 18)
+        page.text(24, top, f"{words} x {d['at'][0]:.2f}, y {d['at'][1]:.2f} m. What is it?", 20)
         for x, part in zip(columns, COLUMNS, strict=True):
-            first, _, second = part.partition(" " if len(part) > 9 else "|")
-            page.text(x, top + 28, first, 12, SOFT, "ra")
-            page.text(x, top + 42, second, 12, SOFT, "ra")
-        page.text(zero - 60, top + 28, "sum, in log-odds", 12, SOFT)
-        page.text(1256, top + 28, "same thing", 12, SOFT, "ra")
+            first, _, second = part.rpartition(" ")
+            page.text(x, top + 24, first, 15, SOFT, "ra")
+            page.text(x, top + 40, second, 15, SOFT, "ra")
+        page.text(zero - 60, top + 40, "sum, log-odds", 15, SOFT)
+        page.text(1256, top + 40, "same thing", 15, SOFT, "ra")
         page.line(
             [(zero, top + head - 2), (zero, top + head + row * len(d["candidates"]))], FAINT, 1
         )
@@ -139,22 +139,22 @@ def draw(told, data, out):
             page.box([250, y, 292, y + 42], outline=color, width=FINE * 2)
             page.tag(302, y + 11, c["name"], color)
             words = f"from visit {c['visit'] + 1}, {c['metres']:.2f} m away"
-            page.text(336, y + 21, words, 15, INK, "lm")
+            page.text(336, y + 21, words, 17, INK, "lm")
             for x, value in zip(columns, c["parts"].values(), strict=True):
-                page.text(x, y + 21, f"{value:+.1f}", 15, SOFT, "rm")
+                page.text(x, y + 21, f"{value:+.1f}", 17, SOFT, "rm")
             long = max(-7.0, min(7.0, c["odds"])) * scale
             fill = GREEN if long > 0 else PALE
             page.box([min(zero, zero + long), y + 12, max(zero, zero + long), y + 30], fill=fill)
             at, side = (zero + long + 6, "lm") if long > 0 else (zero + 6, "lm")
-            page.text(at, y + 21, f"{c['odds']:+.1f}", 15, INK, side)
-            page.text(1256, y + 21, f"{c['share']:.0%}", 17, INK, "rm")
+            page.text(at, y + 21, f"{c['odds']:+.1f}", 17, INK, side)
+            page.text(1256, y + 21, f"{c['share']:.0%}", 19, INK, "rm")
         best = d["candidates"][0]
         words = f"it is {best['name']}, by {best['share']:.0%} of the weight of "
         words += f"{d['explanations']} explanations; something new: {d['new']:.0%}"
         if best["share"] < d["new"]:
             words = f"something new, by {d['new']:.0%} of the weight of {d['explanations']} "
             words += f"explanations; {best['name']}: {best['share']:.0%}"
-        page.text(250, top + head + row * len(d["candidates"]) + 4, "Decision: " + words, 16)
+        page.text(250, top + head + row * len(d["candidates"]) + 4, "Decision: " + words, 19)
     file = out.with_name(f"{out.name}_decisions.jpg")
     page.done().save(file, quality=90, subsampling=0)
     print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
