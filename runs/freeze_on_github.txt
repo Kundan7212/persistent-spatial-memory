@@ -1,0 +1,10 @@
+When GitHub received each frozen version, and when the tests on held-out rooms started (UTC).
+Tags: https://api.github.com/repos/Kundan7212/persistent-spatial-memory/actions/runs, field created_at,
+asked on 2026-12-31. Tests: started.txt in the folder of each run.
+
+| Version | Tag on GitHub | Test | Started | Tag first |
+| --- | --- | --- | --- | --- |
+| freeze-v2 | 2026-12-27 10:53:52 | first, synthetic | 2026-12-27 10:55:56 | yes |
+| freeze-v2 | 2026-12-27 10:53:52 | first, real | 2026-12-27 11:21:35 | yes |
+| freeze-v3 | 2026-12-28 12:13:12 | second, synthetic | 2026-12-28 11:33:50 | no, 39 minutes later |
+| freeze-v3 | 2026-12-28 12:13:12 | second, real | 2026-12-28 17:58:53 | yes |
