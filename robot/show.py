@@ -15,7 +15,7 @@ import io
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from itertools import pairwise
 from pathlib import Path
 
@@ -51,9 +51,43 @@ HUES = (  # one per object, in the order of their first sighting
     (0, 150, 180), (200, 80, 140), (110, 120, 40), (90, 90, 200), (140, 90, 60),
 )  # fmt: skip
 PLAIN = (120, 126, 138)
-CAMERA, MAP = (24, 64, 480, 360), (24, 440, 1232, 300)  # left, top, width, height
+CAMERA, STRIP = (24, 64, 480, 360), 752  # left, top, width, height; top of the row of answers
 STRIDE = 3  # every third picture is laid into the view from above
-LOW, HIGH = 0.6, 1.35  # metres above the floor that the view from above shows
+
+
+@dataclass(frozen=True)
+class Layout:
+    """How a room is drawn: where the parts of the page are, and what is seen from above."""
+
+    map: tuple[int, int, int, int]  # left, top, width, height
+    heights: tuple[float, float]  # metres above the floor that the view from above shows
+    evidence: tuple[int, int, int]  # left, top, size of the two cuttings
+    answer: tuple[int, int, int]  # left, top, length of the bar
+    reasons: tuple[int, int, int]  # left, top, where the second column begins
+    words: str
+    turned: bool  # lay the long side of the furniture level
+
+
+LAYOUTS = {
+    "robot_kitchen": Layout(
+        (24, 440, 1232, 300),
+        (0.6, 1.35),
+        (528, 64, 166),
+        (900, 60, 330),
+        (528, 278, 290),
+        "the counter from above, from the robot’s own pictures",
+        True,
+    ),
+    "robot_living": Layout(
+        (640, 64, 616, 660),
+        (-0.05, 1.1),
+        (24, 442, 122),
+        (292, 438, 320),
+        (24, 612, 290),
+        "the room from above, from the robot’s own pictures",
+        False,
+    ),
+}
 
 
 # -- what the memory says after every picture ----------------------------------------------------
@@ -163,29 +197,40 @@ def story(config, data, room, thing):
 class Above:
     """The furniture from above, put together from the pictures; newer ones cover older ones."""
 
-    def __init__(self, frames):
-        """Turned so that the long side of the counter lies level and the camera looks upwards."""
+    def __init__(self, frames, layout):
+        _, _, self.wide, self.high = layout.map
+        self.low, self.top = layout.heights
         flat, eyes = [], []
         for f in frames[:: max(1, len(frames) // 40)]:
             p, _ = self.points(f, 16)
-            flat.append(p[(p[:, 2] > LOW) & (p[:, 2] < HIGH)])
+            flat.append(p[(p[:, 2] > self.low) & (p[:, 2] < self.top)])
             eyes.append(f.world_from_camera[:2, 3])
-        flat, eyes = np.concatenate(flat), np.array(eyes)
-        count, edges = np.histogram(flat[:, 2], np.arange(LOW, HIGH, 0.02))
-        top = edges[count.argmax()] + 0.01  # the height of most points: the worktop
-        flat = flat[abs(flat[:, 2] - top) < 0.03, :2]
-        angles = np.radians(np.arange(0, 180, 0.5))
-        spread = [np.ptp(np.percentile(flat @ [-np.sin(a), np.cos(a)], [1, 99])) for a in angles]
-        along = np.array([np.cos(angles[np.argmin(spread)]), np.sin(angles[np.argmin(spread)])])
-        ahead = np.median(flat, axis=0) - eyes.mean(axis=0)
-        if along[0] * ahead[1] - along[1] * ahead[0] < 0:  # the camera has to look upwards
+        flat = np.concatenate(flat)
+        if layout.turned:
+            flat = self.worktop(flat)
+        self.turn = self.level(flat, np.array(eyes)) if layout.turned else np.eye(2)
+        x, y = np.percentile(flat[:, :2] @ self.turn.T, [0.5, 99.5], axis=0).T
+        self.scale = min(self.wide / (x[1] - x[0] + 0.1), self.high / (y[1] - y[0] + 0.1))
+        half = np.array([self.wide, self.high]) / 2 / self.scale
+        self.corner = np.array([x.mean(), y.mean()]) - half
+        self.image = np.full((self.high, self.wide, 3), 246, np.uint8)
+
+    def worktop(self, points):
+        """The points at the height at which most of them lie."""
+        count, edges = np.histogram(points[:, 2], np.arange(self.low, self.top, 0.02))
+        return points[abs(points[:, 2] - edges[count.argmax()] - 0.01) < 0.03]
+
+    @staticmethod
+    def level(points, eyes):
+        """Turns the long side of the furniture level, so that the camera looks upwards."""
+        angles, points = np.radians(np.arange(0, 180, 0.5)), points[:, :2]
+        spread = [np.ptp(np.percentile(points @ [-np.sin(a), np.cos(a)], [1, 99])) for a in angles]
+        best = angles[np.argmin(spread)]
+        along = np.array([np.cos(best), np.sin(best)])
+        ahead = np.median(points, axis=0) - eyes.mean(axis=0)
+        if along[0] * ahead[1] - along[1] * ahead[0] < 0:
             along = -along
-        self.turn = np.array([along, [-along[1], along[0]]])
-        x, y = np.percentile(flat @ self.turn.T, [0.5, 99.5], axis=0).T
-        wide, high = MAP[2], MAP[3]
-        self.scale = min(wide / (x[1] - x[0] + 0.1), high / (y[1] - y[0] + 0.1))
-        self.low = np.array([x.mean() - wide / 2 / self.scale, y.mean() - high / 2 / self.scale])
-        self.image = np.full((high, wide, 3), 246, np.uint8)
+        return np.array([along, [-along[1], along[0]]])
 
     @staticmethod
     def points(frame, step=1):
@@ -200,14 +245,14 @@ class Above:
 
     def spot(self, xy):
         """Where a place of the room lies in this view, in pixels."""
-        x, y = (np.asarray(xy)[..., :2] @ self.turn.T - self.low).T * self.scale
-        return np.stack([x, MAP[3] - y], axis=-1)
+        x, y = (np.asarray(xy)[..., :2] @ self.turn.T - self.corner).T * self.scale
+        return np.stack([x, self.high - y], axis=-1)
 
     def add(self, frame):
         p, color = self.points(frame)
         x, y = np.floor(self.spot(p)).astype(int).T
-        ok = (p[:, 2] > LOW) & (p[:, 2] < HIGH)
-        ok &= (x >= 0) & (x < MAP[2] - 1) & (y >= 0) & (y < MAP[3] - 1)
+        ok = (p[:, 2] > self.low) & (p[:, 2] < self.top)
+        ok &= (x >= 0) & (x < self.wide - 1) & (y >= 0) & (y < self.high - 1)
         x, y, color, order = x[ok], y[ok], color[ok], np.argsort(p[ok, 2], kind="stable")
         for dx, dy in ((1, 1), (1, 0), (0, 1), (0, 0)):  # the highest point is written last
             self.image[y[order] + dy, x[order] + dx] = color[order]
@@ -279,9 +324,9 @@ def crop(picture, box, room=0.35):
 
 def from_above(page, above, picture, step, frame, left, top, wide, view=True):
     """The furniture from above with the places of A in order, the other objects, and the view."""
-    scale = wide / MAP[2]
-    page.paste(picture, left, top, wide, scale * MAP[3])
-    corner, low, high = np.array([left, top]), (left, top), (left + wide, top + scale * MAP[3])
+    scale = wide / above.wide
+    page.paste(picture, left, top, wide, scale * above.high)
+    corner, low, high = np.array([left, top]), (left, top), (left + wide, top + scale * above.high)
 
     def put(xy):
         return corner + scale * above.spot(np.array(xy, float))
@@ -343,7 +388,7 @@ def ago(seconds):
 
 def draw(told, i, picture, above, first, last, frame):
     """The page after picture i. `first`, `last`: cuttings of A when asked and when last seen."""
-    page, s = Page(), told["steps"][i]
+    page, s, look = Page(), told["steps"][i], LAYOUTS[told["room"]]
     name = told["thing"].split("_", 1)[1].replace("_", " ")
     start = told["steps"][0]["visit"] + 1
     page.text(24, 14, f"“Where was A last seen?”   A is the {name} boxed in visit {start}", 24)
@@ -352,66 +397,53 @@ def draw(told, i, picture, above, first, last, frame):
     camera(page, picture, s["boxes"], left, top, wide)
     page.box([left, top + high - 26, left + 8.2 * len(clock), top + high], fill=(0, 0, 0))
     page.text(left + 8, top + high - 13, clock, 15, "white", "lm")
-    x = left + wide + 24
+
+    x, y, size = look.evidence
     for k, (cut, words) in enumerate(((first, "asked about this"), (last, "seen here last"))):
-        page.paste(cut, x + 178 * k, top, 166, 166)
-        page.box([x + 178 * k, top, x + 178 * k + 166, top + 166], outline=RED, width=FINE * 3)
-        page.text(x + 178 * k, top + 172, words, 15, SOFT)
+        at = x + (size + 12) * k
+        page.paste(cut, at, y, size, size)
+        page.box([at, y, at + size, y + size], outline=RED, width=FINE * 3)
+        page.text(at, y + size + 6, words, 15, SOFT)
+
+    x, y, bar = look.answer
     color, words = STATES[s["state"]]
-    at = x + 372
-    page.text(at, top - 4, "Answer", 15, SOFT)
+    page.text(x, y, "Answer", 15, SOFT)
     if s["says"]:
-        page.text(at, top + 14, "at x = {:.2f}, y = {:.2f} m".format(*s["at"]), 25)
-        page.text(
-            at, top + 48, "now" if s["state"] == "observed_now" else ago(s["t"] - s["seen"][1]), 25
-        )
-        page.text(at, top + 84, words, 18, color)
+        when = "now" if s["state"] == "observed_now" else ago(s["t"] - s["seen"][1])
+        page.text(x, y + 18, "at x = {:.2f}, y = {:.2f} m".format(*s["at"]), 25)
+        page.text(x, y + 52, when, 25)
+        page.text(x, y + 88, words, 18, color)
     else:
-        page.text(at, top + 14, "unknown", 34, STATES["unknown"][0])
-        page.text(at, top + 60, "best guess: {:.2f}, {:.2f} m".format(*s["at"]), 17, SOFT)
-    page.text(at, top + 118, f"{s['confidence']:.0%} sure", 18)
-    bar = 330
-    page.box([at, top + 144, at + bar, top + 156], fill=FAINT)
-    page.box(
-        [at, top + 144, at + bar * s["confidence"], top + 156], fill=color if s["says"] else PLAIN
-    )
-    limit = at + bar * told["limit"]
-    page.line([(limit, top + 139), (limit, top + 161)], INK, 2)
-    page.text(limit, top + 163, "answers above this", 12, SOFT, "ma")
-    y = top + 214
+        page.text(x, y + 18, "unknown", 34, STATES["unknown"][0])
+        page.text(x, y + 64, "best guess: {:.2f}, {:.2f} m".format(*s["at"]), 17, SOFT)
+    page.text(x, y + 122, f"{s['confidence']:.0%} sure", 18)
+    page.box([x, y + 148, x + bar, y + 160], fill=FAINT)
+    fill = color if s["says"] else PLAIN
+    page.box([x, y + 148, x + bar * s["confidence"], y + 160], fill=fill)
+    limit = x + bar * told["limit"]
+    page.line([(limit, y + 143), (limit, y + 165)], INK, 2)
+    page.text(limit, y + 167, "answers above this", 12, SOFT, "ma")
+
+    x, y, second = look.reasons
     page.text(x, y, "Why", 15, SOFT)
     page.text(x, y + 19, s["why"][0].upper() + s["why"][1:], 18)
     visits = [v + 1 for v, *_ in s["path"]]
     many = ("place", "visit") if len(visits) == 1 else ("places", "visits")
     places = f"{len(visits)} {many[0]} taken for A so far, in {many[1]} "
     page.text(x, y + 50, places + ", ".join(map(str, dict.fromkeys(visits))), 18)
-    page.text(x, y + 88, "Judged afterwards with the labels of the data set", 15, SOFT)
-    verdict = ("right", (22, 128, 90)) if s["right"] else ("wrong", (200, 0, 0))
-    page.text(
-        x,
-        y + 107,
-        ("The answer is " if s["says"] else "The guess would be ") + verdict[0],
-        18,
-        verdict[1],
-    )
-    so_far = [t for t in told["steps"][: i + 1] if t["says"]]
-    page.text(
-        x + 290,
-        y + 107,
-        f"so far: {len(so_far)} of {i + 1} answered, {sum(t['right'] for t in so_far)} right",
-        18,
-    )
-    from_above(page, above, Image.fromarray(above.image), s, frame, *MAP[:3])
-    page.text(
-        MAP[0] + MAP[2],
-        MAP[1] - 3,
-        "the counter from above, from the robot’s own pictures",
-        14,
-        SOFT,
-        "rd",
-    )
-    strip(page, told, i, MAP[0], MAP[1] + MAP[3] + 12, 860)
-    legend(page, MAP[0] + 884, MAP[1] + MAP[3] + 12)
+    page.text(x, y + 82, "Judged afterwards with the labels of the data set", 15, SOFT)
+    verdict, color = ("right", (22, 128, 90)) if s["right"] else ("wrong", (200, 0, 0))
+    words = "The answer is " if s["says"] else "The guess would be "
+    page.text(x, y + 101, words + verdict, 18, color)
+    given = [t["right"] for t in told["steps"][: i + 1] if t["says"]]
+    words = f"so far: {len(given)} of {i + 1} answered, {sum(given)} right"
+    page.text(x + second, y + 101, words, 18)
+
+    x, y, wide, _ = look.map
+    from_above(page, above, Image.fromarray(above.image), s, frame, x, y, wide)
+    page.text(x + wide, y - 3, look.words, 14, SOFT, "rd")
+    strip(page, told, i, 24, STRIP, 860)
+    legend(page, 908, STRIP)
     return page.done()
 
 
@@ -440,7 +472,8 @@ def pages(job):
     told, data, visit, chosen = job
     log, _ = read_room(data / "obs" / told["room"])
     frames = AsOfStore(log).view(float("inf")).frames
-    by_name, above = {f.frame_id: f for f in frames}, Above([f for f in frames if f.visit == 0])
+    by_name = {f.frame_id: f for f in frames}
+    above = Above([f for f in frames if f.visit == 0], LAYOUTS[told["room"]])
     steps = told["steps"]
     show = lambda name: Image.fromarray(by_name[name].images()[0])  # noqa: E731
     first = crop(
@@ -469,16 +502,23 @@ def frames_of(told, data):
     return frames, {f.frame_id: f for f in frames}
 
 
+def saved(page, file):
+    page.done().save(file, quality=90, subsampling=0)
+    print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
+
+
 def stills(told, data, out, columns=6):
     """OUT_frames.jpg: how the pictures come in, one row a visit, with what the memory makes of
-    every box. OUT_above.jpg: the counter from above at the end of every visit."""
+    every box. OUT_above.jpg: the room from above at the end of every visit."""
     frames, by_name = frames_of(told, data)
     steps = [told["steps"][i] for i in moving(told["steps"], by_name)]
     visits = sorted({s["visit"] for s in steps})
     wide, high, side = 320, 240, 70
     sheet = Page(side + columns * (wide + 8), len(visits) * (high + 30))
-    maps = Page(side + MAP[2], len(visits) * (MAP[3] + 12))
-    above = Above([f for f in frames if f.visit == 0])
+    above = Above([f for f in frames if f.visit == 0], LAYOUTS[told["room"]])
+    size = above.wide + 12, above.high + 34
+    under = LAYOUTS[told["room"]].turned  # wide maps one under the other, others side by side
+    maps = Page(*((size[0], len(visits) * size[1]) if under else (len(visits) * size[0], size[1])))
     for row, v in enumerate(visits):
         mine = [s for s in steps if s["visit"] == v and s["boxes"]]
         top = row * (high + 30)
@@ -491,45 +531,46 @@ def stills(told, data, out, columns=6):
         for f in [f for f in frames if f.visit == v][::STRIDE]:
             above.add(f)
         s = [s for s in told["steps"] if s["visit"] == v][-1]
-        top = row * (MAP[3] + 12)
-        maps.text(0, top + MAP[3] / 2, f"visit {v + 1}", 18, INK, "lm")
-        picture = Image.fromarray(above.image)
-        from_above(maps, above, picture, s, by_name[s["frame"]], side, top, MAP[2], view=False)
-    for name, page in (("frames", sheet), ("above", maps)):
-        file = out.with_name(f"{out.name}_{name}.jpg")
-        page.done().save(file, quality=88, subsampling=0)
-        print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
+        left, top = (0, row * size[1]) if under else (row * size[0], 0)
+        maps.text(left, top + 2, f"after visit {v + 1}", 18)
+        picture, frame = Image.fromarray(above.image), by_name[s["frame"]]
+        from_above(maps, above, picture, s, frame, left, top + 26, above.wide, view=False)
+    saved(sheet, out.with_name(f"{out.name}_frames.jpg"))
+    saved(maps, out.with_name(f"{out.name}_above.jpg"))
 
 
 def summary(told, data, out):
-    """OUT.jpg: A in every visit, its way over the counter, and all answers in order of time."""
+    """OUT.jpg: A in every visit, its way through the room, and all answers in order of time."""
     frames, by_name = frames_of(told, data)
     steps, visits = told["steps"], sorted({s["visit"] for s in told["steps"]})
-    gap, side = 10, 24
-    wide = (MAP[2] - gap * (len(visits) - 1)) / len(visits)
-    high, below = 0.75 * wide, 46
-    page = Page(W, round(side + high + below + MAP[3] + 74))
+    look = LAYOUTS[told["room"]]
+    across, gap = (len(visits), 10) if look.turned else (2, 14)
+    room = look.map[2] if look.turned else look.map[0] - 24 - 24
+    wide = (room - gap * (across - 1)) / across
+    step = 0.75 * wide + 46
+    below = 24 + step * -(-len(visits) // across)
+    left, top = (24, below) if look.turned else (look.map[0], 24)
+    end = max(below, top + look.map[3]) + 12
+    page = Page(W, round(end + 62))
     for n, v in enumerate(visits):
-        s, left = [s for s in steps if s["visit"] == v][-1], side + n * (wide + gap)
+        s = [s for s in steps if s["visit"] == v][-1]
+        x, y = 24 + n % across * (wide + gap), 24 + n // across * step
         found = by_name[s["view"][0]].visit == v
         name, box = s["view"] if found else (s["frame"], None)
         picture = Image.fromarray(by_name[name].images()[0])
-        camera(page, picture, [[*box, "A"]] if box else [], left, side, wide)
+        camera(page, picture, [[*box, "A"]] if box else [], x, y, wide)
+        page.text(x, y + step - 42, f"Visit {v + 1}, {by_name[name].t:.0f} s", 15)
         words = "found at" if found else "not found: remembered at"
-        page.text(left, side + high + 4, f"Visit {v + 1}, {by_name[name].t:.0f} s", 15)
         place = "{} x {:.2f}, y {:.2f} m".format(words, *s["at"])
-        page.text(left, side + high + 23, place, 13, SOFT)
-    above, top = Above([f for f in frames if f.visit == 0]), side + high + below
+        page.text(x, y + step - 23, place, 13, SOFT)
+    above = Above([f for f in frames if f.visit == 0], look)
     for f in [f for f in frames if f.visit == visits[-1]][::STRIDE]:
         above.add(f)
-    last = steps[-1]
-    picture = Image.fromarray(above.image)
-    from_above(page, above, picture, last, by_name[last["frame"]], side, top, MAP[2], view=False)
-    strip(page, told, len(steps) - 1, side, top + MAP[3] + 12, 860)
-    legend(page, side + 884, top + MAP[3] + 12)
-    file = out.with_suffix(".jpg")
-    page.done().save(file, quality=90, subsampling=0)
-    print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
+    picture, frame = Image.fromarray(above.image), by_name[steps[-1]["frame"]]
+    from_above(page, above, picture, steps[-1], frame, left, top, look.map[2], view=False)
+    strip(page, told, len(steps) - 1, 24, end, 860)
+    legend(page, 908, end)
+    saved(page, out.with_suffix(".jpg"))
 
 
 def main(config, data, room, thing, out):
