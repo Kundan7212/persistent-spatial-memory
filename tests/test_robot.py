@@ -32,7 +32,7 @@ import table
 import video
 
 from psm.cli import read_config, settings_of
-from psm.eval.truth import load_truth
+from psm.eval.truth import Placement, RoomTruth, TrueObject, load_truth
 from psm.io import read_room
 from psm.memory.system import Memory
 from psm.perception import Perceiver
@@ -438,23 +438,27 @@ def test_a_room_with_the_boxes_of_a_detector(tmp_path, monkeypatch, capsys):
 
 
 def test_an_empty_place_on_a_counter_is_noticed_by_the_labels():
-    """A thing stood 1 m away, 5 cm in front of what is behind it."""
+    """A thing stood 1 m away, 5 cm in front of what is behind it, and was moved at t = 5."""
     grid = np.stack(np.meshgrid(np.linspace(-0.1, 0.1, 12), np.linspace(-0.1, 0.1, 12)), -1)
-    thing = np.column_stack([grid.reshape(-1, 2), np.full(144, 1.0)])
-    aside = np.eye(4)
-    aside[0, 3] = 0.8  # the robot is wrong about its position, and out of view of the place
+    old = np.column_stack([grid.reshape(-1, 2), np.full(144, 1.0)])
+    stays = [
+        Placement(0, 5, [0, 0, 1], old.tolist()),
+        Placement(6, 9, [3, 0, 1], (old + [3, 0, 0]).tolist()),
+    ]
+    truth = RoomTruth("r", "robot", 1.0, 1.0, False, {"tin": TrueObject("tin", "tin", stays)}, {})
+    wrong = np.eye(4)
+    wrong[0, 3] = 3.0  # where the robot believes it is; the fitted camera counts
+    exact = {"f": {"pose": np.eye(4).tolist()}}
 
-    def empty(distance, margin=labels.MARGIN, poses=None):
+    def empty(t, distance):
         depth = np.full((HIGH, WIDE), distance, np.float32)
-        frame = SimpleNamespace(frame_id="f", world_from_camera=np.eye(4), k_depth=K)
-        if poses:
-            frame.world_from_camera = aside
-        return bool(labels.looks_past(poses, margin)(frame, depth, [thing])[0])
+        frame = SimpleNamespace(frame_id="f", t=t, world_from_camera=wrong, k_depth=K, visit=0)
+        frame.images = lambda: (None, depth)
+        return labels.evidence_of(truth, (frame,), exact).empty[("tin", 0)] == [t]
 
-    assert empty(1.05) and not empty(1.05, margin=0.10)
-    assert not empty(1.0) and not empty(1.01)  # it is still there
-    assert not empty(0.7) and not empty(0.0)  # hidden; no reading
-    assert empty(1.05, poses={"f": {"pose": np.eye(4).tolist()}})  # the fitted camera counts
+    assert empty(7, 1.05) and empty(7, 0.99)  # gone: the counter, or another thing, is in view
+    assert not empty(7, 0.7) and not empty(7, 0.0)  # hidden; no reading
+    assert not empty(3, 1.05)  # it is still there, whatever the depth says
 
 
 @pytest.mark.parametrize("name", ["synthetic", "3rscan"])

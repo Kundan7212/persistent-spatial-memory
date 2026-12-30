@@ -9,9 +9,10 @@ Needs robot/fetch.py first. What the data says about an object in a visit:
 Boxes are made as for 3RScan: from the labelled surface that the depth picture confirms, loosened,
 some of them left out, and named anew in every frame. The camera pose is the robot's own, as it knew
 it at that moment. It drifts against the authors' reconstruction: a point 1 m ahead is off by 1 cm
-(median), at most by 6 cm, which would put a box 11 pixels (median) beside its object. So for the
-boxes, and only for them, the labelled surface is first laid onto the depth picture. This reads
-ground truth, so nothing that answers questions may import it.
+(median) in the kitchen and by up to 13 cm in the living area, which would put a box beside its
+object. So for the boxes, and only for them, the labelled surfaces are first laid onto the depth
+picture: all together, then each piece of furniture on its own, because the authors reconstructed
+each on its own. This reads ground truth, so nothing that answers questions may import it.
 """
 
 from __future__ import annotations
@@ -40,7 +41,8 @@ SEED, MISS_RATE, JITTER, MIN_PIXELS, MIN_UNOCCLUDED = 1, 0.10, 0.05, 400, 0.3
 AGREE = 0.04  # metres between the measured depth and the labelled surface
 SAME_SPOT = 0.05  # an object found this close to its old place has not moved
 WORKERS = 5
-ENOUGH = 60_000  # points of the surfaces used to lay them onto a depth picture
+ENOUGH = 20_000  # points of each surface used to lay it onto a depth picture
+FIT, ROUGH = 0.005, 0.015  # metres: the median gap up to which one piece, or all together, fit
 
 
 def matrix(v: Any) -> np.ndarray:
@@ -96,29 +98,30 @@ def surface(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return table[:, at : at + 3], table[:, up : up + 3]
 
 
-def objects(folder: Path) -> tuple[dict[str, np.ndarray], tuple[np.ndarray, np.ndarray]]:
-    """Name -> surface points of every labelled object of one visit; and all of its surfaces."""
-    found: dict[str, np.ndarray] = {}
-    everything = []
+def objects(folder: Path) -> list[tuple[dict[str, np.ndarray], tuple[np.ndarray, np.ndarray]]]:
+    """Every labelled piece of furniture of one visit: the objects on it, and its surface."""
+    parts: list[tuple[dict[str, np.ndarray], tuple[np.ndarray, np.ndarray]]] = []
     for part in sorted(folder.iterdir()):
         points, normals = surface(part / "surface.pcd")
         good = np.isfinite(points).all(axis=1)
         whole = np.flatnonzero(good & np.isfinite(normals).all(axis=1))
         whole = whole[:: 1 + len(whole) // ENOUGH]
-        everything.append((points[whole], normals[whole]))
+        things: dict[str, np.ndarray] = {}
         for line in (part / "objects.txt").read_text().splitlines():
             name, *rest = line.split() or [""]
-            if not name:
-                continue
-            mine = np.array([int(w) for w in rest if w not in ("true", "false")])
-            mine = points[mine[good[mine]]]
-            if name in found:  # one object in two reconstructions of neighbouring surfaces
-                gap = np.linalg.norm(middle(mine) - middle(found[name]))
-                if gap > 0.3:
-                    raise ValueError(f"{folder}: {name} stands at two places, {gap:.2f} m apart")
-                mine = np.concatenate([found[name], mine])
-            found[name] = mine
-    return found, tuple(map(np.concatenate, zip(*everything, strict=True)))
+            if name:
+                mine = np.array([int(w) for w in rest if w not in ("true", "false")])
+                things[name] = points[mine[good[mine]]]
+        parts.append((things, (points[whole], normals[whole])))
+    for name in {n for things, _ in parts for n in things}:
+        # one object in the reconstructions of neighbouring pieces: the one that shows most counts
+        found = sorted((t for t, _ in parts if name in t), key=lambda t: -len(t[name]))
+        for other in found[1:]:
+            gap = np.linalg.norm(middle(other[name]) - middle(found[0][name]))
+            if gap > 0.3:
+                raise ValueError(f"{folder}: {name} stands at two places, {gap:.2f} m apart")
+            del other[name]
+    return parts
 
 
 def middle(points: np.ndarray) -> np.ndarray:
@@ -145,6 +148,7 @@ def lay(
     k: np.ndarray,
     depth: np.ndarray,
     start: np.ndarray,
+    limit: float = FIT,
 ) -> np.ndarray | None:
     """The small motion that lays the labelled surfaces onto a depth picture, or None if too little
     of them is in view or they do not fit. Point to plane; readings far off count less, and a
@@ -178,7 +182,7 @@ def lay(
         change[:3, :3] = Rotation.from_rotvec(x[3:]).as_matrix()
         change[:3, 3] = ahead + x[:3] - change[:3, :3] @ ahead
         move = change @ move
-    return move if rest < 0.005 else None
+    return move if rest < limit else None
 
 
 def outline(
@@ -220,33 +224,41 @@ def visit(job: tuple[str, str, int, float, Path]) -> dict[str, Any]:
     rows.sort(key=lambda r: r["t_color"])
     about = json.loads((raw / "recording.json").read_text())
     k = np.array(about["camera"]["k"]).reshape(3, 3)
-    poses, (things, surfaces) = Poses(about["fixed"], rows), objects(LABELS / ROOMS[room] / scene)
+    poses, parts = Poses(about["fixed"], rows), objects(LABELS / ROOMS[room] / scene)
+    everything = tuple(np.concatenate([s[side] for _, s in parts]) for side in (0, 1))
     rng = np.random.default_rng([SEED, *f"{room} {scene}".encode()])
     misses, move = Misses(MISS_RATE, rng), np.eye(4)
-    frames, gaps, moved, exact = [], [], [], {}
+    frames, gaps, moved, rough, exact = [], [], [], [], {}
     for i, r in enumerate(pick(rows, rate)):
         pose, away = poses.camera(r["t_depth"])
         gaps.append(away)
         depth = np.asarray(Image.open(raw / r["depth"])).astype(float) / 1000
-        laid = lay(surfaces, pose, k, depth, move)
+        laid = lay(everything, pose, k, depth, move, ROUGH)
         if laid is not None:
             move, ahead = laid, pose @ [0, 0, 1, 1]
             moved.append(float(np.linalg.norm(move @ ahead - ahead)))
         found, lost, frame = [], [], f"{folder.name}_v{n}_{i:04d}"
-        fitted = np.linalg.inv(move) @ pose  # where the camera was in the authors' reconstruction
         exact[frame] = {"picture": (raw / r["color"]).as_posix(), "boxes": {}}
+        fitted = np.linalg.inv(move) @ pose  # where the camera was in the authors' reconstruction
         exact[frame]["pose"] = np.round(fitted, 7).tolist()
-        for thing, points in things.items():
-            seen = outline(points, fitted, k, depth)
-            if seen is None or seen[0] < MIN_PIXELS or seen[0] < MIN_UNOCCLUDED * seen[1]:
+        for things, surfaces in parts:
+            near = [t for t, points in things.items() if outline(points, fitted, k, depth)]
+            if not near:
                 continue
-            exact[frame]["boxes"][thing] = np.round(seen[2], 2).tolist()
-            if misses.lost(thing, i):
-                lost.append(thing)
-                continue
-            box = loosen(seen[2], depth.shape, JITTER, rng)
-            if box[2] - box[0] > 1 and box[3] - box[1] > 1:
-                found.append((thing, box))
+            own = lay(surfaces, pose, k, depth, move)
+            rough.append(own is None)
+            for thing in near:
+                on_it = fitted if own is None else np.linalg.inv(own) @ pose
+                seen = outline(things[thing], on_it, k, depth)
+                if seen is None or seen[0] < MIN_PIXELS or seen[0] < MIN_UNOCCLUDED * seen[1]:
+                    continue
+                exact[frame]["boxes"][thing] = np.round(seen[2], 2).tolist()
+                if misses.lost(thing, i):
+                    lost.append(thing)
+                    continue
+                box = loosen(seen[2], depth.shape, JITTER, rng)
+                if box[2] - box[0] > 1 and box[3] - box[1] > 1:
+                    found.append((thing, box))
         public, private = name_boxes(found, rng)
         for kind, end in (("color", "jpg"), ("depth", "png")):
             (folder / kind).mkdir(parents=True, exist_ok=True)
@@ -254,10 +266,11 @@ def visit(job: tuple[str, str, int, float, Path]) -> dict[str, Any]:
         frames.append((frame, r["t_color"], pose, public, private, lost))
     return {
         "frames": frames,
-        "things": things,
+        "things": {name: points for things, _ in parts for name, points in things.items()},
         "k": k,
         "gaps": gaps,
         "moved": moved,
+        "rough": rough,
         "exact": exact,
     }
 
@@ -327,6 +340,7 @@ def convert(room: str, out: Path, scenes: list[str], rate: float = RATE) -> str:
     gaps, moved = (
         1000 * np.array([x for v in visits for x in v[key]]) for key in ("gaps", "moved")
     )
+    rough = [x for v in visits for x in v["rough"]]
     if not len(moved):
         raise SystemExit(f"{name}: the labelled surfaces fit none of the depth pictures")
     return (
@@ -334,7 +348,8 @@ def convert(room: str, out: Path, scenes: list[str], rate: float = RATE) -> str:
         f"{sum(map(len, boxes.values()))} boxes in {sum(map(bool, boxes.values()))} frames, "
         f"{sum(map(len, dropped.values()))} left out; nearest pose sample {np.median(gaps):.0f} ms "
         f"away, at most {max(gaps):.0f}; surfaces laid onto {len(moved)} depth pictures, which "
-        f"moved a point 1 m ahead by {np.median(moved):.0f} mm, at most {max(moved):.0f}"
+        f"moved a point 1 m ahead by {np.median(moved):.0f} mm, at most {max(moved):.0f}; for "
+        f"{sum(rough)} of {len(rough)} pieces of furniture in view no fit of their own"
     )
 
 

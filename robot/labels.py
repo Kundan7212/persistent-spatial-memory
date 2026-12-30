@@ -1,14 +1,15 @@
 """Which questions can the pictures of the robot settle? (docs/DECISIONS.md D52, rule 18)
 
     python robot/labels.py DATA            writes DATA/truth/labels.jsonl again, keeps the old one
-    python robot/labels.py check DATA      how often is a place called empty, by margin?
+    python robot/labels.py check DATA      how often is an empty place noticed, old rule and new?
 
 The labels of all other rooms call an old place "seen empty" if the depth lies 10 cm behind the old
 surface. That was made for bins and furniture. Where a mug stood on a counter, the counter is only a
 few centimetres behind it, so its empty place would never be noticed, although every picture shows
-it. Here the depth is good to a few millimetres, and the scorer may use the camera as fitted to the
-labelled surfaces. So for this data a place counts as empty from MARGIN on. Nothing else changes:
-the questions, the other label rules, and what the method itself calls empty stay as they are.
+it. For this data the labels ask what a viewer can see: the place is in the picture, nothing hides
+it, and the thing is not there. The camera is the one fitted to the labelled surfaces. Nothing else
+changes: the questions, the other label rules, whether an answer is right, and what the method
+itself calls empty stay as they are.
 """
 
 import json
@@ -25,22 +26,29 @@ from psm.eval.truth import load_truth
 from psm.io import read_jsonl, read_room, write_jsonl
 from psm.store import AsOfStore
 
-MARGIN = 0.02  # metres
+HIDDEN = 0.05  # metres: what lies further than this in front of a place hides it
 
 
-def looks_past(poses, margin=MARGIN):
-    """The usual test, from the fitted camera poses and with a finer margin."""
+def in_view(frame, depth, clouds, poses):
+    """Which places does this picture show, with nothing in front of them? The shares of points in
+    the picture and with a reading are those of the usual test."""
+    with patch.object(visibility, "PAST_MARGIN", -HIDDEN):
+        pose = np.array(poses[frame.frame_id]["pose"])
+        return visibility.seen_past(pose, frame.k_depth, depth, clouds)
 
-    def seen_past(frame, depth, clouds):
-        with patch.object(visibility, "PAST_MARGIN", margin):
-            pose = np.array(poses[frame.frame_id]["pose"]) if poses else frame.world_from_camera
-            return visibility.seen_past(pose, frame.k_depth, depth, clouds)
 
-    return seen_past
+def left(truth, t):
+    """For every place that a thing ever had, in the order of the evidence: is the thing away?"""
+    return np.array(
+        [o.at(t) != k for o in truth.objects.values() for k in range(len(o.placements))]
+    )
 
 
 def evidence_of(truth, frames, exact):
-    with patch.object(evidence, "seen_past", looks_past(exact)):
+    def seen_empty(frame, depth, clouds):
+        return left(truth, frame.t) & in_view(frame, depth, clouds, exact)
+
+    with patch.object(evidence, "seen_past", seen_empty):
         return evidence.RoomEvidence(truth, frames)
 
 
@@ -81,34 +89,22 @@ def main(data):
 
 
 def check(data):
-    """For every place an object ever had, and every picture that shows it."""
+    """The old rule against what can be seen, over every place and picture."""
+    print(
+        "| Room | Places in view, the thing still there | called empty by the old rule | "
+        "Places in view, the thing gone | called empty by the old rule |\n|---|---|---|---|---|"
+    )
     for name in sorted(p.stem for p in (data / "exact").glob("*.json")):
         truth, frames, exact = room_of(data, name)
-        places = [(o, p) for o in truth.objects.values() for p in o.placements]
-        clouds = [np.array(p.points) for _, p in places]
-        print(
-            f"{name}\n| Camera pose | Margin | Called empty while the thing is there | "
-            "Called empty when it is not |\n|---|---|---|---|"
-        )
-        for words, poses in (("fitted", exact), ("the robot's own", None)):
-            for margin in (0.01, 0.02, 0.03, 0.05, 0.1):
-                past, hit = looks_past(poses, margin), np.zeros((2, 2), int)
-                for f in frames[::3]:
-                    depth = f.images()[1]
-                    empty = past(f, depth, clouds)
-                    with patch.object(visibility, "PAST_MARGIN", -9.0):  # any reading counts
-                        pose = np.array(exact[f.frame_id]["pose"])
-                        shown = visibility.seen_past(pose, f.k_depth, depth, clouds)
-                    for (o, p), e, s in zip(places, empty, shown, strict=True):
-                        there = o.at(f.t) is not None and o.placements[o.at(f.t)] is p
-                        near = [q for q in o.placements if q is not p and q.t0 <= f.t <= q.t1]
-                        gap = min(
-                            [np.linalg.norm(np.subtract(p.center, q.center)) for q in near] or [9]
-                        )
-                        if s and (there or gap > 0.15):
-                            hit[int(not there)] += (int(e), 1)
-                a, b = (f"{x[0]} of {x[1]} ({x[0] / max(1, x[1]):.1%})" for x in hit)
-                print(f"| {words} | {100 * margin:.0f} cm | {a} | {b} |")
+        clouds = [np.array(p.points) for o in truth.objects.values() for p in o.placements]
+        hit = np.zeros((2, 2), int)
+        for f in frames:
+            depth = f.images()[1]
+            shown, away = in_view(f, depth, clouds, exact), left(truth, f.t)
+            old = evidence.seen_past(f, depth, clouds)
+            for n, here in enumerate((shown & ~away, shown & away)):
+                hit[n] += here.sum(), (here & old).sum()
+        print(f"| {name} | " + " | ".join(f"{a} | {b}" for a, b in hit.tolist()) + " |")
 
 
 if __name__ == "__main__":
