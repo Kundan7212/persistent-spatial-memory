@@ -36,6 +36,16 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | GitHub, after the upload | same as this computer; its automatic tests pass for `main`, `v3` and `v4`. The tag `v4-detector-trial` stops at the style check: trial scripts, not submitted |
 | Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
 
+## Checks on 31 December (after the report's new method section)
+| Check | Result |
+|---|---|
+| Whole test suite here, with all rooms | 195 tests passed, none skipped; among them causality on three real rooms |
+| The new and the report's tests in a fresh copy without data | passed |
+| Results tables of 21 runs, written again from the saved answers | equal |
+| Style and types | clean |
+| Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
+| On GitHub | **not uploaded yet**: the seven commits since 29 December are on this computer only |
+
 ## Corrected
 - **Development tables:** see above (D48).
 - "At an equal number of answers the two versions say *unknown* equally well" was wrong for real rooms. The second declines fewer of the unanswerable questions there (-9.2 points, -15.1 to -2.3) (D38, D49).
