@@ -1,0 +1,25 @@
+Reads the truth. 12 real development rooms, 55718 pairs of places from
+different visits. Chance that a pair of one object scores higher than a pair of two
+objects (AUC: 0.5 is a coin, 1 is perfect), these being all of them or look-alikes.
+
+| Pairs | Measure | One object | Two objects | AUC | Look-alikes | AUC against them |
+| --- | --- | --- | --- | --- | --- | --- |
+| it moved, against things elsewhere | colour | 295 | 47159 | 0.69 | 1785 | 0.56 |
+| it moved, against things elsewhere | learned | 295 | 47159 | 0.87 | 1785 | 0.66 |
+| it moved, against things elsewhere | all | 295 | 47159 | 0.95 | 1785 | 0.88 |
+| it stayed, against things within 1 m | colour | 1846 | 6418 | 0.73 | 514 | 0.63 |
+| it stayed, against things within 1 m | learned | 1846 | 6418 | 0.83 | 514 | 0.62 |
+| it stayed, against things within 1 m | all | 1846 | 6418 | 0.85 | 514 | 0.77 |
+| all together | colour | 2141 | 53577 | 0.77 | 2299 | 0.65 |
+| all together | learned | 2141 | 53577 | 0.90 | 2299 | 0.70 |
+| all together | all | 2141 | 53577 | 0.95 | 2299 | 0.89 |
+
+838 places whose object was seen in an earlier visit. Is the best of all
+earlier places (64 on average) the same object? (rank-1 of re-identification)
+
+| Best by | All | It stayed | It moved |
+| --- | --- | --- | --- |
+| colour | 34.4% of 838 | 35.7% of 733 | 24.8% of 105 |
+| learned | 66.9% of 838 | 69.0% of 733 | 52.4% of 105 |
+| all | 82.0% of 838 | 85.7% of 733 | 56.2% of 105 |
+| explanations | 80.7% of 838 | 84.7% of 733 | 52.4% of 105 |
