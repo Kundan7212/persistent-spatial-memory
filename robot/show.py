@@ -7,7 +7,8 @@ last seen?") after every later picture, from the pictures up to then and with th
 The clip shows the camera picture, the answer with its evidence, and the counter from above, which
 is put together from the robot's own pictures. Names of things are the data set's: the method sees
 boxes only, and gives numbers. Whether an answer is right is judged as in the evaluation, and shown.
-Writes OUT.json (every answer), OUT.mp4 (all moments) and OUT.webp (short, for the README).
+Writes OUT.json (every answer), OUT.jpg (the whole story in one picture), OUT_frames.jpg (pictures
+in order of time), OUT_above.jpg (the counter after every visit), OUT.mp4 and OUT.webp (shorter).
 """
 
 import io
@@ -410,12 +411,15 @@ def draw(told, i, picture, above, first, last, frame):
         "rd",
     )
     strip(page, told, i, MAP[0], MAP[1] + MAP[3] + 12, 860)
-    x = MAP[0] + 884
-    for k, (color, words) in enumerate(STATES.values()):
-        a, b = x + 190 * (k % 2), MAP[1] + MAP[3] + 12 + 20 * (k // 2)
-        page.box([a, b + 2, a + 12, b + 14], fill=color)
-        page.text(a + 18, b, words.split(",")[0], 13, SOFT)
+    legend(page, MAP[0] + 884, MAP[1] + MAP[3] + 12)
     return page.done()
+
+
+def legend(page, left, top):
+    for k, (color, words) in enumerate([*STATES.values(), ((220, 0, 0), "answer is wrong")]):
+        x, y = left + 126 * (k % 3), top + 20 * (k // 3)
+        page.box([x, y + 2, x + 12, y + 14], fill=color)
+        page.text(x + 17, y, words.split(",")[0].removesuffix(" since"), 13, SOFT)
 
 
 def moving(steps, frames):
@@ -497,11 +501,43 @@ def stills(told, data, out, columns=6):
         print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
 
 
+def summary(told, data, out):
+    """OUT.jpg: A in every visit, its way over the counter, and all answers in order of time."""
+    frames, by_name = frames_of(told, data)
+    steps, visits = told["steps"], sorted({s["visit"] for s in told["steps"]})
+    gap, side = 10, 24
+    wide = (MAP[2] - gap * (len(visits) - 1)) / len(visits)
+    high, below = 0.75 * wide, 46
+    page = Page(W, round(side + high + below + MAP[3] + 74))
+    for n, v in enumerate(visits):
+        s, left = [s for s in steps if s["visit"] == v][-1], side + n * (wide + gap)
+        found = by_name[s["view"][0]].visit == v
+        name, box = s["view"] if found else (s["frame"], None)
+        picture = Image.fromarray(by_name[name].images()[0])
+        camera(page, picture, [[*box, "A"]] if box else [], left, side, wide)
+        words = "found at" if found else "not found: remembered at"
+        page.text(left, side + high + 4, f"Visit {v + 1}, {by_name[name].t:.0f} s", 15)
+        place = "{} x {:.2f}, y {:.2f} m".format(words, *s["at"])
+        page.text(left, side + high + 23, place, 13, SOFT)
+    above, top = Above([f for f in frames if f.visit == 0]), side + high + below
+    for f in [f for f in frames if f.visit == visits[-1]][::STRIDE]:
+        above.add(f)
+    last = steps[-1]
+    picture = Image.fromarray(above.image)
+    from_above(page, above, picture, last, by_name[last["frame"]], side, top, MAP[2], view=False)
+    strip(page, told, len(steps) - 1, side, top + MAP[3] + 12, 860)
+    legend(page, side + 884, top + MAP[3] + 12)
+    file = out.with_suffix(".jpg")
+    page.done().save(file, quality=90, subsampling=0)
+    print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
+
+
 def main(config, data, room, thing, out):
     config, data, out = read_config(Path(config)), Path(data), Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     told = story(config, data, room, thing)
     out.with_suffix(".json").write_text(json.dumps(told), newline="\n")
+    summary(told, data, out)
     stills(told, data, out)
     clip(told, data, out)
 

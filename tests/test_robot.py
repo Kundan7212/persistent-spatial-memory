@@ -17,8 +17,10 @@ from scipy.spatial.transform import Rotation
 sys.path.insert(0, "robot")
 import bag
 import convert
+import decide
 import fetch
 import midstream
+import replay
 import show
 import table
 import video
@@ -433,6 +435,46 @@ def test_the_clip_shows_what_the_method_answers():
         assert s["path"][-1][1:] == pytest.approx(s["at"][:2], abs=1e-3)  # it ends at the answer
         assert s["seen"][1] <= s["t"] and s["view"][0] in {f.frame_id for f in view.frames}
         assert len({n for n, *_ in s["others"]}) == len(s["others"])  # every object once
+
+
+def test_a_decision_is_shown_with_earlier_places_only():
+    small = Path("data_small")
+    config, room = read_config(small / "config.yaml"), "syn_dev_00"
+    truth = load_truth(small / "truth" / f"{room}.json")
+    frames = AsOfStore(read_room(small / "obs" / room)[0]).view(float("inf")).frames
+    visits = {f.frame_id: f.visit for f in frames}
+    seen = {}
+    for name, boxes in truth.boxes.items():
+        for thing in boxes.values():
+            seen.setdefault(thing, set()).add(visits[name])
+    again = sorted(thing for thing, v in seen.items() if len(v) == 2)
+    assert len(again) > 2
+    for thing in again:
+        (found,) = decide.decisions(config, small, room, thing)["decisions"]
+        assert found["visit"] == 1 and visits[found["view"][0]] == 1
+        names = [c["name"] for c in found["candidates"]]
+        assert "A" in names and len(set(names)) == len(names)
+        for c in found["candidates"]:
+            assert c["visit"] == visits[c["view"][0]] == 0  # compared with what was there before
+            assert sum(c["parts"].values()) == pytest.approx(c["odds"], abs=0.04)
+            assert 0 <= c["share"] <= 1 - found["new"] + 1e-3
+
+
+def test_a_clip_cut_from_a_recording_can_be_replayed(tmp_path, capsys):
+    small, clip = Path("data_small"), tmp_path / "clip"
+    config = read_config(small / "config.yaml")
+    config["queries"] = {"seed": 1, "per_type_per_room": 4}
+    replay.cut(config, small, "syn_dev_00", clip, 8)
+    rows = (clip / "obs/syn_dev_00/frames.jsonl").read_text().splitlines()
+    assert 12 <= len(rows) <= 16
+    picture = Image.open(next((clip / "obs/syn_dev_00/color").iterdir()))
+    assert picture.size == (80, 60)
+    replay.check(clip)
+    assert "are equal" in capsys.readouterr().out
+    saved = clip / "expected/predictions_ours.jsonl"
+    saved.write_text(saved.read_text().replace('"confidence":0.', '"confidence":1.', 1))
+    with pytest.raises(SystemExit, match="predictions_ours"):
+        replay.check(clip)
 
 
 def test_a_clip_is_an_ordinary_mp4_file():

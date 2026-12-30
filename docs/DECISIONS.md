@@ -475,6 +475,7 @@ Going through the assignment once more showed that some work was not visible. Me
   12. *Absent.* The authors write that every object of their set is labelled in all recordings, and they count one that is labelled in only one of two recordings as new or removed. So an object without a label was not on the furniture: absent. In the kitchen, all five visits show the same counter, to within 4 cm on every side.
   13. A box needs 400 visible pixels and 30% of the object unhidden, as in the synthetic rooms. An object found within 5 cm of its old place has not moved. The lens bends the picture by 2.3 pixels at most, which is ignored.
   14. *The clip.* `robot/show.py` asks one question after every picture: where was this thing last seen? The thing is the one with the most different places in the kitchen, by the labels: the mug, five places in five visits. It was chosen before any run, and the clip is shown whatever the answers are.
+  15. *What goes into the repository.* The licence (CC BY 4.0) allows copies with credit, so pictures, a video and a small clip for replaying are committed. The replay clip holds few pictures at half the size. It is made after the run and shows that answers can be repeated; its numbers are not results.
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
