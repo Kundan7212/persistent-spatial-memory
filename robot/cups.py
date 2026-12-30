@@ -5,7 +5,8 @@
 Two visits call the four cups a, b, c, d, the others h, i, j. This measures every cup in the
 pictures (width of its box times its distance) and draws the largest picture of each at one real
 scale. The published widths are those of the object set: Calli et al., Benchmarking in Manipulation
-Research: The YCB Object and Model Set, arXiv 1502.03143, table of objects.
+Research: The YCB Object and Model Set, arXiv 1502.03143, table of objects. It lists ten sizes in
+rising order, without letters; here a is taken for the first. No two cups are of one size.
 """
 
 import json

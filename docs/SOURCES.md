@@ -77,6 +77,7 @@ HiPer's 23 and our metadata count of 96 validation removals differ. I do not kno
 - Taken: kitchen and living area, recordings `scene2` to `scene6`, three moments per second, and the label files. FETCHED
 - How: `robot/fetch.py` reads the compressed recordings from the middle and takes only the blocks with the wanted moments, one request at a time, at the pace the server asks for. Whole files would have been 16 GB.
 - Kept in `data/robot/` (not in git). The colour pictures are saved as JPEG (quality 95, no colour thinning), the depth pictures with their original values as PNG.
+- Four names corrected: two visits to the living area use other letters for the same stacking cups (D52, rule 21). Sizes of these cups: B. Calli and others, *Benchmarking in Manipulation Research: The YCB Object and Model Set and Benchmarking Protocols*, 2015, [1502.03143](https://arxiv.org/abs/1502.03143), table of objects, read.
 - What the licence asks for (credit, link, a note of what was changed) stands beside every picture that is shown: report, README, `showcase/README.md`, `data_robot/obs/*/manifest.json`.
 - People: none in the pictures, except shoes and lower legs mirrored in the door of the microwave.
 
