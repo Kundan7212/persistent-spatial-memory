@@ -9,6 +9,7 @@ import zlib
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -22,6 +23,7 @@ import convert
 import decide
 import detected
 import fetch
+import labels
 import midstream
 import records
 import replay
@@ -429,6 +431,30 @@ def test_a_room_with_the_boxes_of_a_detector(tmp_path, monkeypatch, capsys):
             assert mine[0].xyxy[0] == pytest.approx(found[i]["boxes"][0][0])
     label = json.loads((out / "truth/labels.jsonl").read_text())
     assert label["query_id"] == "q1"
+    # the finer label rule leaves the question and its true answer as they are
+    (rooms / "truth/labels.jsonl").write_text(json.dumps(label) + "\n")
+    steps = labels.main(rooms)["robot_kitchen"]
+    assert sum(steps.values()) == 1 and (rooms / "truth/labels_10cm.jsonl").exists()
+
+
+def test_an_empty_place_on_a_counter_is_noticed_by_the_labels():
+    """A thing stood 1 m away, 5 cm in front of what is behind it."""
+    grid = np.stack(np.meshgrid(np.linspace(-0.1, 0.1, 12), np.linspace(-0.1, 0.1, 12)), -1)
+    thing = np.column_stack([grid.reshape(-1, 2), np.full(144, 1.0)])
+    aside = np.eye(4)
+    aside[0, 3] = 0.8  # the robot is wrong about its position, and out of view of the place
+
+    def empty(distance, margin=labels.MARGIN, poses=None):
+        depth = np.full((HIGH, WIDE), distance, np.float32)
+        frame = SimpleNamespace(frame_id="f", world_from_camera=np.eye(4), k_depth=K)
+        if poses:
+            frame.world_from_camera = aside
+        return bool(labels.looks_past(poses, margin)(frame, depth, [thing])[0])
+
+    assert empty(1.05) and not empty(1.05, margin=0.10)
+    assert not empty(1.0) and not empty(1.01)  # it is still there
+    assert not empty(0.7) and not empty(0.0)  # hidden; no reading
+    assert empty(1.05, poses={"f": {"pose": np.eye(4).tolist()}})  # the fitted camera counts
 
 
 @pytest.mark.parametrize("name", ["synthetic", "3rscan"])

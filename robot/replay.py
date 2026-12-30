@@ -15,6 +15,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+import labels
 import numpy as np
 import yaml
 from PIL import Image
@@ -81,6 +82,13 @@ def cut(config, data, room, clip, count=EACH):
     replace(truth, **only).save(clip / "truth" / f"{room}.json")
     (clip / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False), newline="\n")
     make_queries(clip, config["queries"]["per_type_per_room"], config["queries"]["seed"], 1)
+    exact = data / "exact" / f"{room}.json"
+    if exact.exists():  # a recording of the robot: its labels have a finer rule (D52, rule 18)
+        (clip / "exact").mkdir()
+        shutil.copyfile(exact, clip / "exact" / exact.name)
+        labels.main(clip)
+        shutil.rmtree(clip / "exact")
+        (clip / "truth" / "labels_10cm.jsonl").unlink()
     answer(clip, clip / "expected")
 
 

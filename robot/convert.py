@@ -233,9 +233,11 @@ def visit(job: tuple[str, str, int, float, Path]) -> dict[str, Any]:
             move, ahead = laid, pose @ [0, 0, 1, 1]
             moved.append(float(np.linalg.norm(move @ ahead - ahead)))
         found, lost, frame = [], [], f"{folder.name}_v{n}_{i:04d}"
+        fitted = np.linalg.inv(move) @ pose  # where the camera was in the authors' reconstruction
         exact[frame] = {"picture": (raw / r["color"]).as_posix(), "boxes": {}}
+        exact[frame]["pose"] = np.round(fitted, 7).tolist()
         for thing, points in things.items():
-            seen = outline(points, np.linalg.inv(move) @ pose, k, depth)
+            seen = outline(points, fitted, k, depth)
             if seen is None or seen[0] < MIN_PIXELS or seen[0] < MIN_UNOCCLUDED * seen[1]:
                 continue
             exact[frame]["boxes"][thing] = np.round(seen[2], 2).tolist()
@@ -318,7 +320,7 @@ def convert(room: str, out: Path, scenes: list[str], rate: float = RATE) -> str:
     RoomTruth(name, "robot", 1.0, 1.0, False, truth, boxes, dropped).save(
         out / "truth" / f"{name}.json"
     )
-    # every box before noise and misses, for the test with a detector (robot/detected.py)
+    # for scoring only: every box before noise and misses, and the camera as fitted to the labels
     exact = {frame: about for v in visits for frame, about in v["exact"].items()}
     (out / "exact").mkdir(exist_ok=True)
     (out / "exact" / f"{name}.json").write_text(json.dumps(exact) + "\n", newline="\n")

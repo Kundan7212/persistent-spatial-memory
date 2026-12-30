@@ -11,10 +11,12 @@ settle it?" is worked out again for what was boxed. Every picture is used.
 
 import json
 import sys
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "report"))
 import detector
+import labels as finer
 
 from psm.io import read_jsonl, write_jsonl
 
@@ -40,6 +42,7 @@ def build(data: Path, detected: Path, out: Path) -> dict[str, dict[str, int]]:
         exact, own = json.loads(file.read_text()), [q for q in questions if q["room"] == file.stem]
         found = {frame: read[e["picture"]] for frame, e in exact.items()}
         true = {frame: list(e["boxes"].items()) for frame, e in exact.items()}
+        detector.RoomEvidence = partial(finer.evidence_of, exact=exact)  # rule 18
         lines, count = detector.build_room((file.stem, found, true, own))
         labels += [x for _, x in lines]
         facts[file.stem] = dict(zip(what, count["detector"].tolist(), strict=True))

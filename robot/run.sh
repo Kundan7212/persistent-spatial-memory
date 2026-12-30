@@ -28,6 +28,9 @@ once() {  # CONFIG DATA OUT
 case $1 in
 labels)
   $python -m psm.cli make-queries --config robot/synthetic_set.yaml --data $rooms
+  mkdir -p runs/robot_facts
+  $python robot/labels.py check $rooms > runs/robot_facts/empty.txt
+  $python robot/labels.py $rooms > runs/robot_facts/labels.txt
   once robot/synthetic_set.yaml $rooms runs/robot_synthetic_set
   once robot/3rscan_set.yaml $rooms runs/robot_3rscan_set ;;
 detector)
