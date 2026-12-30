@@ -37,6 +37,9 @@ ROOMS = {"kitchen": "Kitchen", "living": "LivingArea"}
 SCENES = [f"scene{i}" for i in range(2, 7)]  # scene1 has no labels
 CAMERA = "head_rgbd_sensor_rgb_frame"
 RATE = 3.0  # pictures per second, as in the synthetic rooms
+# Two visits to the living area call its four stacking cups a, b, c, d, the others h, i, j. Colours,
+# marks and size are the same, and the set has no two cups of one size (D52, rule 21; cups.py).
+RENAMED = {f"065-{a}_cups": f"065-{b}_cups" for a, b in zip("abcd", "ghij", strict=True)}
 SEED, MISS_RATE, JITTER, MIN_PIXELS, MIN_UNOCCLUDED = 1, 0.10, 0.05, 400, 0.3
 AGREE = 0.04  # metres between the measured depth and the labelled surface
 SAME_SPOT = 0.05  # an object found this close to its old place has not moved
@@ -98,9 +101,18 @@ def surface(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return table[:, at : at + 3], table[:, up : up + 3]
 
 
+def called(folder: Path) -> set[str]:
+    """What the data set calls the objects of one visit."""
+    lines = [x for f in folder.glob("*/objects.txt") for x in f.read_text().splitlines()]
+    return {x.split()[0] for x in lines if x.strip()}
+
+
 def objects(folder: Path) -> list[tuple[dict[str, np.ndarray], tuple[np.ndarray, np.ndarray]]]:
     """Every labelled piece of furniture of one visit: the objects on it, and its surface."""
     parts: list[tuple[dict[str, np.ndarray], tuple[np.ndarray, np.ndarray]]] = []
+    labelled = called(folder)
+    if any(RENAMED.get(n) in labelled for n in labelled):
+        raise ValueError(f"{folder}: both names of one cup in one visit")
     for part in sorted(folder.iterdir()):
         points, normals = surface(part / "surface.pcd")
         good = np.isfinite(points).all(axis=1)
@@ -111,7 +123,7 @@ def objects(folder: Path) -> list[tuple[dict[str, np.ndarray], tuple[np.ndarray,
             name, *rest = line.split() or [""]
             if name:
                 mine = np.array([int(w) for w in rest if w not in ("true", "false")])
-                things[name] = points[mine[good[mine]]]
+                things[RENAMED.get(name, name)] = points[mine[good[mine]]]
         parts.append((things, (points[whole], normals[whole])))
     for name in {n for things, _ in parts for n in things}:
         # one object in the reconstructions of neighbouring pieces: the one that shows most counts

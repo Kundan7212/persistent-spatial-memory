@@ -312,7 +312,7 @@ def seen(parts, pose, hide):
     return np.where(np.isfinite(depth), 1000 * depth, 0).round().astype(np.uint16)
 
 
-def write_scene(root, scene, x, start, hidden=(), drift=0.0):
+def write_scene(root, scene, x, start, hidden=(), drift=0.0, name="tin"):
     """Six pictures by a camera that moves to the right and looks down a little. With a drift the
     robot is wrong about its position, more and more, by up to `drift` degrees and centimetres."""
     raw, labels = root / "raw/kitchen" / scene, root / "labels/Kitchen" / scene / "0"
@@ -329,7 +329,7 @@ def write_scene(root, scene, x, start, hidden=(), drift=0.0):
     head += f"POINTS {len(table)}\nDATA binary\n"
     (labels / "surface.pcd").write_bytes(head.encode() + table.tobytes())
     mine = " ".join(str(i) for i in range(2, 3 + sum(len(p) for p, _ in thing)))
-    (labels / "objects.txt").write_text(f"tin {mine} false\n\n")
+    (labels / "objects.txt").write_text(f"{name} {mine} false\n\n")
     rows = []
     for i in range(6):
         t = start + i / 3
@@ -390,6 +390,23 @@ def test_a_room_with_a_thing_that_was_moved(tmp_path, monkeypatch):
     assert "tin" not in (tmp_path / "rooms/obs/robot_kitchen/frames.jsonl").read_text()
     names = [b.box_id for f in frames for b in f.boxes]
     assert len(set(names)) >= len(names) - 1 == 16
+
+
+def test_one_cup_with_two_names_is_one_thing(tmp_path, monkeypatch):
+    """Two visits to the living area call the cups h, i, j by other letters (D52, rule 21)."""
+    monkeypatch.setattr(convert, "LABELS", tmp_path / "labels")
+    write_scene(tmp_path, "scene2", -0.4, 1000.0, name="065-i_cups")
+    write_scene(tmp_path, "scene3", 0.3, 1100.0, name="065-c_cups")
+    folder = tmp_path / "labels" / "Kitchen"
+    for scene, name in (("scene2", "065-i_cups"), ("scene3", "065-c_cups")):
+        assert convert.called(folder / scene) == {name}
+        assert [list(things) for things, _ in convert.objects(folder / scene)] == [["065-i_cups"]]
+    # both names in one visit would be two cups after all
+    write_scene(tmp_path, "scene2/more", 0.3, 0.0, name="065-c_cups")
+    (folder / "scene2/more/0").rename(folder / "scene2/1")
+    (folder / "scene2/more").rmdir()
+    with pytest.raises(ValueError, match="both names of one cup"):
+        convert.objects(folder / "scene2")
 
 
 def test_a_room_with_the_boxes_of_a_detector(tmp_path, monkeypatch, capsys):

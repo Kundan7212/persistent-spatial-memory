@@ -29,7 +29,8 @@ once() {  # CONFIG DATA OUT
 case $1 in
 rooms)
   mkdir -p runs/robot_facts
-  $python robot/convert.py kitchen living | tee runs/robot_facts/rooms.txt ;;
+  $python robot/convert.py kitchen living | tee runs/robot_facts/rooms.txt
+  $python robot/cups.py $rooms runs/robot_facts/cups ;;
 labels)
   $python -m psm.cli make-queries --config robot/synthetic_set.yaml --data $rooms
   mkdir -p runs/robot_facts
