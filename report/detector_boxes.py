@@ -7,6 +7,7 @@ run and not changed after it. 3RScan's pictures lie on their side, because the p
 upright. They are turned before the detector sees them, and its boxes are turned back.
 Usage: PYTHON report/detector_boxes.py MODEL_DIR FRAMES.txt OUT.jsonl
        FRAMES.txt comes from `report/detector.py frames`. Continues where it stopped.
+       A line without an archive names an upright picture file (robot/detected.py).
 """
 
 import io
@@ -85,9 +86,12 @@ def main(model_dir, frames, out):
     print(f"{len(done)} done, {len(todo)} to do", flush=True)
     with torch.inference_mode(), out.open("a", newline="\n") as file:
         for n, (name, archive, member, width, height) in enumerate(todo, 1):
-            with zipfile.ZipFile(archive) as z:
-                image = Image.open(io.BytesIO(z.read(member))).convert("RGB")
-            upright = image.transpose(Image.Transpose.ROTATE_270)
+            if archive:
+                with zipfile.ZipFile(archive) as z:
+                    image = Image.open(io.BytesIO(z.read(member))).convert("RGB")
+                upright = image.transpose(Image.Transpose.ROTATE_270)
+            else:
+                image = upright = Image.open(member).convert("RGB")
             pixels, side = prepared(upright)
             found = model(pixel_values=pixels, **words)
             scores, kinds = found.logits[0].sigmoid().max(-1)
@@ -95,7 +99,8 @@ def main(model_dir, frames, out):
             cx, cy, w, h = (found.pred_boxes[0][keep] * side).numpy().T
             boxes = np.stack([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], 1)
             boxes = np.clip(boxes, 0, [upright.width, upright.height] * 2)
-            boxes = turned_back(boxes, image.height)
+            if archive:
+                boxes = turned_back(boxes, image.height)
             scores, kinds = scores[keep].numpy(), kinds[keep].numpy()
             left, record = np.argsort(-scores), []
             while len(left):

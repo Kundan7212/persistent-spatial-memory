@@ -223,7 +223,7 @@ def visit(job: tuple[str, str, int, float, Path]) -> dict[str, Any]:
     poses, (things, surfaces) = Poses(about["fixed"], rows), objects(LABELS / ROOMS[room] / scene)
     rng = np.random.default_rng([SEED, *f"{room} {scene}".encode()])
     misses, move = Misses(MISS_RATE, rng), np.eye(4)
-    frames, gaps, moved = [], [], []
+    frames, gaps, moved, exact = [], [], [], {}
     for i, r in enumerate(pick(rows, rate)):
         pose, away = poses.camera(r["t_depth"])
         gaps.append(away)
@@ -232,24 +232,32 @@ def visit(job: tuple[str, str, int, float, Path]) -> dict[str, Any]:
         if laid is not None:
             move, ahead = laid, pose @ [0, 0, 1, 1]
             moved.append(float(np.linalg.norm(move @ ahead - ahead)))
-        found, lost = [], []
+        found, lost, frame = [], [], f"{folder.name}_v{n}_{i:04d}"
+        exact[frame] = {"picture": (raw / r["color"]).as_posix(), "boxes": {}}
         for thing, points in things.items():
             seen = outline(points, np.linalg.inv(move) @ pose, k, depth)
             if seen is None or seen[0] < MIN_PIXELS or seen[0] < MIN_UNOCCLUDED * seen[1]:
                 continue
+            exact[frame]["boxes"][thing] = np.round(seen[2], 2).tolist()
             if misses.lost(thing, i):
                 lost.append(thing)
                 continue
             box = loosen(seen[2], depth.shape, JITTER, rng)
             if box[2] - box[0] > 1 and box[3] - box[1] > 1:
                 found.append((thing, box))
-        frame = f"{folder.name}_v{n}_{i:04d}"
         public, private = name_boxes(found, rng)
         for kind, end in (("color", "jpg"), ("depth", "png")):
             (folder / kind).mkdir(parents=True, exist_ok=True)
             (folder / kind / f"{frame}.{end}").write_bytes((raw / r[kind]).read_bytes())
         frames.append((frame, r["t_color"], pose, public, private, lost))
-    return {"frames": frames, "things": things, "k": k, "gaps": gaps, "moved": moved}
+    return {
+        "frames": frames,
+        "things": things,
+        "k": k,
+        "gaps": gaps,
+        "moved": moved,
+        "exact": exact,
+    }
 
 
 def convert(room: str, out: Path, scenes: list[str], rate: float = RATE) -> str:
@@ -310,6 +318,10 @@ def convert(room: str, out: Path, scenes: list[str], rate: float = RATE) -> str:
     RoomTruth(name, "robot", 1.0, 1.0, False, truth, boxes, dropped).save(
         out / "truth" / f"{name}.json"
     )
+    # every box before noise and misses, for the test with a detector (robot/detected.py)
+    exact = {frame: about for v in visits for frame, about in v["exact"].items()}
+    (out / "exact").mkdir(exist_ok=True)
+    (out / "exact" / f"{name}.json").write_text(json.dumps(exact) + "\n", newline="\n")
     gaps, moved = (
         1000 * np.array([x for v in visits for x in v[key]]) for key in ("gaps", "moved")
     )

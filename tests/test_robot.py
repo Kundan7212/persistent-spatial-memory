@@ -20,6 +20,7 @@ sys.path.insert(0, "robot")
 import bag
 import convert
 import decide
+import detected
 import fetch
 import midstream
 import replay
@@ -382,6 +383,51 @@ def test_a_room_with_a_thing_that_was_moved(tmp_path, monkeypatch):
             assert b.xyxy == pytest.approx(right, abs=6), (f.frame_id, right)
             assert truth["boxes"][f.frame_id][b.box_id] == "tin"
     assert frames[14].boxes == ()
+
+
+def test_a_room_with_the_boxes_of_a_detector(tmp_path, monkeypatch, capsys):
+    """An asked box stays. Other boxes come from the detector, and only the scorer learns which of
+    them lie on a labelled thing."""
+    for name, value in (("RAW", tmp_path / "raw"), ("LABELS", tmp_path / "labels")):
+        monkeypatch.setattr(convert, name, value)
+    monkeypatch.setattr(convert, "WORKERS", 1)
+    write_scene(tmp_path, "scene2", -0.4, 1000.0)
+    write_scene(tmp_path, "scene3", 0.3, 1100.0)
+    rooms, out = tmp_path / "rooms", tmp_path / "detected"
+    convert.convert("kitchen", rooms, ["scene2", "scene3"])
+    exact = json.loads((rooms / "exact/robot_kitchen.json").read_text())
+    assert len(exact) == 12 and exact["robot_kitchen_v1_0003"]["picture"].endswith(
+        "raw/kitchen/scene3/color/3.jpg"
+    )
+    before = read_room(rooms / "obs/robot_kitchen")[0]._frames
+    first = next(f for f in before if f.boxes)
+    asked = BoxRef(first.frame_id, first.boxes[0].box_id)
+    line = {"query_id": "q1", "tier": "robot", "room": "robot_kitchen", "t": before[-1].t}
+    line |= {"type": "last_seen", "box_a": {"frame_id": asked.frame_id, "box_id": asked.box_id}}
+    line |= {"box_b": None, "case_tags": []}
+    (rooms / "queries.jsonl").write_text(json.dumps(line) + "\n")
+    found = []
+    for i, e in enumerate(exact.values()):
+        x0, y0, x1, y1 = e["boxes"]["tin"]
+        boxes = [[x0 + 2, y0 + 2, x1 + 2, y1 + 2, 0.5, 1], [5, 5, 60, 40, 0.3, 2]]
+        found.append({"frame_id": e["picture"], "boxes": boxes[i == 9 :]})  # missed once
+    file = tmp_path / "boxes.jsonl"
+    file.write_text("".join(json.dumps(x) + "\n" for x in found))
+    facts = detected.build(rooms, file, out)["robot_kitchen"]
+    assert (facts["frames"], facts["boxes"], facts["on_a_labelled_thing"]) == (12, 23, 11)
+    after = read_room(out / "obs/robot_kitchen")[0]._frames
+    truth = load_truth(out / "truth/robot_kitchen.json")
+    for i, (old, new) in enumerate(zip(before, after, strict=True)):
+        assert (old.t, old.visit) == (new.t, new.visit)
+        assert np.array_equal(old.world_from_camera, new.world_from_camera)
+        mine = [b for b in new.boxes if truth.boxes[new.frame_id].get(b.box_id) == "tin"]
+        assert len(new.boxes) == 1 + (i != 9) and len(mine) == (i != 9)
+        if new.frame_id == asked.frame_id:
+            assert (mine[0].box_id, mine[0].xyxy) == (asked.box_id, old.boxes[0].xyxy)
+        elif mine:
+            assert mine[0].xyxy[0] == pytest.approx(found[i]["boxes"][0][0])
+    label = json.loads((out / "truth/labels.jsonl").read_text())
+    assert label["query_id"] == "q1"
 
 
 @pytest.mark.parametrize("name", ["synthetic", "3rscan"])
