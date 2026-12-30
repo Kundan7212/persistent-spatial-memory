@@ -513,6 +513,18 @@ def test_the_clip_shows_what_the_method_answers():
         assert len({n for n, *_ in s["others"]}) == len(s["others"])  # every object once
 
 
+def test_the_picture_of_the_input_shows_the_boxes_of_the_data(tmp_path, monkeypatch):
+    drawn = []
+    monkeypatch.setattr(show, "camera", lambda page, picture, boxes, *_: drawn.append(boxes))
+    show.given("syn_dev_00", Path("data_small"), tmp_path / "x")
+    assert Image.open(tmp_path / "x_given.jpg").width > 1000
+    frames = read_room(Path("data_small/obs/syn_dev_00"))[0]._frames
+    for visit, boxes in enumerate(drawn):
+        mine = [[[*b.xyxy, 0] for b in f.boxes] for f in frames if f.visit == visit]
+        assert boxes in mine and len(boxes) == max(map(len, mine))
+    assert len(drawn) == 3
+
+
 def test_a_decision_is_shown_with_earlier_places_only():
     small = Path("data_small")
     config, room = read_config(small / "config.yaml"), "syn_dev_00"

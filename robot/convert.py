@@ -8,10 +8,10 @@ Needs robot/fetch.py first. What the data says about an object in a visit:
     in every recording, and count one without a label as removed.
 Boxes are made as for 3RScan: from the labelled surface that the depth picture confirms, loosened,
 some of them left out, and named anew in every frame. The camera pose is the robot's own, as it knew
-it at that moment. It drifts by up to 2 cm and 1.5 degrees from the authors' reconstruction, which
-would put a box 15 pixels beside its object; so for the boxes, and only for them, the labelled
-surface is first laid onto the depth picture. This reads ground truth, so nothing that answers
-questions may import it.
+it at that moment. It drifts against the authors' reconstruction: a point 1 m ahead is off by 1 cm
+(median), at most by 6 cm, which would put a box 11 pixels (median) beside its object. So for the
+boxes, and only for them, the labelled surface is first laid onto the depth picture. This reads
+ground truth, so nothing that answers questions may import it.
 """
 
 from __future__ import annotations

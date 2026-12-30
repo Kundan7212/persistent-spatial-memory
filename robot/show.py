@@ -7,8 +7,9 @@ last seen?") after every later picture, from the pictures up to then and with th
 The clip shows the camera picture, the answer with its evidence, and the counter from above, which
 is put together from the robot's own pictures. Names of things are the data set's: the method sees
 boxes only, and gives numbers. Whether an answer is right is judged as in the evaluation, and shown.
-Writes OUT.json (every answer), OUT.jpg (the whole story in one picture), OUT_frames.jpg (pictures
-in order of time), OUT_above.jpg (the counter after every visit), OUT.mp4 and OUT.webp (shorter).
+Writes OUT.json (every answer), OUT_given.jpg (what the method gets at a moment), OUT.jpg (the whole
+story in one picture), OUT_frames.jpg (pictures in order of time), OUT_above.jpg (the counter after
+every visit), OUT.mp4 and OUT.webp (shorter).
 """
 
 import json
@@ -502,6 +503,58 @@ def saved(page, file):
     print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
 
 
+def far(depth, near, end):
+    """A depth picture in colours: near is yellow, far is dark blue, no reading is grey."""
+    marks = np.array([[253, 231, 90], [94, 201, 98], [33, 145, 140], [59, 82, 139], [48, 18, 74]])
+    share = np.clip((depth - near) / (end - near), 0, 1) * (len(marks) - 1)
+    out = np.stack([np.interp(share, range(len(marks)), marks[:, c]) for c in range(3)], axis=-1)
+    out[depth <= 0] = 200
+    return Image.fromarray(out.astype(np.uint8))
+
+
+def given(room, data, out, visits=3):
+    """OUT_given.jpg: everything the method gets at a moment. From each of the first visits the
+    picture with the most boxes."""
+    frames, _ = frames_of({"room": room}, data)
+    wide, high, left = 400, 300, 24
+    sheet = Page(2 * wide + 420, 58 + visits * (high + 16) + 44)
+    sheet.text(left, 16, "What the method is given, moment by moment, and nothing else", 24)
+    chosen = [
+        max((f for f in frames if f.visit == v), key=lambda f: len(f.boxes)) for v in range(visits)
+    ]
+    readings = np.concatenate([d[d > 0] for f in chosen for d in [f.images()[1]]])
+    near, end = np.round(np.percentile(readings, [1, 99]), 1)
+    for v, f in enumerate(chosen):
+        top, second = 58 + v * (high + 16), left + wide + 12
+        color, depth = f.images()
+        camera(sheet, Image.fromarray(color), [[*b.xyxy, 0] for b in f.boxes], left, top, wide)
+        for b in f.boxes:
+            at = [left + wide / color.shape[1] * b.xyxy[0], top + high / color.shape[0] * b.xyxy[1]]
+            sheet.box([at[0], at[1] - 17, at[0] + 40, at[1]], fill=PLAIN)
+            sheet.text(at[0] + 20, at[1] - 8.5, b.box_id, 13, "white", "mm")
+        sheet.paste(far(depth, near, end), second, top, wide, high)
+        eye, ahead = f.world_from_camera[:3, 3], f.world_from_camera[:3, 2]
+        down = np.degrees(np.arcsin(-ahead[2]))
+        lines = (
+            (f"visit {v + 1}", 20, INK),
+            (f"{f.t:.2f} s after the first picture", 17, INK),
+            ("the camera, as the robot believes it:", 15, SOFT),
+            ("at {:.2f}, {:.2f}, {:.2f} m".format(*eye), 17, INK),
+            (f"looking {down:.0f}° down", 17, INK),
+            ("boxes, with new names in every picture:", 15, SOFT),
+            *((", ".join(b.box_id for b in f.boxes[i : i + 5]), 17, INK) for i in (0, 5)),
+        )
+        for n, (words, size, fill) in enumerate(lines):
+            sheet.text(second + wide + 16, top + 4 + 30 * n, words, size, fill)
+    y = 58 + visits * (high + 16)
+    sheet.text(left, y, "colour picture", 15, SOFT)
+    sheet.text(left + wide + 12, y, f"distance: {near:.1f} m", 15, SOFT)
+    ramp = far(np.tile(np.linspace(near, end, 200), (12, 1)), near, end)
+    sheet.paste(ramp, left + wide + 126, y + 3, 150, 12)
+    sheet.text(left + wide + 284, y, f"{end:.1f} m,   grey: none", 15, SOFT)
+    saved(sheet, out.with_name(f"{out.name}_given.jpg"))
+
+
 def stills(told, data, out, columns=6):
     """OUT_frames.jpg: how the pictures come in, one row a visit, with what the memory makes of
     every box. OUT_above.jpg: the room from above at the end of every visit."""
@@ -573,6 +626,7 @@ def main(config, data, room, thing, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     told = story(config, data, room, thing)
     out.with_suffix(".json").write_text(json.dumps(told), newline="\n")
+    given(room, data, out)
     summary(told, data, out)
     stills(told, data, out)
     clip(told, data, out)
