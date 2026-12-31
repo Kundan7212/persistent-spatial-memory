@@ -518,9 +518,22 @@ Going through the assignment once more showed that some work was not visible. Me
       - This explains the result and is **not** a test result: it was made because the run went badly, it reads the truth of the other room, both rooms come from one robot and share some things (a mug, a bowl, a pitcher), and two rooms allow no intervals.
       - The submitted method, its weights and all earlier results stay as they are.
   26. *The same seen from one match at a time* (`robot/matching.py`, `runs/robot_facts/matching.txt`). Of the things found again, 20 in the kitchen and 29 in the living area, the earlier place with the highest score is one of the same thing in 7 and 10 cases as submitted, in 13 and 17 by colour alone, in 4 and 3 by nearness alone, and in 16 and 20 with the weights from the other room. The picture beside it, `showcase/robot_space.jpg`, shows the colour part of the matching space with the real things.
+      - *And with a detector's boxes* (rule 16, `runs/robot_detector/counts.md`, one run). Best guesses right of 120, kitchen and living area: ours 72 and 52, HiPer-style 69 and 60, ConceptGraphs-style 57 and 45, last sighting 72 and 55. As expected everything gets worse, and ours most in the living area. It still answers 92 and 82 questions, and only 66 and 50 of these answers are right. The detector finds 87% and 83% of the labelled things in view; 36% and 49% of its boxes lie inside another one.
   27. *Would a learned look do better?* Written before it is computed. The method compares looks by colour, and D47 found that learned features (DINOv2-small) do not improve its answers on 3RScan, where most things stay and many look alike. Here things are carried around and no two are alike, so looks should count for more. The same features, computed in the same way for every box of both rooms, are added to the count of rule 26 as one more line: the best earlier match by the learned look alone. Expected: more right than by colour. No answers are made with them, and the submitted method does not change.
       - *Result:* 19 of 20 in the kitchen and 24 of 29 in the living area, against 13 and 17 by colour and 7 and 10 by the submitted score. So on data like this a learned look alone finds the right thing far more often than the submitted method does. That was not visible on 3RScan.
   28. *And inside the methods?* Also written before it is computed. The check of rule 25 once more (each room with weights or settings from the other one), with the learned look added in the way of D47: for ours, with one explanation and with 100, one more input in the three models beside colour and size; for the two maps the vector takes the place of the colours. The baselines stay. Settings of the maps: both grids of rule 25. Expected: all four gain clearly, and the HiPer-style map, which was built for such features, comes close to ours or passes it. Reported whatever comes out, as an exploration after the test on two rooms that are no longer new.
+      - *Result* (`PSM_LOOKS=1 python robot/refit.py …`, `runs/robot_refit_looks/counts.md`; computed twice, equal). Best guesses right of 120:
+
+      | | Kitchen, without | with a learned look | Living area, without | with a learned look |
+      |---|---|---|---|---|
+      | Ours | 87 | 94 | 80 | 84 |
+      | Ours, one explanation | 88 | 92 | 78 | 84 |
+      | HiPer-style | 78 | 94 | 69 | 78 |
+      | ConceptGraphs-style | 71 | 72 | 64 | 59 |
+
+      - The expectation was right for three of four. The HiPer-style map gains most and is level with ours in the kitchen, six behind in the living area. The ConceptGraphs-style map does not gain.
+      - Of the answers ours gives, 87 of 91 and 80 of 87 are then right, so about the 90% that were intended, with the frozen threshold. Where nothing settles the question it says "unknown" in 23 of 27 and 27 of 30 cases.
+      - So "no learned features", decided on 3RScan (D47), was right for rooms where most things stay and is wrong for rooms where most things are carried around and look different. The submitted method stays as it is: it is frozen, and this check used the truth of the other robot room. A next version should have a learned look as one more input.
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.

@@ -19,6 +19,7 @@ $python robot/decide.py $frozen $rooms robot_kitchen 025_mug showcase/robot_mug
 $python robot/decide.py $frozen $rooms robot_living 001_chips_can showcase/robot_can
 
 # All places of the kitchen by their colours, and how often the best match is the same thing
+# (first, in the environment with torch: report/box_features.py MODEL_DIR robot_kitchen robot_living)
 $python robot/matching.py $frozen $rooms robot_kitchen $again showcase/robot_space.jpg \
   runs/robot_facts/matching.txt
 
