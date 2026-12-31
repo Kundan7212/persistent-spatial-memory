@@ -60,6 +60,13 @@ MAIN = [
 PENDING = '<span class="pending">[pending: held-out run]</span>'
 DETECTOR = FACTS / "detector_3rscan.txt"  # written by report/detector.py table
 LOOKS = FACTS / "features.txt"  # written by report/features.py table
+ROBOT = {"main": RUNS / "robot_synthetic_set", "other": RUNS / "robot_3rscan_set"}  # D52
+ROBOT |= {"detector": RUNS / "robot_detector", "refit": RUNS / "robot_refit"}
+ROBOT["looks"] = RUNS / "robot_refit_looks"
+ROBOT_CUES = RUNS / "robot_facts" / "cues.txt"  # written by robot/cues.py
+ROBOT_CLIPS = RUNS / "robot_facts" / "clips.txt"  # written by robot/showcase.sh
+ROBOT_MATCH = RUNS / "robot_facts" / "matching.txt"  # written by robot/matching.py
+ROBOT_ROOMS = RUNS / "robot_facts" / "rooms.txt"  # written by robot/run.sh rooms
 FOUR = ("ours", "persistence_map", "greedy_map", "last_sighting")
 
 
@@ -70,7 +77,7 @@ class Missing(Exception):
 def read(path):
     path = Path(path)
     if not path.exists():
-        if "heldout" in path.as_posix() or path in (DETECTOR, LOOKS):
+        if any(k in path.as_posix() for k in ("heldout", "robot")) or path in (DETECTOR, LOOKS):
             raise Missing
         raise SystemExit(f"FAILED: the report needs {path}")
     return path.read_text(encoding="utf-8")
@@ -595,6 +602,61 @@ def cost(run, key, system=None):
     return f"{v:.0f}" if v >= 1 else f"{v:.1f}"
 
 
+def robot(room, system, key, settings="main", words="{} of {}"):
+    """'41 of 58', or a share: one result of the test on robot recordings (robot/table.py)."""
+    c = json.loads(read(ROBOT[settings] / "counts.json"))[f"robot_{room}"][system]
+    if key == "at_80":
+        return "not reached" if c[key] is None else f"{c[key]:.1%}"
+    parts = c["by_kind"] | c["by_case"]
+    if key in parts:
+        return words.format(*parts[key])
+    of = {"right": "questions", "answered": "questions", "answered_right": "answered"}
+    of |= {"unknown_unsettled": "unsettled", "unknown_settled": "settled"}
+    return words.format(c[key], c[of[key]])
+
+
+def both(system, settings="main", key="right", words="{}"):
+    """'76 and 72': the same for the kitchen and for the living area."""
+    return " and ".join(robot(r, system, key, settings, words) for r in ("kitchen", "living"))
+
+
+def robot_boxes(part, whole):
+    """'87% and 83%': shares of the detector's boxes in the kitchen and in the living area."""
+    c = json.loads(read(ROBOT["detector"] / "boxes.json"))
+    shares = (c[f"robot_{room}"] for room in ("kitchen", "living"))
+    return " and ".join(f"{r[part] / r[whole]:.0%}" for r in shares)
+
+
+def both_rooms(names, value):
+    """One row per system, the same columns for the kitchen and for the living area."""
+    rooms = {"kitchen": "Kitchen", "living": "Living area"}
+    groups = "".join(f'<th class="l" colspan="{len(names)}">{r}</th>' for r in rooms.values())
+    rows = [[label(s), *(value(r, s, k) for r in rooms for k in names)] for s in MAIN]
+    whole = table(["System", *(list(names.values()) * 2)], rows)
+    return whole.replace("<thead>", f"<thead><tr><th></th>{groups}</tr>", 1)
+
+
+def robot_table(settings="main"):
+    """Two rooms allow no intervals, so these are counts."""
+    names = {
+        "right": "right",
+        "at_80": "at 80%",
+        "answered_right": "answered, right",
+        "unknown_unsettled": "correct “unknown”",
+    }
+
+    def value(room, system, key):
+        return robot(room, system, key, settings, "{}" if key == "right" else "{} of {}")
+
+    return both_rooms(names, value)
+
+
+def robot_cases():
+    """Best guesses that are right, by what happened to the things asked about."""
+    names = {"moved": "moved", "removed": "gone", "appeared": "new", "none": "none of these"}
+    return both_rooms(names, robot)
+
+
 # -- the method (section 4): drawings.py draws, these gather the values ----------------------
 
 ON_MAP = {0: ("A", 1), 1: ("rack", 0), 2: ("C", 1), 4: ("D", -1), 5: ("box", 0)}
@@ -810,8 +872,9 @@ def image(path):
     return f'<img src="data:image/{kind};base64,{data}">'
 
 
-def picture(path, caption):
-    return f"<figure>{image(path)}<figcaption>{caption}</figcaption></figure>"
+def picture(path, caption, wide=False):
+    kind = ' class="wide"' if wide else ""
+    return f"<figure{kind}>{image(path)}<figcaption>{caption}</figcaption></figure>"
 
 
 def figure(drawing, caption):

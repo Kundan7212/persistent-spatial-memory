@@ -40,6 +40,40 @@ def test_the_readme_says_what_the_held_out_runs_say():
     assert all(words in readme for words in (alone, weak, *learned, *boxes))
 
 
+def test_the_readme_says_what_the_robot_runs_say():
+    readme = Path("README.md").read_text(encoding="utf-8")
+    names = {
+        "ours": "**Ours**",
+        "persistence_map": "Map built from HiPer's published rules",
+        "greedy_map": "Map built from ConceptGraphs' published rules",
+        "last_sighting": "Last sighting",
+    }
+    for system, name in names.items():
+        cells = [
+            build.robot(room, system, "right", run, "{}")
+            for run in ("main", "refit")
+            for room in ("kitchen", "living")
+        ]
+        assert f"| {name} | {' | '.join(cells)} |" in readme
+    moved = re.findall(r"has moved \| \d+ \((\d+%)\)", build.read(build.ROBOT_CUES))
+    assert len(moved) == 3
+    assert all(f" {share} " in readme for share in moved)
+    ours, rival = (build.both(system, "looks") for system in ("ours", "persistence_map"))
+    assert f"ours gets {ours} and the HiPer-style map {rival}," in readme
+
+
+def test_the_page_of_the_clips_counts_the_answers_as_they_were():
+    page = Path("showcase/README.md").read_text(encoding="utf-8")
+    main, refit, looks = (build.both("ours", run) for run in ("main", "refit", "looks"))
+    assert f"{main} of 120 best guesses are right as submitted, {refit} with weights" in page
+    assert f"and {looks} with a learned look" in page
+    clips = build.read(build.ROBOT_CLIPS).splitlines()
+    assert len(clips) == 5
+    for line in clips:
+        given = re.fullmatch(r"\w+: \w+, \S+: \d+ answers: (\d+) right, (\d+) wrong, .+", line)
+        assert all(re.search(rf"\b{int(n):,}\b", page) for n in given.groups() if n != "0")
+
+
 def test_the_assumptions_document_names_the_frozen_settings():
     text = Path("docs/ASSUMPTIONS.md").read_text(encoding="utf-8")
     frozen = yaml.safe_load(Path("configs/frozen.yaml").read_text())

@@ -2,7 +2,12 @@
 
 A camera visits a room several times. This system recognises objects across visits, remembers where each was last seen, and answers questions using only what the camera had seen by then. If the frames cannot settle a question, the answer is "unknown".
 
-**Report:** [report/report.pdf](report/report.pdf), 25 pages, of which 6 are appendices; the first page holds the task and the main result.
+- **Report:** [report/report.pdf](report/report.pdf), 29 pages, of which 8 are appendices; the first page holds the task and the main result.
+- **Film:** [showcase/film.mp4](showcase/film.mp4), 2 minutes 23 seconds, no sound: a real robot, how a decision is taken, look-alikes, results and limits. More [clips and pictures](showcase/README.md).
+
+![A robot's pictures of a kitchen counter on five visits, and beside them the counter from above with the place where the memory has the mug](showcase/robot_mug.webp)
+
+*Real pictures. A robot passes the same kitchen counter five times in 17 minutes, and in between somebody moves things. After every picture the same question is asked: where was the mug last seen? Only the pictures up to then may be used. It finds the mug again in the sink, says "unknown" as long as it does not recognise it, takes a red bowl for it on the fourth visit, which is marked as wrong, and has the mug again at the end. [Full clip](showcase/robot_mug.mp4), [a second room, and every decision step by step](showcase/README.md). Pictures: Edith Langer, [ObChange](https://doi.org/10.48436/y3ggy-hxp10), CC BY 4.0; boxes, map and texts added.*
 
 ![The answer to "do these boxes show the same object?" goes from "same" to "unknown" to "different" as new frames come in](report/figures/overturn.gif)
 
@@ -28,7 +33,20 @@ In brackets: 95% intervals over rooms. The two maps are not those systems, only 
 - Learned features do not close the gap. With DINOv2 instead of colours, on development rooms, that map does not gain measurably, and ours, without them, stays 6.9 points (2.3 to 10.1) ahead. With both advantages taken away at once the lead is not certain: 4.0 points (-1.0 to 8.7).
 - This is the second version. The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and in synthetic rooms it was clearly worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
 - **Main weakness:** "left or right" is answered too boldly. One confidence threshold serves all types of question. On synthetic rooms only 72.4% of the "left or right" answers are right, although 90% was asked for over all types together. One threshold per type would repair that only in part.
-- **Not solved:** the real boxes come from 3RScan's labels, with errors added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer clear.
+- **Not solved:** the real boxes come from 3RScan's labels, with errors added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer clear. It takes a thing and a box on a part of it for two things.
+
+**On the robot's recordings shown above it is not better than the simple methods.** Two rooms, 120 questions in each, run once with everything frozen. Best guesses that are right:
+
+| | Kitchen | Living area | Kitchen, learned in the other room | Living area, learned in the other room |
+|---|---|---|---|---|
+| **Ours** | 76 | 72 | 87 | 80 |
+| Map built from HiPer's published rules | 76 | 77 | 78 | 69 |
+| Map built from ConceptGraphs' published rules | 73 | 62 | 71 | 64 |
+| Last sighting | 84 | 60 | 84 | 60 |
+
+In these rooms 77% of the places found in a later visit belong to something that has been moved. Where the method had learned its weights it is 13% (real) and 31% (synthetic). So it trusts nearness too much and links too many things. The last two columns were tried after the test, to find the cause: ours got its weights and the two maps got their settings from the other robot room, and nothing else changed (last sighting has nothing to learn). They point to the 25 weights and not to the way the method works. They are no test result, and two rooms allow no intervals.
+
+A learned look would help there too. With DINOv2 as one more input, and weights from the other room, ours gets 94 and 84 and the HiPer-style map 94 and 78, also tried after the test. On 3RScan the same features had improved nothing, so the method was frozen without them. It is the first thing I would add now.
 
 More limits: `docs/LIMITATIONS.md`. Every claim with its command and file: `docs/CLAIMS.md`.
 
@@ -37,6 +55,10 @@ More limits: `docs/LIMITATIONS.md`. Every claim with its command and file: `docs
 ![Architecture: frames enter through a door that lets nothing later than the question pass; one row of boxes asks who an object is, the other where it is; both meet in the answer](report/figures/architecture.png)
 
 - **Matching space: no learned embedding.** Two identical bins look the same to any network. So every place where something stood is described by what can be measured: its surface, size, height, 29 colour shares, and whether it was seen empty later. Weighted sums of the differences give the odds that two places show one object. On real development rooms, a pair of one object beats a pair of two look-alikes 65% of the time by colours, 70% by learned features (DINOv2), and 89% by all evidence.
+
+  ![Every place of the real kitchen as a small picture, places with similar colours close together; beside it, how often the best match is the same thing](showcase/robot_space.jpg)
+
+  *The colours as a space, with the things of the real kitchen: the square roots of the 29 shares are a point, and the picture shows the plane that keeps most of their spread. The red mug, bowl and plate cannot be told apart by colour alone. Right: how often the best match is the right one. The submitted weights fail there, and a learned look would find most (see Results).*
 - **Explanations.** Pairs can contradict each other, so the 100 best ways to sort all places into objects are weighed against each other, again for every question. New frames can overturn a match; old answers stay as they were.
 - **Spatial reasoning.** A place is *in view now*, *remembered*, or *seen empty*, and it counts as empty only if later depth passed through it. A bin found where A stood makes it unlikely that the one across the room is A.
 
@@ -50,6 +72,7 @@ Runs on a laptop CPU. No weights, no download beyond the pinned packages.
 pip install uv
 uv sync --locked
 uv run psm replay --small
+uv run python robot/replay.py
 uv run psm explain syn_dev_00_q015 --data data_small --run data_small/expected
 uv run psm overturn
 uv run python report/records.py check
@@ -61,11 +84,11 @@ uv run psm serve
 | **Research depth:** the reproduced result informs a design decision or exposes a limitation | Report, section 2; `repro/living_scenes/README.md` | |
 | **System design:** a remembered position is not a current one | Report, sections 4 and 5; every answer says "in view now", "remembered" or "seen empty" | `psm explain`, `psm serve` |
 | **Evaluation rigor:** ambiguous cases, held-out rooms, accuracy with coverage | Report, sections 5, 6 and 8; `docs/EVAL_PROTOCOL.md`; `runs/heldout_v3_*/table.md` | `records.py check` writes the tables again from the saved answers |
-| **Reproducibility:** replay a query, inspect its evidence, regenerate the table | `runs/explain/` after `psm explain` | `psm replay --small`, `psm explain`, `records.py check` |
+| **Reproducibility:** replay a query, inspect its evidence, regenerate the table | `runs/explain/` after `psm explain` | `psm replay --small`, `robot/replay.py`, `psm explain`, `records.py check` |
 | An answer never cites a future frame | Report, section 7; `src/psm/store.py`; `tests/test_causality.py` | `uv run pytest tests/test_causality.py` |
 | **Bonus:** exchanged look-alikes; new evidence overturns a match | Report, section 9 | `psm overturn` |
 
-`replay --small` reruns a small committed clip and fails unless every answer and the results table match the committed ones. `psm explain` answers one question again from nothing, checks it against the saved answer, and draws the frames it relied on.
+`replay --small` reruns a small committed clip of a synthetic room and fails unless every answer and the results table match the committed ones; `robot/replay.py` does the same with a few pictures of the real kitchen. `psm explain` answers one question again from nothing, checks it against the saved answer, and draws the frames it relied on.
 
 ## Ask it yourself
 
@@ -80,7 +103,7 @@ curl -s http://127.0.0.1:8000/rooms/syn_dev_00/frames?t=2
 curl -s http://127.0.0.1:8000/ask -d '{"room": "syn_dev_00", "type": "last_seen", "t": 1011, "box_a": {"frame_id": "syn_dev_00_v0_0000", "box_id": "b718"}}'
 ```
 
-Any other data folder: `--config CONFIG --data DATA_DIR`. All addresses are listed in `src/psm/serve.py`. It has no login and listens on this computer only.
+The real kitchen: `uv run psm serve --config data_robot/config.yaml --data data_robot`. Any other data folder: `--config CONFIG --data DATA_DIR`. All addresses are listed in `src/psm/serve.py`. It has no login and listens on this computer only.
 
 ## Watch one answer over time
 
@@ -109,6 +132,15 @@ python scripts/download_3rscan.py dev
 uv run psm all --config configs/3rscan_dev.yaml --data data/3rscan/dev --out runs/my_real_run
 ```
 
+## Robot recordings (open licence; about 2.5 GB of traffic, 1.3 GB of disk, no GPU)
+
+```
+uv run python robot/fetch.py kitchen --labels scene2 scene3 scene4 scene5 scene6
+uv run python robot/fetch.py kitchen scene2 scene3 scene4 scene5 scene6
+```
+
+The same for `living`. The whole recordings are 16 GB; the script takes three moments per second out of the middle of the compressed files, at the pace the server allows (some hours). Then `bash robot/run.sh rooms` and `bash robot/run.sh labels`; the second refuses to run again while its results are there.
+
 `psm disagreements` and `psm failures` list cases chosen by fixed rules, with their frames. `scripts/development_tables.sh` made the frozen settings and the first development tables; `report/left_out_again.sh` makes the development tables of the report.
 
 ## Where things are
@@ -131,6 +163,9 @@ uv run psm all --config configs/3rscan_dev.yaml --data data/3rscan/dev --out run
 | `report/` | Builds the report and its drawings, checks the records, and the viewer |
 | `repro/living_scenes/` | Reproduction of a published matcher, and our diagnostic |
 | `splits/` | 3RScan rooms for development, reproduction and the final test |
+| `robot/` | The robot recordings: fetching, conversion, the test, clips and pictures |
+| `data_robot/` | A few of these pictures, half size, to replay answers and to ask your own questions |
+| `showcase/` | Clips and pictures to look at, with what each one shows |
 | `docs/EVAL_PROTOCOL.md` | What counts as correct, and what counts as answerable |
 
-3RScan data is not included and may not be redistributed. Accept its terms, then use `scripts/download_3rscan.py`.
+3RScan data is not included and may not be redistributed. Accept its terms, then use `scripts/download_3rscan.py`. The robot pictures are from *ObChange* by Edith Langer, TU Wien ([doi 10.48436/y3ggy-hxp10](https://doi.org/10.48436/y3ggy-hxp10)), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); thinned, made smaller, boxes and texts added.
