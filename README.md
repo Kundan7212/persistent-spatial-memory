@@ -27,15 +27,39 @@ Final test of the submitted version, run once in rooms no version had used befor
 
 In brackets: 95% intervals over rooms. The two maps are not those systems, only built after their published rules.
 
-**Read these with it:**
+- **First on every type of question** at these 80% (same object, left or right, last seen), on real and on synthetic rooms.
+- **Twice as many answers as the strongest rival** on real rooms, 54.8% of the questions against 26.2%, and more of them right: 89.2% against 86.3%.
+- **Look-alikes:** after a new visit in real rooms it links 1.4% of the look-alike pairs wrongly, the rivals 23.5% and more.
+- **Worse input costs little:** missed boxes, loose box edges, wrong poses and noisy depth cost at most 4.2 points (synthetic development rooms).
+- **The lead was checked.** On real rooms only ours is told that nothing moves during a visit. Without that it is 3.1 points (1.0 to 5.6) ahead of the HiPer-style map. Learned features do not close the gap either: with DINOv2 instead of colours, on development rooms, that map does not gain measurably, and ours, without them, stays 6.9 points (2.3 to 10.1) ahead. With both advantages taken away at once the lead is not certain: 4.0 points (−1.0 to 8.7).
 
-- On real rooms only ours is told that nothing moves during a visit. Without that it is 3.1 points (1.0 to 5.6) ahead of the HiPer-style map.
-- Learned features do not close the gap. With DINOv2 instead of colours, on development rooms, that map does not gain measurably, and ours, without them, stays 6.9 points (2.3 to 10.1) ahead. With both advantages taken away at once the lead is not certain: 4.0 points (−1.0 to 8.7).
-- This is the second version. The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and in synthetic rooms it was clearly worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
-- **Main weakness:** "left or right" is answered too boldly. One confidence threshold serves all types of question. On synthetic rooms only 72.4% of the "left or right" answers are right, although 90% was asked for over all types together. One threshold per type would repair that only in part.
-- **Not solved:** the real boxes come from 3RScan's labels, with errors added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer clear. It takes a thing and a box on a part of it for two things.
+On the robot's recordings shown above, where most things are carried around, no system was best in both rooms. The counts, and what they taught, are under [limits and next steps](#limits-and-next-steps).
 
-**On the robot's recordings shown above it is not better than the simple methods.** Two rooms, 120 questions in each, run once with everything frozen. Best guesses that are right:
+## How it works
+
+![Architecture: frames enter through a door that lets nothing later than the question pass; one row of boxes asks who an object is, the other where it is; both meet in the answer](report/figures/architecture.png)
+
+- **Matching space: no learned embedding.** Two identical bins look the same to any network. So every place where something stood is described by what can be measured: its surface, size, height, 29 colour shares, and whether it was seen empty later. Weighted sums of the differences give the odds that two places show one object. On real development rooms, a pair of one object beats a pair of two look-alikes 65% of the time by colours, 70% by learned features (DINOv2), and 89% by all evidence.
+
+  ![Every place of the real kitchen as a small picture, places with similar colours close together; beside it, how often the best match is the same thing](showcase/robot_space.jpg)
+
+  *The colours as a space, with the things of the real kitchen: the square roots of the 29 shares are a point, and the picture shows the plane that keeps most of their spread. The red mug, bowl and plate cannot be told apart by colour alone. Right: how often the best match is the right one. The submitted weights fail there, and a learned look would find most (see Limits and next steps).*
+- **Explanations.** Pairs can contradict each other, so the 100 best ways to sort all places into objects are weighed against each other, again for every question. New frames can overturn a match; old answers stay as they were.
+- **Spatial reasoning.** A place is *in view now*, *remembered*, or *seen empty*, and it counts as empty only if later depth passed through it. A bin found where A stood makes it unlikely that the one across the room is A.
+
+The report draws each of these with the real numbers of one example (section 4).
+
+## Limits and next steps
+
+| Limit | What was measured | Next step |
+|---|---|---|
+| The real boxes come from 3RScan's labels, with errors added | With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer certain. It takes a thing and a box on a part of it for two things | Outlines instead of boxes, and "A is a part of B" |
+| One confidence threshold serves all types of question | "Left or right" gets the boldest answers: on synthetic rooms 72.4% of them are right, although 90% was asked for over all types together. One threshold per type would repair that only in part | Confidence in whether the frames can settle a question at all |
+| The weights belong to a kind of room | The robot's rooms, below | Weights that follow how much is carried around, and a learned look as one more input |
+
+**This is the second version.** The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and in synthetic rooms it was clearly worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
+
+**The robot's rooms.** Two rooms, 120 questions in each, run once with everything frozen. No system was best in both; ours was 8 and 5 answers behind the best. Best guesses that are right:
 
 | | Kitchen | Living area | Kitchen, learned in the other room | Living area, learned in the other room |
 |---|---|---|---|---|
@@ -49,20 +73,6 @@ In these rooms 77% of the places found in a later visit belong to something that
 A learned look would help there too. With DINOv2 as one more input, and weights from the other room, ours gets 94 and 84 and the HiPer-style map 94 and 78, also tried after the test. On 3RScan the same features had improved nothing, so the method was frozen without them. It is the first thing I would add now.
 
 More limits: `docs/LIMITATIONS.md`. Every claim with its command and file: `docs/CLAIMS.md`.
-
-## How it works
-
-![Architecture: frames enter through a door that lets nothing later than the question pass; one row of boxes asks who an object is, the other where it is; both meet in the answer](report/figures/architecture.png)
-
-- **Matching space: no learned embedding.** Two identical bins look the same to any network. So every place where something stood is described by what can be measured: its surface, size, height, 29 colour shares, and whether it was seen empty later. Weighted sums of the differences give the odds that two places show one object. On real development rooms, a pair of one object beats a pair of two look-alikes 65% of the time by colours, 70% by learned features (DINOv2), and 89% by all evidence.
-
-  ![Every place of the real kitchen as a small picture, places with similar colours close together; beside it, how often the best match is the same thing](showcase/robot_space.jpg)
-
-  *The colours as a space, with the things of the real kitchen: the square roots of the 29 shares are a point, and the picture shows the plane that keeps most of their spread. The red mug, bowl and plate cannot be told apart by colour alone. Right: how often the best match is the right one. The submitted weights fail there, and a learned look would find most (see Results).*
-- **Explanations.** Pairs can contradict each other, so the 100 best ways to sort all places into objects are weighed against each other, again for every question. New frames can overturn a match; old answers stay as they were.
-- **Spatial reasoning.** A place is *in view now*, *remembered*, or *seen empty*, and it counts as empty only if later depth passed through it. A bin found where A stood makes it unlikely that the one across the room is A.
-
-The report draws each of these with the real numbers of one example (section 4).
 
 ## Ten minutes for a reviewer
 

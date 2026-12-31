@@ -130,7 +130,16 @@ def test_the_readme_says_what_the_held_out_runs_say():
     weak = build.pct(build.SYNTHETIC, "ours", "selective_accuracy", "left_right")
     boxes = [build.ours_with(kind, "At 80%") for kind in ("usual", "detector")]
     learned = [build.looks_gap(s, "persistence_map_features") for s in ("ours", "ours_not_told")]
-    assert all(words in readme for words in (alone, weak, *learned, *boxes))
+    answered, right = (
+        [build.pct(build.REAL, s, key) for s in ("ours", "persistence_map")]
+        for key in ("coverage", "selective_accuracy")
+    )
+    twice = f"{answered[0]} of the questions against {answered[1]}, and more of them right: "
+    twins = [build.mistake("real_test", s) for s in ("ours", "last_sighting")]
+    swapped = f"links {twins[0]} of the look-alike pairs wrongly, the rivals {twins[1]} and more"
+    noise = f"at most {build.worst_noise()} points"
+    said = (alone, weak, *learned, *boxes, f"{twice}{' against '.join(right)}", swapped, noise)
+    assert all(words in readme for words in said)
 
 
 def test_the_readme_says_what_the_robot_runs_say():
@@ -153,6 +162,7 @@ def test_the_readme_says_what_the_robot_runs_say():
     assert all(f" {share} " in readme for share in moved)
     ours, rival = (build.both(system, "looks") for system in ("ours", "persistence_map"))
     assert f"ours gets {ours} and the HiPer-style map {rival}," in readme
+    assert f"ours was {build.robot_gap()} answers behind the best" in readme
 
 
 def test_the_page_of_the_clips_counts_the_answers_as_they_were():
