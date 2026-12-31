@@ -491,6 +491,32 @@ Going through the assignment once more showed that some work was not visible. Me
   22. *What the last checks showed*, when all ten recordings were converted and before any run. Nobody is in the pictures of either room. All names belong to the same things in all visits. Of 375 pairs of a place and a visit, 371 were looked at with nothing in front, so "no label" can be read as "not there". Of the living area's questions, 30 of 120 count as "cannot be settled"; rule 18 changed 40 labels. Twelve of these were checked by eye: all twelve are what a person would say.
       - The fifth visit to the living area came 42 hours after the first four. No system uses the length of a gap, only the order of the pictures and the visits.
       - One label is wrong in the data set: the mug of that visit is marked 3.4 cm beside the real one (median of 17 pictures, 2 to 7 cm; 0.4 to 1.2 cm in the other visits), so its boxes in 20 pictures lie partly beside it. It stays as it is. Every other thing, laid onto the pictures with its near surroundings alone, moves by less than 2 cm (median).
+- **After the run** (everything above was written before it):
+  23. *What came out*, main set, best guesses that are right of 120 questions per room (`runs/robot_synthetic_set/counts.md`):
+
+      | | Kitchen | Living area |
+      |---|---|---|
+      | Ours | 76 | 72 |
+      | Ours, one explanation | 75 | 68 |
+      | HiPer-style | 76 | 77 |
+      | ConceptGraphs-style | 73 | 62 |
+      | Last sighting | 84 | 60 |
+
+      - On these recordings the submitted method is not better than the simple ones. Nobody is best in both rooms. With the 3RScan set ours gets 74 and 70.
+      - It is also too sure of itself. It answers 80 and 83 of 120 questions, and 75% and 80% of these answers are right; the threshold was meant for 90%. HiPer-style answers 61 and 60, and 90% and 93% are right.
+  24. *Why* (`robot/cues.py`, `runs/robot_facts/cues.txt`; reads the truth). Of the places found in a later visit, 77% belong to a thing that has moved. In the rooms the method learned from it is 31% (synthetic) and 13% (3RScan). So the distance between two places says nothing here (AUC 0.52; on 3RScan it is the best single cue, 0.86), and colour says most (0.86). The frozen score lets distance count about as much as colour, and so it separates things worse (0.80) than colour alone. Of the 48 moved places it links 9 to the right thing and 29 to another one.
+  25. *Is it the method, or what it had learned?* (`robot/refit.py`, `runs/robot_refit/counts.md`). Each room was answered again with what the **other** robot room teaches: the 25 weights of ours by the same fit as always, and for the two rivals the best of both grids of D26. Calibration and thresholds stay frozen.
+
+      | Best guess right, of 120 | Kitchen | Living area |
+      |---|---|---|
+      | Ours | 87 | 80 |
+      | HiPer-style | 78 | 69 |
+      | ConceptGraphs-style | 71 | 64 |
+      | Last sighting (nothing to learn) | 84 | 60 |
+
+      - So the way the method works holds here; its weights do not carry over from rooms where most things stay to rooms where most things are carried around. In the new weights colour counts one and a half to two times as much and distance hardly at all.
+      - This explains the result and is **not** a test result: it was made because the run went badly, it reads the truth of the other room, both rooms come from one robot and share some things (a mug, a bowl, a pitcher), and two rooms allow no intervals.
+      - The submitted method, its weights and all earlier results stay as they are.
 
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.

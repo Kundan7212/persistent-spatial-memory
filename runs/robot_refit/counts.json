@@ -1,0 +1,570 @@
+{
+ "robot_kitchen": {
+  "ours": {
+   "questions": 120,
+   "right": 87,
+   "by_kind": {
+    "same_object": [
+     40,
+     40
+    ],
+    "left_right": [
+     18,
+     40
+    ],
+    "last_seen": [
+     29,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     40,
+     61
+    ],
+    "removed": [
+     23,
+     51
+    ],
+    "appeared": [
+     40,
+     56
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     60,
+     85
+    ]
+   },
+   "at_80": 0.8438,
+   "answered": 93,
+   "answered_right": 80,
+   "unsettled": 27,
+   "unknown_unsettled": 20,
+   "settled": 93,
+   "unknown_settled": 7
+  },
+  "single_hypothesis": {
+   "questions": 120,
+   "right": 88,
+   "by_kind": {
+    "same_object": [
+     40,
+     40
+    ],
+    "left_right": [
+     20,
+     40
+    ],
+    "last_seen": [
+     28,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     41,
+     61
+    ],
+    "removed": [
+     23,
+     51
+    ],
+    "appeared": [
+     42,
+     56
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     61,
+     85
+    ]
+   },
+   "at_80": 0.8438,
+   "answered": 52,
+   "answered_right": 49,
+   "unsettled": 27,
+   "unknown_unsettled": 23,
+   "settled": 93,
+   "unknown_settled": 45
+  },
+  "persistence_map": {
+   "questions": 120,
+   "right": 78,
+   "by_kind": {
+    "same_object": [
+     36,
+     40
+    ],
+    "left_right": [
+     16,
+     40
+    ],
+    "last_seen": [
+     26,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     33,
+     61
+    ],
+    "removed": [
+     21,
+     51
+    ],
+    "appeared": [
+     36,
+     56
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     51,
+     85
+    ]
+   },
+   "at_80": 0.75,
+   "answered": 70,
+   "answered_right": 58,
+   "unsettled": 27,
+   "unknown_unsettled": 27,
+   "settled": 93,
+   "unknown_settled": 23
+  },
+  "greedy_map": {
+   "questions": 120,
+   "right": 71,
+   "by_kind": {
+    "same_object": [
+     27,
+     40
+    ],
+    "left_right": [
+     15,
+     40
+    ],
+    "last_seen": [
+     29,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     20,
+     61
+    ],
+    "removed": [
+     27,
+     51
+    ],
+    "appeared": [
+     31,
+     56
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     43,
+     85
+    ]
+   },
+   "at_80": 0.6771,
+   "answered": 26,
+   "answered_right": 25,
+   "unsettled": 27,
+   "unknown_unsettled": 27,
+   "settled": 93,
+   "unknown_settled": 67
+  },
+  "last_sighting": {
+   "questions": 120,
+   "right": 84,
+   "by_kind": {
+    "same_object": [
+     37,
+     40
+    ],
+    "left_right": [
+     15,
+     40
+    ],
+    "last_seen": [
+     32,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     32,
+     61
+    ],
+    "removed": [
+     30,
+     51
+    ],
+    "appeared": [
+     35,
+     56
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     53,
+     85
+    ]
+   },
+   "at_80": 0.8333,
+   "answered": 49,
+   "answered_right": 47,
+   "unsettled": 27,
+   "unknown_unsettled": 27,
+   "settled": 93,
+   "unknown_settled": 44
+  },
+  "latest_view": {
+   "questions": 120,
+   "right": 8,
+   "by_kind": {
+    "same_object": [
+     3,
+     40
+    ],
+    "left_right": [
+     0,
+     40
+    ],
+    "last_seen": [
+     5,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     5,
+     61
+    ],
+    "removed": [
+     1,
+     51
+    ],
+    "appeared": [
+     5,
+     56
+    ],
+    "none": [
+     1,
+     16
+    ],
+    "missed_detection": [
+     5,
+     85
+    ]
+   },
+   "at_80": null,
+   "answered": 4,
+   "answered_right": 4,
+   "unsettled": 27,
+   "unknown_unsettled": 27,
+   "settled": 93,
+   "unknown_settled": 89
+  }
+ },
+ "robot_living": {
+  "ours": {
+   "questions": 120,
+   "right": 80,
+   "by_kind": {
+    "same_object": [
+     35,
+     40
+    ],
+    "left_right": [
+     14,
+     40
+    ],
+    "last_seen": [
+     31,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     34,
+     62
+    ],
+    "removed": [
+     26,
+     50
+    ],
+    "appeared": [
+     36,
+     52
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     58,
+     94
+    ]
+   },
+   "at_80": 0.7812,
+   "answered": 84,
+   "answered_right": 71,
+   "unsettled": 30,
+   "unknown_unsettled": 25,
+   "settled": 90,
+   "unknown_settled": 11
+  },
+  "single_hypothesis": {
+   "questions": 120,
+   "right": 78,
+   "by_kind": {
+    "same_object": [
+     34,
+     40
+    ],
+    "left_right": [
+     14,
+     40
+    ],
+    "last_seen": [
+     30,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     31,
+     62
+    ],
+    "removed": [
+     27,
+     50
+    ],
+    "appeared": [
+     35,
+     52
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     55,
+     94
+    ]
+   },
+   "at_80": 0.7604,
+   "answered": 29,
+   "answered_right": 29,
+   "unsettled": 30,
+   "unknown_unsettled": 30,
+   "settled": 90,
+   "unknown_settled": 61
+  },
+  "persistence_map": {
+   "questions": 120,
+   "right": 69,
+   "by_kind": {
+    "same_object": [
+     28,
+     40
+    ],
+    "left_right": [
+     13,
+     40
+    ],
+    "last_seen": [
+     28,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     22,
+     62
+    ],
+    "removed": [
+     24,
+     50
+    ],
+    "appeared": [
+     28,
+     52
+    ],
+    "none": [
+     16,
+     16
+    ],
+    "missed_detection": [
+     48,
+     94
+    ]
+   },
+   "at_80": 0.6771,
+   "answered": 72,
+   "answered_right": 52,
+   "unsettled": 30,
+   "unknown_unsettled": 30,
+   "settled": 90,
+   "unknown_settled": 18
+  },
+  "greedy_map": {
+   "questions": 120,
+   "right": 64,
+   "by_kind": {
+    "same_object": [
+     27,
+     40
+    ],
+    "left_right": [
+     14,
+     40
+    ],
+    "last_seen": [
+     23,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     17,
+     62
+    ],
+    "removed": [
+     25,
+     50
+    ],
+    "appeared": [
+     24,
+     52
+    ],
+    "none": [
+     15,
+     16
+    ],
+    "missed_detection": [
+     43,
+     94
+    ]
+   },
+   "at_80": 0.6146,
+   "answered": 25,
+   "answered_right": 24,
+   "unsettled": 30,
+   "unknown_unsettled": 30,
+   "settled": 90,
+   "unknown_settled": 65
+  },
+  "last_sighting": {
+   "questions": 120,
+   "right": 60,
+   "by_kind": {
+    "same_object": [
+     30,
+     40
+    ],
+    "left_right": [
+     10,
+     40
+    ],
+    "last_seen": [
+     20,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     18,
+     62
+    ],
+    "removed": [
+     23,
+     50
+    ],
+    "appeared": [
+     21,
+     52
+    ],
+    "none": [
+     15,
+     16
+    ],
+    "missed_detection": [
+     40,
+     94
+    ]
+   },
+   "at_80": 0.5833,
+   "answered": 43,
+   "answered_right": 37,
+   "unsettled": 30,
+   "unknown_unsettled": 30,
+   "settled": 90,
+   "unknown_settled": 47
+  },
+  "latest_view": {
+   "questions": 120,
+   "right": 3,
+   "by_kind": {
+    "same_object": [
+     1,
+     40
+    ],
+    "left_right": [
+     0,
+     40
+    ],
+    "last_seen": [
+     2,
+     40
+    ]
+   },
+   "by_case": {
+    "moved": [
+     1,
+     62
+    ],
+    "removed": [
+     0,
+     50
+    ],
+    "appeared": [
+     2,
+     52
+    ],
+    "none": [
+     0,
+     16
+    ],
+    "missed_detection": [
+     1,
+     94
+    ]
+   },
+   "at_80": null,
+   "answered": 1,
+   "answered_right": 1,
+   "unsettled": 30,
+   "unknown_unsettled": 30,
+   "settled": 90,
+   "unknown_settled": 89
+  }
+ }
+}

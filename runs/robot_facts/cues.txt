@@ -1,0 +1,22 @@
+Reads the truth. Places from two visits, at least 15 cm apart: chance that a pair of one
+thing scores higher than a pair of two things (AUC; 0.5 is a coin, 1 is perfect).
+
+| Rooms | Number | One thing | Two things | colour | size | closeness | all of it | Two things are apart (median) |
+|---|---|---|---|---|---|---|---|---|
+| Robot, two rooms | 2 | 92 | 989 | 0.86 | 0.71 | 0.52 | 0.80 | 1.2 m |
+| Synthetic, 16 development rooms | 16 | 140 | 2502 | 0.77 | 0.73 | 0.64 | 0.84 | 2.0 m |
+| Real 3RScan, 12 development rooms | 12 | 295 | 53489 | 0.62 | 0.66 | 0.86 | 0.88 | 2.4 m |
+
+Places found in a later visit, and what most of the weight of all explanations says:
+
+| Rooms | The thing | Places | linked rightly | linked to another thing | called new |
+|---|---|---|---|---|---|
+| Robot, two rooms | stands where it stood | 1 (2%) | 1 | 0 | 0 |
+| Robot, two rooms | has moved | 48 (77%) | 9 | 29 | 10 |
+| Robot, two rooms | never seen before | 13 (21%) | 0 | 6 | 7 |
+| Synthetic, 16 development rooms | stands where it stood | 138 (60%) | 125 | 3 | 10 |
+| Synthetic, 16 development rooms | has moved | 72 (31%) | 44 | 19 | 9 |
+| Synthetic, 16 development rooms | never seen before | 21 (9%) | 0 | 5 | 16 |
+| Real 3RScan, 12 development rooms | stands where it stood | 724 (82%) | 594 | 98 | 32 |
+| Real 3RScan, 12 development rooms | has moved | 114 (13%) | 45 | 33 | 36 |
+| Real 3RScan, 12 development rooms | never seen before | 44 (5%) | 0 | 27 | 17 |
