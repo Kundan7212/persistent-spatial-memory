@@ -4,6 +4,11 @@
 |---|---|---|
 | `runs/heldout_v3_3rscan`, `runs/heldout_v3_3rscan_extra` | **Second held-out test**, 20 real rooms, 1,200 queries, code of `freeze-v3`, run once | **Main result.** D45 |
 | `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44 |
+| `runs/robot_synthetic_set`, `runs/robot_3rscan_set` | **Recordings of a robot** (ObChange), a kitchen and a living area, 120 questions each, code and settings of `freeze-v3`, run once | D52. The first is the main one, fixed before the run. Ours is not better than the simple methods. Counts per room, never pooled with other rooms |
+| `runs/robot_detector` | The same questions, with the boxes of OWLv2 instead of label boxes, run once | D52, rule 16 |
+| `runs/robot_refit` | The same questions, each room with weights and settings from the other robot room | Made after the run, reads the truth of the other room. Explains the result, is no test result |
+| `runs/robot_refit_looks` | The same check with a learned look (DINOv2-small) as one more input of ours, and in place of the colours for the two maps | Made after the run. D52, rule 28. Nothing in the submitted method uses it |
+| `runs/robot_facts` | Facts about the recordings (`rooms`, `cups`, `empty`, `labels`), why the method links too much (`cues`, `matching`), answers in the clips (`clips`) | `robot/run.sh`, `robot/cues.py`, `robot/matching.py`, `robot/showcase.sh` |
 | `runs/heldout_{3rscan,synthetic}`, `runs/heldout_{3rscan,synthetic}_extra` | **First held-out test**, 20 real and 16 synthetic rooms, code of `freeze-v2`, run once | Result of the first version. D36, D37 |
 | `runs/v3_clean_{3rscan,synthetic}_leave_one_out`, `runs/v3_clean_raw_{3rscan,synthetic}`, `runs/v3_clean_ablation_{3rscan,synthetic}`, `runs/v3_clean_not_told_3rscan`, `runs/v3_clean_facts` | Second version on development rooms, every room truly left out | **The development tables of the report** (D48). `bash report/left_out_again.sh TIER` |
 | `runs/v3_clean_ceiling_3rscan` | Second version told the true class or the true look, same corrected fit | Upper limit, reads truth on purpose. Not a result |

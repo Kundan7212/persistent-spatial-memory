@@ -229,6 +229,7 @@ Not fully. Boxes are drawn from the scanned model. If a door the scan does not c
 
 **Why no DINOv2 or CLIP? The assignment allows frozen features.**
 I tested it, on the real development rooms: frozen DINOv2 features for my method and for both maps, everything fitted and tuned again, the rules written down first. The features do tell objects apart much better than colour. Still nobody gained measurably: mine +0.2 points, the HiPer-style map +0.9, the ConceptGraphs-style map -0.5, all intervals include zero. So I left them out: simpler, no network, nothing lost that I could measure. Even knowing the true kind of every object would add only 2.8 points (0.2 to 5.7).
+That holds for 3RScan, where most things stay. On the robot's recordings, which came after the freeze, a learned look would have helped a lot (see "Would a learned look have helped there?"). A next version should have one.
 
 **Is your lead then only there because the maps had no learned features?**
 That was my worry too, and I expected the lead to shrink. It hardly does: against the HiPer-style map with DINOv2 it is 6.9 points (2.3 to 10.1) on development rooms, before 7.8. But if I also take away what only my method is told, that a visit is still, 4.0 points are left (-1.0 to 8.7), and that may be nothing. With DINOv2 in my method too it is 6.9 again (2.8 to 10.2). It says nothing about the original systems.
@@ -251,9 +252,11 @@ Draw two rows: *who* on top (see, places, matching, explanations), *where* below
 
 **Where is your embedding space for re-identification?**
 There is no learned one, on purpose. A network turns a picture into a vector and tells how alike two things look. Two identical bins look the same, so it cannot decide between them. I describe each place by what can be measured: surface, size, height above the floor, 29 colour shares, and whether it was seen empty later. Two places are compared by their differences, and a weighted sum gives the log-odds that both show one object. Every match can be explained by its sum.
+The colour part is a true space, and I can show it: the square roots of the 29 shares make a point, and the distance between two points is, up to a fixed factor, the colour distance the method uses. `showcase/robot_space.jpg` shows the real things of the kitchen in it, on the plane that keeps 76% of their spread. The red mug, bowl and plate lie together, the blue pitcher lies alone.
 
 **Can you show that this is better than an embedding?**
 On the 12 real development rooms I compared 55,718 pairs of places. A pair of one object beats a pair of two look-alikes in 65% of cases by colours, in 70% by DINOv2 features, and in 89% by all my evidence. A coin gives 50%. For things of different kinds the learned features are clearly better than colours (90% against 77%), and I tested them inside the whole method too: no measurable gain in the answers.
+Not everywhere, though. In the robot's rooms no two things are identical and most are carried around. There a learned look alone picks the right earlier thing in 19 of 20 and 24 of 29 cases, and my submitted score in only 7 and 10.
 
 **Why three sums and not one?**
 Two places can belong to one object in three ways: two views of it in one visit, it is still there in a later visit, or it was moved. Overlap means a lot if it stayed and nothing if it was moved.
@@ -375,6 +378,27 @@ All my real evidence came from 3RScan: furniture, camera positions computed afte
 
 **What exactly is in them?**
 A Toyota robot with a depth camera passes the same furniture five times. I took two rooms: a kitchen counter, 50 seconds a visit, five visits in 17 minutes; and a living area, 100 seconds a visit, four of them within 20 minutes and the fifth 42 hours later. Between visits somebody moves cans, boxes, cups and balls. No two things are alike (the cups differ in colour and size), so they cannot test look-alikes.
+
+**What came out?**
+Mine is not better there than the simple methods. Best guesses right of 120, kitchen and living area: mine 76 and 72, last sighting 84 and 60, HiPer-style 76 and 77. No one is best in both rooms. It is also too sure: 75% and 80% of its answers are right, not 90%. I ran it once, and it is in the report as it came out.
+
+**Why is it not better there?**
+I measured it afterwards. Of everything found on a later visit, 77% had been moved. In the rooms where the 25 weights were learned it was 31% and 13%. There, "it stands close to the old place" is good evidence. In this kitchen it says nothing: a coin would do as well (AUC 0.52). Colour is the best cue here (0.86), but the weights still let nearness count. So a mug is taken for the plate that lay nearby.
+
+**So the method is wrong?**
+What it learned does not fit; the way it works seems to hold. To see that, I answered each room with weights learned in the other room of the same robot, and gave the rival maps the best settings from there as well. Mine then gets 87 and 80, HiPer-style 78 and 69, last sighting 84 and 60. Say at once: I did that because the test had gone badly, it uses labels of the same robot, and two rooms prove little. It explains, it is not a test.
+
+**Would a learned look have helped there?**
+Yes, a lot, and I say so openly. With DINOv2 as one more input, and weights from the other room, mine gets 94 and 84, and 87 of 91 and 80 of 87 of its answers are right. The HiPer-style map gains even more: 94 in the kitchen, level with mine, and 78 in the living area. I had decided against learned features on 3RScan, where nobody gained. That was right for those rooms and is wrong for rooms like these. It was tried after the test, so it too explains and is not a test.
+
+**And with a real detector on these pictures?**
+Worse, as on 3RScan. Mine falls from 76 and 72 to 72 and 52, the HiPer-style map to 69 and 60, last sighting to 72 and 55. The detector finds 87% and 83% of the things in view, but 36% and 49% of its boxes lie inside another box, and mine takes a thing and its part for two things. It does not notice either: 66 of 92 and 50 of 82 of its answers are right.
+
+**What would you do about it?**
+Two things. Add the learned look as one more input. And let the method estimate how much is carried around in *this* room. After two visits it has seen how many things stayed. That number could set the starting odds for "stayed" and "moved" instead of a number learned elsewhere. It would be a new version and needs new rooms.
+
+**Why show a clip in which it is wrong?**
+The mug and the can were chosen before the run, as the things with the most places. In the mug clip it is wrong for 66 of 636 pictures, in the can clip for 590 of 1,444, and both clips mark every wrong answer in red. Choosing a nicer one afterwards would have been cheating.
 
 **Did you need 16 GB for it?**
 No. The recordings are zipped, and normally one must read a zipped file from its start. I enter it in the middle: look for the end of a block, try every possible starting bit, and accept only text and lengths that fit together. That gives single moments for about 1 MB each. Bytes that are not certain are never used (`robot/midstream.py`).
