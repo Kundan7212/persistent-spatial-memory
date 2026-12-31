@@ -56,6 +56,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Check | Result |
 |---|---|
 | Whole test suite here, with all rooms, in independent parts that ran side by side | 254 tests passed, none skipped; among them causality on three real rooms of 3RScan and on the robot's kitchen, and the labels of all questions |
+| Fresh copy of the repository, no data: every step GitHub runs (with the environment of this computer) | 245 tests passed, 9 skipped because they need the rooms; replays, tables, style and types as here |
 | `report/build.py` | 15 pages, every page fits, every number found in its saved output |
 | All 15 pages looked at as pictures | one wrong row found in a chart and removed (Figure 11) |
 | `psm replay --small`, `robot/replay.py`, `psm overturn`, `records.py check`, `robot/table.py check` | all equal to the committed answers and tables |
