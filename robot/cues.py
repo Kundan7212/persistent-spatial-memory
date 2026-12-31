@@ -34,9 +34,8 @@ KINDS = {
 HEAD = ("Rooms", "The thing", "Places", "linked rightly", "linked to another thing", "called new")
 
 
-def room(job):
-    """Pairs of places from two visits, and what becomes of every place of a later visit."""
-    config, data, name = job
+def places(data, name):
+    """All places of a room at its end, and the true name of the thing at each."""
     truth = load_truth(data / "truth" / f"{name}.json")
     book, perceive, owners = StayBook(), Perceiver(), defaultdict(Counter)
     for frame in AsOfStore(read_room(data / "obs" / name)[0]).view(np.inf).frames:
@@ -44,7 +43,14 @@ def room(job):
         for box, thing in truth.boxes[frame.frame_id].items():
             if (frame.frame_id, box) in book.of:
                 owners[book.of[(frame.frame_id, box)]][thing] += 1
-    stays, owner = book.stays, [owners[s.index].most_common(1)[0][0] for s in book.stays]
+    return book, [owners[s.index].most_common(1)[0][0] for s in book.stays], truth
+
+
+def room(job):
+    """Pairs of places from two visits, and what becomes of every place of a later visit."""
+    config, data, name = job
+    book, owner, truth = places(data, name)
+    stays = book.stays
     linker = Linker(MemorySettings(**settings_of(config).of("ours").memory))
     _, height, footprint = linker.s.weights["moved"][:3]
     pairs, fates = [], Counter()

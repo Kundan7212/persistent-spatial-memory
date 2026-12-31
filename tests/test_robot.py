@@ -24,6 +24,7 @@ import decide
 import detected
 import fetch
 import labels
+import matching
 import midstream
 import records
 import replay
@@ -694,3 +695,19 @@ def test_a_clip_is_an_ordinary_mp4_file():
 
 def test_times_are_read_as_ros_writes_them():
     assert bag.seconds(clock(1567960522.604321)) == pytest.approx(1567960522.604321, abs=1e-6)
+
+
+def test_the_drawn_matching_space_has_the_distances_of_the_method():
+    book, owner, _ = matching.places(Path("data_robot"), "robot_kitchen")
+    stays = book.stays
+    assert len(owner) == len(stays) > 10
+    points = np.array([np.sqrt(s.color / s.color.sum()) for s in stays])
+    linker = matching.linker_of("data_robot/config.yaml")
+    for i, j in ((0, 1), (0, 5), (3, 9)):
+        drawn = np.linalg.norm(points[i] - points[j]) / np.sqrt(2)
+        assert drawn == pytest.approx(linker.compare(stays[i], stays[j])["color"], abs=1e-6)
+    flat, kept = matching.plane(points)
+    assert flat.shape == (len(stays), 2) and 0.3 < kept <= 1
+    free = matching.apart(200 * flat, 20)
+    gap = np.abs(free[:, None] - free[None]).max(axis=2) + 99 * np.eye(len(free))
+    assert gap.min() > 18  # nothing hides anything else

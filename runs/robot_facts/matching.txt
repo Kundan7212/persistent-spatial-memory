@@ -1,0 +1,9 @@
+Reads the truth. For every thing found on a later visit that was seen before: is the
+earlier place that fits best a place of the same thing?
+
+| Room | Found again | By colour only | By a learned look only (DINOv2) | By nearness only | All evidence, as submitted | All, weights from the other room |
+|---|---|---|---|---|---|---|
+| robot_kitchen | 20 | 13 | 19 | 4 | 7 | 16 |
+| robot_living | 29 | 17 | 24 | 3 | 10 | 20 |
+
+robot_space.jpg: the plane keeps 76% of the spread of the colours of robot_kitchen.

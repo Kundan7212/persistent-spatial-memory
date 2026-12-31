@@ -18,6 +18,10 @@ show $frozen robot_living 065-j_cups robot_cup picture
 $python robot/decide.py $frozen $rooms robot_kitchen 025_mug showcase/robot_mug
 $python robot/decide.py $frozen $rooms robot_living 001_chips_can showcase/robot_can
 
+# All places of the kitchen by their colours, and how often the best match is the same thing
+$python robot/matching.py $frozen $rooms robot_kitchen $again showcase/robot_space.jpg \
+  runs/robot_facts/matching.txt
+
 # The same questions with weights from the other room, after the run (robot/refit.py)
 show $again/robot_kitchen.yaml robot_kitchen 025_mug robot_mug_refit picture
 show $again/robot_living.yaml robot_living 001_chips_can robot_can_refit picture
