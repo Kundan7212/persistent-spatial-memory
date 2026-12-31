@@ -15,5 +15,7 @@ jobs:
       - run: python3 -m uv run mypy
       - run: python3 -m uv run pytest
       - run: python3 -m uv run psm replay --small
+      - run: python3 -m uv run python robot/replay.py
       - run: python3 -m uv run psm overturn
       - run: python3 -m uv run python report/records.py check
+      - run: python3 -m uv run python robot/table.py check

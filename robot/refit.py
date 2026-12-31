@@ -18,6 +18,8 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "report"))
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import fit_identity as fi
@@ -93,6 +95,8 @@ def main(config_file, data, out):
         (out / f"predictions_{name}.jsonl").write_text("".join(lines), newline="\n")
     info = {"config": config, "from_the_other_room": used}
     (out / "run.json").write_text(json.dumps(info, indent=1) + "\n", newline="\n")
+    for room, own in used.items():  # to look at one room with these settings, as robot/show.py does
+        (out / f"{room}.yaml").write_text(yaml.safe_dump(config | own, sort_keys=False))
     records.export(Path(config_file), data, out)
     table.main(data, out)
 

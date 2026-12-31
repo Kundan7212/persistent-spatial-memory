@@ -1,0 +1,41 @@
+{
+ "room": "robot_kitchen",
+ "tier": "robot",
+ "clock": "seconds since the first picture",
+ "source": "Edith Langer, ObChange, TU Wien, https://doi.org/10.48436/y3ggy-hxp10, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); thinned, boxes added, few pictures at half the size",
+ "color_format": "jpg",
+ "k_color": [
+  [
+   269.1955167667835,
+   0.0,
+   157.4037348165819
+  ],
+  [
+   0.0,
+   269.042726029218,
+   116.27417788869295
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "k_depth": [
+  [
+   269.1955167667835,
+   0.0,
+   157.6537348165819
+  ],
+  [
+   0.0,
+   269.042726029218,
+   116.52417788869295
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ]
+}

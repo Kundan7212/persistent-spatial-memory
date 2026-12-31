@@ -1,0 +1,5 @@
+robot_mug: robot_kitchen, 025_mug: 636 answers: 165 right, 66 wrong, 405 “unknown”
+robot_can: robot_living, 001_chips_can: 1444 answers: 462 right, 590 wrong, 392 “unknown”
+robot_cup: robot_living, 065-j_cups: 1516 answers: 361 right, 0 wrong, 1155 “unknown”
+robot_mug_refit: robot_kitchen, 025_mug: 636 answers: 282 right, 106 wrong, 248 “unknown”
+robot_can_refit: robot_living, 001_chips_can: 1444 answers: 572 right, 3 wrong, 869 “unknown”

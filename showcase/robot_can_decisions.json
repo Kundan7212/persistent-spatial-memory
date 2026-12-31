@@ -1,0 +1,602 @@
+{
+ "room": "robot_living",
+ "thing": "001_chips_can",
+ "decisions": [
+  {
+   "right": false,
+   "visit": 1,
+   "t": 388.236,
+   "view": [
+    "robot_living_v1_0150",
+    [
+     504.66,
+     185.59,
+     612.56,
+     309.5
+    ]
+   ],
+   "at": [
+    0.48,
+    -2.82,
+    0.65
+   ],
+   "candidates": [
+    {
+     "name": 6,
+     "really": "055_baseball",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0201",
+      [
+       43.14,
+       405.95,
+       86.84,
+       442.99
+      ]
+     ],
+     "metres": 0.78,
+     "parts": {
+      "start": 3.14,
+      "colours": -2.89,
+      "size, height": 0.43,
+      "distance": -1.75,
+      "old place empty": 0.0,
+      "never moved": 0.15
+     },
+     "odds": -0.92,
+     "share": 0.2292
+    },
+    {
+     "name": "A",
+     "really": "001_chips_can",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0138",
+      [
+       27.5,
+       103.37,
+       104.76,
+       257.08
+      ]
+     ],
+     "metres": 1.18,
+     "parts": {
+      "start": 3.14,
+      "colours": -0.97,
+      "size, height": -3.31,
+      "distance": -2.1,
+      "old place empty": 0.79,
+      "never moved": 0.0
+     },
+     "odds": -2.45,
+     "share": 0.094
+    },
+    {
+     "name": 3,
+     "really": "003_cracker_box",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0060",
+      [
+       137.91,
+       194.03,
+       236.18,
+       299.6
+      ]
+     ],
+     "metres": 2.16,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.34,
+      "size, height": -0.18,
+      "distance": -2.61,
+      "old place empty": 0.0,
+      "never moved": 0.05
+     },
+     "odds": -0.95,
+     "share": 0.0647
+    },
+    {
+     "name": 7,
+     "really": "053_mini_soccer_ball",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0208",
+      [
+       29.44,
+       289.9,
+       65.73,
+       350.98
+      ]
+     ],
+     "metres": 0.65,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.54,
+      "size, height": -2.03,
+      "distance": -1.6,
+      "old place empty": 0.0,
+      "never moved": 0.54
+     },
+     "odds": -1.49,
+     "share": 0.0499
+    },
+    {
+     "name": 5,
+     "really": "025_mug",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0144",
+      [
+       23.13,
+       323.4,
+       119.62,
+       414.55
+      ]
+     ],
+     "metres": 0.92,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.78,
+      "size, height": -0.09,
+      "distance": -1.89,
+      "old place empty": 0.0,
+      "never moved": 0.11
+     },
+     "odds": -0.51,
+     "share": 0
+    }
+   ],
+   "compared": 7,
+   "new": 0.5969,
+   "explanations": 100
+  },
+  {
+   "right": false,
+   "visit": 2,
+   "t": 722.882,
+   "view": [
+    "robot_living_v2_0153",
+    [
+     22.13,
+     147.76,
+     59.46,
+     222.84
+    ]
+   ],
+   "at": [
+    1.3,
+    -2.78,
+    0.47
+   ],
+   "candidates": [
+    {
+     "name": 12,
+     "really": "001_chips_can",
+     "visit": 1,
+     "view": [
+      "robot_living_v1_0150",
+      [
+       504.66,
+       185.59,
+       612.56,
+       309.5
+      ]
+     ],
+     "metres": 0.84,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.5,
+      "size, height": 0.09,
+      "distance": -1.81,
+      "old place empty": 0.0,
+      "never moved": 0.08
+     },
+     "odds": 0.0,
+     "share": 0.3998
+    },
+    {
+     "name": 3,
+     "really": "003_cracker_box",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0060",
+      [
+       137.91,
+       194.03,
+       236.18,
+       299.6
+      ]
+     ],
+     "metres": 1.65,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.53,
+      "size, height": -0.27,
+      "distance": -2.38,
+      "old place empty": 0.0,
+      "never moved": 0.1
+     },
+     "odds": -0.95,
+     "share": 0.0522
+    },
+    {
+     "name": 6,
+     "really": "055_baseball",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0201",
+      [
+       43.14,
+       405.95,
+       86.84,
+       442.99
+      ]
+     ],
+     "metres": 1.35,
+     "parts": {
+      "start": 3.14,
+      "colours": -3.57,
+      "size, height": 0.34,
+      "distance": -2.21,
+      "old place empty": 0.0,
+      "never moved": 0.15
+     },
+     "odds": -2.16,
+     "share": 0.0092
+    },
+    {
+     "name": "A",
+     "really": "053_mini_soccer_ball",
+     "visit": 1,
+     "view": [
+      "robot_living_v1_0075",
+      [
+       164.15,
+       378.74,
+       224.56,
+       444.03
+      ]
+     ],
+     "metres": 1.54,
+     "parts": {
+      "start": 3.14,
+      "colours": -2.23,
+      "size, height": -1.27,
+      "distance": -2.32,
+      "old place empty": 0.0,
+      "never moved": 0.28
+     },
+     "odds": -2.41,
+     "share": 0.0086
+    },
+    {
+     "name": 5,
+     "really": "025_mug",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0144",
+      [
+       23.13,
+       323.4,
+       119.62,
+       414.55
+      ]
+     ],
+     "metres": 0.8,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.95,
+      "size, height": -0.12,
+      "distance": -1.76,
+      "old place empty": 0.79,
+      "never moved": 0.0
+     },
+     "odds": 0.1,
+     "share": 0
+    }
+   ],
+   "compared": 12,
+   "new": 0.5479,
+   "explanations": 100
+  },
+  {
+   "right": true,
+   "visit": 3,
+   "t": 1073.648,
+   "view": [
+    "robot_living_v3_0153",
+    [
+     14.65,
+     52.09,
+     70.64,
+     145.6
+    ]
+   ],
+   "at": [
+    1.63,
+    -2.93,
+    0.55
+   ],
+   "candidates": [
+    {
+     "name": "A",
+     "really": "001_chips_can",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0138",
+      [
+       27.5,
+       103.37,
+       104.76,
+       257.08
+      ]
+     ],
+     "metres": 0.98,
+     "parts": {
+      "start": 3.14,
+      "colours": -0.83,
+      "size, height": -0.13,
+      "distance": -1.94,
+      "old place empty": 0.79,
+      "never moved": 0.0
+     },
+     "odds": 1.04,
+     "share": 1.0
+    },
+    {
+     "name": 3,
+     "really": "003_cracker_box",
+     "visit": 2,
+     "view": [
+      "robot_living_v2_0153",
+      [
+       64.88,
+       139.57,
+       169.77,
+       209.35
+      ]
+     ],
+     "metres": 0.43,
+     "parts": {
+      "start": 3.14,
+      "colours": -0.69,
+      "size, height": -2.89,
+      "distance": -1.23,
+      "old place empty": 0.0,
+      "never moved": 0.77
+     },
+     "odds": -0.9,
+     "share": 0
+    },
+    {
+     "name": 13,
+     "really": "001_chips_can",
+     "visit": 2,
+     "view": [
+      "robot_living_v2_0153",
+      [
+       22.13,
+       147.76,
+       59.46,
+       222.84
+      ]
+     ],
+     "metres": 0.37,
+     "parts": {
+      "start": 3.14,
+      "colours": -0.86,
+      "size, height": -3.19,
+      "distance": -1.12,
+      "old place empty": 0.0,
+      "never moved": 1.03
+     },
+     "odds": -1.0,
+     "share": 0
+    },
+    {
+     "name": 7,
+     "really": "053_mini_soccer_ball",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0208",
+      [
+       29.44,
+       289.9,
+       65.73,
+       350.98
+      ]
+     ],
+     "metres": 1.59,
+     "parts": {
+      "start": 3.14,
+      "colours": -2.15,
+      "size, height": -0.4,
+      "distance": -2.35,
+      "old place empty": 0.0,
+      "never moved": 0.1
+     },
+     "odds": -1.66,
+     "share": 0
+    },
+    {
+     "name": 5,
+     "really": "003_cracker_box",
+     "visit": 1,
+     "view": [
+      "robot_living_v1_0131",
+      [
+       114.84,
+       228.18,
+       257.62,
+       357.61
+      ]
+     ],
+     "metres": 1.11,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.44,
+      "size, height": -3.2,
+      "distance": -2.05,
+      "old place empty": 0.79,
+      "never moved": 0.7
+     },
+     "odds": -2.05,
+     "share": 0
+    }
+   ],
+   "compared": 16,
+   "new": 0,
+   "explanations": 100
+  },
+  {
+   "right": false,
+   "visit": 4,
+   "t": 150464.482,
+   "view": [
+    "robot_living_v4_0115",
+    [
+     33.35,
+     242.63,
+     92.14,
+     340.54
+    ]
+   ],
+   "at": [
+    1.47,
+    -1.1,
+    0.14
+   ],
+   "candidates": [
+    {
+     "name": 8,
+     "really": "056_tennis_ball",
+     "visit": 1,
+     "view": [
+      "robot_living_v1_0074",
+      [
+       118.7,
+       419.47,
+       153.2,
+       456.34
+      ]
+     ],
+     "metres": 0.14,
+     "parts": {
+      "start": 3.14,
+      "colours": -2.08,
+      "size, height": -4.63,
+      "distance": -0.3,
+      "old place empty": 0.0,
+      "never moved": 7.52
+     },
+     "odds": 3.65,
+     "share": 1.0
+    },
+    {
+     "name": 1,
+     "really": "065-j_cups",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0033",
+      [
+       70.67,
+       225.19,
+       130.29,
+       289.38
+      ]
+     ],
+     "metres": 0.82,
+     "parts": {
+      "start": 3.14,
+      "colours": -3.13,
+      "size, height": -3.23,
+      "distance": -1.79,
+      "old place empty": 0.0,
+      "never moved": 1.96
+     },
+     "odds": -3.05,
+     "share": 0.4522
+    },
+    {
+     "name": 11,
+     "really": "077_rubiks_cube",
+     "visit": 3,
+     "view": [
+      "robot_living_v3_0052",
+      [
+       529.3,
+       164.52,
+       577.57,
+       195.82
+      ]
+     ],
+     "metres": 1.13,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.8,
+      "size, height": -4.05,
+      "distance": -2.06,
+      "old place empty": 0.0,
+      "never moved": 1.85
+     },
+     "odds": -2.92,
+     "share": 0.0281
+    },
+    {
+     "name": 3,
+     "really": "055_baseball",
+     "visit": 1,
+     "view": [
+      "robot_living_v1_0073",
+      [
+       155.28,
+       405.2,
+       180.9,
+       439.82
+      ]
+     ],
+     "metres": 0.19,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.75,
+      "size, height": -3.15,
+      "distance": -0.54,
+      "old place empty": 0.0,
+      "never moved": 4.29
+     },
+     "odds": 1.99,
+     "share": 0
+    },
+    {
+     "name": "A",
+     "really": "001_chips_can",
+     "visit": 0,
+     "view": [
+      "robot_living_v0_0138",
+      [
+       27.5,
+       103.37,
+       104.76,
+       257.08
+      ]
+     ],
+     "metres": 1.02,
+     "parts": {
+      "start": 3.14,
+      "colours": -1.07,
+      "size, height": 0.36,
+      "distance": -1.97,
+      "old place empty": 0.79,
+      "never moved": 0.0
+     },
+     "odds": 1.25,
+     "share": 0
+    }
+   ],
+   "compared": 17,
+   "new": 0,
+   "explanations": 100
+  }
+ ]
+}

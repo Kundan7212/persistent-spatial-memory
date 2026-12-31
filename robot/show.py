@@ -1,6 +1,6 @@
 """A real robot in a real kitchen: what the memory answers while the pictures come in.
 
-    python robot/show.py CONFIG DATA ROOM THING OUT
+    python robot/show.py CONFIG DATA ROOM THING OUT [picture]
 
 THING is an object of the data set, such as 025_mug. Its first box is asked about ("where was it
 last seen?") after every later picture, from the pictures up to then and with the frozen settings.
@@ -10,7 +10,7 @@ boxes only, and gives numbers. Whether an answer is right is judged as in the ev
 Writes OUT.json (every answer), OUT_given.jpg (what the method gets at a moment), OUT_things.jpg
 (every thing once per visit), OUT.jpg (the whole story in one picture), OUT_frames.jpg (pictures in
 order of time), OUT_above.jpg (the counter after every visit), OUT_visits.mp4 (all visits side by
-side, without answers), OUT.mp4 and OUT.webp (shorter).
+side, without answers), OUT.mp4 and OUT.webp (shorter). With "picture" only OUT.jpg.
 """
 
 import json
@@ -564,6 +564,11 @@ def given(room, data, out, visits=3):
     saved(sheet, out.with_name(f"{out.name}_given.jpg"))
 
 
+def called(name):
+    """The name of a thing in the data set, for the reader: 025_mug is a mug."""
+    return name.partition("_")[2].replace("_", " ").replace("cups", "cup") or name
+
+
 def things(room, data, out, cell=116, most=10):
     """OUT_things.jpg: what has to be recognised again. Every thing once per visit, in its largest
     box, away from the border if there is one. The names are for the reader: the method has none."""
@@ -593,8 +598,7 @@ def things(room, data, out, cell=116, most=10):
                     words = "not there" if truth.objects[name].at(t) is None else "no box"
                     sheet.text(x + cell / 2 - 3, y + cell / 2 - 3, words, 14, SOFT, "mm")
         for n, name in enumerate(row):
-            words = name.partition("_")[2].replace("_", " ").replace("cups", "cup") or name
-            sheet.text(84 + cell * n, top, words, 14)
+            sheet.text(84 + cell * n, top, called(name), 14)
     saved(sheet, out.with_name(f"{out.name}_things.jpg"))
 
 
@@ -634,7 +638,7 @@ def beside(room, data, out):
         for n, page in enumerate(files):
             abreast(visits, n / (count - 1)).save(page, quality=95, subsampling=0)
         fps = 10 if count < 400 else 20
-        size = video.write(video.Stored(files), file, fps, bitrate=2_000_000, wait=900)
+        size = video.write(video.Stored(files), file, fps, bitrate=1_000_000, wait=900)
     print(f"{file}: {count} moments of {len(visits)} visits, {size / 1e6:.1f} MB")
 
 
@@ -670,6 +674,13 @@ def stills(told, data, out, columns=6):
     saved(maps, out.with_name(f"{out.name}_above.jpg"))
 
 
+def tally(told):
+    """How many answers were right, how many wrong, and how often it said "unknown"."""
+    said = [s["right"] for s in told["steps"] if s["says"]]
+    words = f"{len(told['steps'])} answers: {sum(said)} right, {len(said) - sum(said)} wrong, "
+    return words + f"{len(told['steps']) - len(said)} “unknown”"
+
+
 def summary(told, data, out):
     """OUT.jpg: A in every visit, its way through the room, and all answers in order of time."""
     frames, by_name = frames_of(told, data)
@@ -682,7 +693,7 @@ def summary(told, data, out):
     below = 24 + step * -(-len(visits) // across)
     left, top = (24, below) if look.turned else (look.map[0], 24)
     end = max(below, top + look.map[3]) + 12
-    page = Page(W, round(end + 66))
+    page = Page(W, round(end + 80))
     for n, v in enumerate(visits):
         s = [s for s in steps if s["visit"] == v][-1]
         x, y = 24 + n % across * (wide + gap), 24 + n // across * step
@@ -700,13 +711,17 @@ def summary(told, data, out):
     from_above(page, above, picture, steps[-1], frame, left, top, look.map[2], view=False)
     strip(page, told, len(steps) - 1, 24, end, 770, size=17)
     legend(page, 818, end, 152, 17)
+    page.text(24, end + 50, tally(told), 17)
     saved(page, out.with_suffix(".jpg"))
 
 
-def main(config, data, room, thing, out):
+def main(config, data, room, thing, out, *only):
     config, data, out = read_config(Path(config)), Path(data), Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     told = story(config, data, room, thing)
+    print(f"{room}, {thing}: {tally(told)}")
+    if only:
+        return summary(told, data, out)
     out.with_suffix(".json").write_text(json.dumps(told), newline="\n")
     given(room, data, out)
     things(room, data, out)

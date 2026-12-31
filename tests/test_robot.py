@@ -648,6 +648,17 @@ def test_a_decision_is_shown_with_earlier_places_only():
             assert 0 <= c["share"] <= 1 - found["new"] + 1e-3
 
 
+def test_the_sheet_shows_the_place_by_which_a_thing_is_recognised():
+    """A thing can have had several places before, and the last of them need not be the link."""
+    clip, thing = Path("data_robot"), "005_tomato_soup_can"
+    config = read_config(clip / "config.yaml")
+    found = decide.decisions(config, clip, "robot_kitchen", thing)["decisions"]
+    best = next(d for d in found if d["visit"] == 3)["candidates"][0]
+    assert best["visit"] == 0 and best["share"] > 0.9  # its place in the next visit: 0.34
+    for d in found:
+        assert sum(c["share"] for c in d["candidates"]) + d["new"] >= 1 - 1e-3
+
+
 def test_a_clip_cut_from_a_recording_can_be_replayed(tmp_path, capsys):
     small, clip = Path("data_small"), tmp_path / "clip"
     config = read_config(small / "config.yaml")

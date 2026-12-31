@@ -1,4 +1,5 @@
-"""The causality test on real rooms, with the frozen settings. Skipped where 3RScan is not present.
+"""The causality test on real rooms, with the frozen settings: three of 3RScan, skipped where its
+data is not present, and the small clip of a robot in a kitchen, which is in the repository.
 
 The committed answers were made with the whole recording on disk. Here the same question is asked of
 a log that ends at t, and of one whose later frames are nonsense. Every byte must be equal.
@@ -18,17 +19,22 @@ from psm.runner import SYSTEMS, answer_one, load_questions
 from psm.schema import Box
 from psm.store import ObservationLog
 
-DATA, RUN = Path("data/3rscan/dev"), Path("runs/v3_3rscan_dev")
+SCANNED = "configs/3rscan_dev.yaml", "data/3rscan/dev", "runs/v3_3rscan_dev"
+ROBOT = "data_robot/config.yaml", "data_robot", "data_robot/expected"
 
 
-@pytest.mark.skipif(not (DATA / "queries.jsonl").exists(), reason="needs the 3RScan rooms")
-@pytest.mark.parametrize("room", ["rio_dev_03", "rio_dev_07", "rio_dev_10"])
-def test_committed_answers_do_not_depend_on_later_frames(room):
-    settings = settings_of(read_config(Path("configs/3rscan_dev.yaml")))
-    frames = read_room(DATA / "obs" / room)[0]._frames
-    early = [
-        q for q in load_questions(DATA / "queries.jsonl")[room] if q.t < frames[len(frames) // 2].t
-    ]
+@pytest.mark.parametrize(
+    "config, data, run, room",
+    [(*SCANNED, f"rio_dev_{n}") for n in ("03", "07", "10")] + [(*ROBOT, "robot_kitchen")],
+    ids=lambda x: x if "_dev_" in x or x == "robot_kitchen" else "",
+)
+def test_committed_answers_do_not_depend_on_later_frames(config, data, run, room):
+    if data == SCANNED[1] and not Path(data, "queries.jsonl").exists():
+        pytest.skip("needs the 3RScan rooms")
+    settings = settings_of(read_config(Path(config)))
+    frames = read_room(Path(data) / "obs" / room)[0]._frames
+    questions = load_questions(Path(data) / "queries.jsonl")[room]
+    early = [q for q in questions if q.t < frames[len(frames) // 2].t]
     for q in random.Random(5).sample(early, 3):
         past = [f for f in frames if f.t <= q.t]
         nonsense = [
@@ -43,7 +49,7 @@ def test_committed_answers_do_not_depend_on_later_frames(room):
         ]
         assert nonsense
         for name in SYSTEMS:
-            saved = {a["query_id"]: a for a in read_jsonl(RUN / f"predictions_{name}.jsonl")}
+            saved = {a["query_id"]: a for a in read_jsonl(Path(run) / f"predictions_{name}.jsonl")}
             for log in (past, past + nonsense):
                 found = json.loads(answer_one(name, ObservationLog(log), q, settings).record())
                 assert found == saved[q.query_id], (name, q.query_id)

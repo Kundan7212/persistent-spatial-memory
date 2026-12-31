@@ -4,19 +4,37 @@
 
 At the end of each visit the picture shows the place where THING stands now, the earlier things that
 the memory compares it with, what speaks for and against each (log-odds, as fitted before; more is
-better), and how much of the weight of all explanations takes the two for one thing. The labels
-only choose which place is shown.
+better), and how much of the weight of all explanations takes the two for one thing. A thing may
+have stood at several places before: the one by which it is recognised is shown. One explanation can
+take two of the earlier things for one, so the shares may add up to more than 100%. The labels
+choose which place is shown, give the names and say whether the decision is right; the method knows
+none of this.
 Writes OUT_decisions.jpg and OUT_decisions.json.
 """
 
 import json
 import sys
+from collections import Counter, defaultdict
 from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from show import FAINT, FINE, INK, RED, SOFT, Page, crop, frames_of, hue, numbered, since, whole
+from show import (
+    FAINT,
+    FINE,
+    INK,
+    RED,
+    SOFT,
+    Page,
+    called,
+    crop,
+    frames_of,
+    hue,
+    numbered,
+    since,
+    whole,
+)
 
 from psm.cli import read_config, settings_of
 from psm.eval.truth import load_truth
@@ -28,6 +46,8 @@ from psm.schema import BoxRef, Question
 from psm.store import AsOfStore
 
 MOST = 5  # things shown beside each other
+ROW, HEAD = 46, 62  # of the sheet: one earlier thing, and what stands above the first
+HIGH = ROW * MOST + 104  # one decision
 PARTS = {  # what is written over a column, and the inputs it sums
     "start": ["bias"],
     "colours": ["color"],
@@ -37,6 +57,9 @@ PARTS = {  # what is written over a column, and the inputs it sums
 }
 COLUMNS = (*PARTS, "never moved")
 GREEN, PALE = (22, 128, 90), (190, 196, 206)
+NAMES = (
+    "The names, and “right” or “wrong”, are for the reader. The method sees boxes without names."
+)
 
 
 def evidence(link, a, b):
@@ -48,6 +71,13 @@ def evidence(link, a, b):
     parts = {k: round(sum(value[n] for n in names), 2) for k, names in PARTS.items()}
     odds = float(link.odds(a, b, left_at(a)))
     return parts | {"never moved": round(odds - sum(value.values()), 2)}, round(odds, 2)
+
+
+def by_which(places):
+    """The earlier place by which a thing is recognised: of those that go with the place now in
+    nearly as many explanations as the best one, the one with the strongest evidence of its own."""
+    most = max(p["share"] for p in places)
+    return max((p for p in places if p["share"] >= 0.9 * most), key=lambda p: p["odds"])
 
 
 def decisions(config, data, room, thing):
@@ -74,29 +104,35 @@ def decisions(config, data, room, thing):
         now = of[next((f.frame_id, b) for f, b in reversed(shown) if f.visit == visit)]
         start, number = of[(first.frame_id, box)], numbered(stays, link, known)
         kept = hypotheses(stays, [start, now], link)
-        last = {}
-        for s in stays:  # the last place of every thing before this visit
-            if s.visit < visit:
-                last["A" if number[s.index] == number[start] else number[s.index]] = s
-        found = []
-        for name, s in last.items():
+        boxes = defaultdict(Counter)
+        for (frame, name), i in of.items():
+            boxes[i][truth.boxes[frame][name]] += 1
+        really = {i: c.most_common(1)[0][0] for i, c in boxes.items()}
+        places = defaultdict(list)
+        for s in (s for s in stays if s.visit < visit):
             parts, odds = evidence(link, s, stays[now])
-            share = sum(h.weight for h in kept if s.index in h.group(now))
-            found.append(
+            share = round(sum(h.weight for h in kept if s.index in h.group(now)), 4)
+            name = "A" if number[s.index] == number[start] else number[s.index]
+            places[name].append(
                 {
                     "name": name,
+                    "really": really[s.index],
                     "visit": s.visit,
                     "view": best_view(of, s.index),
                     "metres": round(float(np.linalg.norm(s.center - stays[now].center)), 2),
                     "parts": parts,
                     "odds": odds,
-                    "share": round(share, 4),
+                    "share": share,
                 }
             )
+        found = [by_which(own) for own in places.values()]
         found.sort(key=lambda c: (-c["share"], -c["odds"]))
         alone = sum(h.weight for h in kept if all(stays[i].visit >= visit for i in h.group(now)))
+        before = {really[s.index] for s in stays if s.visit < visit}
+        new = found[0]["share"] < alone
         out.append(
             {
+                "right": thing not in before if new else found[0]["really"] == thing,
                 "visit": visit,
                 "t": stays[now].start,
                 "view": best_view(of, now),
@@ -114,12 +150,11 @@ def draw(told, data, out):
     """One band for every visit: the place now on the left, the earlier things on the right."""
     _, by_name = frames_of(told, data)
     show = lambda name: Image.fromarray(by_name[name].images()[0])  # noqa: E731
-    row, head, high = 46, 62, 46 * MOST + 104
-    page = Page(1280, high * len(told["decisions"]) + 10)
+    page = Page(1280, HIGH * len(told["decisions"]) + 34)
     columns = [640 + 70 * k for k in range(len(COLUMNS))]
     zero, scale = 1100, 9
     for n, d in enumerate(told["decisions"]):
-        top = 12 + high * n
+        top = 12 + HIGH * n
         page.paste(crop(show(d["view"][0]), d["view"][1]), 24, top + 30, 190, 190)
         page.box([24, top + 30, 214, top + 220], outline=RED, width=FINE * 4)
         words = f"Visit {d['visit'] + 1}, {since(d['t'])}: something stands at"
@@ -131,14 +166,14 @@ def draw(told, data, out):
         page.text(zero - 60, top + 40, "sum, log-odds", 15, SOFT)
         page.text(1256, top + 40, "same thing", 15, SOFT, "ra")
         page.line(
-            [(zero, top + head - 2), (zero, top + head + row * len(d["candidates"]))], FAINT, 1
+            [(zero, top + HEAD - 2), (zero, top + HEAD + ROW * len(d["candidates"]))], FAINT, 1
         )
         for i, c in enumerate(d["candidates"]):
-            y, color = top + head + row * i, RED if c["name"] == "A" else hue(c["name"])
+            y, color = top + HEAD + ROW * i, RED if c["name"] == "A" else hue(c["name"])
             page.paste(crop(show(c["view"][0]), c["view"][1]), 250, y, 42, 42)
             page.box([250, y, 292, y + 42], outline=color, width=FINE * 2)
             page.tag(302, y + 11, c["name"], color)
-            words = f"from visit {c['visit'] + 1}, {c['metres']:.2f} m away"
+            words = f"{called(c['really'])}, visit {c['visit'] + 1}, {c['metres']:.2f} m"
             page.text(336, y + 21, words, 17, INK, "lm")
             for x, value in zip(columns, c["parts"].values(), strict=True):
                 page.text(x, y + 21, f"{value:+.1f}", 17, SOFT, "rm")
@@ -154,7 +189,11 @@ def draw(told, data, out):
         if best["share"] < d["new"]:
             words = f"something new, by {d['new']:.0%} of the weight of {d['explanations']} "
             words += f"explanations; {best['name']}: {best['share']:.0%}"
-        page.text(250, top + head + row * len(d["candidates"]) + 4, "Decision: " + words, 19)
+        words, y = f"Decision: {words}.", top + HEAD + ROW * len(d["candidates"]) + 4
+        page.text(250, y, words, 19)
+        said, color = ("Right", GREEN) if d["right"] else ("Wrong", RED)
+        page.text(1256, y, said, 19, color, "ra")
+    page.text(24, page.size[1] - 26, NAMES, 15, SOFT)
     file = out.with_name(f"{out.name}_decisions.jpg")
     page.done().save(file, quality=90, subsampling=0)
     print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
