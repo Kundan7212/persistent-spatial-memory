@@ -50,7 +50,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | The film and the clips, opened in Chrome | play |
 | Style and types | clean |
 | Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
-| On GitHub | **not uploaded yet**: all commits since 29 December are on this computer only (`git log origin/main..main`) |
+| On GitHub | uploaded to `main` on 31 December, after the checks below (`git log origin/main..main` is empty when both are equal) |
 
 ## Checks on 31 December, after the new report
 | Check | Result |
@@ -84,7 +84,7 @@ Each repair would be another version and needs rooms that no version has seen.
 ## What only you can do
 | # | Task | By |
 |---|---|---|
-| 1 | **Make the repository on GitHub private** (Settings, General, Danger Zone, Change visibility). Everything up to 29 December is uploaded, and anyone can still open it | now |
+| 1 | **Make the repository on GitHub private** (Settings, General, Danger Zone, Change visibility). Everything up to 31 December is uploaded, and anyone can open it | now |
 | 1b | Look at `showcase/README.md` and `showcase/film.mp4`: is this what you want to show? | when you like |
 | 2 | Big Vision has answered and named the reviewers. Still to be written here: the exact time on 30 January | now |
 | 3 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
@@ -94,7 +94,7 @@ Each repair would be another version and needs rooms that no version has seen.
 | 7 | Invite the reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-1. You: read the new report (15 pages) and say what to change; tasks 1 and 1b; say whether the new commits may be uploaded.
-2. After the upload: look at the README on GitHub (do the moving picture and the film play?), and at the automatic tests.
+1. You: read the new report (15 pages) and say what to change; tasks 1 and 1b.
+2. You: look at the README on GitHub once (do the moving pictures and the film play?).
 3. To decide: a next version with a learned look and weights that follow the room, the two things that failed on the robot recordings. It could be tested once on the three rooms of that data set that nobody has opened (office, big room, small room; the big room also has things that exist twice). It replaces the submitted version only if it is at least as good everywhere.
 4. Then: the final PDF, reviewers invited, submission on 28 January.
