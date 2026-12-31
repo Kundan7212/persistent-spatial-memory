@@ -13,19 +13,16 @@ import re
 import shutil
 import subprocess
 import sys
-from collections import Counter
-from math import erf, hypot, sqrt
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import charts
-import drawings
+import formulas
+import graphs
+import sketches
 from records import load
 
-from psm.calibrate import calibrated
-from psm.explain import WHY
 from psm.memory.identity import FEATURES
 
 HERE, RUNS = Path("report"), Path("runs")
@@ -37,8 +34,8 @@ DEV = {"3rscan": "v3_clean_3rscan_leave_one_out", "synthetic": "v3_clean_synthet
 CLEAN = RUNS / "v3_clean_facts"  # their tables, with every room truly left out (D48)
 OLD_DEV = {"3rscan": "phase4_3rscan_leave_one_out", "synthetic": "phase4_synthetic_leave_one_out"}
 NAMES = {
-    "ours": "Ours",
-    "single_hypothesis": "Ours, one explanation",
+    "ours": "PSM (ours)",
+    "single_hypothesis": "PSM, one explanation",
     "persistence_map": "HiPer-style map",
     "greedy_map": "ConceptGraphs-style map",
     "last_sighting": "Last sighting (required)",
@@ -71,7 +68,6 @@ ROBOT["looks"] = RUNS / "robot_refit_looks"
 ROBOT_CUES = RUNS / "robot_facts" / "cues.txt"  # written by robot/cues.py
 ROBOT_CLIPS = RUNS / "robot_facts" / "clips.txt"  # written by robot/showcase.sh
 ROBOT_MATCH = RUNS / "robot_facts" / "matching.txt"  # written by robot/matching.py
-ROBOT_ROOMS = RUNS / "robot_facts" / "rooms.txt"  # written by robot/run.sh rooms
 MOST_PAGES = 15
 
 
@@ -259,13 +255,6 @@ def off_by():
     return gap
 
 
-def robot_boxes(part, whole):
-    """'87% and 83%': shares of the detector's boxes in the kitchen and in the living area."""
-    c = json.loads(read(ROBOT["detector"] / "boxes.json"))
-    shares = (c[f"robot_{room}"] for room in ("kitchen", "living"))
-    return " and ".join(f"{r[part] / r[whole]:.0%}" for r in shares)
-
-
 def there(more, state):
     """How often an object really was at a place that ours reported with this state."""
     return cell(more / "places.txt", "Share there", System="ours", Status=state)
@@ -300,7 +289,7 @@ def b_is(n, key):
 
 def to_b(n, place):
     """Log-odds that this place and B show one object."""
-    return drawings.signed(moments()[n]["places"][place]["to_b"]["odds"])
+    return graphs.signed(moments()[n]["places"][place]["to_b"]["odds"])
 
 
 def alike(measure, against="look-alikes"):
@@ -311,10 +300,6 @@ def alike(measure, against="look-alikes"):
 
 def space_cell(measure, column):
     return cell(FACTS / "space.txt", column, "| Best by", **{"Best by": measure}).split(" of ")[0]
-
-
-def noisy(name, system="ours"):
-    return cell(FACTS / "robustness_synthetic.txt", "At 80%", Input=name, System=system)
 
 
 def worst_noise(tier="synthetic"):
@@ -377,45 +362,69 @@ def more_answers(run, rival):
 
 
 def table(head, rows, groups=None, best=None, kind=""):
-    """The first column to the left, numbers to the right. `groups`: a line above the head, as
-    (words, columns). `best`: columns whose best value is set in bold, the highest one, or for a
-    negative number the lowest one of that column."""
+    """The first column to the left, numbers to the right. `rows`: a list, or {title: list} for
+    several parts below one head. `groups`: a line above the head, as (words, columns). `best`:
+    columns whose best value is set in bold, the highest one, or for a negative number the lowest
+    one of that column."""
 
     def line(cells, tag):
         kinds = ["l"] + ["r"] * (len(cells) - 1)
         return "".join(f'<{tag} class="{k}">{c}</{tag}>' for c, k in zip(cells, kinds, strict=True))
 
-    for column in best or ():
-        k, sign = abs(column), 1 if column > 0 else -1
-        found = [re.match(r"\d+\.\d+", str(r[k])) for r in rows]
-        values = [sign * float(m[0]) if m else float("-inf") for m in found]
-        for r, v in zip(rows, values, strict=True):
-            r[k] = f"<b>{r[k]}</b>" if v == max(values) else r[k]
-    body = "".join(
-        f"<tr{' class=ours' if 'Ours</b>' in str(r[0]) else ''}>{line(r, 'td')}</tr>" for r in rows
-    )
+    body = []
+    for title, part in (rows if isinstance(rows, dict) else {"": rows}).items():
+        for column in best or ():
+            k, sign = abs(column), 1 if column > 0 else -1
+            found = [re.match(r"\d+(\.\d+)?", str(r[k])) for r in part]
+            values = [sign * float(m[0]) if m else float("-inf") for m in found]
+            for r, v in zip(part, values, strict=True):
+                r[k] = f"<b>{r[k]}</b>" if v == max(values) else r[k]
+        if title:
+            body.append(f'<tr class="part"><td colspan="{len(head)}">{title}</td></tr>')
+        body += [f"<tr{own(r)}>{line(r, 'td')}</tr>" for r in part]
     top = "".join(f'<th class="g" colspan="{n}">{w}</th>' for w, n in groups or ())
     top = f"<tr><th></th>{top}</tr>" if groups else ""
     start = f'<table class="{kind}">' if kind else "<table>"
+    body = "".join(body)
     return f"{start}<thead>{top}<tr>{line(head, 'th')}</tr></thead><tbody>{body}</tbody></table>"
 
 
-def label(system):
-    return "<b>Ours</b>" if system == "ours" else NAMES[system]
+def own(row):
+    return " class=ours" if "(ours)</b>" in str(row[0]) else ""
 
 
-def results(run):
+def label(system, words=""):
+    """The name of a system, with the colour that it has in all charts."""
+    name = words or NAMES[system]
+    mark = f'<i class="sq" style="background:{graphs.WHO[system]}"></i>'
+    return mark + (f"<b>{name}</b>" if system == "ours" else name)
+
+
+def tests():
+    """The titles of the two parts of a table of the final test."""
+    many = [re.search(r"(\d+) rooms", read(RUNS / r / "table.md"))[1] for r in (REAL, SYNTHETIC)]
+    return {
+        run: f"{name}: {n} rooms, {count(run):,} questions"
+        for name, run, n in zip(
+            ("Real rooms", "Synthetic rooms"), (REAL, SYNTHETIC), many, strict=True
+        )
+    }
+
+
+def results():
     """The table the assignment asks for, with how far ours is ahead at 80% coverage."""
-    head = ["", "Right at 80% coverage", "Ours ahead, points", "Answered", "Right when answering"]
-    head += ["Correct “unknown”", "Needless “unknown”", "AURC", "ECE"]
+    head = ["", "Right at 80% coverage", "PSM ahead, points", "Answered", "Right when answering"]
+    head += ["Correct “unknown”", "Needless “unknown”", "AURC&nbsp;↓", "ECE&nbsp;↓"]
     keys = ("coverage", "selective_accuracy", "correct_abstention", "missed_answers")
-    out = []
-    for s in MAIN:
-        reached = metric(run, s, "accuracy_at_80") is not None
-        ahead = short(RUNS / run / "compare.txt", s) if reached and s != "ours" else "–"
-        cells = [pct(run, s, "accuracy_at_80"), ahead, *(pct(run, s, k) for k in keys)]
-        out.append([label(s), *cells, num(run, s, "aurc"), num(run, s, "ece")])
-    return table(head, out, best=[1, 3, -6, -7, -8])
+    parts = {}
+    for run, title in tests().items():
+        parts[title] = []
+        for s in MAIN:
+            reached = metric(run, s, "accuracy_at_80") is not None
+            ahead = short(RUNS / run / "compare.txt", s) if reached and s != "ours" else "–"
+            cells = [pct(run, s, "accuracy_at_80"), ahead, *(pct(run, s, k) for k in keys)]
+            parts[title].append([label(s), *cells, num(run, s, "aurc"), num(run, s, "ece")])
+    return table(head, parts, best=[1, 3, -7, -8])
 
 
 TYPES = (
@@ -425,33 +434,64 @@ TYPES = (
 )
 
 
-def by_type(run):
+def by_type():
     """The required baselines, both maps and ours on every type of question."""
     keys = ("accuracy_at_80", "coverage", "selective_accuracy", "correct_abstention")
     short_ = ("at 80%", "ans-<br>wered", "right of<br>these", "correct<br>“unknown”")
-    shown = [s for s in MAIN if s != "single_hypothesis"]
-    rows = [[label(s), *(pct(run, s, k, part) for part, _ in TYPES for k in keys)] for s in shown]
+    shown_ = [s for s in MAIN if s != "single_hypothesis"]
+    parts = {
+        title: [
+            [label(s, NAMES[s].replace(" (required)", "").replace(" map", ""))]
+            + [pct(run, s, k, part) for part, _ in TYPES for k in keys]
+            for s in shown_
+        ]
+        for run, title in tests().items()
+    }
     groups = [(name, len(keys)) for _, name in TYPES]
-    return table(["", *(list(short_) * len(TYPES))], rows, groups, best=[1, 5, 9], kind="many")
+    return table(["", *(list(short_) * len(TYPES))], parts, groups, best=[1, 5, 9], kind="many")
 
 
 def first_test():
-    """What the first version reached in its own held-out run."""
-    runs = ("heldout_3rscan", "heldout_synthetic")
+    """What the first version reached in its own held-out run. Bold: the interval leaves out 0."""
+
+    def ahead(run, system):
+        middle, low, high = re.findall(r"−?\d+\.\d+", short(RUNS / run / "compare.txt", system))
+        sure = low.startswith("−") == high.startswith("−") and "0.0" not in (low, high)
+        return f"<b>{middle}</b>" if sure else middle
+
     rows = []
     for s in FOUR:
-        cells = ["<b>Ours</b>" if s == "ours" else PLAIN[s]]
-        for r in runs:
-            ahead = "–" if s == "ours" else short(RUNS / r / "compare.txt", s)
-            cells += [pct(r, s, "accuracy_at_80"), ahead]
+        cells = [label(s, "PSM, first version (ours)" if s == "ours" else PLAIN[s])]
+        for r in ("heldout_3rscan", "heldout_synthetic"):
+            cells += [pct(r, s, "accuracy_at_80"), "–" if s == "ours" else ahead(r, s)]
         rows.append(cells)
     groups = [("20 real rooms", 2), ("16 synthetic rooms", 2)]
-    return table(["", *(["at 80%", "ours ahead"] * 2)], rows, groups, kind="many")
+    return table(["", *(["right", "PSM ahead"] * 2)], rows, groups, kind="many")
+
+
+def robot_table():
+    """Best guesses that are right in the robot's rooms: as frozen, and with later changes."""
+    runs = {
+        "as frozen": "main",
+        "weights of the other room": "refit",
+        "… and a learned look": "looks",
+    }
+    rows = [
+        [label(s)]
+        + [
+            robot(room, s, "right", r, "{}")
+            for r in runs.values()
+            for room in ("kitchen", "living")
+        ]
+        for s in (*FOUR[:1], "single_hypothesis", *FOUR[1:])
+    ]
+    head = ["Right, of 120", *(["kitchen", "living area"] * len(runs))]
+    return table(head, rows, [(name, 2) for name in runs], best=range(1, len(head)))
 
 
 def with_looks():
     """Colour against learned features, for the two maps and for ours."""
-    head = ["Right at 80% coverage", "colours", "DINOv2", "gain", "ours, as submitted, ahead of it"]
+    head = ["Right at 80% coverage", "colours", "DINOv2", "gain", "PSM, as submitted, ahead of it"]
     rows = []
     for s in ("ours", "persistence_map", "greedy_map"):
         gap = looks_gap(f"{s}_features", s).replace(" points", "")
@@ -553,10 +593,7 @@ def in_words(head, rows, widths=()):
     sizes = [f' style="width:{w}mm"' for w in widths] + [""] * (len(head) - len(widths))
     top = "".join(f"<th{size}>{cell_}</th>" for size, cell_ in zip(sizes, head, strict=True))
     body = "".join(
-        f"<tr{' class=ours' if r[0] == '<b>Ours</b>' else ''}>"
-        + "".join(f"<td>{cell_}</td>" for cell_ in r)
-        + "</tr>"
-        for r in rows
+        f"<tr{own(r)}>" + "".join(f"<td>{cell_}</td>" for cell_ in r) + "</tr>" for r in rows
     )
     return f'<table class="words"><tr>{top}</tr>{body}</table>'
 
@@ -568,7 +605,7 @@ def criteria():
         [
             (
                 "<b>Research depth</b>",
-                "A result reproduced to the last digit, an assumption that breaks, three rules",
+                "A result reproduced to the last digit, a broken assumption, three rules",
                 "2",
                 code.format("repro/living_scenes/README.md"),
             ),
@@ -586,18 +623,18 @@ def criteria():
             ),
             (
                 "<b>Reproducibility</b>",
-                "A small replay, one question with its pictures, all tables from saved records",
+                "A small replay, one question traced, all tables from saved records",
                 "10",
                 code.format("psm replay --small"),
             ),
             (
                 "<b>Bonus</b>",
-                "Look-alikes swapped after short and long gaps; a match that is overturned",
+                "Look-alikes after short and long gaps; a match that is overturned",
                 "9",
                 code.format("psm overturn"),
             ),
         ],
-        (25, 97, 17),
+        (26, 96, 15),
     )
 
 
@@ -622,7 +659,7 @@ def survey():
                 "Its matching rule, as a rival",
             ),
             (
-                "Out of Sight, Not Out of Mind (2025) [3]",
+                "Out of Sight, Not Out of Mind [3]",
                 "Distance and looks",
                 "Keeps the last position",
                 "No",
@@ -639,7 +676,7 @@ def survey():
                 "HiPer (2026) [5]",
                 "Looks and distance",
                 "Doubted only if the spot was visible",
-                "A probability",
+                "Probability",
                 "Its matching rule and its fading belief, as the strongest rival",
             ),
             (
@@ -649,8 +686,15 @@ def survey():
                 "Yes",
                 "To keep these two apart, for single objects",
             ),
+            (
+                label("ours"),
+                "All evidence, up to 100 explanations",
+                "In view now, remembered, or seen empty",
+                "Every answer",
+                "Both of these, carried through to every answer, and measured",
+            ),
         ],
-        (31, 30, 39, 18),
+        (37, 33, 38, 20),
     )
 
 
@@ -659,38 +703,38 @@ def systems():
         ["System", "Who is it?", "Where is it?"],
         [
             (
-                "Latest view (required)",
+                label("latest_view"),
                 "Compares the asked box with the boxes of the newest picture only: colours, size, "
                 "distance",
                 "Only what the newest picture shows",
             ),
             (
-                "Last sighting (required)",
+                label("last_sighting"),
                 "Each new box goes to the nearest stored object, one to one, or starts a new one. "
                 "Never revised",
                 "The last position, believed 10% less with every visit",
             ),
             (
-                "ConceptGraphs-style map",
+                label("greedy_map"),
                 "Each box goes to the object it overlaps and resembles most, or starts a new one. "
                 "Never revised",
                 "The merged surface of all its boxes. Nothing is ever removed",
             ),
             (
-                "HiPer-style map",
+                label("persistence_map"),
                 "Visit by visit, places are matched one to one by colours and distance. Never "
                 "revised by later visits",
-                "Belief falls with every visit and whenever depth passes through the place; below "
-                "one half the object leaves the map",
+                "Belief falls with every visit and when depth passes through the place; below one "
+                "half the object leaves the map",
             ),
-            ("Ours, one explanation", "As ours, but only the best explanation is kept", "As ours"),
+            (label("single_hypothesis"), "As PSM, but only the best explanation is kept", "As PSM"),
             (
-                "<b>Ours</b>",
+                label("ours"),
                 "Up to 100 explanations over all visits, built again for every question",
                 "In view now, remembered, or seen empty",
             ),
         ],
-        (37, 74),
+        (38, 68),
     )
 
 
@@ -739,12 +783,18 @@ def evidence():
             (
                 "Old place hidden, or only the box missing",
                 "Nothing changes",
-                "Remembered: still given, with less confidence",
+                "Remembered: given with less confidence",
             ),
             ("Only boxes cut off by the picture’s edge", "Size counts as a lower limit", "–"),
         ],
         (57, 67),
     )
+
+
+def in_formulas():
+    """What the method computes, step by step."""
+    rows = [(f"<b>{name}</b>", formula, words) for name, formula, words in formulas.rows()]
+    return in_words(["", "Formula", "In words"], rows, (35, 67)).replace("words", "words maths", 1)
 
 
 def real_failures():
@@ -806,7 +856,7 @@ def commands():
             (
                 code.format("uv run psm explain syn_dev_00_q015 --data data_small --run "
                 "data_small/expected"),
-                "Replays one question from nothing and draws the pictures its answer rests on",
+                "Replays one question from nothing and draws the pictures behind its answer",
             ),
             (
                 code.format("uv run python report/records.py check"),
@@ -862,11 +912,7 @@ def limits():
     )
 
 
-# -- drawings: drawings.py draws, these gather the values ------------------------------------
-
-ON_MAP = {0: ("A", 1), 1: ("rack", 0), 2: ("C", 1), 4: ("D", -1), 5: ("box", 0)}
-ON_MAP |= {6: ("E", 1), 7: ("B", 1), 8: ("A", 1)}  # place number -> name, side it stands on
-B_CAN_BE = {"2": "C", "0": "A", "4": "D", "new": "new", "1": "rack"}
+# -- pictures, and single values that the text and the drawings share ------------------------
 
 
 def content(name):
@@ -874,76 +920,6 @@ def content(name):
     path = HERE / "figures" / name if "/" not in name else Path(name)
     kind = "jpeg" if path.suffix == ".jpg" else "png"
     return f"data:image/{kind};base64,{base64.b64encode(path.read_bytes()).decode()}"
-
-
-def compared_with_b():
-    """Log-odds of B with the bins of the first visit, for the small drawings."""
-    places = moments()[0]["places"]
-    return [
-        (name, places[i]["to_b"]["odds"]) for i, name in ((0, "A"), (2, "C"), (4, "D"), (3, "E"))
-    ]
-
-
-def three_stories():
-    """Three explanations as links (earlier place, later place), with their weight in the end."""
-    links = {"2": [(0, 0), (1, 1)], "4": [(0, 0), (2, 1)], "0": [(0, 1)]}
-    return [(b_is(1, key), found) for key, found in links.items()]
-
-
-def idea():
-    photos = [content("see_color.jpg"), content("see_depth.jpg")]
-    return drawings.idea(photos, compared_with_b(), three_stories())
-
-
-def architecture():
-    names = [f"time_{i}" for i in range(1, 9)] + ["see_color", "see_depth", "kept_depth"]
-    pictures = {n: content(f"{n}.jpg") for n in names}
-    return drawings.architecture(pictures, compared_with_b(), three_stories())
-
-
-def explanations():
-    """The three explanations, before and after the camera has looked at A's old place."""
-    kinds = (("2", "C has moved", "C"), ("4", "D has moved", "D"), ("0", "A has moved", "A"))
-    rows = []
-    for key, title, moved in kinds:
-        links = [(moved, "B", "moved")] + ([("A", "?", "stayed")] if moved != "A" else [])
-        rows.append((title, links, b_is(0, key), b_is(1, key)))
-    return drawings.explanations(rows)
-
-
-def asked():
-    """One real question of each type, as answered in the test on the robot's recordings."""
-    said = [json.loads(x) for x in read(ROBOT["main"] / "predictions_ours.jsonl").splitlines()]
-    said = {a["query_id"]: a for a in said}
-    known = [json.loads(x) for x in read(ROBOT["main"] / "queries.jsonl").splitlines()]
-    known = {q["query_id"]: q for q in known}
-
-    def picture_of(frame):
-        visit, number = re.search(r"_v(\d+)_(\d+)$", frame).groups()
-        return f"visit {int(visit) + 1}, picture {int(number)}"
-
-    out = []
-    for name, i, words in (
-        ("same", "robot_kitchen_q034", "Do A and B show the same object?"),
-        ("side", "robot_kitchen_q040", "Is A left or right of B now?"),
-        ("seen", "robot_kitchen_q110", "Where and when was A last seen?"),
-    ):
-        a, q, value = said[i], known[i], said[i]["value"]
-        below = [f"A: {picture_of(q['box_a']['frame_id'])}"]
-        rows = [("Because", WHY[a["reason"]])]
-        if isinstance(value, dict):
-            x, y, _ = value["position"]
-            below.append(f"answer: {picture_of(value['frame_id'])}")
-            rows = [("When", f"{value['t']:.0f} s, asked at {q['t']:.0f} s")]
-            value = f"x {x:.2f} m, y {y:.2f} m".replace("-", "−")
-        else:
-            below.append(f"B: {picture_of(q['box_b']['frame_id'])}")
-        if name == "same":
-            rows = [("Because", "their places are linked")]
-        rows.append(("Proof", f"{len(a['evidence'])} pictures, named by ID"))
-        pictures = [content(f"ask_{name}_{k}.jpg") for k in (1, 2)]
-        out.append((words, pictures, below, value, f"{a['confidence']:.1%} sure", rows))
-    return drawings.asked(out)
 
 
 def empty_but_there(more):
@@ -965,233 +941,6 @@ def emptied_before():
     return f"{still} of {known}"
 
 
-def road():
-    """The work step by step, with what came out of each step."""
-    before, after = (
-        float(by_case_value(path / "extra_synthetic.txt", "moved", "ours").rstrip("%"))
-        for path in (MORE, CLEAN)
-    )
-    real, synthetic = (pct(r, "ours", "accuracy_at_80") for r in (REAL, SYNTHETIC))
-    steps = (
-        (
-            "Read",
-            "13 published systems, compared|by what they do with a thing|that is out of sight",
-        ),
-        (
-            "Reproduce",
-            "Living Scenes, Table 2: all four|published numbers matched to|the last digit",
-        ),
-        (
-            "Question",
-            f"“not matched” means “gone”?|Of {gone('all')} unmatched objects {gone('gone')}|were "
-            "shown to be gone",
-        ),
-        (
-            "Build, freeze",
-            "first version: places, up to 100|explanations, and “unknown”|as an answer",
-        ),
-        (
-            "First test",
-            "36 unseen rooms, run once:|first on real rooms, level with|the best on synthetic ones",
-        ),
-        (
-            "Repair, freeze",
-            f"weights fitted on the real choice:|moved objects {before:.0f}% → {after:.0f}% right|"
-            "(synthetic, development)",
-        ),
-        (
-            "Second test",
-            f"36 new rooms, run once: {real}|(real) and {synthetic} (synthetic),|first on both",
-        ),
-        (
-            "Robot test",
-            "a real kitchen and living area,|run once with the frozen|method, then explained",
-        ),
-    )
-    places = ("§2", "§2", "§2", "§3, 4", "§5", "§5", "§6", "§7")
-    return drawings.road([(*step, place) for step, place in zip(steps, places, strict=True)])
-
-
-def rules():
-    path = CLEAN / "ablation_synthetic.txt"
-    gain = lead(path, "fitted_on_pairs")
-    found = RUNS / "repro_3rscan/output.txt"
-    first = seen("38 of 143", found, "matched to something else anyway: 26.57% (38 of 143)")
-    still = seen("53 of 137", found, "not removed: 38.69% (53 of 137)")
-    unseen = seen("61 of 137", found, "(61 of 137)")
-    return drawings.rules(
-        [
-            (
-                (first, "objects that were not there|were matched to another one"),
-                ("“New” is an option", "every match competes|with “a new object”"),
-                ("Cost of a new object", "fitted on the real choice|among all earlier places"),
-                (f"+{gain.split(' (')[0]}", f"synthetic development rooms|({gain.split('(')[1]}"),
-            ),
-            (
-                (still, "objects without a match were|still in the room"),
-                ("Unmatched ≠ removed", "only “not seen again”,|until it is proven"),
-                ("Three states of a place", "in view now, remembered,|seen empty"),
-                (
-                    there(REAL_MORE, "remembered"),
-                    "of the “remembered” places|still hold it (real rooms)",
-                ),
-            ),
-            (
-                (unseen, "old places had not been|looked at again"),
-                ("Only depth proves it", "a later picture must look|through the old place"),
-                ("Stored depth", "every 4th row and column,|to look again at old places"),
-                (
-                    f"{empty_but_there(REAL_MORE)}, {empty_but_there(SYNTHETIC_MORE)}",
-                    "“seen empty” places still held it|(real, then synthetic rooms)",
-                ),
-            ),
-        ]
-    )  # fmt: skip
-
-
-def rooms():
-    rows = [("Real rooms", "3RScan", (12, 20, 20)), ("Synthetic", "rendered", (16, 16, 16))]
-    for n, run in ((12, DEV["3rscan"]), (20, "heldout_3rscan"), (20, REAL)):
-        seen("", RUNS / run / "table.md", f"{n} rooms")
-    for run in (DEV["synthetic"], "heldout_synthetic", SYNTHETIC):
-        seen("", RUNS / run / "table.md", "16 rooms")
-    rows.append(("Robot’s rooms", "ObChange", (0, 0, 2)))
-    heads = [("Development", "build and tune"), ("First test", "version 1, once")]
-    return drawings.rooms(rows, [*heads, ("Final test", "version 2, once")])
-
-
-def states():
-    """What a reported state is worth: is the object really there when the question is asked?"""
-    rows = []
-    for state, key, title in (
-        ("now", "observed_now", "In view now"),
-        ("remembered", "remembered", "Remembered"),
-        ("empty", "refuted", "Seen empty"),
-    ):
-        cells = [there(more, key) for more in (REAL_MORE, SYNTHETIC_MORE)]
-        rows.append((state, title, *((f"{100 * share(c):.0f}%", share(c)) for c in cells)))
-    return drawings.states(rows)
-
-
-def data():
-    """The three kinds of rooms, with a picture of each."""
-    cards = (
-        (
-            f"<svg viewBox{drawings.plan().split('<svg viewBox', 1)[1]}",
-            "<b>Real rooms: 3RScan [7].</b> Scanned several times, with furniture moved, removed "
-            "or added in between. Real colour, depth and pose; boxes from the labels, with noise "
-            "and misses added.",
-        ),
-        (
-            cut("room_test.jpg", (0, 0.16, 1, 0.867)),
-            "<b>Synthetic rooms.</b> Bins, boxes and racks, three visits, exact truth. "
-            "Look-alikes, swaps and removals on purpose; every pose has an error. New layouts, "
-            "shapes, colours and textures in each test.",
-        ),
-        (
-            cut("room_robot.jpg", (0, 0.16, 1, 0.867)),
-            "<b>A robot’s rooms: ObChange [10].</b> A robot passes a kitchen and a living area "
-            "five times; in between somebody moves small things. Real clock, and the pose as the "
-            "robot itself knew it.",
-        ),
-    )
-    cells = "".join(
-        f'<div class="card">{picture_}<p>{words}</p></div>' for picture_, words in cards
-    )
-    return f'<div class="g3">{cells}</div>'
-
-
-def future():
-    return drawings.future(
-        [
-            ("later pictures as recorded", ("6", "7", "8", "9")),
-            ("their content changed", ("!", "!", "!", "!")),
-            ("their order shuffled", ("8", "6", "9", "7")),
-            ("deleted", ("", "", "", "")),
-        ]
-    )
-
-
-def chance():
-    """The question "where was A last seen?" at the two moments of the example."""
-    rows, curves = [], json.loads(read("configs/decision_synthetic.json"))["ours"]
-    limit_ = curves["threshold"]
-    for m, when in zip(
-        moments(), ("A’s old place is|not in view", "a bin stands at|A’s old place"), strict=True
-    ):
-        s = m["last_seen"]
-        together = s["share"] * s["box"] * s["doubt"]
-        given = s["calibrated"] >= s["threshold"]
-        cells = [f"{100 * v:.0f}%" for v in (s["share"], s["box"])]
-        cells += [f"{s['doubt']:.2f}" if s["doubt"] < 1 else "1"]
-        cells += [f"{100 * v:.0f}%" for v in (together, s["calibrated"])]
-        rows.append((when, *cells, "x, y, t" if given else "unknown", given))
-    way = [
-        (c / 100, calibrated(curves["curves"], "last_seen", "last_stay", c / 100))
-        for c in range(1, 100)
-    ]
-    return drawings.chance(rows, way, limit_)
-
-
-def side(gap=0.18, first=0.12, second=0.10):
-    """An invented pair of places, to show how a distance and two errors become a chance."""
-    p = 0.5 * (1 + erf(gap / hypot(first, second) / sqrt(2)))
-    return drawings.side(gap, first, second, f"{100 * p:.0f}%")
-
-
-def compared():
-    """B against every place of the first visit, input by input."""
-    rows = [(7, "B"), (0, "A"), (2, "C"), (4, "D"), (3, "E"), (1, "rack")]
-    size = ["height", "footprint", "base"]
-    terms = {"start": ["bias"], "colours": ["color"], "size,|height": size}
-    return drawings.compared(
-        moments()[0], rows, terms | {"how|far": ["away"], "place|empty": ["left"]}
-    )
-
-
-def inside():
-    """The example from above at both moments: places, what B can be, and the answers."""
-    found, answers = moments(), []
-    for n in (0, 1):
-        ask = lambda q, column, n=n: example(q, n, column)  # noqa: E731
-        last = ask("Where and when was A last seen?", "Answer")
-        if last != "unknown":
-            last = ask("Where and when was A last seen?", "Places").removeprefix("A ")
-        rows = [("Same as A?", "Same object?", None)]
-        rows += [("A left or right of B?", "Is A left or right of B now?", None)]
-        rows += [("A last seen?", "Where and when was A last seen?", last)]
-        answers.append([(w, a or ask(q, "Answer"), ask(q, "Confidence")) for w, q, a in rows])
-    titles = [f"{found[0]['t'] % 1000:.1f} seconds into visit 2", f"{example_gap()} seconds later"]
-    words = [
-        "A’s old place is not in view, C’s old place is empty",
-        "A bin stands at A’s old place",
-    ]
-    return drawings.inside(found, [ON_MAP, ON_MAP], titles, words, B_CAN_BE, answers)
-
-
-def space():
-    """How well colours, learned features and all evidence tell objects apart, real rooms."""
-    found = json.loads(read(FACTS / "space.json"))
-    apart = lambda k: [(found[k]["edges"][0], "far apart"), (found[k]["edges"][-1], "alike")]  # noqa: E731
-    low = found["all"]["edges"][0]
-    ticks = [(low, f"{low:.0f} or less".replace("-", "−")), (0, "0"), (5, "+5")]
-    looks = (
-        "Learned features alone",
-        "DINOv2: tested, not used",
-        found["learned"],
-        apart("learned"),
-    )
-    return drawings.space(
-        [
-            ("Colours alone", "distance of the 29 shares", found["colour"], apart("colour")),
-            looks,
-            ("All evidence", "log-odds of the submitted method", found["all"], ticks),
-        ]
-    )
-
-
-# -- charts: charts.py draws, these gather the values ----------------------------------------
-
 CASE = {
     "moved": "Moved",
     "appeared": "Appeared",
@@ -1200,20 +949,6 @@ CASE = {
     "missed_detection": "Missed detection",
     "camera_motion": "Camera has moved on",
 }
-
-
-def ranking():
-    """The main result: both kinds of rooms of the second test, at 80% coverage."""
-    panels = []
-    for name, run in (("Real rooms", REAL), ("Synthetic rooms", SYNTHETIC)):
-        shares = {}
-        for s in (*FOUR, "latest_view"):
-            most = f"has a guess for only {pct(run, s, 'max_coverage')}"
-            shares[s] = metric(run, s, "accuracy_at_80") or most
-        leads = {s: short(RUNS / run / "compare.txt", s) for s in FOUR[1:]}
-        many = re.search(r"(\d+) rooms", read(RUNS / run / "table.md"))[1]
-        panels.append((f"{name}: {many} rooms, {count(run):,} questions", shares, leads))
-    return charts.ranking(panels, {s: NAMES[s] for s in (*FOUR, "latest_view")})
 
 
 def gone(what):
@@ -1231,75 +966,6 @@ def gone(what):
     }[what]
 
 
-def unmatched():
-    """What had become of these objects, as one bar."""
-    still, unseen, away = gone("still"), gone("unseen"), gone("gone")
-    return charts.segments(
-        [
-            ("still in the room", still, "#b45309", "white"),
-            ("old place never looked at", unseen, "#d5d9e0", charts.INK),
-            ("cannot be told", gone("all") - still - unseen - away, "#eceef2", charts.INK),
-            ("shown to be gone", away, charts.COLORS["ours"], "white"),
-        ]
-    )
-
-
-def tally():
-    """What the questions of the final test contain, as a share of all."""
-    shares = []
-    for run in (REAL, SYNTHETIC):
-        asked_ = [json.loads(x) for x in read(RUNS / run / "queries.jsonl").splitlines()]
-        tags = Counter(tag for q in asked_ for tag in q["case_tags"])
-        cannot = metric(run, "ours", "unanswerable_share")
-        shares.append({k: tags[k] / len(asked_) for k in CASE} | {"unsettled": cannot})
-    names = CASE | {"unsettled": "Nobody could know"}
-    if not all(v for tier in shares for v in tier.values()):
-        raise SystemExit("FAILED: a case in the figure of the questions has no questions")
-    rows = [(names[k], shares[0][k], shares[1][k]) for k in names]
-    return charts.pairs(rows, ("real rooms", "synthetic rooms"), ("#334155", "#9fb0c6"))
-
-
-def versions():
-    """The two versions of our method on the same development questions."""
-    panels = []
-    for name, tier in (("Real rooms", "3rscan"), ("Synthetic rooms", "synthetic")):
-        old, new = OLD_DEV[tier], DEV[tier]
-        extra = [path / f"extra_{tier}.txt" for path in (MORE, CLEAN)]
-        moved = [share(by_case_value(p, "moved", "ours")) for p in extra]
-        value = lambda key, runs=(old, new): [metric(r, "ours", key) for r in runs]  # noqa: E731
-        rows = [("Right at 80% coverage", *value("accuracy_at_80"))]
-        rows += [("… on moved objects", *moved), ("Questions answered", *value("coverage"))]
-        rows += [("Right when answering", *value("selective_accuracy"))]
-        panels.append((name, rows))
-    return charts.moves(panels, 30, 100)
-
-
-def forest():
-    """Points at 80% coverage lost when a part is taken out, with 95% intervals."""
-    order = ["fitted_on_pairs", "single_hypothesis", "no_answerability", "one_hop", "no_outlines"]
-    order += ["no_calibration", "no_visibility", "sizes_as_measured", "no_position_spread"]
-    panels = []
-    for name, tier in (("Real rooms", "3rscan"), ("Synthetic rooms", "synthetic")):
-        rows = rows_of(CLEAN / f"ablation_{tier}.txt")
-        found = {r["Other system"]: r["Difference, points"] for r in rows}
-        shown = []
-        for part in order:
-            words = "Several explanations" if part == "single_hypothesis" else NAMES[part]
-            values = [float(v) for v in re.findall(r"[+-]?\d+\.\d+", found[part])]
-            shown.append((words, *values, found[part]))
-        if tier == "3rscan":
-            told = cell(
-                CLEAN / "not_told_3rscan.txt", "Difference, points", **{"Other system": "ours"}
-            )
-            mid, low, high = (-float(v) for v in re.findall(r"[+-]?\d+\.\d+", told))
-            words = f"{mid:+.1f} ({high:+.1f} to {low:+.1f})"
-            shown.append((NAMES["told"], mid, high, low, words))
-        else:
-            shown.append((NAMES["told"], None, 0, 0, "does not apply"))
-        panels.append((name, [(*r[:4], r[4].replace("-", "−")) for r in shown]))
-    return charts.intervals(panels, -5, 15, 5, left=178)
-
-
 def curve(rows):
     """Coverage and share of right answers when the surest guesses are given first."""
     given = sorted((r for r in rows if r.has_guess), key=lambda r: -r.confidence)
@@ -1307,198 +973,6 @@ def curve(rows):
     right = np.cumsum([r.correct for r in given])
     ends = np.append(np.flatnonzero(np.diff(level)), len(given) - 1)  # ties are given together
     return (ends + 1) / len(rows), right[ends] / (ends + 1)
-
-
-def curves():
-    parts = (coverage_plot(REAL, "Real rooms"), coverage_plot(SYNTHETIC, "Synthetic rooms"))
-    return f'<div class="three">{"".join(parts)}{reliability_plot()}</div>{legend()}'
-
-
-def coverage_plot(run, title):
-    judged = load(RUNS / run)
-    return charts.curves(title, {s: curve(judged[s]) for s in charts.COLORS})
-
-
-def reliability_plot(groups=8):
-    """Ours: is a confidence of 90% right in 90% of the cases? Groups of equal size."""
-    found = {}
-    for name, run, style in (
-        ("real", REAL, ""),
-        ("synthetic", SYNTHETIC, 'stroke-dasharray="4 3"'),
-    ):
-        given = sorted((r.confidence, r.correct) for r in load(RUNS / run)["ours"] if r.has_guess)
-        parts = np.array_split(np.array(given, dtype=float), groups)
-        found[name] = (style, [p[:, 0].mean() for p in parts], [p[:, 1].mean() for p in parts])
-    return charts.reliability("Ours: is confidence true?", found)
-
-
-def fates():
-    """What became of all questions of the final test, at each system's own threshold."""
-    kinds = {
-        "good": ("#15803d", "right, or a correct “unknown”"),
-        "none": ("#d5d9e0", "“unknown”, though it can be settled"),
-        "lucky": ("#e3a63b", "right by luck"),
-        "wrong": ("#c02626", "wrong"),
-    }
-    panels = []
-    for name, run in (("Real rooms", REAL), ("Synthetic rooms", SYNTHETIC)):
-        judged = load(RUNS / run)
-        for can, words in ((True, "can be settled"), (False, "nobody could know")):
-            shares, rows = {}, []
-            for s in FOUR:
-                rows = [r for r in judged[s] if r.supported == can]
-                right = sum(r.answered and r.correct for r in rows)
-                wrong = sum(r.answered and not r.correct for r in rows)
-                rest = len(rows) - right - wrong
-                parts = [("good", right), ("none", rest), ("wrong", wrong)]
-                if not can:
-                    parts = [("good", rest), ("lucky", right), ("wrong", wrong)]
-                shares[s] = [(kind, n / len(rows)) for kind, n in parts]
-            panels.append((name, f"{len(rows)} {words}", shares))
-    return charts.fates(panels, PLAIN, kinds)
-
-
-def by_case():
-    """All four systems at 80% coverage, by what the question involves."""
-    panels, names = [], CASE | {"no_look_alike": "No look-alike"}
-    for name, folder in (("Real rooms", REAL_MORE), ("Synthetic rooms", SYNTHETIC_MORE)):
-        rows = []
-        cases = rows_of(folder / "extra.txt", "## Accuracy at 80% coverage by case")
-        at = 1 + next(i for i, r in enumerate(cases) if r["Case"] == "look_alike")
-        for r in [*cases[:at], *rows_of(folder / "no_look_alike.txt"), *cases[at:]]:
-            shares = {s: share(r[s]) for s in FOUR if r[s] != "-"}
-            gap = r["ours minus persistence_map"]
-            words = "–" if "nan" in gap else points(gap).replace(" points", "")
-            rows.append((names[r["Case"]], shares, words))
-        panels.append((name, rows))
-    return charts.dots(panels, 20, 100, "ours − HiPer-style")
-
-
-def over_time():
-    """At 80% coverage by how long ago, and correct "unknown" at an equal share of answers."""
-    panels = []
-    steps = {
-        "3rscan": ("same visit", "1 visit", "2 or more"),
-        "synthetic": ("≤ 5 s", "> 5 s", "1 visit", "2+"),
-    }
-    for name, run, tier in (
-        ("Real: time since seen", REAL, "3rscan"),
-        ("Synthetic: time since seen", SYNTHETIC, "synthetic"),
-    ):
-        rows = rows_of(RUNS / run / "gap.txt")
-        gaps = list(dict.fromkeys(r["Gap"] for r in rows))
-        find = {(r["Gap"], r["System"]): share(r["At 80%"]) for r in rows}
-        panels.append((name, steps[tier], {s: [find[g, s] for g in gaps] for s in FOUR}))
-    for name, more in (
-        ("Real: correct “unknown”", REAL_MORE),
-        ("Synthetic: correct “unknown”", SYNTHETIC_MORE),
-    ):
-        rows = rows_of(more / "extra.txt", "## At an equal share of answers")
-        find = {(r["Share answered"], r["System"]): share(r["Correct 'unknown'"]) for r in rows}
-        parts = ("40%", "50%", "60%", "70%", "80%")
-        panels.append((name, parts, {s: [find[k, s] for k in parts] for s in FOUR}))
-    return charts.levels(panels, 20, 100, step=20, tall=96, told=1)
-
-
-def noise_chart():
-    """Accuracy at 80% coverage while the input gets worse, synthetic development rooms."""
-    rows = rows_of(FACTS / "robustness_synthetic.txt")
-    find = {(r["Input"], r["System"]): share(r["At 80%"]) for r in rows}
-    usual = "as developed"
-    shown = [
-        ("Boxes missing", {"0%": "no missed boxes", "10%": usual, "25%": "25% missed boxes"}),
-        ("Box edges off by", {"5%": usual, "10%": "box edges off by 10%"}),
-        ("Error of the pose", {"1 cm": usual, "3 cm": "pose noise x3", "6 cm": "pose noise x6"}),
-        ("Noise of the depth", {"×1": usual, "×3": "depth noise x3", "×6": "depth noise x6"}),
-    ]
-    shown[0][1]["40%"], shown[1][1]["20%"] = "40% missed boxes", "box edges off by 20%"
-    panels = [
-        (title, list(steps), {s: [find[k, s] for k in steps.values()] for s in FOUR})
-        for title, steps in shown
-    ]
-    return charts.levels(panels, 60, 95, tall=92, close=14.5)
-
-
-def detector_chart():
-    """Accuracy at 80% coverage with three kinds of boxes."""
-    rows = {(r["Boxes"], r["System"]): r for r in rows_of(DETECTOR, "| Boxes | System")}
-    kinds = [("full", "boxes from labels"), ("hollow", "boxes of a detector")]
-    kinds.append(("diamond", "the same, one box per thing"))
-    order = ("usual", "detector", "single")
-    found = [(s, PLAIN[s], [share(rows[b, s]["At 80%"]) for b in order]) for s in FOUR]
-    return charts.shifts(kinds, found, 45, 85)
-
-
-def slopes():
-    """Best guesses right on the robot's recordings: as frozen, and with what was added after."""
-    steps = ("as frozen", "weights from|the other room", "and a learned|look (DINOv2)")
-    panels = []
-    for room, name in (("kitchen", "Kitchen"), ("living", "Living area")):
-        value = lambda s, k, room=room: int(robot(room, s, "right", k, "{}")) / 100  # noqa: E731
-        found = {s: [value(s, k) for k in ("main", "refit", "looks")] for s in FOUR}
-        panels.append((f"{name}: right of 120 questions", steps, found))
-    return charts.levels(panels, 50, 100, tall=98, inset=34, unit="")
-
-
-def carried():
-    """How much of what is found on a later visit has been moved, in three kinds of rooms."""
-    names = (("Real 3RScan, 12 development rooms", "3RScan rooms"),)
-    names += (
-        ("Synthetic, 16 development rooms", "synthetic rooms"),
-        ("Robot, two rooms", "robot’s rooms"),
-    )
-    rows = []
-    for key, name in names:
-        text = cell(
-            ROBOT_CUES, "Places", "| Rooms | The thing", Rooms=key, **{"The thing": "has moved"}
-        )
-        value = int(re.search(r"\((\d+)%\)", text)[1])
-        color = charts.COLORS["persistence_map"] if "robot" in name else "#9fb0c6"
-        rows.append((name, value, color, f"{value}%"))
-    groups = [("Things found again that had been moved", 100, rows)]
-    order = (
-        ("By nearness only", "nearness alone", "#c9cfd8"),
-        ("All evidence, as submitted", "all, weights as frozen", "#9fb0c6"),
-        ("By colour only", "colours alone", "#c9cfd8"),
-        (
-            "All, weights from the other room",
-            "all, weights from the other room",
-            charts.COLORS["ours"],
-        ),
-        ("By a learned look only (DINOv2)", "a learned look alone (DINOv2)", "#c9cfd8"),
-    )
-    found = {r["Room"]: r for r in rows_of(ROBOT_MATCH)}
-    whole = sum(int(r["Found again"]) for r in found.values())
-    rows = []
-    for column, name, color in order:
-        value = sum(int(r[column]) for r in found.values())
-        rows.append((name, value, color, f"{value} of {whole}"))
-    groups.append((f"Best earlier match is the same thing ({whole} cases)", whole, rows))
-    return charts.bars(groups, left=172)
-
-
-def exchange_chart():
-    """Look-alikes exchanged or half exchanged, at the same coverage: three tests side by side."""
-    test, real = FACTS / "exchange_synthetic.txt", RUNS / REAL / "exchange.txt"
-    panels = []
-    for path, gap, name, where in (
-        (test, "short", "After 2 to 10 seconds", "synthetic"),
-        (test, "long", "After a new visit", "synthetic"),
-        (real, "long", "After a new visit", "held-out real"),
-    ):
-        rows = rows_of(path, f"## {gap} gap, all pairs")
-        at = next(k for k in rows[0] if k.startswith("Swapped at"))
-        part = at.removeprefix("Swapped at ").removesuffix(" coverage")
-        value = lambda s, k, p=path, g=gap: share(exchange_rate(p, g, s, k))  # noqa: E731
-        many = re.search(rf"## {gap} gap, all pairs: (\d+) pairs", read(path))[1]
-        found = {s: (value(s, "Swapped at"), value(s, "Half swapped")) for s in FOUR}
-        panels.append(((name, f"{where}, {many} pairs, {part} linked"), found))
-    most = max(a + b for _, found in panels for a, b in found.values())
-    return charts.mistakes(panels, PLAIN, most)
-
-
-def legend():
-    return charts.legend(NAMES)
 
 
 # -- figures, tables and the page itself -----------------------------------------------------
@@ -1518,18 +992,20 @@ def tab(name):
     return f"Table&nbsp;{numbers('titled')[name]}"
 
 
-def figure(name, drawing, title, words=""):
+def figure(name, drawing, title, words="", below=False):
     """A drawing with its number, what it shows in one line, and how to read it."""
     head = f'<p class="ft"><b>{fig(name)}.</b> {title}</p>'
-    below = f"<figcaption>{words}</figcaption>" if words else ""
-    return f"<figure>{head}{drawing}{below}</figure>"
+    if below:
+        return f"<figure>{drawing}{head}<figcaption>{words}</figcaption></figure>"
+    after = f"<figcaption>{words}</figcaption>" if words else ""
+    return f"<figure>{head}{drawing}{after}</figure>"
 
 
 def titled(name, content_, title, words=""):
     """The same for a table."""
     head = f'<p class="ft"><b>{tab(name)}.</b> {title}</p>'
-    below = f'<p class="tn">{words}</p>' if words else ""
-    return f'<div class="tab">{head}{content_}{below}</div>'
+    after = f'<p class="tn">{words}</p>' if words else ""
+    return f'<div class="tab">{head}<div class="box">{content_}</div>{after}</div>'
 
 
 def image(name, more=""):
@@ -1550,62 +1026,42 @@ def cut(name, box, more=""):
     return f'<img src="data:image/jpeg;base64,{data}" {more}>'
 
 
-def chip(question, time):
-    """The answer of the example as a coloured label, with how sure it is."""
-    answer, sure = (example(question, time, c) for c in ("Answer", "Confidence"))
-    kind = "none" if answer == "unknown" else "given"
-    return f'<span class="chip {kind}">{answer}</span> <span class="sure">{sure}</span>'
-
-
-def teaser():
-    """The example of page 1: three pictures, and the answers at two moments."""
-    asked_ = (("Same object?", "Same object?"),)
-    asked_ += (("A left or right of B?", "Is A left or right of B now?"),)
-    answers = [
-        "".join(f"<div class='ask'><span>{w}</span>{chip(q, time)}</div>" for w, q in asked_)
-        for time in (0, 1)
-    ]
-    words = [
-        "<b>Visit 1.</b> Bin A stands beside a rack.",
-        "<b>Visit 2.</b> A bin, B, comes into view. Is it A? The place where A stood is not in "
-        "view.",
-        f"<b>{example_gap()} seconds later</b> two bins are in view, one of them where A stood.",
-    ]
-    cells = zip((1, 2, 3), words, ("", *answers), strict=True)
-    return "".join(
-        ["<div class='g3'>"]
-        + [f"<div>{image(f'example_{i}.jpg')}<p class='c'>{w}</p>{a}</div>" for i, w, a in cells]
-        + ["</div>"]
-    )
-
-
 def tiles(*found):
     """Large numbers with a few words below."""
     cells = "".join(f"<div><b>{big}</b><p>{words}</p></div>" for big, words in found)
     return f'<div class="tiles">{cells}</div>'
 
 
-def strip(name, words):
-    """A strip of pictures with its text at the right."""
-    return f'<div class="strip">{image(name)}<p>{words}</p></div>'
-
-
 def written():
     """The report with every {{ expression }} filled in, and the number of its pages.
 
-    Every page gets a line of sections above, with the ones on it marked, and its number below."""
-    fill = lambda m: str(eval(html.unescape(m[1].strip()), globals()))  # noqa: E731
+    Every page but the first gets the line of sections above, with the ones on it marked, and all
+    get their number below."""
+    import shown  # takes its values from this module
+
+    known = globals() | {"shown": shown, "sketches": sketches}
+    fill = lambda m: str(eval(html.unescape(m[1].strip()), known))  # noqa: E731
     done = re.sub(r"\{\{(.+?)\}\}", fill, read(HERE / "report.html"), flags=re.S)
     start, *parts = re.split(r'(?=<section class="page)', done)
-    known = re.findall(r'<h2 data-nav="([^"]+)"', done)
+    names = re.findall(r'<h2 data-nav="([^"]+)"', done)
     out, open_ = [start], None
     for i, part in enumerate(parts, 1):
         here = re.findall(r'<h2 data-nav="([^"]+)"', part)
         starts = re.match(r"<section[^>]*>\s*<h2", part)
         marked = here if starts or open_ is None else [open_, *here]
         open_ = here[-1] if here else open_
-        names = [f"<b>{n}</b>" if n in marked else f"<span>{n}</span>" for n in known]
-        nav = f'<div class="nav">{"".join(names)}</div>' if i > 1 else ""
+        nav = ""
+        if i > 1:
+            last = names.index(marked[-1])
+            kinds = [
+                "on" if n in marked else "past" if k < last else "" for k, n in enumerate(names)
+            ]
+            line = "".join(
+                f'<span class="{k}">{n}</span>' for k, n in zip(kinds, names, strict=True)
+            )
+            nav = (
+                f'<div class="nav" style="--at:{100 * (last + 0.5) / len(names):.1f}%">{line}</div>'
+            )
         foot = '<div class="foot"><span>Persistent spatial understanding across views</span>'
         foot += f"<span>{i} / {len(parts)}</span></div>"
         head, body = re.match(r"(<section[^>]*>)(.*)", part, flags=re.S).groups()
@@ -1649,17 +1105,22 @@ def build():
     chrome(browser, "--no-pdf-header-footer", target, page.as_uri())
     print(f"report.pdf written, {pages} pages")
     # The same architecture as a picture, for the README.
-    page = page.with_name("architecture.html")
-    look = "body{margin:12px;width:660px} text{font-family:'Segoe UI',Arial,sans-serif}"
-    drawn = architecture()
+    from shown import architecture
+
+    page, drawn = page.with_name("architecture.html"), architecture()
+    look = "body{margin:12px;width:1032px;background:white}"
     page.write_text(
         f"<!doctype html><meta charset=utf-8><style>{look}</style>{drawn}",
         encoding="utf-8",
         newline="\n",
     )
-    high = int(re.match(r'<svg viewBox="0 0 \d+ (\d+)"', drawn)[1]) + 24
+    high = 2 * float(re.search(r'viewBox="0 0 \S+ (\S+)"', drawn)[1]) + 24
     target = f"--screenshot={(HERE / 'figures/architecture.png').resolve()}"
-    options = ["--hide-scrollbars", "--force-device-scale-factor=2", f"--window-size=684,{high}"]
+    options = [
+        "--hide-scrollbars",
+        "--force-device-scale-factor=2",
+        f"--window-size=1056,{high:.0f}",
+    ]
     chrome(browser, *options, target, page.as_uri())
 
 
