@@ -1,0 +1,20 @@
+{
+ "robot_kitchen": {
+  "frames": 753,
+  "boxes": 5677,
+  "on_a_labelled_thing": 1056,
+  "visible_labelled_things": 1220,
+  "asked_boxes": 176,
+  "inside_another": 2030,
+  "labelled_inside_another": 0
+ },
+ "robot_living": {
+  "frames": 1516,
+  "boxes": 10195,
+  "on_a_labelled_thing": 1925,
+  "visible_labelled_things": 2311,
+  "asked_boxes": 188,
+  "inside_another": 4994,
+  "labelled_inside_another": 48
+ }
+}

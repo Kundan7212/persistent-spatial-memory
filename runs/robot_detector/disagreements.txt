@@ -1,0 +1,22 @@
+
+## ours right: 68
+robot_kitchen_q016: same_object at t=1000.59, cases ['camera_motion', 'missed_detection', 'moved', 'appeared']
+  A = BoxRef(frame_id='robot_kitchen_v3_0052', box_id='b601')
+  B = BoxRef(frame_id='robot_kitchen_v4_0046', box_id='b726')
+  truth different; answerable: yes
+  ours: different  confidence 0.89  (seen_together_by_links)
+    best guess different; evidence ['robot_kitchen_v3_0052', 'robot_kitchen_v4_0046', 'robot_kitchen_v0_0112', 'robot_kitchen_v1_0032', 'robot_kitchen_v1_0085', 'robot_kitchen_v2_0088', 'robot_kitchen_v2_0116', 'robot_kitchen_v3_0023', 'robot_kitchen_v0_0116', 'robot_kitchen_v1_0052', 'robot_kitchen_v1_0103', 'robot_kitchen_v2_0046', 'robot_kitchen_v2_0100', 'robot_kitchen_v3_0053', 'robot_kitchen_v3_0104', 'robot_kitchen_v4_0044', 'robot_kitchen_v0_0110']
+  single_hypothesis: unknown  confidence 0.64  (low_confidence: seen_together_by_links)
+    best guess different; evidence ['robot_kitchen_v3_0052', 'robot_kitchen_v4_0046', 'robot_kitchen_v0_0035', 'robot_kitchen_v0_0042', 'robot_kitchen_v0_0094', 'robot_kitchen_v1_0000', 'robot_kitchen_v1_0036', 'robot_kitchen_v1_0043', 'robot_kitchen_v1_0045', 'robot_kitchen_v1_0097', 'robot_kitchen_v2_0031', 'robot_kitchen_v2_0035', 'robot_kitchen_v2_0038', 'robot_kitchen_v2_0046', 'robot_kitchen_v2_0050', 'robot_kitchen_v2_0056', 'robot_kitchen_v3_0023', 'robot_kitchen_v0_0065', 'robot_kitchen_v0_0007', 'robot_kitchen_v0_0086', 'robot_kitchen_v0_0073', 'robot_kitchen_v0_0089', 'robot_kitchen_v0_0097', 'robot_kitchen_v1_0069', 'robot_kitchen_v2_0000', 'robot_kitchen_v2_0075', 'robot_kitchen_v2_0095', 'robot_kitchen_v2_0096', 'robot_kitchen_v3_0000', 'robot_kitchen_v3_0069', 'robot_kitchen_v3_0095', 'robot_kitchen_v4_0001', 'robot_kitchen_v4_0059', 'robot_kitchen_v4_0044']
+  frames drawn in runs\robot_detector\cases\disagreements_ours_right_robot_kitchen_q016.png
+
+## ours wrong: 56
+robot_kitchen_q004: same_object at t=985.235, cases ['camera_motion', 'missed_detection', 'moved']
+  A = BoxRef(frame_id='robot_kitchen_v3_0136', box_id='b373')
+  B = BoxRef(frame_id='robot_kitchen_v0_0125', box_id='b928')
+  truth same; answerable: yes
+  ours: different  confidence 0.92  (seen_together_by_links)
+    best guess different; evidence ['robot_kitchen_v3_0136', 'robot_kitchen_v0_0125', 'robot_kitchen_v0_0149', 'robot_kitchen_v3_0119']
+  single_hypothesis: unknown  confidence 0.67  (low_confidence: seen_together_by_links)
+    best guess different; evidence ['robot_kitchen_v3_0136', 'robot_kitchen_v0_0125', 'robot_kitchen_v0_0149', 'robot_kitchen_v3_0119']
+  frames drawn in runs\robot_detector\cases\disagreements_ours_wrong_robot_kitchen_q004.png

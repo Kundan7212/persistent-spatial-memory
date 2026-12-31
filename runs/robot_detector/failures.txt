@@ -1,0 +1,47 @@
+
+## identity swap: 0
+none
+
+## stale location: 7
+robot_living_q046: left_right at t=150516, cases ['missed_detection', 'moved', 'appeared', 'removed']
+  A = BoxRef(frame_id='robot_living_v2_0250', box_id='b337')
+  B = BoxRef(frame_id='robot_living_v1_0058', box_id='b898')
+  truth none; answerable: seen_empty
+  ours: left  confidence 0.75  (later_lookalike)
+    best guess left; evidence ['robot_living_v2_0250', 'robot_living_v4_0217', 'robot_living_v1_0058', 'robot_living_v4_0103', 'robot_living_v4_0169']
+  single_hypothesis: unknown  confidence 0.68  (low_confidence: later_lookalike)
+    best guess left; evidence ['robot_living_v2_0250', 'robot_living_v4_0181', 'robot_living_v4_0194', 'robot_living_v1_0058', 'robot_living_v4_0103', 'robot_living_v4_0169']
+  frames drawn in runs\robot_detector\cases\failures_stale_location_robot_living_q046.png
+
+## wrong answer to an unanswerable question: 2
+robot_living_q084: last_seen at t=1059.3, cases ['missed_detection', 'moved']
+  A = BoxRef(frame_id='robot_living_v0_0082', box_id='b366')
+  B = None
+  truth {'frame_id': 'robot_living_v3_0039', 't': 1059.303, 'position': [1.3559, -0.4563, 0.4839]}; answerable: identity_ambiguous
+  ours: {'frame_id': 'robot_living_v2_0155', 'position': [1.221527, -2.892356, 0.463422], 't': 746.543}  confidence 0.67  (later_lookalike)
+    best guess {'frame_id': 'robot_living_v2_0155', 'position': [1.221527, -2.892356, 0.463422], 't': 746.543}; evidence ['robot_living_v0_0082', 'robot_living_v2_0155', 'robot_living_v3_0000']
+  single_hypothesis: unknown  confidence 0.67  (low_confidence: later_lookalike)
+    best guess {'frame_id': 'robot_living_v2_0155', 'position': [1.221527, -2.892356, 0.463422], 't': 746.543}; evidence ['robot_living_v0_0082', 'robot_living_v2_0155', 'robot_living_v3_0000']
+  frames drawn in runs\robot_detector\cases\failures_wrong_answer_to_an_unanswerable_question_robot_living_q084.png
+
+## needless unknown: 22
+robot_kitchen_q106: last_seen at t=266.51, cases ['removed']
+  A = BoxRef(frame_id='robot_kitchen_v0_0100', box_id='b564')
+  B = None
+  truth {'frame_id': 'robot_kitchen_v0_0116', 't': 38.676, 'position': [2.1257, -0.6286, 0.9299]}; answerable: yes
+  ours: unknown  confidence 0.64  (low_confidence: later_lookalike)
+    best guess {'frame_id': 'robot_kitchen_v0_0116', 'position': [2.132116, -0.621147, 0.93967], 't': 38.676}; evidence ['robot_kitchen_v0_0100', 'robot_kitchen_v0_0116', 'robot_kitchen_v0_0125']
+  single_hypothesis: unknown  confidence 0.67  (low_confidence: later_lookalike)
+    best guess {'frame_id': 'robot_kitchen_v0_0116', 'position': [2.132116, -0.621147, 0.93967], 't': 38.676}; evidence ['robot_kitchen_v0_0100', 'robot_kitchen_v0_0116', 'robot_kitchen_v0_0125']
+  frames drawn in runs\robot_detector\cases\failures_needless_unknown_robot_kitchen_q106.png
+
+## other wrong answer: 49
+robot_kitchen_q081: last_seen at t=1001.22, cases ['missed_detection', 'moved', 'appeared']
+  A = BoxRef(frame_id='robot_kitchen_v1_0090', box_id='b709')
+  B = None
+  truth {'frame_id': 'robot_kitchen_v4_0118', 't': 1001.222, 'position': [2.4027, -0.7891, 0.8748]}; answerable: yes
+  ours: {'frame_id': 'robot_kitchen_v4_0110', 'position': [2.03165, -0.197404, 0.956209], 't': 998.574}  confidence 0.97  (last_stay)
+    best guess {'frame_id': 'robot_kitchen_v4_0110', 'position': [2.03165, -0.197404, 0.956209], 't': 998.574}; evidence ['robot_kitchen_v1_0090', 'robot_kitchen_v4_0110']
+  single_hypothesis: unknown  confidence 0.82  (low_confidence: last_stay)
+    best guess {'frame_id': 'robot_kitchen_v4_0110', 'position': [2.03165, -0.197404, 0.956209], 't': 998.574}; evidence ['robot_kitchen_v1_0090', 'robot_kitchen_v4_0110']
+  frames drawn in runs\robot_detector\cases\failures_other_wrong_answer_robot_kitchen_q081.png

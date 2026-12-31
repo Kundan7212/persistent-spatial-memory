@@ -1,0 +1,54 @@
+2 rooms, 240 questions
+
+## Is the object really at the reported place at the time of the question?
+
+All 'last seen' questions with a place, best guesses included.
+
+| System | Status | Places | there | elsewhere or gone | not recorded | Share there |
+| --- | --- | --- | --- | --- | --- | --- |
+| ours | observed_now | 14 | 3 | 11 | 0 | 21.4% |
+| ours | remembered | 66 | 26 | 40 | 0 | 39.4% |
+| persistence_map | observed_now | 10 | 4 | 6 | 0 | 40.0% |
+| persistence_map | remembered | 70 | 30 | 40 | 0 | 42.9% |
+| greedy_map | observed_now | 19 | 2 | 17 | 0 | 10.5% |
+| greedy_map | remembered | 61 | 5 | 56 | 0 | 8.2% |
+| last_sighting | observed_now | 8 | 4 | 4 | 0 | 50.0% |
+| last_sighting | remembered | 72 | 18 | 54 | 0 | 25.0% |
+| latest_view | observed_now | 14 | 8 | 6 | 0 | 57.1% |
+
+ours, observed_now but not there: 11. In 1 of them the object was boxed in
+that frame and the place was off; in 10 another object was taken for it.
+
+## Answered 'last seen' questions more than 0.5 m off: what stood there then?
+
+| System | Answered | More than 0.5 m off | the object | another object | nothing |
+| --- | --- | --- | --- | --- | --- |
+| ours | 71 | 18 | 7 | 6 | 5 |
+| persistence_map | 31 | 0 | 0 | 0 | 0 |
+| greedy_map | 0 | 0 | 0 | 0 | 0 |
+| last_sighting | 15 | 0 | 0 | 0 | 0 |
+| latest_view | 3 | 0 | 0 | 0 | 0 |
+
+## Left or right now, by the status our method gives
+
+The same questions for every system. A pair takes the weaker of its two statuses.
+
+| Status | System | Questions | Can be answered | Answers given | Of these right |
+| --- | --- | --- | --- | --- | --- |
+| observed_now | ours | 1 | 1 | 1 | 1 |
+| observed_now | persistence_map | 1 | 1 | 0 | 0 |
+| observed_now | greedy_map | 1 | 1 | 0 | 0 |
+| observed_now | last_sighting | 1 | 1 | 0 | 0 |
+| observed_now | latest_view | 1 | 1 | 0 | 0 |
+| remembered | ours | 74 | 25 | 30 | 20 |
+| remembered | persistence_map | 74 | 25 | 0 | 0 |
+| remembered | greedy_map | 74 | 25 | 0 | 0 |
+| remembered | last_sighting | 74 | 25 | 3 | 3 |
+| remembered | latest_view | 74 | 25 | 0 | 0 |
+| refuted | ours | 2 | 0 | 0 | 0 |
+| refuted | persistence_map | 2 | 0 | 0 | 0 |
+| refuted | greedy_map | 2 | 0 | 0 | 0 |
+| refuted | last_sighting | 2 | 0 | 0 | 0 |
+| refuted | latest_view | 2 | 0 | 0 | 0 |
+
+3 left/right questions have no status, because no place was found for a box.
