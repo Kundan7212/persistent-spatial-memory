@@ -43,6 +43,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Check | Result |
 |---|---|
 | Whole test suite here, with all rooms | 223 tests passed, none skipped; among them causality on three real rooms of 3RScan and on the robot's kitchen |
+| Fresh copy of the repository, new environment, no data: every step GitHub runs | 214 tests passed, 9 skipped because they need the rooms; replays, tables, style and types as here |
 | The commands of the README: `psm replay --small`, `robot/replay.py`, `psm overturn`, `records.py check` | all equal to the committed answers and tables |
 | The five robot runs, counted again from the saved answers (`robot/table.py check`) | equal |
 | Both checks made after the robot test, computed a second time | every file equal |
@@ -83,6 +84,7 @@ Each repair would be another version and needs rooms that no version has seen.
 
 ## Next step
 1. You: tasks 1 and 1b, and say whether the new commits may be uploaded.
-2. After the upload: look at the README on GitHub (does the moving picture play?), and at the automatic tests.
-3. You: read the report and say what to change.
-4. Then: the final PDF, reviewers invited, submission on 28 January.
+2. After the upload: look at the README on GitHub (do the moving picture and the film play?), and at the automatic tests.
+3. To decide: a next version with a learned look and weights that follow the room, the two things that failed on the robot recordings. It could be tested once on the three rooms of that data set that nobody has opened (office, big room, small room; the big room also has things that exist twice). It replaces the submitted version only if it is at least as good everywhere.
+4. You: read the report and say what to change.
+5. Then: the final PDF, reviewers invited, submission on 28 January.
