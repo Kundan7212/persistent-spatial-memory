@@ -1,0 +1,19 @@
+robot_kitchen
+   identity_ambiguous -> identity_ambiguous: 9
+   identity_ambiguous -> seen_empty: 8
+   identity_ambiguous -> settled: 24
+   identity_ambiguous -> stale_not_rechecked: 2
+   settled -> settled: 69
+   stale_not_rechecked -> seen_empty: 3
+   stale_not_rechecked -> stale_not_rechecked: 5
+robot_living
+   identity_ambiguous -> identity_ambiguous: 2
+   identity_ambiguous -> seen_empty: 8
+   identity_ambiguous -> settled: 21
+   identity_ambiguous -> stale_not_rechecked: 4
+   identity_ambiguous -> too_close: 2
+   seen_empty -> seen_empty: 5
+   settled -> settled: 69
+   stale_not_rechecked -> seen_empty: 5
+   stale_not_rechecked -> stale_not_rechecked: 3
+   too_close -> too_close: 1

@@ -1,0 +1,288 @@
+{
+ "config": {
+  "data": {
+   "source": "ObChange, TU Wien, doi 10.48436/y3ggy-hxp10, CC BY 4.0",
+   "made_by": "python robot/fetch.py, then python robot/convert.py"
+  },
+  "queries": {
+   "seed": 1,
+   "per_type_per_room": 40
+  },
+  "systems": [
+   "latest_view",
+   "last_sighting",
+   "greedy_map",
+   "persistence_map",
+   "ours",
+   "single_hypothesis"
+  ],
+  "matching": {
+   "appearance_gate": 0.35,
+   "distance_scale": 1.0,
+   "distance_cap": 2.0,
+   "threshold": 0.5
+  },
+  "memory": {
+   "weights": {
+    "piece": [
+     3.979,
+     2.209,
+     -3.963,
+     -1.41,
+     -0.21,
+     0.689
+    ],
+    "still": [
+     4.189,
+     4.924,
+     -0.337,
+     -1.243,
+     -1.616,
+     -0.974,
+     -0.009,
+     -1.181
+    ],
+    "moved": [
+     -2.52,
+     -0.518,
+     -1.218,
+     -2.37,
+     0.73,
+     -4.084,
+     9.234
+    ],
+    "new": [
+     0.668
+    ],
+    "box": [
+     2.231,
+     -1.695,
+     1.357
+    ]
+   },
+   "beam": 100,
+   "moves_within_visit": false
+  },
+  "rivals": {
+   "greedy_map": {
+    "near": 0.05,
+    "similar": 0.9
+   },
+   "persistence_map": {
+    "place": 2.0,
+    "similar": 0.3,
+    "survive": 0.99
+   }
+  },
+  "decision": {
+   "latest_view": {
+    "threshold": 0.8729,
+    "curves": {
+     "last_seen": {
+      "slope": 1.346,
+      "bias": -1.9893,
+      "reasons": {
+       "matched_in_latest_view": -0.0199
+      }
+     },
+     "left_right": {
+      "slope": 0.8585,
+      "bias": 4.7577,
+      "reasons": {
+       "matched_in_latest_view": 0.0476
+      }
+     },
+     "same_object": {
+      "slope": 1.1546,
+      "bias": 0.7391,
+      "reasons": {
+       "matched_in_latest_view": 0.0074
+      }
+     }
+    }
+   },
+   "last_sighting": {
+    "threshold": 0.9167,
+    "curves": {
+     "last_seen": {
+      "slope": 0.4438,
+      "bias": -2.2593,
+      "reasons": {
+       "last_position": -0.0226
+      }
+     },
+     "left_right": {
+      "slope": 0.3383,
+      "bias": 1.1341,
+      "reasons": {
+       "last_positions": 0.0113
+      }
+     },
+     "same_object": {
+      "slope": 0.9563,
+      "bias": -1.5001,
+      "reasons": {
+       "different_tracks": -1.4544,
+       "same_track": 1.4393
+      }
+     }
+    }
+   },
+   "greedy_map": {
+    "threshold": 0.6315,
+    "curves": {
+     "last_seen": {
+      "slope": 0.3532,
+      "bias": -0.8028,
+      "reasons": {
+       "last_mapped_place": -0.008
+      }
+     },
+     "left_right": {
+      "slope": 0.5783,
+      "bias": 1.2831,
+      "reasons": {
+       "mapped_places": 0.0128
+      }
+     },
+     "same_object": {
+      "slope": 0.4163,
+      "bias": 0.4761,
+      "reasons": {
+       "different_mapped_objects": -0.6992,
+       "same_mapped_object": 0.704
+      }
+     }
+    }
+   },
+   "persistence_map": {
+    "threshold": 0.8218,
+    "curves": {
+     "last_seen": {
+      "slope": 0.5328,
+      "bias": -0.0266,
+      "reasons": {
+       "last_mapped_place": -0.0002
+      }
+     },
+     "left_right": {
+      "slope": 0.6311,
+      "bias": 2.111,
+      "reasons": {
+       "mapped_places": 0.0211
+      }
+     },
+     "same_object": {
+      "slope": 0.0,
+      "bias": 2.0884,
+      "reasons": {
+       "different_mapped_objects": -1.007,
+       "same_mapped_object": 1.0279
+      }
+     }
+    }
+   },
+   "ours": {
+    "threshold": 0.7721,
+    "curves": {
+     "last_seen": {
+      "slope": 0.6413,
+      "bias": -0.5179,
+      "reasons": {
+       "last_stay": -0.4059,
+       "later_lookalike": 0.4007
+      }
+     },
+     "left_right": {
+      "slope": 0.9251,
+      "bias": 1.3115,
+      "reasons": {
+       "current_places": -0.7977,
+       "not_rechecked_this_visit": 0.0757,
+       "place_seen_empty": 0.735
+      }
+     },
+     "same_object": {
+      "slope": 0.7121,
+      "bias": -0.4337,
+      "reasons": {
+       "could_have_moved": -0.4133,
+       "linked_stays": 0.2677,
+       "looks_different": -0.7236,
+       "same_stay": 1.0887,
+       "seen_together": -0.3307,
+       "seen_together_by_links": -0.812,
+       "two_places_in_one_visit": 0.4871,
+       "two_places_in_one_visit_by_links": 0.4315
+      }
+     }
+    }
+   },
+   "single_hypothesis": {
+    "threshold": 0.9656,
+    "curves": {
+     "last_seen": {
+      "slope": 0.329,
+      "bias": -0.5521,
+      "reasons": {
+       "last_stay": -0.1507,
+       "later_lookalike": 0.1454
+      }
+     },
+     "left_right": {
+      "slope": 0.3736,
+      "bias": 0.9372,
+      "reasons": {
+       "current_places": -0.2889,
+       "not_rechecked_this_visit": 0.1947,
+       "place_seen_empty": 0.1035
+      }
+     },
+     "same_object": {
+      "slope": 0.337,
+      "bias": 0.5172,
+      "reasons": {
+       "could_have_moved": -0.6646,
+       "linked_stays": 0.3839,
+       "looks_different": -0.78,
+       "same_stay": 1.2325,
+       "seen_together": 0.0199,
+       "seen_together_by_links": -0.7685,
+       "two_places_in_one_visit": 0.2356,
+       "two_places_in_one_visit_by_links": 0.3465
+      }
+     }
+    }
+   }
+  },
+  "scoring": {
+   "box_margin": 0.05,
+   "position_tolerance": 0.25,
+   "bootstrap": 10000,
+   "seed": 0
+  }
+ },
+ "config_sha256": "421cfe3b0d8921e2ff55f903de4a02a48391f54f7fbb5781984c5dd238d22b82",
+ "observations_sha256": "6f3a2e703f286aa61b7f26bad1533523f18c103dddc5ba67c99c9f5cc16ed653",
+ "queries_sha256": "40cbcf4d21c3a194392e9cd0c386ee9f26c53b09b09bce954415655e2655dc5a",
+ "commit": "81187cd46f3f4f9f7faccc5ef300dd5e98ecb1a0",
+ "uncommitted_changes": false,
+ "queries": 240,
+ "wall_seconds": 32.9,
+ "workers": 4,
+ "cost": {
+  "perception_ms_per_frame": 9.828981313354316,
+  "query_ms": {
+   "latest_view": 0.08642916679188299,
+   "last_sighting": 2.68533000004633,
+   "greedy_map": 8.369726666569477,
+   "persistence_map": 17.685540416520478,
+   "ours": 75.14287999971809,
+   "single_hypothesis": 23.481446666604217
+  },
+  "peak_python_memory_mb": 132.494084,
+  "peak_gpu_memory_mb": 0
+ },
+ "python": "3.13.5",
+ "platform": "Windows-11-10.0.26300-SP0"
+}

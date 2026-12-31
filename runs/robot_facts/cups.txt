@@ -1,0 +1,17 @@
+| Cup | Visit | Name in the data set | its published width, mm | Pictures | Width in the pictures, mm (median) | 10% to 90% |
+|---|---|---|---|---|---|---|
+| g | 3 | 065-a_cups | 55 | 56 | 84 | 82 to 86 |
+| g | 4 | 065-a_cups | 55 | 57 | 79 | 75 to 84 |
+| h | 2 | 065-h_cups | 90 | 37 | 92 | 73 to 110 |
+| h | 3 | 065-b_cups | 60 | 58 | 81 | 74 to 96 |
+| h | 4 | 065-b_cups | 60 | 46 | 103 | 98 to 108 |
+| h | 5 | 065-h_cups | 90 | 54 | 90 | 80 to 97 |
+| i | 1 | 065-i_cups | 95 | 38 | 86 | 85 to 95 |
+| i | 3 | 065-c_cups | 65 | 47 | 93 | 92 to 94 |
+| i | 4 | 065-c_cups | 65 | 53 | 88 | 83 to 93 |
+| i | 5 | 065-i_cups | 95 | 32 | 94 | 80 to 99 |
+| j | 1 | 065-j_cups | 100 | 36 | 93 | 92 to 98 |
+| j | 2 | 065-j_cups | 100 | 28 | 98 | 94 to 104 |
+| j | 3 | 065-d_cups | 70 | 41 | 84 | 81 to 88 |
+| j | 4 | 065-d_cups | 70 | 42 | 101 | 99 to 103 |
+| j | 5 | 065-j_cups | 100 | 14 | 102 | 99 to 104 |

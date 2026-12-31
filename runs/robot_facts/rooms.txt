@@ -1,0 +1,2 @@
+robot_kitchen: 753 frames in 5 visits, 10 objects, 1093 boxes in 540 frames, 127 left out; nearest pose sample 37 ms away, at most 611; surfaces laid onto 753 depth pictures, which moved a point 1 m ahead by 11 mm, at most 61; for 0 of 688 pieces of furniture in view no fit of their own
+robot_living: 1516 frames in 5 visits, 15 objects, 2091 boxes in 862 frames, 220 left out; nearest pose sample 38 ms away, at most 396; surfaces laid onto 1276 depth pictures, which moved a point 1 m ahead by 28 mm, at most 204; for 19 of 1399 pieces of furniture in view no fit of their own

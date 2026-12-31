@@ -1,0 +1,4 @@
+| Room | Places in view, the thing still there | called empty by the old rule | Places in view, the thing gone | called empty by the old rule |
+|---|---|---|---|---|
+| robot_kitchen | 1096 | 0 | 3817 | 62 |
+| robot_living | 2529 | 8 | 10283 | 1710 |

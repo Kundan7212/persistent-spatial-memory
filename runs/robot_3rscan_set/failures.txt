@@ -1,0 +1,47 @@
+
+## identity swap: 0
+none
+
+## stale location: 5
+robot_living_q072: left_right at t=776.539, cases ['camera_motion', 'missed_detection', 'moved', 'appeared']
+  A = BoxRef(frame_id='robot_living_v0_0010', box_id='b535')
+  B = BoxRef(frame_id='robot_living_v2_0106', box_id='b277')
+  truth left; answerable: seen_empty
+  ours: right  confidence 0.99  (current_places)
+    best guess right; evidence ['robot_living_v0_0010', 'robot_living_v2_0042', 'robot_living_v2_0106', 'robot_living_v2_0142']
+  single_hypothesis: unknown  confidence 0.90  (low_confidence: current_places)
+    best guess right; evidence ['robot_living_v0_0010', 'robot_living_v2_0042', 'robot_living_v2_0106', 'robot_living_v2_0142']
+  frames drawn in runs\robot_3rscan_set\cases\failures_stale_location_robot_living_q072.png
+
+## wrong answer to an unanswerable question: 4
+robot_kitchen_q055: left_right at t=267.515, cases ['removed']
+  A = BoxRef(frame_id='robot_kitchen_v1_0059', box_id='b533')
+  B = BoxRef(frame_id='robot_kitchen_v0_0110', box_id='b941')
+  truth none; answerable: stale_not_rechecked
+  ours: left  confidence 0.90  (current_places)
+    best guess left; evidence ['robot_kitchen_v1_0059', 'robot_kitchen_v1_0061', 'robot_kitchen_v0_0110', 'robot_kitchen_v1_0060']
+  single_hypothesis: unknown  confidence 0.93  (low_confidence: current_places)
+    best guess left; evidence ['robot_kitchen_v1_0059', 'robot_kitchen_v1_0061', 'robot_kitchen_v0_0110', 'robot_kitchen_v1_0060']
+  frames drawn in runs\robot_3rscan_set\cases\failures_wrong_answer_to_an_unanswerable_question_robot_kitchen_q055.png
+
+## needless unknown: 56
+robot_kitchen_q009: same_object at t=623.644, cases ['camera_motion', 'missed_detection', 'moved']
+  A = BoxRef(frame_id='robot_kitchen_v1_0122', box_id='b507')
+  B = BoxRef(frame_id='robot_kitchen_v0_0141', box_id='b720')
+  truth same; answerable: yes
+  ours: unknown  confidence 0.77  (low_confidence: seen_together_by_links)
+    best guess same; evidence ['robot_kitchen_v1_0122', 'robot_kitchen_v0_0141', 'robot_kitchen_v0_0149', 'robot_kitchen_v1_0112']
+  single_hypothesis: unknown  confidence 0.93  (low_confidence: linked_stays)
+    best guess same; evidence ['robot_kitchen_v1_0122', 'robot_kitchen_v0_0141', 'robot_kitchen_v0_0149', 'robot_kitchen_v1_0112']
+  frames drawn in runs\robot_3rscan_set\cases\failures_needless_unknown_robot_kitchen_q009.png
+
+## other wrong answer: 15
+robot_living_q012: same_object at t=1094.96, cases ['camera_motion', 'missed_detection', 'moved']
+  A = BoxRef(frame_id='robot_living_v3_0013', box_id='b950')
+  B = BoxRef(frame_id='robot_living_v1_0091', box_id='b232')
+  truth same; answerable: yes
+  ours: different  confidence 0.98  (two_places_in_one_visit_by_links)
+    best guess different; evidence ['robot_living_v3_0013', 'robot_living_v1_0091', 'robot_living_v0_0148', 'robot_living_v1_0075', 'robot_living_v2_0081', 'robot_living_v2_0082', 'robot_living_v0_0039', 'robot_living_v2_0000', 'robot_living_v2_0042', 'robot_living_v3_0000']
+  single_hypothesis: unknown  confidence 0.93  (low_confidence: two_places_in_one_visit_by_links)
+    best guess different; evidence ['robot_living_v3_0013', 'robot_living_v1_0091', 'robot_living_v0_0142', 'robot_living_v1_0075', 'robot_living_v1_0071', 'robot_living_v1_0072', 'robot_living_v0_0039', 'robot_living_v2_0000', 'robot_living_v2_0042', 'robot_living_v3_0000']
+  frames drawn in runs\robot_3rscan_set\cases\failures_other_wrong_answer_robot_living_q012.png
