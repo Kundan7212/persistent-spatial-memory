@@ -18,7 +18,7 @@ from PIL import Image, ImageSequence
 
 sys.path[:0] = [str(Path(__file__).parent), "robot"]
 import build  # noqa: E402
-import drawings  # noqa: E402
+import shown  # noqa: E402
 import video  # noqa: E402
 from decide import HIGH as HIGH_ONE  # noqa: E402
 from show import FINE, INK, SOFT, Page, abreast, called  # noqa: E402
@@ -174,7 +174,7 @@ def decision():
 
 def method():
     page = titled("How it works")
-    put(page, drawn(drawings.architecture(), 1140), 70, 96, 1140)
+    put(page, drawn(shown.architecture(), 860), 210, 98, 860)
     words = "No learned embedding: two identical bins look the same to any network. "
     words += "What counts is colour, size, place and time.\n"
     said(page, words + "Runs on a laptop CPU, without a neural network.")
@@ -193,11 +193,10 @@ def overturned():
 
 def results():
     page = titled("Results", "Final test, run once, in rooms that no version had used before")
-    put(page, drawn(build.ranking(), 1220), 30, 220, 1220)
+    put(page, drawn(shown.result(), 1184), 48, 150, 1184)
     ahead = build.lead(build.RUNS / build.REAL / "compare.txt", "persistence_map")
-    words = (
-        f"First in real and in synthetic rooms. On real rooms the next best is {ahead} behind.\n"
-    )
+    words = "First in real and in synthetic rooms. On real rooms the strongest rival is "
+    words += f"{ahead} behind.\n"
     words += "In brackets: 95% intervals. The two maps follow the published rules of HiPer and "
     said(page, words + "ConceptGraphs; they are not those systems.")
     return [(page, 10)]
@@ -287,6 +286,7 @@ def closing():
         page.text(66, 206 + 92 * n, command, 21, INK, "lm")
         page.text(590, 206 + 92 * n, words, 20, SOFT, "lm")
     page.text(48, 610, "All numbers, limits and failures: report/report.pdf", 21, INK)
+    page.text(48, 648, "The same work as a paper of ten pages: ieee_paper/paper.pdf", 21, INK)
     return [(page, 6)]
 
 
