@@ -18,7 +18,9 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Learned features (DINOv2) for ours and both maps, development rooms | nobody gains measurably; ours stays 6.9 points (2.3 to 10.1) ahead of the HiPer-style map | `runs/v3_facts/features.txt`, D47 |
 | **Error found in the development tables, repaired** | three of 28 rooms had not been left out of the weights. All these tables made again; accuracy at 80% coverage changes by 0.1 to 0.2 points. Held-out tests not affected | `tests/test_left_out.py`, `runs/v3_clean_facts/`, D48 |
 | One threshold per question type, measured | repairs the main weakness only in part | `runs/v3_clean_facts/per_type.txt`, D49 |
-| **Report in 15 pages, told in the order of the work** (31 December, evening) | 38 figures and 16 tables that explain themselves; limits in one table at the end; the titles of the result figures are checked against the saved results. The 29-page version is in the history (commit 295d2b0) | `report/report.pdf`, `python report/build.py`, D53 |
+| **Report in 15 pages, told in the order of the work, in a new look** (31 December) | 34 figures, all drawn anew, and 16 tables that explain themselves; the formulas in one table; limits in one table at the end; the titles of the result figures are checked against the saved results. Older versions are in the history: 15 pages (commit a9f4067), 29 pages (295d2b0) | `report/report.pdf`, `python report/build.py`, D53, D54 |
+| **The same work as a paper** (31 December, night) | the form of an IEEE conference paper, 10 pages, 18 figures, 3 tables, formulas and algorithm, 23 sources. Every measured number comes from the saved outputs. Not submitted or reviewed | `ieee_paper/paper.pdf`, `python ieee_paper/make.py`, `tests/test_paper.py`, D54 |
+| What several explanations are worth on look-alikes, counted from the committed answers | with only the best one, 29.6% of the synthetic development pairs are linked wrongly instead of 11.3% (18.3 points, 11.7 to 24.2); in real held-out rooms 6.4% instead of 1.4%, not certain | `runs/v3_facts/pair_mistakes.txt`, D54 |
 | README | animation of the overturned match, results, ten minutes for a reviewer, the page of `psm serve` | `README.md` |
 | Numbers in the report and README checked by a test | equal to the saved outputs | `tests/test_report.py` |
 | **Architecture, matching space and spatial reasoning drawn** (31 December) | five drawings with the real numbers of one example; how well each comparison tells objects apart: look-alikes 65% by colours, 70% by learned features, 89% by all evidence | report section 4; `runs/v3_facts/space.txt`, `inside.json`, `tests/test_drawings.py`, D51 |
@@ -50,7 +52,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | The film and the clips, opened in Chrome | play |
 | Style and types | clean |
 | Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
-| On GitHub | uploaded to `main` on 31 December, after the checks below (`git log origin/main..main` is empty when both are equal) |
+| On GitHub | uploaded to `main` on 31 December up to commit 1ba53bc (`git log origin/main..main` is empty when both are equal) |
 
 ## Checks on 31 December, after the new report
 | Check | Result |
@@ -63,6 +65,18 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Style and types | clean |
 | Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
 
+## Checks on 31 December, after the paper and the new look
+| Check | Result |
+|---|---|
+| Whole test suite here, with all rooms, in four parts side by side | 313 tests passed, none skipped |
+| `ieee_paper/make.py` | 10 pages, no line too wide, all fonts embedded; every measured number found in its saved output |
+| `report/build.py` | 15 pages, every page fits, every number found in its saved output |
+| All pages of both looked at as pictures, both texts read from start to end | four statements were too strong and are corrected (D54) |
+| The film, opened in Chrome | plays, 2 min 23 s |
+| Style and types | clean |
+| Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
+| On GitHub | **not yet uploaded:** the paper, the new look of the report, the film and these notes |
+
 ## Corrected
 - **Development tables:** see above (D48).
 - "At an equal number of answers the two versions say *unknown* equally well" was wrong for real rooms. The second declines fewer of the unanswerable questions there (-9.2 points, -15.1 to -2.3) (D38, D49).
@@ -74,7 +88,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 - **Not ready for a real detector.** It takes a thing and its part, boxed in one frame, for two things.
 - **"Left or right" is answered too boldly:** 72.4% right on synthetic held-out rooms; 30 of the 43 wrong answers rest on a place that was out of date.
 - It declines fewer of the questions that nobody can settle than the first version did, on real rooms.
-- Removed objects: 40.7% at 80% coverage on real rooms, not better than the HiPer-style map (44.8%).
+- Removed objects: 40.7% at 80% coverage on real rooms, not better than the HiPer-style map (44.8%). On synthetic rooms the ConceptGraphs-style map is ahead there (68.5% against 56.5%) and on new objects (89.2% against 84.4%).
 - 34.4% of the answerable real questions stay without an answer.
 - No person has checked the labels.
 - **The learned weights do not suit rooms where most things are carried around, and a learned look is missing there** (D52). Real evidence now comes from two data sets; the second has only two rooms and no look-alikes.
@@ -84,8 +98,9 @@ Each repair would be another version and needs rooms that no version has seen.
 ## What only you can do
 | # | Task | By |
 |---|---|---|
-| 1 | **Make the repository on GitHub private** (Settings, General, Danger Zone, Change visibility). Everything up to 31 December is uploaded, and anyone can open it | now |
+| 1 | **Make the repository on GitHub private** (Settings, General, Danger Zone, Change visibility). Everything up to the evening of 31 December is uploaded, and anyone can open it | now |
 | 1b | Look at `showcase/README.md` and `showcase/film.mp4`: is this what you want to show? | when you like |
+| 1c | Read the paper. Under the title stand only your name and the repository: add a university or an e-mail if you want them there. Decide whether it goes to Big Vision beside the report | 25-27 Jan |
 | 2 | Big Vision has answered and named the reviewers. Still to be written here: the exact time on 30 January | now |
 | 3 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
 | 4 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
@@ -94,7 +109,7 @@ Each repair would be another version and needs rooms that no version has seen.
 | 7 | Invite the reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-1. You: read the new report (15 pages) and say what to change; tasks 1 and 1b.
+1. You: read the paper (10 pages) and the report in its new look (15 pages) and say what to change; tasks 1 to 1c.
 2. You: look at the README on GitHub once (do the moving pictures and the film play?).
 3. To decide: a next version with a learned look and weights that follow the room, the two things that failed on the robot recordings. It could be tested once on the three rooms of that data set that nobody has opened (office, big room, small room; the big room also has things that exist twice). It replaces the submitted version only if it is at least as good everywhere.
 4. Then: the final PDF, reviewers invited, submission on 28 January.

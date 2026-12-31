@@ -546,6 +546,24 @@ Going through the assignment once more showed that some work was not visible. Me
 - **The build stops** if a page overflows, if there are more than 15 pages, or if a number is no longer in its saved output.
 - **Unchanged:** method, settings, all saved results. The 29-page version is in the history (commit 295d2b0).
 
+## D54. A paper in the form of an IEEE conference paper, and the report in a new look (2026-12-31)
+- **Why:** the user asked for a research paper of at most ten pages, and for a report that looks better, with the old one kept.
+- **The paper:** `ieee_paper/paper.tex` (class IEEEtran), 10 pages, 18 figures, 3 tables, one algorithm, 23 sources. `ieee_paper/make.py` writes every measured number, two tables and all drawings from the saved outputs and stops if a number is no longer there. It has not been submitted to or reviewed by anyone. The acknowledgment says in the same words as the report how AI was used.
+- **The report:** 15 pages, same order, same results; all drawings are new, and the formulas stand in one table. The version before is in the history (commit a9f4067).
+- **Counted after the test, from answers that were already committed. Nothing was run on the held-out rooms again:**
+  - *The lead by type of question* (`python report/extra.py types RUN_DIR`, `runs/heldout_v3_*_extra/types.txt`), ours minus the HiPer-style map at 80% coverage. Real: same object 6.0 (2.1 to 8.4), left or right 4.7 (0.0 to 8.4), last seen 9.4 (3.1 to 14.4). Synthetic: 7.1 (3.5 to 12.2), 2.0 (-3.1 to 6.6), 2.0 (-5.1 to 9.8).
+  - *Three questions with the answers of four systems*, chosen by a rule (`chosen` in `report/cases.py`, `runs/v3_facts/cases.json`): the only one that ours answers rightly and both maps wrongly; of those that nobody can settle, the one where the HiPer-style map is surest of a wrong answer; and our own surest mistake.
+  - *Look-alike pairs with one explanation only* (`report/pair_mistakes.py`, `runs/v3_facts/pair_mistakes.txt`). At least one of the two linked wrongly after a new visit: real final test 6.4% instead of 1.4% (5.0 points more, -1.8 to 8.2), synthetic development rooms 29.6% instead of 11.3% (18.3 points more, 11.7 to 24.2). So this is where several explanations pay off most. All systems are compared at one share of linked pairs, the largest that every one of them reaches. The fifth system reaches only 79% on the synthetic rooms, so the synthetic rows are now at 79% instead of 80%: ours 11.3% (was 11.6%), HiPer-style 14.6% (was 14.9%). The real rows did not change.
+- **Said too much in the drafts, corrected before the commit:**
+  - "First where things looked alike": on synthetic rooms the ConceptGraphs-style map is ahead there by 0.6 points (74.4% against 73.8%), and on new objects by 4.8 (89.2% against 84.4%). The report of this morning named only the removed objects, which was right for "both tests" but left these two out. Now all three are named, and the marks of the leading system are drawn on top.
+  - "Ahead however long ago the object was seen" holds against the rivals. Our own variant with one explanation is ahead within a visit on real rooms (92.1% against 91.8%) and after two or more visits on synthetic ones (59.0% against 53.9%, 214 questions of which 32% can be settled).
+  - "All others link at least 23.5% of the look-alikes wrongly" is true for the rivals, not for that variant (6.4%).
+  - "First in both rooms of the robot" with the weights of the other room: ahead of the three rivals in both, but that variant has 88 right in the kitchen, ours 87.
+- **Replaced:** `report/charts.py` and `report/drawings.py` by `graphs.py`, `sketches.py`, `plates.py`, `scene.py`, `letters.py`, `formulas.py` and `shown.py`. The paper uses the same drawings.
+- **Found and repaired:** `report/film.py` had not run since commit a9f4067, because it called a drawing that had changed. The film is rendered again with the new drawings and names the paper at its end.
+- **Tests:** `tests/test_paper.py` (form, numbers, drawings, and every statement that is made in words), `tests/test_drawings.py` (no words on other words, none outside the picture), `tests/test_report.py` (which cases a map leads, for each test).
+- **Unchanged:** method, settings, all saved answers.
+
 ## Dead ends and bugs worth remembering (Phase 3)
 - Merging overlapping pieces by a fixed rule: only about 7 in 10 such merges were right in a trial. It became a weighed possibility instead.
 - Considering all objects in the room at once: the 30 explanations were spent on irrelevant objects and real doubt disappeared. Only possible partners of the asked objects count now. With the later rule D25 in place the difference is smaller (`HOPS` in the sweeps).

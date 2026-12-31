@@ -5,6 +5,7 @@
 | `runs/heldout_v3_3rscan`, `runs/heldout_v3_3rscan_extra` | **Second held-out test**, 20 real rooms, 1,200 queries, code of `freeze-v3`, run once | **Main result.** D45 |
 | `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44 |
 | `runs/heldout_v3_{3rscan,synthetic}_extra/no_look_alike.txt` | The questions of both tests above for which no look-alike had been seen | Counted after the test from the committed answers: `python report/extra.py without RUN_DIR`. D53 |
+| `runs/heldout_v3_{3rscan,synthetic}_extra/types.txt` | The lead by type of question in both tests above | Counted after the test from the committed answers: `python report/extra.py types RUN_DIR`. D54 |
 | `runs/robot_synthetic_set`, `runs/robot_3rscan_set` | **Recordings of a robot** (ObChange), a kitchen and a living area, 120 questions each, code and settings of `freeze-v3`, run once | D52. The first is the main one, fixed before the run. Ours is not better than the simple methods. Counts per room, never pooled with other rooms |
 | `runs/robot_detector` | The same questions, with the boxes of OWLv2 instead of label boxes, run once | D52, rule 16 |
 | `runs/robot_refit` | The same questions, each room with weights and settings from the other robot room | Made after the run, reads the truth of the other room. Explains the result, is no test result |
@@ -24,6 +25,7 @@
 | `runs/v3_detector_3rscan` | Real development rooms with the usual boxes, the boxes of OWLv2, and those with one box per thing; every fourth frame and those the questions need; frozen settings | D43. A test of robustness, not a main result |
 | `runs/v3_facts` | Every text table of the second version | `scripts/development_tables.sh`, `report/development_extra.sh` |
 | `runs/v3_facts/space.*`, `inside.json` | The matching space on real development rooms, and what the method holds in the example of the report | Reads truth. D51; `report/space.py`, `report/cases.py` |
+| `runs/v3_facts/first.json`, `cases.json` | What the method holds in the first visit of the same example, and the three questions that the report and the paper show with the answers of four systems | For drawings only. D54; `report/cases.py` |
 | `runs/freeze_on_github.txt` | When GitHub received each frozen version, and when the held-out runs started | D51 |
 | `runs/2026-12-26_ls_install_check` | Living Scenes encoder and matcher on CPU | Behaviour only, not a result |
 | `runs/2026-12-26_3rscan_probe` | Two development visits of 3RScan | Data check |

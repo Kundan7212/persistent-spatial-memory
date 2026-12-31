@@ -271,7 +271,16 @@ Page 1, bin B in visit 2. Colours and size fit three bins of visit 1 equally wel
 A way to sort all places that matter into objects. Pairs alone can contradict each other. I keep the 100 best and weigh them. With only the best one the method is 3.6 points worse on real development rooms and 4.3 on synthetic ones.
 
 **Do explanations find the right match more often?**
-No, and the report says so: 80.7% against 82.0% for the best single pair. They help the answers: with only the best one, accuracy at 80% coverage is lower (see above). My reading is that they keep a second story open until something settles it, as in the example on page 1.
+No: 80.7% against 82.0% for the best single pair. They help the answers: with only the best one, accuracy at 80% coverage is lower (see above). And they help most where two things look alike. With only the best one, the method links at least one of two look-alikes wrongly in 29.6% of the synthetic pairs, with 100 in 11.3% (18.3 points fewer, 11.7 to 24.2). On real rooms it is 6.4% against 1.4%, but that difference may be chance (-1.8 to 8.2). My reading is that they keep a second story open until something settles it, as in the example on page 1.
+
+**Write the method on the board as formulas.**
+In words, what the section "Method" of the paper and Table 6 of the report write as formulas:
+1. *Match score:* a weighted sum of the differences between two places, plus a constant. There are three such sums: same visit, still there, moved. Each gives the log-odds that both places show one object in that way. Between two visits it may have stayed or moved, so these two odds are added.
+2. *How the weights are learned:* for every place, one choice among all earlier objects and "a new one". The chance of a choice is its score, exponentiated, divided by the sum over all choices. The weights make the true choices as likely as possible.
+3. *Explanations:* one explanation sorts all places into objects. Its weight is the exponential of the sum of its scores. I keep the 100 best and divide by their sum.
+4. *Same object:* add up the weights of all explanations in which A and B are one object.
+5. *Left or right:* take the likeliest pair of last places. The distance along x, divided by the error of both positions, gives the chance that A is left (the normal distribution).
+6. *Answer or not:* a fitted curve turns this into the chance of being right. Below the threshold the answer is "unknown".
 
 **When do you call a place empty?**
 When at least two later depth pictures pass through it: most of the old surface is in the picture, and more than 80% of the readings there lie 10 cm or more behind it. Hidden, out of the picture, or no depth: that says nothing. A missing box says nothing either.
@@ -418,7 +427,7 @@ Yes. It uses the 10 cm too, and I left it as it is. A mug that is gone from a co
 **How exact is the robot's own position?**
 Not very. Against the authors' reconstruction, a point one metre ahead is off by 1.1 cm in the kitchen (median) and by 6 cm at most, in the living area by 2.8 and 20 cm. I do not correct that for the systems, because a robot would not have a correction either. Only the boxes are placed with a corrected position; otherwise they would lie beside the things.
 
-## The report, page by page (15 pages, D53)
+## The report, page by page (15 pages, D53 and D54)
 One sentence for each page. If you can say these, you can lead somebody through the report.
 
 1. The task, the idea, and the main result: 81.1% right on real rooms where the required baseline gets 53.0%.
@@ -427,13 +436,13 @@ One sentence for each page. If you can say these, you can lead somebody through 
 4. The rooms, the two scores (right, and could anybody know?), what keeps the test honest, and the proof that no answer uses the future.
 5. The six systems with identical input, and the whole method in one picture.
 6. How two places are compared, why looks alone are not enough, and how whole stories are weighed.
-7. Where a thing is now: in view, remembered, or seen empty. How a chance becomes an answer or "unknown".
+7. Where a thing is now: in view, remembered, or seen empty. How a chance becomes an answer or "unknown". The whole method in formulas.
 8. What is remembered and what changes it. The first version, what was missing, the repair, and what each part is worth.
 9. The final test: first on real and on synthetic rooms, and what became of all questions.
-10. The same by type of question, by what happened to the object, by time, and by the state of the place.
+10. The same by type of question, by what happened to the object, and by time. How exact the positions are, and how often one is out of date.
 11. Worse input, learned features, and the boxes of a real detector.
 12. A robot's rooms, where most things are carried around: why the weights did not fit, and what helps.
-13. One case where ours and the alternative disagree, and four failures.
+13. Three questions with the answers of four systems, one case where ours and the alternative disagree, and four failures.
 14. The bonus: look-alikes exchanged, a match overturned. The cost, and the page to click on.
 15. How to check the numbers, the limits and what would come next, and the 25 fitted numbers.
 
@@ -441,4 +450,10 @@ One sentence for each page. If you can say these, you can lead somebody through 
 On page 15 in one table, each with what was measured and what I would do next, and on page 13 in four failures. Results that change what a claim means stand beside the claim, for example that no system was best in both robot rooms (page 12).
 
 **"Is it ahead everywhere?"**
-At 80% coverage on every type of question and after every length of time, yes. Not everywhere: on removed objects a rival map is ahead in both tests, and on synthetic rooms the HiPer-style map is level with it when about 60% must be answered.
+At 80% coverage it is ahead of all rivals on every type of question and after every length of time. Not everywhere: on removed objects a rival map is ahead in both tests. On synthetic rooms the ConceptGraphs-style map is also ahead on new objects (89% against 84%) and by less than a point where something looks alike, and the HiPer-style map is level with mine when about 60% must be answered. And my own variant with one explanation is ahead after two or more visits on synthetic rooms (59% against 54%), where only a third of the questions can be settled at all.
+
+**"There is a paper too. Is it published?"**
+No. It is the same work in the form of an IEEE conference paper, 10 pages, and nobody has reviewed it. Its numbers come from the same saved results, and a test compares them. The acknowledgment says how AI was used, because IEEE asks for that.
+
+**"How is the paper different from the report?"**
+The report follows the work in time and answers the assignment point by point. The paper argues one idea: "not matched" is not "gone", so a memory has to keep several explanations and say when it cannot know. It has the formulas and the algorithm in full.
