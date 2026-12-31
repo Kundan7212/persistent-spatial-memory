@@ -18,7 +18,7 @@ def test_every_number_in_the_report_comes_from_a_saved_output():
     assert pages <= build.MOST_PAGES == 15
     assert text.count('<section class="page"') == pages
     assert "{{" not in text and "}}" not in text
-    assert len(re.findall("<img", text)) >= 9  # the pictures are inside the page
+    assert len(re.findall("<img|<image", text)) >= 40  # the pictures are inside the page
     words = re.sub(r"<style>.*?</style>|<script>.*?</script>|<[^>]+>", " ", text, flags=re.S)
     assert not re.findall(r"\b(?:nan|inf|None(?! of))\b", words)
 
@@ -45,7 +45,8 @@ def test_the_sections_named_in_the_text_and_in_the_notes_exist():
 
 def test_the_titles_of_the_figures_say_what_the_final_tests_show():
     """Ours is ahead of every rival by type of question, by time, and with its “unknown” up to 70%
-    answered; the only case with a rival map ahead in both tests are removed objects."""
+    answered. By case a map is ahead on removed objects in both tests, and in synthetic rooms on new
+    ones and, just, on those with a look-alike."""
     rivals = [s for s in build.FOUR if s != "ours"]
     ahead = lambda row: all(row["ours"] > row[s] for s in rivals if s in row)  # noqa: E731
     behind = []
@@ -72,7 +73,7 @@ def test_the_titles_of_the_figures_say_what_the_final_tests_show():
         assert min(errs, key=errs.get) == "ours"
         (alone,) = build.rows_of(more / "no_look_alike.txt")
         assert ahead({s: build.share(alone[s]) for s in build.FOUR})
-    assert set.intersection(*behind) == {"removed"}
+    assert behind == [{"removed"}, {"removed", "appeared", "look_alike"}]
     for room in ("kitchen", "living"):  # with what the other robot room teaches ours is first
         assert ahead({s: int(build.robot(room, s, "right", "refit", "{}")) for s in build.FOUR})
     for tier in ("synthetic", "3rscan"):  # the leads named for worse input are those over the best
@@ -138,8 +139,10 @@ def test_the_readme_says_what_the_held_out_runs_say():
     twins = [build.mistake("real_test", s) for s in ("ours", "last_sighting")]
     swapped = f"links {twins[0]} of the look-alike pairs wrongly, the rivals {twins[1]} and more"
     noise = f"at most {build.worst_noise()} points"
+    one, many = (build.mistake("synthetic_dev", s) for s in ("single_hypothesis", "ours"))
+    best = f"{one} of the pairs in synthetic development rooms would be linked wrongly, not {many}"
     said = (alone, weak, *learned, *boxes, f"{twice}{' against '.join(right)}", swapped, noise)
-    assert all(words in readme for words in said)
+    assert all(words in readme for words in (*said, best))
 
 
 def test_the_readme_says_what_the_robot_runs_say():

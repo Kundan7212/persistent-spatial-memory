@@ -53,5 +53,13 @@ runs/hand_check/
 runs/**/*.png
 report/out/
 
+# Left over when the paper is built
+ieee_paper/out/
+ieee_paper/*.aux
+ieee_paper/*.bbl
+ieee_paper/*.blg
+ieee_paper/*.log
+ieee_paper/*.out
+
 # Local tool settings
 .claude/

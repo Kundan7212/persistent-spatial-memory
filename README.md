@@ -1,8 +1,9 @@
-# Persistent spatial memory
+# Persistent spatial memory (PSM)
 
 A camera visits a room several times. This system recognises objects across visits, remembers where each was last seen, and answers questions using only what the camera had seen by then. If the frames cannot settle a question, the answer is "unknown".
 
 - **Report:** [report/report.pdf](report/report.pdf), 15 pages, told in the order of the work; the first page holds the task, the idea and the main result.
+- **Paper:** [ieee_paper/paper.pdf](ieee_paper/paper.pdf), the same work in 10 pages, in the form of an IEEE conference paper, with the formulas and the algorithm. Not submitted or reviewed.
 - **Film:** [showcase/film.mp4](showcase/film.mp4), 2 minutes 23 seconds, no sound: a real robot, how a decision is taken, look-alikes, results and limits. More [clips and pictures](showcase/README.md).
 
 ![A robot's pictures of a kitchen counter on five visits, and beside them the counter from above with the place where the memory has the mug](showcase/robot_mug.webp)
@@ -37,17 +38,17 @@ On the robot's recordings shown above, where most things are carried around, no 
 
 ## How it works
 
-![Architecture: frames enter through a door that lets nothing later than the question pass; one row of boxes asks who an object is, the other where it is; both meet in the answer](report/figures/architecture.png)
+![Architecture in seven steps. Posed pictures enter, those later than the question are locked out. Then: see, remember places, compare them, look again through old places, weigh up to 100 explanations, answer or say "unknown"](report/figures/architecture.png)
 
 - **Matching space: no learned embedding.** Two identical bins look the same to any network. So every place where something stood is described by what can be measured: its surface, size, height, 29 colour shares, and whether it was seen empty later. Weighted sums of the differences give the odds that two places show one object. On real development rooms, a pair of one object beats a pair of two look-alikes 65% of the time by colours, 70% by learned features (DINOv2), and 89% by all evidence.
 
   ![Every place of the real kitchen as a small picture, places with similar colours close together; beside it, how often the best match is the same thing](showcase/robot_space.jpg)
 
   *The colours as a space, with the things of the real kitchen: the square roots of the 29 shares are a point, and the picture shows the plane that keeps most of their spread. The red mug, bowl and plate cannot be told apart by colour alone. Right: how often the best match is the right one. The submitted weights fail there, and a learned look would find most (see Limits and next steps).*
-- **Explanations.** Pairs can contradict each other, so the 100 best ways to sort all places into objects are weighed against each other, again for every question. New frames can overturn a match; old answers stay as they were.
+- **Explanations.** Pairs can contradict each other, so the 100 best ways to sort all places into objects are weighed against each other, again for every question. New frames can overturn a match; old answers stay as they were. This helps most with look-alikes: with only the best explanation, 29.6% of the pairs in synthetic development rooms would be linked wrongly, not 11.3%.
 - **Spatial reasoning.** A place is *in view now*, *remembered*, or *seen empty*, and it counts as empty only if later depth passed through it. A bin found where A stood makes it unlikely that the one across the room is A.
 
-The report draws each of these with the real numbers of one example (section 4).
+The report (section 4) and the paper draw each of these with the real numbers of one example.
 
 ## Limits and next steps
 
@@ -125,7 +126,7 @@ The real kitchen: `uv run psm serve --config data_robot/config.yaml --data data_
 
 ## Check the results tables without 3RScan
 
-`uv run python report/records.py check` writes the results table of each main run again from the committed per-question records, intervals included, and compares (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files, into `report/out/`. `uv run pytest` runs all tests.
+`uv run python report/records.py check` writes the results table of each main run again from the committed per-question records, intervals included, and compares (`runs/*/queries.jsonl`, `predictions_*.jsonl`, `judged.jsonl`). `uv run python report/build.py` builds the report from the same files, into `report/out/`, and `uv run python ieee_paper/make.py` the paper (needs LaTeX). `uv run pytest` runs all tests.
 
 ## Regenerate the synthetic development results (about 2 minutes)
 
@@ -171,6 +172,7 @@ The same for `living`. The whole recordings are 16 GB; the script takes three mo
 | `src/psm/synthetic/` | Synthetic rooms |
 | `src/psm/threerscan.py` | Turns 3RScan rooms into the same format |
 | `report/` | Builds the report and its drawings, checks the records, and the viewer |
+| `ieee_paper/` | The paper: its text, and `make.py`, which takes every number and drawing from the saved results |
 | `repro/living_scenes/` | Reproduction of a published matcher, and our diagnostic |
 | `splits/` | 3RScan rooms for development, reproduction and the final test |
 | `robot/` | The robot recordings: fetching, conversion, the test, clips and pictures |

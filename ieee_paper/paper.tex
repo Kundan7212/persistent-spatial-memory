@@ -1,0 +1,785 @@
+% Not Matched Is Not Gone. IEEE conference format, at most ten pages.
+% Numbers, tables and figures come from the saved outputs: python ieee_paper/make.py
+% Every file it writes is committed, so this file also compiles by itself.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts % for the figure below the title
+\pdfminorversion=7
+
+% \colourfalse gives the plain look of the IEEE template.
+\newif\ifcolour \colourtrue
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{algorithmic}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[skins]{tcolorbox}
+\usepackage[colorlinks,allcolors=link]{hyperref}
+
+\definecolor{deep}{HTML}{0B3C78}
+\definecolor{link}{HTML}{0B5CAD}
+\definecolor{tinted}{HTML}{E9F2FC}
+\definecolor{soft}{HTML}{5B6880}
+\definecolor{now}{HTML}{1F9D63}
+\definecolor{kept}{HTML}{5B83E8}
+\definecolor{empty}{HTML}{D9730D}
+\ifcolour\else
+  \colorlet{deep}{black}\colorlet{link}{black}\colorlet{soft}{black}\colorlet{tinted}{black!7}
+\fi
+
+\hypersetup{
+  pdftitle={Not Matched Is Not Gone: Persistent Spatial Memory with Competing Explanations and
+            Justified Abstention},
+  pdfauthor={Kundan Patidar}}
+
+% A measured number, by its key in numbers.tex. An unknown key stops the build.
+\input{numbers}
+\makeatletter
+\newcommand{\N}[1]{\ifcsname n@#1\endcsname\csname n@#1\endcsname
+  \else\PackageError{paper}{There is no number #1}{}\fi}
+
+% Rules of a table, without booktabs.
+\newcommand{\toprule}{\noalign{\vskip1pt\hrule height .9pt\vskip2.5pt}}
+\newcommand{\midrule}{\noalign{\vskip2pt\hrule height .4pt\vskip2.5pt}}
+\newcommand{\bottomrule}{\noalign{\vskip2pt\hrule height .9pt}}
+\newcommand{\ourrow}[1]{\rlap{\textcolor{tinted}{\rule[-.62ex]{#1}{2.45ex}}}}
+
+% Colour in headings and captions.
+\def\section{\@startsection{section}{1}{\z@}{1.6ex plus 1.4ex minus .5ex}{.7ex plus .8ex}%
+  {\normalfont\normalsize\centering\scshape\color{deep}}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{1.4ex plus 1.2ex minus .4ex}{.5ex plus .5ex}%
+  {\normalfont\normalsize\itshape\color{deep}}}
+\def\fnum@figure{\textcolor{link}{\textbf{\figurename~\thefigure}}}
+\newcommand{\head}[1]{\textbf{#1}}
+
+% An algorithm that floats like a figure (algorithm.sty needs float.sty).
+\newcounter{algo}
+\def\fps@algo{t}\def\ftype@algo{4}\def\ext@algo{loa}\def\fnum@algo{Algorithm~\thealgo}
+\newenvironment{algo}{\@float{algo}}{\end@float}
+
+% The opening figure stands across both columns below the title.
+\newcommand{\openingfigure}{%
+  \begin{minipage}{\textwidth}\def\@captype{figure}\centering
+    \includegraphics[width=\textwidth]{figures/opening}
+    \caption{\head{One question, asked twice.} Is B the blue bin A? In visit 2 nobody can know:
+      three bins of that look had been seen in visit 1 (A, C, D), and A's old place is out of
+      view. \N{gap} seconds later a bin is seen where A had stood, and B is another one, although
+      nothing about B has changed. Circles tell what is in view now, remembered, or seen empty;
+      bars show the confidence against the least that an answer needs. Below: the final
+      test in real rooms.}
+    \label{fig:opening}
+  \end{minipage}\vspace{1.1\baselineskip}}
+\makeatother
+
+% The three states of a place, as marks in the text.
+\newcommand{\state}[2]{\tikz[baseline=-.6ex]\draw[#1,fill=#1!22,line width=.55pt,#2](0,0)
+  ellipse[x radius=.75ex,y radius=.5ex];}
+\newcommand{\isnow}{\state{now}{}}
+\newcommand{\iskept}{\state{kept}{densely dashed}}
+\newcommand{\isempty}{\state{empty}{densely dashed}}
+
+\newcommand{\places}{\mathcal{P}}
+\newcommand{\para}[1]{\smallskip\noindent\textit{\textcolor{deep}{#1}}\hspace{.45em}}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1.5pt,topsep=2.5pt,parsep=0pt,
+  label=\textcolor{link}{\rule[.35ex]{.7ex}{.7ex}}}
+\newtcolorbox{idea}{enhanced,colback=tinted,colframe=link!40,boxrule=.5pt,arc=2.5pt,
+  left=5pt,right=5pt,top=3pt,bottom=2pt,boxsep=1pt,before skip=5pt,after skip=5pt,
+  fontupper=\normalsize}
+\renewcommand{\algorithmiccomment}[1]{\hfill\textcolor{soft}{\footnotesize$\triangleright$\,#1}}
+\algsetup{indent=1em,linenosize=\scriptsize,linenodelimiter=}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\renewcommand{\topfraction}{.95}
+\renewcommand{\dbltopfraction}{.95}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.85}
+\renewcommand{\dblfloatpagefraction}{.85}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+
+\input{tables}
+
+\begin{document}
+
+\title{\textcolor{deep}{Not Matched Is Not Gone:}\\
+Persistent Spatial Memory with Competing\\
+Explanations and Justified Abstention}
+
+\author{\IEEEauthorblockN{Kundan Patidar}
+\IEEEauthorblockA{Code, sample data, films and all saved answers:
+\href{https://github.com/Kundan7212/persistent-spatial-memory}{%
+github.com/Kundan7212/persistent-spatial-memory}}}
+
+\IEEEaftertitletext{\openingfigure}
+\maketitle
+
+\begin{abstract}
+A robot or an inventory camera returns to rooms that changed while nobody was looking: things
+were moved, removed or hidden, the detector misses some, and several look exactly alike. Object
+maps commit too early: they take an object without a match for gone, keep only the best match, and
+always answer. We show what this costs: of \N{gone.all} objects that a published matcher left
+unmatched in real rooms, \N{gone.still} were still there and only \N{gone.shown} had been shown to
+be gone. We present PSM, a persistent spatial memory that stores \emph{places} instead of objects,
+adds up all evidence for ``one object'' in a readable log-odds space, and keeps up to 100
+explanations of what happened, so a later view can overturn an earlier match. It tells whether
+two boxes show one object, whether one is now left or right of another, and where one was last seen,
+names the frames that prove it, or says ``unknown''. Every question has two labels, the true answer
+and whether the frames seen so far can settle it, which tells knowledge from luck. In 36 rooms
+unseen by any version, PSM is right in
+\N{real.at.ours} (real) and \N{syn.at.ours} (synthetic) of its answers at 80\% coverage:
+\N{real.ahead.last} and \N{syn.ahead.last} points above a last-sighting baseline, \N{real.ahead.hiper}
+and \N{syn.ahead.cg} above the better of two maps built from published rules. It links \N{pairs.ours}
+of real look-alike pairs wrongly, its rivals at least \N{pairs.least}. Matching rests on
+\N{weights} fitted numbers, without neural network or GPU.
+\end{abstract}
+
+\begin{IEEEkeywords}
+object permanence, re-identification, semantic mapping, data association, abstention, calibration
+\end{IEEEkeywords}
+
+\section{Introduction}
+A detector finds objects in single pictures. A robot that fetches things, or a
+camera that keeps an inventory, needs more: which object is which, where each one is now, and what
+cannot be known. Fig.~\ref{fig:opening} shows the difficulty in one question. A blue bin stands
+beside a rack; in the next visit a bin of the same look stands somewhere else. A matcher that goes
+by looks says ``same''. But more than one bin of that look had been there, and the old place is
+out of view: the right answer is ``unknown''. Seconds later a bin is seen at the old place, and the
+right answer is ``different''. What settles the question is not the object asked about, but
+another place in the room.
+
+Object maps tend to get such cases wrong because they commit too early, in three ways. They treat
+what was not matched as gone, although nobody looked. They keep one association, the best, and
+cannot go back. And they answer every question, however little has been seen. This paper makes the
+opposite choices and measures what they bring:
+\begin{itemize}
+\item \textbf{A diagnosis.} We reproduce a published matcher to the last digit and show on real
+  rooms that ``not matched'' is no proof of ``gone'' once objects can be out of sight
+  (Sec.~\ref{sec:breaks}).
+\item \textbf{A memory of places with competing explanations.} PSM stores places, each in view,
+  remembered or seen empty, and weighs up to 100 explanations of the whole room. Later evidence
+  can overturn a match; answers to earlier questions stay as they were (Sec.~\ref{sec:method}).
+\item \textbf{A readable evidence space.} Place, size, looks and emptiness add up in log-odds. All
+  \N{weights.sums} weights fit into one figure, and they are learned on the choice the memory really
+  makes.
+\item \textbf{A test of knowing.} Each question also says whether anybody could know. PSM is first
+  on all three types of question in 20 real and 16 synthetic rooms that no version had used, and
+  a robot's recordings show what such a memory must learn from its rooms
+  (Sec.~\ref{sec:results}).
+\end{itemize}
+
+\section{Related Work}
+Systems for changing scenes differ in what makes two views the same object, in what happens to an
+object nobody is looking at, and in whether they may decline (Table~\ref{tab:related}).
+
+\para{Objects across scans.} RIO~\cite{rio} introduced 3RScan and finds given objects again by
+learned 3D features. Living Scenes~\cite{livingscenes} matches all objects of two scans by a
+learned embedding of their shape, and ReScene4D~\cite{rescene4d} segments several scans together.
+All start from finished scans.
+
+\para{Maps that last.} ConceptGraphs~\cite{conceptgraphs} joins detections by overlap and semantic
+features and assumes that what it stored is still there. Panoptic Multi-TSDFs~\cite{panoptic} and
+Khronos~\cite{khronos} tell what is absent from what was not observed; Khronos asks whether a
+camera ray passed through the old spot, but does not re-link what moved. HiPer~\cite{hiper} lets
+the belief in an object fall only if its spot was visible, in the line of the persistence
+filter~\cite{persistence}. DejaVenu~\cite{dejavenu} and EvolvingNav~\cite{evolvingnav} keep such
+beliefs for navigation.
+
+\para{Memory from video.} Out of Sight, Not Out of Mind~\cite{outofsight} lifts first-person tracks
+to 3D and keeps the last position. Ledger~\cite{ledger} records a move only after repeated
+evidence, offline. REMIND~\cite{remind} marks near-ties between look-alikes as ambiguous.
+
+\para{Several hypotheses, and declining.} Keeping rival associations until evidence decides is the
+idea of multiple hypothesis tracking~\cite{mht}; judging accuracy together with coverage is that of
+selective classification~\cite{selective}; calibration~\cite{calibration} and conformal risk
+control~\cite{conformal} give a confidence its meaning. SafeVantage~\cite{safevantage} keeps ``no
+evidence'' apart from ``evidence of absence'' for single objects. In AbstainEQA~\cite{abstaineqa}
+the best model declines only 43\% of the questions it should, people 91\%.
+
+Each of these ideas is known by itself. PSM carries them through together, from every place in the
+room to the answer, its evidence and its confidence, and our test measures when an answer was
+justified.
+
+\begin{table}[t]
+\caption{Published answers to three choices, and ours}
+\label{tab:related}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l l l l@{}}
+\toprule
+& Same object by & Not seen means & May decline \\
+\midrule
+Living Scenes~\cite{livingscenes} & learned shape & removed or added & no \\
+ConceptGraphs~\cite{conceptgraphs} & overlap, semantics & still there & no \\
+Out of Sight~\cite{outofsight} & distance, looks & at last position & no \\
+Khronos~\cite{khronos} & geometry & ray through the spot & state only \\
+HiPer~\cite{hiper} & looks, distance & doubt, if visible & a probability \\
+SafeVantage~\cite{safevantage} & category & no evidence & yes \\
+\ourrow{\columnwidth}\textbf{PSM (ours)} & \textbf{all evidence,} & \textbf{remembered, or} &
+\textbf{yes, on every} \\
+\ourrow{\columnwidth} & \textbf{many stories} & \textbf{seen empty} & \textbf{question} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/fate}
+\caption{\head{``Not matched'' does not mean ``gone''.} What had become of the \N{gone.all} objects
+that a published matcher left unmatched in real rooms.}
+\label{fig:fate}
+\end{figure}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/architecture}
+\caption{\head{The whole method, with the real numbers of Fig.~\ref{fig:opening}.} Frames enter
+only up to the time of the question (1). Boxes become surfaces and colours (2) and are gathered into
+places (3), one per object, spot and visit. Every later depth picture is used to look through old
+places (5). Places are compared in the evidence space (4), and up to 100 explanations of the whole
+room are weighed (6), here three of them after the bin at A's old place has been seen. From them
+come the answer, its confidence and its evidence, or ``unknown'' (7).}
+\label{fig:architecture}
+\end{figure*}
+
+\section{The Assumption That Breaks}
+\label{sec:breaks}
+Living Scenes treats objects without a match as ``removed or added''~\cite{livingscenes}. That holds
+if every visit sees everything. We ran its released weights and matcher on its full test set of
+\N{repro.all} scan pairs, and all four numbers of its Table~2 came out as published (instance recall
+\N{repro.greedy}); optimal instead of greedy matching even gives \N{repro.optimal}. Then we ran the
+same matcher on \N{repro.pairs} pairs of visits to \N{repro.rooms} real rooms~\cite{rio} and looked
+up what had become of every object it left unmatched (Fig.~\ref{fig:fate}). Only \N{gone.shown} of
+\N{gone.all} had been shown to be gone. \N{gone.still} were still in the room, and for
+\N{gone.unseen} the old place had never been looked at.
+
+The error also runs the other way. \N{forced.of} objects that the later visit did not offer
+(\N{forced.share}, 95\% interval \N{forced.interval}) were matched to something else. A limit on
+similarity does not repair this: one that keeps 80\% of the true matches still lets \N{forced.limit}
+of the false ones through. Three rules follow, and PSM is built on them:
+\textbf{(R1)}~only a look through the old place proves that it is empty;
+\textbf{(R2)}~``a new object'' competes with every match, and more than one story stays open;
+\textbf{(R3)}~what the frames cannot settle is answered with ``unknown''.
+
+\section{Problem Statement}
+\label{sec:problem}
+\para{Input.} A camera visits a room several times and delivers frames
+$o_i=(I_i,D_i,K_i,T_i,t_i,v_i,\mathcal{B}_i)$: colour, depth, calibration, pose in the frame of the
+room, time, visit, and the boxes of a detector. Boxes carry no identity. $O_{\le t}$ is what has
+been seen by time $t$.
+
+\para{Questions.} At time $t$ a question $q$ points at one or two boxes of $O_{\le t}$.
+\textbf{Q1}~Same object? \textbf{Q2}~Is A now left or right of B, along the $x$ axis of the room?
+\textbf{Q3}~Where and when was A last seen? The answer is a value with its confidence, the frames
+that prove it and the state of each place, or ``unknown''.
+
+\begin{idea}
+\textbf{\textcolor{deep}{When can a question be answered?}} Let $\mathcal{W}(O_{\le t})$ be all
+histories of the room that would have given exactly the frames seen so far, and $y(q,w)$ the true
+answer in history $w$. The question is \emph{settled} if they all agree:
+\begin{equation}
+  s(q,t)=1\;\Longleftrightarrow\;\big|\{\,y(q,w):w\in\mathcal{W}(O_{\le t})\,\}\big|=1.
+  \label{eq:settled}
+\end{equation}
+\end{idea}
+
+\para{Two labels.} Besides the truth, every question carries the label $s$. If $s=0$, two histories
+with different answers give the same frames, and whatever a method says is wrong in one of them: the
+right response is ``unknown'', and a correct guess is luck. We compute $s$
+by rules from true identities and camera geometry. For example, two boxes in one picture are two
+objects, and an object found at a new place is an old one only if it is the sole candidate and its
+old place has been seen empty. A test changes all that the camera did not see and requires every
+label to stay.
+
+\para{Causality.} An answer may not depend on what comes later: for all streams $O$, $O'$,
+\begin{equation}
+  O_{\le t}=O'_{\le t}\;\Longrightarrow\;f(q,O)=f(q,O').
+  \label{eq:causal}
+\end{equation}
+All reasoning code reads frames through one function, \texttt{view(t)}. Tests delete, shuffle and
+alter everything after $t$ and require the same answer, confidence and evidence byte for byte.
+
+\section{Method}
+\label{sec:method}
+PSM (Fig.~\ref{fig:architecture}) stores only what need not be taken back, places, and works out
+who is who anew for each question. A detector is the only neural network it needs.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/again}
+\caption{\head{Only a look through the old place counts.} Top: what one later depth picture says
+about an old place, seen from the side. Bottom: how often the object really was at the place
+reported for ``last seen'', final test, best guesses included.}
+\label{fig:again}
+\end{figure}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/evidence}
+\caption{\head{The evidence space.} \textbf{(a)}~What is measured for two places.
+\textbf{(b)}~Everything the three sums have learned, for real and for synthetic rooms: blue speaks
+for one object, orange against it. The four other fitted numbers are the cost of a new object and
+the chance that a box is in its right place. \textbf{(c)}~The sum ``moved'' at work on
+Fig.~\ref{fig:opening}: looks tell B from the red bin E, but not from A, C and D. The last column
+also holds the small odds of ``still there''.}
+\label{fig:evidence}
+\end{figure*}
+
+\subsection{Places Instead of Objects}
+The depth inside a box, near the depth of its middle, gives the visible surface $S_b$ of the object
+in the frame of the room. A \emph{place} is one object at one spot during one visit. A box $b$ fits
+place $p$ by surface and by outline,
+\begin{equation}
+  \mathrm{fit}(b,p)=\frac{\big|\{x\in S_b:\;x\to p\}\big|}{|S_b|}
+  +\mathrm{IoU}\big(b,\pi(S_p)\big),
+  \label{eq:fit}
+\end{equation}
+where $x\to p$ means that $S_p$ is the stored surface nearest to $x$, within 10~cm, and $\pi$ projects
+it into the picture. The boxes of a frame are assigned one to one~\cite{hungarian}; a box with no fit above 0.2 opens a new place.
+A place keeps its surface in 5~cm voxels, the sum of its 29-bin colour histograms, its size and the
+IDs of its frames. On real development rooms \N{places.right} of the boxes with usable depth land in
+a place of the right object.
+
+\subsection{Looking Again}
+A missing box proves nothing; only depth does (R1). A later frame looks through place $p$ if at least
+60\% of the points of $S_p$ fall inside the picture, at least half of these have a depth reading, and
+\begin{equation}
+  \frac{\big|\{x\in S_p:\;D(x)>z(x)+10\,\mathrm{cm}\}\big|}{\big|\{x\in S_p:\;D(x)>0\}\big|}\;>\;0.8,
+  \label{eq:empty}
+\end{equation}
+with $z(x)$ the depth of the old point and $D(x)$ the depth measured there. Two such frames after the
+last sighting make the place \emph{seen empty}. If something stands in front, if the place is outside
+the picture or has no reading, nothing is learned. So each place is
+\isnow~\emph{in view now}, \iskept~\emph{remembered} or \isempty~\emph{seen empty}
+(Fig.~\ref{fig:again}).
+
+\subsection{The Evidence Space}
+Two bins of one make look alike, to a network as well. PSM therefore compares two places, $a$ earlier
+than $b$, by what can be measured (Fig.~\ref{fig:evidence}a): overlap, gap and distance of the
+surfaces, height above the floor, the Hellinger distance of the colours, the log-ratios of the
+sizes, and whether $a$ has been seen empty. A size cut off by the border of all its pictures counts
+as a lower limit only. Two places can belong to one object in three ways: within a visit, still
+there, or moved. Each has its own sum
+\begin{equation}
+  \ell_r(a,b)=\bm{w}_r^{\!\top}\bm{\varphi}_r(a,b)+\beta_r,\quad
+  r\in\{\text{visit},\text{still},\text{moved}\}.
+  \label{eq:sums}
+\end{equation}
+Between visits an object may have stayed or moved, so these two odds are added:
+\begin{equation}
+  \ell(a,b)=\begin{cases}
+    -30&\text{boxed in one picture,}\\
+    \ell_{\text{visit}}&\text{same visit,}\\
+    \log\!\big(e^{\ell_{\text{still}}}+e^{\ell_{\text{moved}}}\big)&\text{different visits,}
+  \end{cases}
+  \label{eq:odds}
+\end{equation}
+with $\ell_{\text{still}}=-30$ if $a$ was seen empty before $b$ appeared.\footnote{Where things can
+move during a visit, $\ell_{\text{moved}}$ is also added within a visit, once $a$ has been seen
+empty and before $b$ appears.} Zero is undecided; $+3$ means 20 to 1 for one object. Every weight can
+be read: in real rooms distance speaks about five times as strongly against a move as in synthetic
+ones, where bins are carried about (Fig.~\ref{fig:evidence}b).
+
+Fig.~\ref{fig:apart} shows what this is worth. For \N{space.pairs} pairs of places from real
+development rooms, colours tell one object from a look-alike in \N{space.colour} of cases, learned
+DINOv2 features~\cite{dinov2} in \N{space.learned}, and all evidence in \N{space.all}. Among
+\N{space.many} earlier places on average, the best one is right in \N{space.best} of cases, against
+\N{space.best.colour} and \N{space.best.learned}.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/apart}
+\caption{\head{Looks alone hardly tell look-alikes apart.} Pairs of places from different visits,
+12 real development rooms, fitted without the room itself. Large number: how often a pair of one
+object scores above a pair of look-alikes (a coin: 50\%).}
+\label{fig:apart}
+\end{figure}
+
+\subsection{From Pairs to Explanations}
+Pairs can contradict each other: if B is A, which bin stands at A's old place? PSM compares whole
+stories (R2). An \emph{explanation} $h$ sorts all places that matter into objects. These are the
+asked places, all that they could be ($\ell>-3$), and all that those could be in turn ($\ell>0$);
+without this second step a bin would be compared with A, but not with the bin it really is. Places
+are added in the order of time. Joining $b$ to object $g$ adds
+\begin{equation}
+  \Delta(b,g)=\max_{a\in g}\ell(a,b)+\!\!\sum_{\substack{a\in g\setminus\{a^{\ast}\}\\
+  v_a=v_b}}\!\!\min\big(0,\ell(a,b)\big)
+  \label{eq:gain}
+\end{equation}
+to the score $s_h$: the best link, at $a^{\ast}$, and all that speaks against it in the same visit. A
+new object costs $\kappa_b=\kappa$, or nothing in the first visit, because most things found later
+were there before.
+The 100 best explanations stay, with weights $w_h=e^{s_h}/\sum_{h'}e^{s_{h'}}$
+(Algorithm~\ref{alg:answer}). In Fig.~\ref{fig:explain} the comparison of A with B is the same at both
+moments; what changes the answer is that one story has lost its ground.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/explain}
+\caption{\head{Three of the explanations for B, before and after} a bin is seen where A had stood
+(dashed orange: the place left behind). If that bin is A, then B is not. The rest of the weight goes
+to other stories, such as a new bin.}
+\label{fig:explain}
+\end{figure}
+
+Nothing is stored between questions. Explanations are built again from the places known at time $t$,
+so a later frame can overturn a match, while a question about an earlier moment still gets the old
+answer, and \eqref{eq:causal} holds by construction.
+
+\begin{algo}
+\hrule height .9pt\vskip3pt
+\refstepcounter{algo}\label{alg:answer}%
+\noindent{\small\textbf{\textcolor{deep}{Algorithm~\thealgo}}\hspace{.5em}Answering question $q$ at
+time $t$}
+\vskip3pt\hrule height .4pt\vskip3pt
+\small
+\begin{algorithmic}[1]
+\REQUIRE frames $O_{\le t}$, weights, cost $\kappa$, threshold $\tau$
+\FOR{each new frame of $O_{\le t}$}
+  \STATE join its boxes to places by \eqref{eq:fit}, or open new ones
+  \STATE look through all old places by \eqref{eq:empty}
+\ENDFOR
+\STATE $R\gets$ asked places $\cup$ what they could be $\cup$ what those could be
+\STATE $H\gets\{(\emptyset,0)\}$ \COMMENT{explanations with scores}
+\FOR{$b\in R$ in the order of time}
+  \STATE $H'\gets\{(h+\text{new object }\{b\},\;s_h-\kappa_b):h\in H\}$
+  \FOR{$h\in H$ and each object $g\in h$ with $\Delta(b,g)>-3$}
+    \STATE $H'\gets H'\cup\{(h\text{ with }b\text{ in }g,\;s_h+\Delta(b,g))\}$
+  \ENDFOR
+  \STATE $H\gets$ the 100 best of $H'$
+\ENDFOR
+\STATE $w\gets\mathrm{softmax}(s)$;\; $(y,c)\gets$ answer by \eqref{eq:left}--\eqref{eq:confidence}
+\STATE $\hat p\gets$ calibrated $c$ by \eqref{eq:calibrate}
+\RETURN $(y,\hat p,\text{evidence, states})$ if $\hat p\ge\tau$, else ``unknown''
+\end{algorithmic}
+\vskip2pt\hrule height .9pt
+\end{algo}
+
+\subsection{Learning on the Real Choice}
+Weights fitted on single pairs fail here: nearly all pairs show two objects, so nearly every move
+looks unlikely, and ``new object'' wins. PSM instead learns the choice it has to make. For a place
+$b$ and the objects known before it,
+\begin{equation}
+  P(g\,|\,b)=\frac{e^{\Delta(b,g)}}{e^{-\kappa}+\sum_{g'}e^{\Delta(b,g')}},
+  \label{eq:choice}
+\end{equation}
+and the rest is the chance of a new object. All three sums and $\kappa$ are fitted together by maximising
+$\sum_b\omega_b\log P(g^{\ast}_b\,|\,b)$, with $\omega_b$ the root of the number of frames of $b$ (at
+most 20) and a weak pull towards the fit on pairs. The first version of PSM had only the latter;
+Sec.~\ref{sec:parts} shows what the change brought.
+
+\subsection{From Explanations to an Answer, or ``Unknown''}
+\textbf{Q1:} $p=\sum_{h:\,a\sim b}w_h$, the weight of all explanations that join both places.
+\textbf{Q3:} the last place of A's object in each explanation; $\sigma$ is the weight of the place
+that most of them name. \textbf{Q2:} for the likeliest pair of last places, with centres $x_A$, $x_B$
+and weight $\sigma$, the chance for ``left'' is
+\begin{equation}
+  P=\Phi\!\left(\frac{x_B-x_A}{\sqrt{\varepsilon_A^2+\varepsilon_B^2}}\right),\quad
+  \varepsilon=4\,\mathrm{cm}+\frac{\text{width}}{4\sqrt{\min(n,6)}}
+  \label{eq:left}
+\end{equation}
+after $n$ frames. The confidence multiplies all that can go wrong,
+\begin{equation}
+  c=\begin{cases}
+    \gamma\,\big(\tfrac12+\rho_A\rho_B\,|p-\tfrac12|\big)&\text{Q1}\\
+    \gamma\,\big(\tfrac12+\rho_A\rho_B\,\sigma\,|P-\tfrac12|\big)&\text{Q2}\\
+    \gamma\,\rho_A\,\sigma&\text{Q3}
+  \end{cases}
+  \label{eq:confidence}
+\end{equation}
+where $\rho$ is the chance that a box is in its right place, and $\gamma<1$ stands for an open
+question: 0.45 if something seen since could be the same object and nothing proves the opposite, and
+for ``now'' 0.4 if a place was not looked at again in this visit, 0.1 if it was seen empty. One small
+curve for each type of question turns $c$ into the chance of being right,
+\begin{equation}
+  \operatorname{logit}\hat p=\alpha\operatorname{logit}c+\beta+\delta_{\text{reason}},
+  \label{eq:calibrate}
+\end{equation}
+and PSM answers if $\hat p\ge\tau$ (R3). The threshold $\tau$ is the lowest at which 90\% of the given
+answers are right on development rooms left out of the fit (\N{tau.real} for real, \N{tau.syn} for
+synthetic rooms). Curves and thresholds are fitted in the same way for every system in this paper.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/study}
+\caption{\head{Three kinds of rooms, and what an answer counts as.} Every test had rooms of its own;
+one square is one room. 3RScan's pictures may not be passed on, so that room is drawn. Right: the
+second label \eqref{eq:settled} parts a justified answer from a lucky one, and a justified
+``unknown'' from a needless one. In brackets: share of the real and of the synthetic questions that
+nobody could settle. Kitchen picture: E.~Langer, ObChange, TU Wien, CC BY 4.0~\cite{obchange}.}
+\label{fig:study}
+\end{figure*}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/result}
+\caption{\head{Final test: PSM is right most often at equal coverage, in real and in synthetic
+rooms.} Top: share right among the 80\% of the questions each system is surest of, and the lead of
+PSM with 95\% intervals. Bottom: the same over all levels of coverage, and the confidence of PSM
+against the share of right answers, in eight groups of equal size.}
+\label{fig:result}
+\end{figure*}
+
+\section{Experimental Design}
+\label{sec:design}
+\para{Rooms.} Three kinds are used and never pooled (Fig.~\ref{fig:study}). \emph{Real:} rooms of
+3RScan~\cite{rio}, scanned again after changes, with real colour, depth and pose; boxes come from its
+labels, with 10\% missing and every edge moved by about 5\% of the side. \emph{Synthetic:} our own
+rendered rooms with three visits, the same noise in the boxes, noise in depth and an error in every
+pose; layouts, shapes and textures are new in each test. \emph{A robot's rooms:} the kitchen and the
+living area of ObChange~\cite{obchange}, five visits each, with the pose as the robot itself knew it.
+Rooms and questions were chosen to be hard, so the numbers are no estimate of an average room.
+
+\para{Questions and labels.} Twenty of each type per room: \N{real.n} real and \N{syn.n} synthetic
+ones in the final test. \N{real.cannot} and \N{syn.cannot} of them cannot be settled by anyone.
+``Last seen'' is right if time and place are, the place at most 5~cm outside the object's true box.
+Reversing any of the three judgement calls behind the second label moves our share of correct
+``unknown'' by at most \N{labels} points. The labels were checked blind, not by a person, but by the
+AI model that also wrote the label code (Claude). From the pictures alone it judged whether they
+settle the question, and agreed with \N{check.syn} synthetic and \N{check.real} real labels. It
+uncovered one wrong rule, corrected before any test room was opened.
+
+\begin{table*}[t]
+\caption{Final test in rooms that no version had used. Every system at its own threshold, except the
+first two columns.}
+\label{tab:main}
+\centering\footnotesize
+\maintable
+\vskip3pt
+\parbox{\textwidth}{\scriptsize\textcolor{soft}{(max): the system has a guess for at most this share
+of the questions. Right of these: share right among the given answers. Correct ``unknown'': declined,
+of the questions that nobody could settle; needless: of all others. AURC: mean error over all levels
+of coverage. ECE: mean gap between confidence and truth. Bold: best of its column; the three columns
+without it favour systems that answer little.}}
+\end{table*}
+
+\para{Protocol.} Rooms were fixed from the room list alone, a version was frozen by a git tag, then
+run once. The first version went through such a test and lagged behind on moved objects; the repair
+\eqref{eq:choice} was developed on development rooms and tested in 36 new ones. This paper reports
+that final test.\footnote{GitHub's log confirms ``tag first, then run'' for three of the four runs;
+the tag for the synthetic part of the final test arrived \N{late} after its start.} All intervals are
+95\% bootstrap intervals over 10,000 resamples of whole rooms, paired between systems. A script reads
+every result in this paper, with its tables and charts, from the saved answers.
+
+\para{Systems.} All get the same frames, boxes and colours, and the same calibration.
+\emph{Latest view} compares with the newest picture only. \emph{Last sighting} gives each box to the
+nearest stored object and never revises. The two maps are \emph{our re-implementations of published
+rules}, with colours instead of learned features, not the original systems.
+\emph{ConceptGraphs-style}~\cite{conceptgraphs} joins a box to the object it overlaps and resembles
+most, and never removes one. \emph{HiPer-style}~\cite{hiper} matches places visit by visit, one to
+one, by colours and distance; its belief falls with every visit and every look through a place. It is
+given our places and our test for empty ones, so that both differ only in linking and reasoning.
+\emph{PSM, one explanation} keeps only the best story. One thing is not equal: in real rooms PSM knows
+that a visit is still. Its lead is also given without this.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{The Final Test}
+PSM is right most often at 80\% coverage in both kinds of rooms, and no interval of its lead includes
+zero (Fig.~\ref{fig:result}, Table~\ref{tab:main}). In real rooms it answers \N{real.answered.ours} of
+the questions and is right in \N{real.right.ours} of these answers; the HiPer-style map answers
+\N{real.answered.hiper} and is right in \N{real.right.hiper}. The rule written down before the test
+said that this lead counts only if it holds without the knowledge that a visit is still. It does:
+\N{lead.told}. In synthetic rooms PSM answers \N{syn.answered.ours}; \N{syn.right.ours} of these
+answers are right instead of the intended 90\%, because its confidence is \N{too.sure} too high on the
+new shapes and colours. There the HiPer-style map is level with PSM near 60\% coverage.
+
+What becomes of all questions is shown in Fig.~\ref{fig:fates}. Of those that can be settled, PSM
+settles \N{real.settled} (real) and \N{syn.settled} (synthetic), more than any other system. Where
+nobody could know it says ``unknown'' in \N{real.unknown.ours} and \N{syn.unknown.ours} of cases.
+Rivals that answer less decline more; but at an equal share of answers, up to 70\%, the ``unknown'' of
+PSM is right more often than theirs. Fig.~\ref{fig:examples} shows three questions with all answers.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/fates}
+\caption{\head{Of the questions that can be settled, PSM settles most.} All questions of the final
+test, each system at its own threshold. Green on the right of each pair: a correct ``unknown''.}
+\label{fig:fates}
+\end{figure}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/examples}
+\caption{\head{Same frames, same boxes, four systems.} Three questions of the synthetic final test,
+picked by rule. Left: the only one that PSM answers rightly and both maps wrongly. Middle: two equal
+blocks, and nothing tells which one B was; of all such questions, the one where the HiPer-style map is
+surest of a wrong answer. Right: the wrong answer that PSM is surest of. Two equal barrels had changed
+places between the visits, which no picture shows. Grey: an ``unknown'' that was not needed.}
+\label{fig:examples}
+\end{figure*}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/cases}
+\caption{\head{First on every type of question, and where things were moved or missed.}
+Share right at 80\% coverage in the final test; a system without a mark has guesses for fewer
+questions. Leads in points with 95\% intervals, bold where these leave out zero.}
+\label{fig:cases}
+\end{figure*}
+
+\subsection{What Was Asked, and What Had Happened}
+PSM comes first on all three types of question in both tests (Fig.~\ref{fig:cases}). It leads where
+objects were moved and where the detector missed them, and just as clearly where no look-alike had
+been seen, so its lead is not a matter of ambiguous questions only. One of the maps is ahead for
+removed objects in both tests, and in synthetic rooms for new ones and, narrowly, for those with a
+look-alike. The states of a place mean what they say (Fig.~\ref{fig:again}): places in view still held the object in \N{real.there.now} and
+\N{syn.there.now} of cases, remembered ones in \N{real.there.kept} and \N{syn.there.kept}, and
+\N{real.empty} and \N{syn.empty} of those seen empty. The centre given for ``last seen'' is typically
+\N{pos.real}~cm off. Of the ``left or right'' answers in real rooms, \N{stale.ours} rest on an object
+that had moved unseen, against \N{stale.hiper} and \N{stale.cg} for the two maps.
+
+It also leads its rivals however long ago an object was last boxed (Fig.~\ref{fig:times}). In real rooms PSM is
+right in \N{gap.real.near} within a visit and in \N{gap.real.far} after two or more. After two visits
+in synthetic rooms only \N{gap.syn.far.can} of the questions can still be settled, and every system is
+close to one half.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/times}
+\caption{\head{Ahead of its rivals however long ago the object was seen.} Percent right at 80\% coverage, by the time
+since the object was last boxed: in the same visit, or before one or more visits. Final test.}
+\label{fig:times}
+\end{figure}
+
+\subsection{Look-Alikes}
+A pair is two identical objects, both boxed before a gap, not during it, and both after. After a new
+visit to real rooms PSM links \N{pairs.ours} of the pairs wrongly, the rivals between \N{pairs.least}
+and \N{pairs.most} at the same coverage (Fig.~\ref{fig:pairs}). Its lead over the HiPer-style map is
+\N{pairs.lead}. Part of this is the knowledge that two bins at two places of one still visit are two;
+without it, on development rooms, PSM still errs on \N{pairs.untold} against \N{pairs.untold.hiper}.
+In synthetic rooms it exchanges both bins in \N{swap.ours} of the pairs, the HiPer-style map in
+\N{swap.hiper}. This is where competing explanations pay off: with only the best one, PSM would link
+\N{pairs.syn.one} of the synthetic pairs wrongly, not \N{pairs.syn}, a difference of
+\N{pairs.syn.gain}. A match can also be taken back: in the synthetic development rooms PSM dropped
+\N{taken.back.wrong} wrong and \N{taken.back.right} right ones after later evidence.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/pairs}
+\caption{\head{Look-alikes linked wrongly after a gap.} Each system links the pairs it is surest of,
+as many as the others.}
+\label{fig:pairs}
+\end{figure}
+
+\subsection{What Each Part Is Worth}
+\label{sec:parts}
+Fig.~\ref{fig:parts} takes out one part at a time and calibrates again. Keeping several explanations is
+worth \N{part.3rscan.many} points in real and \N{part.synthetic.many} in synthetic rooms, learning on
+the real choice \N{part.synthetic.choice} in synthetic ones, where much is moved. Which part matters
+depends on the room: outlines without depth help on real scans only, the second step of the search
+where look-alikes abound. Calibration and the seen-empty check gain little here; they stay because they
+give the confidence and the third state their meaning.
+
+Fig.~\ref{fig:steps} compares the first version with this one. Learning on the real choice
+\eqref{eq:choice} is the main step: \N{moved.new} instead of \N{moved.old} right on moved synthetic
+objects, and \N{answered.new} instead of \N{answered.old} of the real questions answered, with about
+the same accuracy. In return it declines fewer of those that nobody can settle, \N{declined.real.new}
+instead of \N{declined.real.old}.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/parts}
+\caption{\head{What each part is worth.} Points at 80\% coverage that are lost without it, development
+rooms, with 95\% intervals. Blue: the interval leaves out zero.}
+\label{fig:parts}
+\end{figure}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/steps}
+\caption{\head{From the first version to this one.} The same questions of the development rooms, each
+room judged with values fitted on the others.}
+\label{fig:steps}
+\end{figure}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/worse}
+\caption{\head{Worse input costs little.} Percent right at 80\% coverage, synthetic development rooms
+filmed again with one thing made worse, all settings frozen.}
+\label{fig:worse}
+\end{figure}
+
+\subsection{Worse Input, Learned Features, a Real Detector}
+With up to 40\% of the boxes missing, edges off by 20\%, poses off by 6~cm or six times the depth noise,
+PSM loses at most \N{noise.most} points, and its lead over the HiPer-style map stays between
+\N{noise.leads} points (Fig.~\ref{fig:worse}).
+
+\begin{table}[t]
+\caption{Right at 80\% coverage with other looks and other boxes, 12 real development rooms}
+\label{tab:input}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\inputtable
+\end{table}
+
+The maps were designed for learned features, so all systems were also given frozen
+DINOv2~\cite{dinov2} features, with their settings searched and our weights fitted again
+(Table~\ref{tab:input}). None gains measurably on these rooms, where most furniture stays; PSM as
+submitted is \N{looks.lead} ahead of the HiPer-style map with learned looks.
+
+With the boxes of the detector OWLv2~\cite{owlv2} and all settings frozen, every system loses. PSM falls
+to \N{det.at} and its lead becomes uncertain, \N{det.lead}. The cause is known: \N{det.inside} of these boxes
+lie inside another one, a drawer in its cabinet, and two boxes in one picture count as proof of two
+objects. With one box per thing, for all systems, the lead is \N{one.lead} again; with boxes grouped by
+the truth PSM would reach \N{det.ceiling}. The confidence, too, has to be fitted to a detector: of the
+answers given on its boxes, \N{det.right} are right.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/robot}
+\caption{\head{A robot's kitchen.} \textbf{(a)}~One question over five visits, with everything as frozen.
+The mug is found again in the sink, missed beside the pitcher, where PSM says ``unknown'', taken for a red
+bowl, and found again. \textbf{(b)}~Best guesses in both rooms: as frozen, with weights fitted on the other
+room, and with a learned look (DINOv2) in addition; the maps got their best settings in the same way.
+Pictures: E.~Langer, ObChange, TU Wien, CC BY 4.0~\cite{obchange}; crops and boxes added.}
+\label{fig:robot}
+\end{figure*}
+
+\subsection{A Robot in a Kitchen}
+ObChange changes everything at once: small things carried around, a real clock, the robot's own pose.
+The rules of this test were written down first, and the method frozen on synthetic rooms was run once
+(Fig.~\ref{fig:robot}). No system was best in both rooms: last sighting led in the kitchen, the
+HiPer-style map in the living area, and the best guess of PSM was right in \N{robot.main} of 120 cases.
+The weights trusted nearness, which helps only where things stay: \N{robot.moved} of what is found again here had
+been moved, against \N{syn.moved} in the synthetic and \N{real.moved} in the 3RScan rooms. Of
+\N{robot.found} things found again, nearness alone finds the right earlier place for \N{robot.near},
+colours for \N{robot.colour}, a learned look for \N{robot.learned}. After the test, to explain it, we
+fitted the weights on the \emph{other} robot room: PSM rises to \N{robot.refit}, ahead of all
+three rivals in both.
+With a learned look as one more term of the sum it reaches \N{robot.looks}. The structure carries over,
+the weights do not.
+
+\subsection{Cost}
+On a laptop CPU (Intel i5-13420H, no GPU) PSM needs \N{cost.frame}~ms per frame and \N{cost.question}~s per
+question in the real rooms, with at most \N{cost.memory}~MB of Python objects. Explaining one object takes
+\N{cost.least} remembered places and \N{cost.most}, the most in any recording.
+
+\section{Limits and Outlook}
+\para{Boxes.} The main results use boxes from labels with noise and misses. With a detector, parts and
+wholes have to be told apart first: outlines instead of boxes, and ``A is a part of B''.
+
+\para{Weights belong to a kind of room.} How much is carried around differs from room to room, and with it
+what nearness is worth. This share can be estimated from the visits seen so far, and the weights can follow
+it.
+
+\para{Looks are colours and size.} Knowing the kind of each object would add \N{kinds} on 3RScan, and a
+learned look helped where no two things are identical. Both fit into \eqref{eq:sums} as one more term.
+
+\para{What cannot be seen.} Two identical objects that change places between visits look as if nothing had
+happened. Such questions stay in all tables, and no method can answer them.
+
+\para{Size of the study.} The final test has 36 rooms, the robot's two. The poses of 3RScan were optimised
+offline over whole scans; the synthetic rooms and the robot have no such advantage.
+
+\section{Conclusion}
+A missing match does not prove that something is gone, and a missing box does not prove that nothing is
+there. Taking this seriously leads to a memory of places, not a list of objects, to several explanations
+instead of one, and to ``unknown'' as an answer in its own right. In 36 unseen rooms this puts PSM first on
+every type of question at equal coverage, on a laptop CPU and with \N{weights} numbers that can be read.
+Where it meets limits, its parts show why, and where to go next.
+
+\section*{Acknowledgment}
+Claude Code (Anthropic) was used throughout: for the literature search, the code, running the experiments,
+the blind check of labels and drafting this paper. I set the goals and constraints, approved each phase and
+its design decisions, and am responsible for the content. The correction of the label rule before the
+held-out run was decided by Claude, at my request to follow common practice. The decisions, dead ends and
+corrected claims are logged in \texttt{docs/DECISIONS.md}. The work uses 3RScan~\cite{rio} under its terms
+and ObChange~\cite{obchange} by E.~Langer, TU Wien, under CC BY 4.0.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
