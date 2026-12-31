@@ -374,7 +374,7 @@ By looking at my own viewer. The map showed A and B at the same spot, which cann
 All my real evidence came from 3RScan: furniture, camera positions computed afterwards over the whole recording, no clock, and pictures I may not show. The robot recordings differ in all four points: small things on tables, positions as the robot knew them at that moment, a real clock, and a free licence. The method was already frozen, so nothing could be fitted on them.
 
 **What exactly is in them?**
-A Toyota robot with a depth camera passes the same furniture five times. I took two rooms: a kitchen counter, 50 seconds a visit, five visits in 17 minutes; and a living area, 100 seconds a visit. Between visits somebody moves cans, boxes, cups and balls. No two things are alike (the cups differ in colour and size), so they cannot test look-alikes.
+A Toyota robot with a depth camera passes the same furniture five times. I took two rooms: a kitchen counter, 50 seconds a visit, five visits in 17 minutes; and a living area, 100 seconds a visit, four of them within 20 minutes and the fifth 42 hours later. Between visits somebody moves cans, boxes, cups and balls. No two things are alike (the cups differ in colour and size), so they cannot test look-alikes.
 
 **Did you need 16 GB for it?**
 No. The recordings are zipped, and normally one must read a zipped file from its start. I enter it in the middle: look for the end of a block, try every possible starting bit, and accept only text and lengths that fit together. That gives single moments for about 1 MB each. Bytes that are not certain are never used (`robot/midstream.py`).
@@ -392,4 +392,4 @@ Two of the five visits to the living area call the four stacking cups a, b, c, d
 Yes. It uses the 10 cm too, and I left it as it is. A mug that is gone from a counter is hardly ever "seen empty" for it. That is a real limit for small things, and repairing it would be a new version.
 
 **How exact is the robot's own position?**
-Not very. Against the authors' reconstruction, a point one metre ahead is off by 1.1 cm in the kitchen (median) and by 6 cm at most. I do not correct that for the systems, because a robot would not have a correction either. Only the boxes are placed with a corrected position; otherwise they would lie beside the things.
+Not very. Against the authors' reconstruction, a point one metre ahead is off by 1.1 cm in the kitchen (median) and by 6 cm at most, in the living area by 2.8 and 20 cm. I do not correct that for the systems, because a robot would not have a correction either. Only the boxes are placed with a corrected position; otherwise they would lie beside the things.

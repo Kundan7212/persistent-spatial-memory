@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from show import FAINT, FINE, INK, RED, SOFT, Page, crop, frames_of, hue, numbered, whole
+from show import FAINT, FINE, INK, RED, SOFT, Page, crop, frames_of, hue, numbered, since, whole
 
 from psm.cli import read_config, settings_of
 from psm.eval.truth import load_truth
@@ -122,7 +122,7 @@ def draw(told, data, out):
         top = 12 + high * n
         page.paste(crop(show(d["view"][0]), d["view"][1]), 24, top + 30, 190, 190)
         page.box([24, top + 30, 214, top + 220], outline=RED, width=FINE * 4)
-        words = f"Visit {d['visit'] + 1}, {d['t']:.0f} s: something stands at"
+        words = f"Visit {d['visit'] + 1}, {since(d['t'])}: something stands at"
         page.text(24, top, f"{words} x {d['at'][0]:.2f}, y {d['at'][1]:.2f} m. What is it?", 20)
         for x, part in zip(columns, COLUMNS, strict=True):
             first, _, second = part.rpartition(" ")

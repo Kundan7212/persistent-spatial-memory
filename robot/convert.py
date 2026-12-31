@@ -9,10 +9,11 @@ Needs robot/fetch.py first. What the data says about an object in a visit:
 Boxes are made as for 3RScan: from the labelled surface that the depth picture confirms, loosened,
 some of them left out, and named anew in every frame. The camera pose is the robot's own, as it knew
 it at that moment. It drifts against the authors' reconstruction: a point 1 m ahead is off by 1 cm
-(median) in the kitchen and by up to 13 cm in the living area, which would put a box beside its
-object. So for the boxes, and only for them, the labelled surfaces are first laid onto the depth
-picture: all together, then each piece of furniture on its own, because the authors reconstructed
-each on its own. This reads ground truth, so nothing that answers questions may import it.
+(median) in the kitchen, by 3 cm in the living area and by up to 20 cm there, which would put a box
+beside its object. So for the boxes, and only for them, the labelled surfaces are first laid onto
+the depth picture: all together, then each piece of furniture on its own, because the authors
+reconstructed each on its own. This reads ground truth, so nothing that answers questions may
+import it.
 """
 
 from __future__ import annotations

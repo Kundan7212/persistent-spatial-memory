@@ -384,8 +384,15 @@ def strip(page, told, i, left, top, wide, high=16, size=13):
             page.text(x, top + high + 9, f"visit {s['visit'] + 1}", size, SOFT)
 
 
+def since(t):
+    """A moment, counted from the first picture. One visit came 42 hours after the others."""
+    return f"{t:.0f} s" if t < 7200 else f"{t / 3600:.1f} h"
+
+
 def ago(seconds):
-    return f"{seconds:.0f} s ago" if seconds < 90 else f"{seconds / 60:.0f} min ago"
+    if seconds < 90:
+        return f"{seconds:.0f} s ago"
+    return f"{seconds / 60:.0f} min ago" if seconds < 5400 else f"{seconds / 3600:.0f} h ago"
 
 
 def draw(told, i, picture, above, first, last, frame):
@@ -394,7 +401,7 @@ def draw(told, i, picture, above, first, last, frame):
     name = told["thing"].split("_", 1)[1].replace("_", " ")
     start = told["steps"][0]["visit"] + 1
     page.text(24, 14, f"“Where was A last seen?”   A is the {name} boxed in visit {start}", 24)
-    clock = f"visit {s['visit'] + 1}, {s['t']:.0f} s after the first picture"
+    clock = f"visit {s['visit'] + 1}, {since(s['t'])} after the first picture"
     left, top, wide, high = CAMERA
     camera(page, picture, s["boxes"], left, top, wide)
     page.box([left, top + high - 26, left + 8.2 * len(clock), top + high], fill=(0, 0, 0))
@@ -611,7 +618,7 @@ def abreast(visits, share):
         for b in f.boxes:
             at = [wide / color.shape[1] * v + (x, y)[i % 2] for i, v in enumerate(b.xyxy)]
             page.box(at, outline=YELLOW, width=FINE * 2)
-        page.text(x, y + high + 6, f"visit {k + 1}, {f.t:.0f} s after the first picture", 15)
+        page.text(x, y + high + 6, f"visit {k + 1}, {since(f.t)} after the first picture", 15)
     for i, words in enumerate(BESIDE.split("\n")):
         page.text(858, 421 + 27 * i, words, 17, INK if i < 6 else SOFT)
     return page.done()
@@ -651,7 +658,7 @@ def stills(told, data, out, columns=6):
             s, left = mine[i], side + n * (wide + 8)
             picture = Image.fromarray(by_name[s["frame"]].images()[0])
             camera(sheet, picture, s["boxes"], left, top, wide)
-            sheet.text(left, top + high + 3, f"{s['t']:.0f} s", 14, SOFT)
+            sheet.text(left, top + high + 3, since(s["t"]), 14, SOFT)
         for f in [f for f in frames if f.visit == v][::STRIDE]:
             above.add(f)
         s = [s for s in told["steps"] if s["visit"] == v][-1]
@@ -683,7 +690,7 @@ def summary(told, data, out):
         name, box = s["view"] if found else (s["frame"], None)
         picture = Image.fromarray(by_name[name].images()[0])
         camera(page, picture, [[*box, "A"]] if box else [], x, y, wide)
-        page.text(x, y + step - 50, f"Visit {v + 1}, {by_name[name].t:.0f} s", 18)
+        page.text(x, y + step - 50, f"Visit {v + 1}, {since(by_name[name].t)}", 18)
         words = "found at" if found else "remembered at"
         page.text(x, y + step - 28, "{} {:.2f}, {:.2f} m".format(words, *s["at"]), 17, SOFT)
     above = Above([f for f in frames if f.visit == 0], look)
