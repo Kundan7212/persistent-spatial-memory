@@ -2,7 +2,8 @@
 
 The exchange tables count "both swapped" and "one wrong" apart and give no interval for the
 second. This adds them up, with the paired difference to ours from resampling whole rooms.
-Added after the second held-out run (docs/DECISIONS.md D45). Reads saved answers, changes none.
+Added after the second held-out run (docs/DECISIONS.md D45, one explanation: D54). Reads saved
+answers, changes none.
 Usage: python report/pair_mistakes.py NAME=EXCHANGE_DIR ... > FILE
 """
 
@@ -15,7 +16,7 @@ import numpy as np
 from psm.eval.exchange import links, rates
 from psm.io import read_jsonl
 
-SHOWN = ("ours", "persistence_map", "greedy_map", "last_sighting")
+SHOWN = ("ours", "single_hypothesis", "persistence_map", "greedy_map", "last_sighting")
 DRAWS = 2000
 
 

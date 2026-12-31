@@ -1,0 +1,9 @@
+20 rooms, 10000 resamples of whole rooms
+
+## Accuracy at 80% coverage by type of question
+
+| Case | Questions | ours | persistence_map | greedy_map | last_sighting | ours minus persistence_map |
+| --- | --- | --- | --- | --- | --- | --- |
+| same_object | 400 | 92.2% | 86.1% | 79.4% | 78.4% | +6.0 (+2.1 to +8.4) |
+| left_right | 400 | 78.4% | 73.8% | - | 55.9% | +4.7 (+0.0 to +8.4) |
+| last_seen | 400 | 75.6% | 66.2% | 53.8% | 16.9% | +9.4 (+3.1 to +14.4) |

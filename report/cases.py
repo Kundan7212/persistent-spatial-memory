@@ -8,6 +8,9 @@ opposite     second held-out test: questions to which our method and its version
              explanation both gave an answer, and the answers contradict each other. The first one
              in which ours is right and the first one in which the other is right are drawn.
 failures     the most confident failure of each kind, as listed by `psm failures`.
+compared     three questions of the second held-out test with the answers of four systems, chosen by
+             the rules in `chosen`, not by hand.
+mug          one picture of each visit for the story of the robot's mug.
 small        the small pictures inside the report's drawings: frames, one box with its depth, and
              one picture of each kind of room. The robot's pictures are from ObChange (CC BY 4.0).
 Nothing is run on held-out rooms: their answers are the saved ones, only the frames are drawn.
@@ -23,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 from records import load
 from viewer import places
 
+from psm import perception
 from psm.cli import read_config, settings_of
 from psm.eval.evidence import RoomEvidence
 from psm.eval.make_queries import label
@@ -234,6 +238,48 @@ def inside():
         print(m["t"], m["explanations"], "explanations, B is", m["b_is"], "left", m["left"])
 
 
+def first():
+    """What the method holds in the first visit of the example, when A is boxed, and the surface
+    points of that box in their own colours: for the drawings of rooms (report/scene.py)."""
+    config, data, room = EXAMPLE
+    settings, log = settings_of(read_config(config)), read_room(data / "obs" / room)[0]
+    now, store = AsOfStore(log).view(float("inf")).frame(A.frame_id), AsOfStore(log)
+    truth = load_truth(data / "truth" / f"{room}.json")  # only to call things by their names
+    memory = Memory(settings.of("ours"), Perceiver())
+    memory.answer(store.view(now.t), Question("first", room, now.t, "last_seen", A))
+    places, of = [], memory.now.of
+    for s in memory.now.stays:
+        key = next(k for k, i in of.items() if i == s.index)
+        low, high = s.corners()
+        places.append(
+            {
+                "is": truth.objects[truth.boxes[key[0]][key[1]]].label,
+                "low": [round(float(v), 3) for v in low],
+                "high": [round(float(v), 3) for v in high],
+                "state": "now" if s.last_frame == now.frame_id else "remembered",
+            }
+        )
+    box = next(b for b in now.boxes if b.box_id == A.box_id)
+    color, depth = now.images()
+    perception.KEEP_POINTS, kept = 900, perception.KEEP_POINTS  # more of them, to draw a surface
+    points, pose, k = detect_box(now, box, color, depth).points, now.world_from_camera, now.k_color
+    perception.KEEP_POINTS = kept
+    seen = (points - pose[:3, 3]) @ pose[:3, :3]
+    u, v = (np.round(k[i, i] * seen[:, i] / seen[:, 2] + k[i, 2]).astype(int) for i in (0, 1))
+    eye, ahead = pose[:3, 3], pose[:2, 2]
+    out = {
+        "eye": [round(float(v), 3) for v in eye],
+        "ahead": [round(float(v), 3) for v in ahead / np.linalg.norm(ahead)],
+        "half_width": round(float(color.shape[1] / 2 / k[0, 0]), 4),
+        "a": of[(A.frame_id, A.box_id)],
+        "places": places,
+        "surface": [[round(float(c), 3) for c in p] for p in points],
+        "colors": ["#" + bytes(color[y, x]).hex() for x, y in zip(u, v, strict=True)],
+    }
+    (FACTS / "first.json").write_text(json.dumps(out) + "\n", newline="\n")
+    print(f"first.json: {len(places)} places, {len(points)} surface points")
+
+
 def opposite():
     lines = ["Both our method and its version with one explanation gave an answer.", ""]
     lines += ["| Rooms | Both answered | Opposite answers | Ours right | The other right |"]
@@ -297,6 +343,104 @@ def failures():
         names = [r.frame_id for r in refs] + said[i]["evidence"]
         strip(FRAMES / q.room, refs, names, f"failure_{name}.jpg")
         print(f"failure_{name}.jpg: {i}")
+
+
+def chosen(asked, said, judged):
+    """Three questions by rule: {name: query id}.
+
+    found    can be settled, ours is right and both maps answer wrongly: the one ours is surest of
+    nobody   cannot be settled, ours says "unknown" and the HiPer-style map, the strongest rival in
+             real rooms, answers wrongly: the one that map is surest of
+    mistake  the wrong answer that ours is surest of"""
+    ours = judged["ours"]
+    wrong = lambda s, i: judged[s][i].answered and not judged[s][i].correct  # noqa: E731
+    sure = lambda s: lambda i: said[s][i]["confidence"]  # noqa: E731
+    maps = "persistence_map", "greedy_map"
+    settled = [i for i in asked if ours[i].supported]
+    right = [i for i in settled if ours[i].answered and ours[i].correct]
+    open_ = [i for i in asked if not ours[i].supported and not ours[i].answered]
+    return {
+        "found": max((i for i in right if all(wrong(s, i) for s in maps)), key=sure("ours")),
+        "nobody": max((i for i in open_ if wrong(maps[0], i)), key=sure(maps[0])),
+        "mistake": max((i for i in asked if wrong("ours", i)), key=sure("ours")),
+    }
+
+
+def compared():
+    """The pictures of the chosen questions, and what four systems answered."""
+    run, systems = TESTS["Synthetic"], ("ours", "persistence_map", "greedy_map", "last_sighting")
+    asked = {q["query_id"]: parse_question(q) for q in read_jsonl(run / "queries.jsonl")}
+    said = {
+        s: {a["query_id"]: a for a in read_jsonl(run / f"predictions_{s}.jsonl")} for s in systems
+    }
+    judged = {s: {r.query_id: r for r in found} for s, found in load(run).items()}
+    words = {
+        "found": ("Half hidden, seen from two sides", "yes"),
+        "nobody": ("Two of a kind", "nobody can know"),
+        "mistake": ("Our surest mistake: a silent swap", "no"),
+    }
+    alone = [
+        i
+        for i, r in judged["ours"].items()
+        if r.supported
+        and r.answered
+        and r.correct
+        and all(judged[s][i].answered and not judged[s][i].correct for s in systems[1:3])
+    ]
+    assert len(alone) == 1, "the paper says that there is only one"
+    out = []
+    for name, i in chosen(asked, said, judged).items():
+        q, (title, truth) = asked[i], words[name]
+        if q.type != "same_object":
+            raise SystemExit(f"{i} is not about one object: write new words for it")
+        frames = AsOfStore(read_room(FRAMES / q.room)[0]).view(float("inf"))
+        shown = sorted(
+            (
+                (frames.frame(r.frame_id), {r.box_id: k})
+                for k, r in (("A", q.box_a), ("B", q.box_b))
+            ),
+            key=lambda f: f[0].t,
+        )
+        gap = shown[1][0].t - shown[0][0].t
+        same = shown[0][0].visit == shown[1][0].visit
+        pictures = []
+        for k, (frame, marks) in enumerate(shown):
+            file = f"case_{name}_{k + 1}.jpg"
+            save(drawn(frame, marks, beside=6, title=False).resize((480, 360)), file)
+            when = f"{gap:.0f} s later" if k and same else f"visit {frame.visit + 1}"
+            pictures.append({"file": file, "frame": frame.frame_id, "words": when})
+        answers = {}
+        for s in systems:
+            r, a = judged[s][i], said[s][i]
+            kind = "wrong" if r.answered else "none" if r.supported else "good"
+            kind = "good" if r.answered and r.correct else kind
+            told = f"{a['value']}, {a['confidence']:.0%}" if r.answered else "“unknown”"
+            answers[s] = {"words": told, "kind": kind}
+        # What the title and the truth say has to follow from the saved answers.
+        assert judged["ours"][i].supported == (name != "nobody")
+        assert (said["ours"][i]["value"] == "same") == (name != "nobody")
+        out.append(
+            {
+                "question_id": i,
+                "title": title,
+                "question": "A and B: one object?",
+                "truth": truth,
+                "pictures": pictures,
+                "systems": answers,
+            }
+        )
+        print(i, title, truth, {s: a["words"] for s, a in answers.items()})
+    text = json.dumps(out, indent=1, ensure_ascii=False)
+    (FACTS / "cases.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
+def mug():
+    """The pictures of the robot's mug, from ObChange (CC BY 4.0)."""
+    from shown import mug as steps
+
+    kitchen = AsOfStore(read_room(KITCHEN)[0]).view(float("inf"))
+    for n, step in enumerate(steps(), 1):
+        tile(kitchen.frame(step["frame"]), f"mug_{n}.jpg", 420)
 
 
 def overturned():
@@ -395,7 +539,10 @@ def small():
 if __name__ == "__main__":
     example()
     inside()
+    first()
     opposite()
     failures()
     overturned()
+    compared()
+    mug()
     small()

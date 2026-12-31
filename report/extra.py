@@ -6,9 +6,10 @@ answers: runs chosen systems on a data folder. "raw" leaves out calibration and 
 tables:  by case, the baselines as built, outdated places, what disagreements are about, and how
          well "unknown" is used when all systems answer equally often.
 without: the questions for which no look-alike had been seen, from the committed answers alone.
+types:   the same comparison for each type of question, from the committed answers alone (D54).
 Usage: python report/extra.py answers raw|not_told CONFIG DATA_DIR OUT_DIR
        python report/extra.py tables CONFIG DATA_DIR RUN_DIR RAW_RUN > FILE
-       python report/extra.py without RUN_DIR > FILE
+       python report/extra.py without|types RUN_DIR > FILE
 """
 
 import json
@@ -98,8 +99,8 @@ def by_case(judged, tags, seed):
         print(f"| {c} | {count} | {cells} | {gap[0]:+.1f} ({low:+.1f} to {high:+.1f}) |")
 
 
-def without(run):
-    """The same comparison where no look-alike of the asked things had been seen."""
+def compared(run, heading, parts):
+    """The same comparison for other parts of the questions: {name of the part: which rows}."""
     from records import load
 
     judged = load(run)
@@ -107,19 +108,20 @@ def without(run):
     names = sorted({r.room for r in judged["ours"]})
     rng = np.random.default_rng(seed)
     draws = [np.arange(len(names)), *rng.integers(len(names), size=(SAMPLES, len(names)))]
-    plain = {s: [r for r in judged[s] if not r.ambiguous] for s in SHOWN}
-    jobs = [([[r for r in plain[s] if r.room == k] for k in names], draws) for s in SHOWN]
+    kept = {(p, s): [r for r in judged[s] if parts[p](r)] for p in parts for s in SHOWN}
+    jobs = [([[r for r in rows if r.room == k] for k in names], draws) for rows in kept.values()]
     with ProcessPoolExecutor(4) as pool:
-        values = dict(zip(SHOWN, pool.map(at_80, jobs), strict=True))
-    gap = 100 * (values["ours"] - values["persistence_map"])
-    low, high = np.nanpercentile(gap[1:], [2.5, 97.5])
+        values = dict(zip(kept, pool.map(at_80, jobs), strict=True))
     print(f"{len(names)} rooms, {SAMPLES} resamples of whole rooms")
-    print("\n## Accuracy at 80% coverage where no look-alike had been seen\n")
+    print(f"\n## Accuracy at 80% coverage {heading}\n")
     print("| Case | Questions | " + " | ".join(SHOWN) + " | ours minus persistence_map |")
     print("| --- " * (len(SHOWN) + 3) + "|")
-    cells = " | ".join(percent(values[s][0]) for s in SHOWN)
-    count = len(plain["ours"])
-    print(f"| no_look_alike | {count} | {cells} | {gap[0]:+.1f} ({low:+.1f} to {high:+.1f}) |")
+    for p in parts:
+        gap = 100 * (values[p, "ours"] - values[p, "persistence_map"])
+        low, high = np.nanpercentile(gap[1:], [2.5, 97.5])
+        cells = " | ".join(percent(values[p, s][0]) for s in SHOWN)
+        count = len(kept[p, "ours"])
+        print(f"| {p} | {count} | {cells} | {gap[0]:+.1f} ({low:+.1f} to {high:+.1f}) |")
 
 
 def equal_share(judged):
@@ -223,7 +225,12 @@ if __name__ == "__main__":
     if sys.argv[1] == "answers":
         answers(sys.argv[2], read_config(Path(sys.argv[3])), Path(sys.argv[4]), Path(sys.argv[5]))
     elif sys.argv[1] == "without":
-        without(Path(sys.argv[2]))
+        plain = {"no_look_alike": lambda r: not r.ambiguous}
+        compared(Path(sys.argv[2]), "where no look-alike had been seen", plain)
+    elif sys.argv[1] == "types":
+        types = ("same_object", "left_right", "last_seen")
+        parts = {t: lambda r, t=t: r.type == t for t in types}
+        compared(Path(sys.argv[2]), "by type of question", parts)
     else:
         config, data, run, raw = read_config(Path(sys.argv[2])), *map(Path, sys.argv[3:6])
         queries, judged = (

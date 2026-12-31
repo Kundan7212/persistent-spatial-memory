@@ -1,0 +1,110 @@
+[
+ {
+  "question_id": "syn_heldout_v3_12_q001",
+  "title": "Half hidden, seen from two sides",
+  "question": "A and B: one object?",
+  "truth": "yes",
+  "pictures": [
+   {
+    "file": "case_found_1.jpg",
+    "frame": "syn_heldout_v3_12_v1_0025",
+    "words": "visit 2"
+   },
+   {
+    "file": "case_found_2.jpg",
+    "frame": "syn_heldout_v3_12_v1_0040",
+    "words": "5 s later"
+   }
+  ],
+  "systems": {
+   "ours": {
+    "words": "same, 80%",
+    "kind": "good"
+   },
+   "persistence_map": {
+    "words": "different, 91%",
+    "kind": "wrong"
+   },
+   "greedy_map": {
+    "words": "different, 85%",
+    "kind": "wrong"
+   },
+   "last_sighting": {
+    "words": "different, 81%",
+    "kind": "wrong"
+   }
+  }
+ },
+ {
+  "question_id": "syn_heldout_v3_00_q002",
+  "title": "Two of a kind",
+  "question": "A and B: one object?",
+  "truth": "nobody can know",
+  "pictures": [
+   {
+    "file": "case_nobody_1.jpg",
+    "frame": "syn_heldout_v3_00_v0_0044",
+    "words": "visit 1"
+   },
+   {
+    "file": "case_nobody_2.jpg",
+    "frame": "syn_heldout_v3_00_v1_0013",
+    "words": "visit 2"
+   }
+  ],
+  "systems": {
+   "ours": {
+    "words": "“unknown”",
+    "kind": "good"
+   },
+   "persistence_map": {
+    "words": "same, 95%",
+    "kind": "wrong"
+   },
+   "greedy_map": {
+    "words": "“unknown”",
+    "kind": "good"
+   },
+   "last_sighting": {
+    "words": "“unknown”",
+    "kind": "good"
+   }
+  }
+ },
+ {
+  "question_id": "syn_heldout_v3_11_q013",
+  "title": "Our surest mistake: a silent swap",
+  "question": "A and B: one object?",
+  "truth": "no",
+  "pictures": [
+   {
+    "file": "case_mistake_1.jpg",
+    "frame": "syn_heldout_v3_11_v0_0024",
+    "words": "visit 1"
+   },
+   {
+    "file": "case_mistake_2.jpg",
+    "frame": "syn_heldout_v3_11_v1_0035",
+    "words": "visit 2"
+   }
+  ],
+  "systems": {
+   "ours": {
+    "words": "same, 100%",
+    "kind": "wrong"
+   },
+   "persistence_map": {
+    "words": "same, 96%",
+    "kind": "wrong"
+   },
+   "greedy_map": {
+    "words": "same, 97%",
+    "kind": "wrong"
+   },
+   "last_sighting": {
+    "words": "“unknown”",
+    "kind": "none"
+   }
+  }
+ }
+]
