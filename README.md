@@ -2,7 +2,7 @@
 
 A camera visits a room several times. This system recognises objects across visits, remembers where each was last seen, and answers questions using only what the camera had seen by then. If the frames cannot settle a question, the answer is "unknown".
 
-- **Report:** [report/report.pdf](report/report.pdf), 29 pages, of which 8 are appendices; the first page holds the task and the main result.
+- **Report:** [report/report.pdf](report/report.pdf), 15 pages, told in the order of the work; the first page holds the task, the idea and the main result.
 - **Film:** [showcase/film.mp4](showcase/film.mp4), 2 minutes 23 seconds, no sound: a real robot, how a decision is taken, look-alikes, results and limits. More [clips and pictures](showcase/README.md).
 
 ![A robot's pictures of a kitchen counter on five visits, and beside them the counter from above with the place where the memory has the mug](showcase/robot_mug.webp)
@@ -30,7 +30,7 @@ In brackets: 95% intervals over rooms. The two maps are not those systems, only 
 **Read these with it:**
 
 - On real rooms only ours is told that nothing moves during a visit. Without that it is 3.1 points (1.0 to 5.6) ahead of the HiPer-style map.
-- Learned features do not close the gap. With DINOv2 instead of colours, on development rooms, that map does not gain measurably, and ours, without them, stays 6.9 points (2.3 to 10.1) ahead. With both advantages taken away at once the lead is not certain: 4.0 points (-1.0 to 8.7).
+- Learned features do not close the gap. With DINOv2 instead of colours, on development rooms, that map does not gain measurably, and ours, without them, stays 6.9 points (2.3 to 10.1) ahead. With both advantages taken away at once the lead is not certain: 4.0 points (−1.0 to 8.7).
 - This is the second version. The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and in synthetic rooms it was clearly worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
 - **Main weakness:** "left or right" is answered too boldly. One confidence threshold serves all types of question. On synthetic rooms only 72.4% of the "left or right" answers are right, although 90% was asked for over all types together. One threshold per type would repair that only in part.
 - **Not solved:** the real boxes come from 3RScan's labels, with errors added. With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer clear. It takes a thing and a box on a part of it for two things.
@@ -82,10 +82,10 @@ uv run psm serve
 | Asked for | Where to look | Command above |
 |---|---|---|
 | **Research depth:** the reproduced result informs a design decision or exposes a limitation | Report, section 2; `repro/living_scenes/README.md` | |
-| **System design:** a remembered position is not a current one | Report, sections 4 and 5; every answer says "in view now", "remembered" or "seen empty" | `psm explain`, `psm serve` |
-| **Evaluation rigor:** ambiguous cases, held-out rooms, accuracy with coverage | Report, sections 5, 6 and 8; `docs/EVAL_PROTOCOL.md`; `runs/heldout_v3_*/table.md` | `records.py check` writes the tables again from the saved answers |
+| **System design:** a remembered position is not a current one | Report, sections 4 and 6; every answer says "in view now", "remembered" or "seen empty" | `psm explain`, `psm serve` |
+| **Evaluation rigor:** ambiguous cases, held-out rooms, accuracy with coverage | Report, sections 3, 6, 7 and 8; `docs/EVAL_PROTOCOL.md`; `runs/heldout_v3_*/table.md` | `records.py check` writes the tables again from the saved answers |
 | **Reproducibility:** replay a query, inspect its evidence, regenerate the table | `runs/explain/` after `psm explain` | `psm replay --small`, `robot/replay.py`, `psm explain`, `records.py check` |
-| An answer never cites a future frame | Report, section 7; `src/psm/store.py`; `tests/test_causality.py` | `uv run pytest tests/test_causality.py` |
+| An answer never cites a future frame | Report, section 3; `src/psm/store.py`; `tests/test_causality.py` | `uv run pytest tests/test_causality.py` |
 | **Bonus:** exchanged look-alikes; new evidence overturns a match | Report, section 9 | `psm overturn` |
 
 `replay --small` reruns a small committed clip of a synthetic room and fails unless every answer and the results table match the committed ones; `robot/replay.py` does the same with a few pictures of the real kitchen. `psm explain` answers one question again from nothing, checks it against the saved answer, and draws the frames it relied on.

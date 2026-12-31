@@ -8,8 +8,10 @@ opposite     second held-out test: questions to which our method and its version
              explanation both gave an answer, and the answers contradict each other. The first one
              in which ours is right and the first one in which the other is right are drawn.
 failures     the most confident failure of each kind, as listed by `psm failures`.
+small        the small pictures inside the report's drawings: frames, one box with its depth, and
+             one picture of each kind of room. The robot's pictures are from ObChange (CC BY 4.0).
 Nothing is run on held-out rooms: their answers are the saved ones, only the frames are drawn.
-Synthetic frames only. Usage: python report/cases.py
+No picture of 3RScan. Usage: python report/cases.py
 """
 
 import json
@@ -28,8 +30,8 @@ from psm.eval.truth import load_truth
 from psm.explain import STATUS, WHY
 from psm.io import read_jsonl, read_room
 from psm.memory.identity import FEATURES, NEVER, hypotheses, left_at, was_left
-from psm.memory.system import Memory, blur
-from psm.perception import Perceiver
+from psm.memory.system import UNPROVEN, Memory, blur
+from psm.perception import Perceiver, detect_box
 from psm.runner import answer_one
 from psm.schema import BoxRef, Question, parse_question
 from psm.store import AsOfStore
@@ -40,6 +42,15 @@ TESTS = {"Real": Path("runs/heldout_v3_3rscan"), "Synthetic": Path("runs/heldout
 FRAMES = Path("data/synthetic/heldout_v3/obs")
 RED, BLUE, OTHER = (214, 39, 40), (30, 80, 230), (185, 185, 185)
 SCALE, GAP = 2, 14
+LEAVE_OUT = {  # frames that show nothing more than their neighbours
+    "failure_stale.jpg": ("syn_heldout_v3_00_v2_0025",),
+    "failure_needless.jpg": ("syn_heldout_v3_04_v1_0000", "syn_heldout_v3_04_v1_0032"),
+    "opposite_ours.jpg": ("syn_heldout_v3_01_v1_0006",),
+}
+KITCHEN = Path("data/robot/rooms/obs/robot_kitchen")
+ROBOT = Path("runs/robot_synthetic_set")
+ASKED = {"same": "robot_kitchen_q034", "side": "robot_kitchen_q040", "seen": "robot_kitchen_q110"}
+TIMELINE = ("v0_0000", "v0_0024", "v0_0028", "v1_0000", "v1_0014", "v1_0025", "v1_0036", "v2_0018")
 
 EXAMPLE = Path("configs/synthetic_dev.yaml"), Path("data/synthetic/dev"), "syn_dev_06"
 A, B = BoxRef("syn_dev_06_v0_0028", "b779"), BoxRef("syn_dev_06_v1_0014", "b513")
@@ -76,9 +87,11 @@ def drawn(frame, marks, beside=3, title=True):
 
 
 def strip(room, refs, names, out):
-    """The named frames side by side, in order of time."""
+    """The named frames side by side, in order of time. Of more than four, those in LEAVE_OUT are
+    not drawn, so that the others stay large enough to be read."""
     view = AsOfStore(read_room(room)[0]).view(float("inf"))
-    tiles, shown = [], sorted((view.frame(n) for n in set(names)), key=lambda f: f.t)
+    names = [n for n in dict.fromkeys(names) if n not in LEAVE_OUT.get(out, ())]
+    tiles, shown = [], sorted((view.frame(n) for n in names), key=lambda f: f.t)
     for frame in shown:
         mine = {
             r.box_id: k for r, k in zip(refs, "AB", strict=False) if r.frame_id == frame.frame_id
@@ -190,6 +203,15 @@ def inside():
                     "to_b": pair,
                 }
             )
+        said = memory.answer(store.view(now.t), Question("inside", room, now.t, "last_seen", A))
+        found = memory.found[0]
+        steps = {
+            "box": memory._box_sure(A),
+            "share": found.sure,
+            "doubt": UNPROVEN if found.rival else 1.0,
+            "calibrated": said.confidence,
+            "threshold": memory.s.threshold,
+        }
         eye, ahead = now.world_from_camera[:2, 3], now.world_from_camera[:2, 2]
         half = now.images()[0].shape[1] / 2 / now.k_color[0, 0]
         moments.append(
@@ -204,6 +226,7 @@ def inside():
                 "b_is": {k: round(v, 4) for k, v in sorted(shares.items(), key=lambda x: -x[1])},
                 "explanations": len(kept),
                 "left": round(memory._left(a, b), 6),
+                "last_seen": {k: round(v, 4) for k, v in steps.items()},
             }
         )
     (FACTS / "inside.json").write_text(json.dumps(moments, indent=1) + "\n", newline="\n")
@@ -287,9 +310,92 @@ def overturned():
     print(f"overturned.jpg: {first['value']}, then {last['value']}: {names}")
 
 
+def tile(frame, out, wide=280, high=None, boxes=False):
+    """One frame, small, for a drawing. `high` cuts it to that height around its middle."""
+    picture = Image.fromarray(frame.images()[0])
+    scale = wide / picture.width
+    picture = picture.resize((wide, round(scale * picture.height)), Image.Resampling.LANCZOS)
+    if boxes:
+        pen = ImageDraw.Draw(picture)
+        for box in frame.boxes:
+            pen.rectangle([scale * v for v in box.xyxy], outline=(250, 204, 21), width=2)
+    if high:
+        top = (picture.height - high) // 2
+        picture = picture.crop((0, top, wide, top + high))
+    save(picture, out)
+
+
+def cut(frame, ref, out_color, out_depth, size=(240, 190)):
+    """The surroundings of one box: in colour, and as depth with the surface points kept."""
+    box = next(b for b in frame.boxes if b.box_id == ref.box_id)
+    color, depth = frame.images()
+    found, pose, k = detect_box(frame, box, color, depth), frame.world_from_camera, frame.k_depth
+    seen = (found.points - pose[:3, 3]) @ pose[:3, :3]
+    x0, y0, x1, y1 = box.xyxy
+    high = 1.35 * (y1 - y0)
+    wide, middle = high * size[0] / size[1], ((x0 + x1) / 2, (y0 + y1) / 2)
+    left, top = middle[0] - wide / 2, middle[1] - high / 2
+    scale, field = size[1] / high, (left, top, left + wide, top + high)
+    near, far = np.percentile(depth[depth > 0], [2, 98])
+    shade = 235 - 150 * np.clip((depth - near) / (far - near), 0, 1)
+    grey = np.repeat(np.where(depth > 0, shade, 60).astype(np.uint8)[:, :, None], 3, axis=2)
+    for picture, out in ((color, out_color), (grey, out_depth)):
+        part = Image.fromarray(picture).crop([round(v) for v in field])
+        part = part.resize(size, Image.Resampling.LANCZOS)
+        pen = ImageDraw.Draw(part)
+        if out == out_depth:
+            for x, y, z in seen:
+                u, v = k[0, 0] * x / z + k[0, 2], k[1, 1] * y / z + k[1, 2]
+                u, v = scale * (u - left), scale * (v - top)
+                pen.ellipse([u - 3, v - 3, u + 3, v + 3], fill=(11, 92, 173))
+        corners = [scale * (v - o) for v, o in zip(box.xyxy, (left, top) * 2, strict=True)]
+        pen.rectangle(corners, outline=RED, width=5)
+        save(part, out)
+
+
+def asked(frames):
+    """One real question of each type with its pictures, picked by hand to show what goes in and
+    what comes out. The last picture is the one that the answer to "last seen?" names."""
+    questions = {q["query_id"]: parse_question(q) for q in read_jsonl(ROBOT / "queries.jsonl")}
+    said = {a["query_id"]: a for a in read_jsonl(ROBOT / "predictions_ours.jsonl")}
+    for name, i in ASKED.items():
+        q, shown = questions[i], []
+        for letter, ref in (("A", q.box_a), ("B", q.box_b)):
+            if ref:
+                shown.append((frames.frame(ref.frame_id), {ref.box_id: letter}))
+            else:
+                shown.append((frames.frame(said[i]["value"]["frame_id"]), {}))
+        for k, (frame, marks) in enumerate(shown, 1):
+            whole = drawn(frame, marks, beside=4, title=False)
+            save(whole.resize((400, 300), Image.Resampling.LANCZOS), f"ask_{name}_{k}.jpg")
+
+
+def small():
+    """The pictures inside the drawings: frames before and after the question, one box, its depth,
+    and one picture of each kind of room."""
+    room = EXAMPLE[1] / "obs" / EXAMPLE[2]
+    log = read_room(room)[0]
+    view = AsOfStore(log).view(float("inf"))
+    for i, name in enumerate(TIMELINE, 1):
+        tile(view.frame(f"{EXAMPLE[2]}_{name}"), f"time_{i}.jpg", 200)
+    cut(view.frame(A.frame_id), A, "see_color.jpg", "see_depth.jpg")
+    look = Perceiver().look(view.frame(A.frame_id)).depth
+    near, far = np.percentile(look[look > 0], [2, 98])
+    shade = (235 - 150 * np.clip((look - near) / (far - near), 0, 1)).astype(np.uint8)
+    kept = Image.fromarray(shade).resize((240, 180), Image.Resampling.NEAREST)
+    save(kept.convert("RGB"), "kept_depth.jpg")
+    test = AsOfStore(read_room(FRAMES / "syn_heldout_v3_04")[0]).view(float("inf"))
+    tile(test.frame("syn_heldout_v3_04_v1_0030"), "room_test.jpg", 360, 250)
+    kitchen = AsOfStore(read_room(KITCHEN)[0]).view(float("inf"))
+    tile(kitchen.frame("robot_kitchen_v1_0087"), "room_robot.jpg", 360, 250)
+    asked(kitchen)
+    print("small pictures drawn")
+
+
 if __name__ == "__main__":
     example()
     inside()
     opposite()
     failures()
     overturned()
+    small()

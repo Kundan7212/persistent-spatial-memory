@@ -4,6 +4,7 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 
@@ -12,10 +13,102 @@ import build
 
 
 def test_every_number_in_the_report_comes_from_a_saved_output():
-    text, missing = build.written()
-    assert missing == 0
+    """An expression whose saved output is missing, or says something else, stops `written`."""
+    text, pages = build.written()
+    assert pages <= build.MOST_PAGES == 15
+    assert text.count('<section class="page"') == pages
     assert "{{" not in text and "}}" not in text
     assert len(re.findall("<img", text)) >= 9  # the pictures are inside the page
+    words = re.sub(r"<style>.*?</style>|<script>.*?</script>|<[^>]+>", " ", text, flags=re.S)
+    assert not re.findall(r"\b(?:nan|inf|None(?! of))\b", words)
+
+
+def test_every_figure_and_table_named_in_the_text_exists_once():
+    text = build.written()[0].replace("&nbsp;", " ")
+    for kind, at_least in (("Figure", 30), ("Table", 10)):
+        titles = [int(n) for n in re.findall(rf"<b>{kind} (\d+)\.</b>", text)]
+        assert len(titles) >= at_least and titles == list(range(1, len(titles) + 1))
+        named = {int(n) for n in re.findall(rf"(?<!<b>){kind} (\d+)", text)}
+        assert named and named <= set(titles)
+
+
+def test_the_sections_named_in_the_text_and_in_the_notes_exist():
+    text = build.written()[0]
+    sections = {int(n) for n in re.findall(r'<h2 data-nav="[^"]+"><i>(\d+)</i>', text)}
+    assert sections == set(range(1, 12))
+    assert {int(n) for n in re.findall(r"[Ss]ection (\d+)", text)} <= sections
+    for path in ("README.md", "STATUS.md", "docs/REQUIREMENTS.md", "docs/DEFENSE_NOTES.md"):
+        words = Path(path).read_text(encoding="utf-8")
+        named = re.findall(r"[Rr]eport,? sections? ([\d, and]+)", words)
+        assert {int(n) for part in named for n in re.findall(r"\d+", part)} <= sections
+
+
+def test_the_titles_of_the_figures_say_what_the_final_tests_show():
+    """Ours is ahead of every rival by type of question, by time, and with its “unknown” up to 70%
+    answered; the only case with a rival map ahead in both tests are removed objects."""
+    rivals = [s for s in build.FOUR if s != "ours"]
+    ahead = lambda row: all(row["ours"] > row[s] for s in rivals if s in row)  # noqa: E731
+    behind = []
+    for run, more in ((build.REAL, build.REAL_MORE), (build.SYNTHETIC, build.SYNTHETIC_MORE)):
+        for kind in ("same_object", "left_right", "last_seen"):
+            row = {s: build.metric(run, s, "accuracy_at_80", kind) for s in build.FOUR}
+            assert ahead({s: v for s, v in row.items() if v is not None})
+        by_time = build.rows_of(build.RUNS / run / "gap.txt")
+        for gap in {r["Gap"] for r in by_time}:
+            assert ahead(
+                {r["System"]: build.share(r["At 80%"]) for r in by_time if r["Gap"] == gap}
+            )
+        equal = build.rows_of(more / "extra.txt", "## At an equal share of answers")
+        for part in ("40%", "50%", "60%", "70%"):
+            rows = [r for r in equal if r["Share answered"] == part]
+            assert ahead({r["System"]: build.share(r["Correct 'unknown'"]) for r in rows})
+        cases = build.rows_of(more / "extra.txt", "## Accuracy at 80% coverage by case")
+        given = {
+            r["Case"]: {s: build.share(r[s]) for s in build.FOUR if r[s] != "-"} for r in cases
+        }
+        behind.append({case for case, row in given.items() if not ahead(row)})
+        assert "moved" not in behind[-1] and "missed_detection" not in behind[-1]
+        errs = {s: build.metric(run, s, "aurc") for s in build.FOUR}
+        assert min(errs, key=errs.get) == "ours"
+        (alone,) = build.rows_of(more / "no_look_alike.txt")
+        assert ahead({s: build.share(alone[s]) for s in build.FOUR})
+    assert set.intersection(*behind) == {"removed"}
+    for room in ("kitchen", "living"):  # with what the other robot room teaches ours is first
+        assert ahead({s: int(build.robot(room, s, "right", "refit", "{}")) for s in build.FOUR})
+    for tier in ("synthetic", "3rscan"):  # the leads named for worse input are those over the best
+        worse = {}
+        for r in build.rows_of(build.FACTS / f"robustness_{tier}.txt"):
+            worse.setdefault(r["Input"], {})[r["System"]] = build.share(r["At 80%"])
+        assert all(max(rivals, key=v.get) == "persistence_map" for v in worse.values())
+
+
+def test_the_questions_without_look_alikes_match_what_the_runs_had_saved():
+    for run, more in ((build.REAL, build.REAL_MORE), (build.SYNTHETIC, build.SYNTHETIC_MORE)):
+        (row,) = build.rows_of(more / "no_look_alike.txt")
+        for system in build.FOUR:
+            saved = build.pct(run, system, "accuracy_at_80", "no look-alike seen")
+            assert row[system] == saved
+
+
+def test_ours_is_ahead_or_level_at_nearly_every_share_of_answers():
+    """From 13% answered on. The one exception stands in the caption: in synthetic rooms the
+    HiPer-style map is level near 60%."""
+    for run, level in ((build.REAL, ()), (build.SYNTHETIC, (0.56, 0.61))):
+        judged = build.load(build.RUNS / run)
+        ours = build.curve(judged["ours"])
+        for system in build.FOUR:
+            shares, right = build.curve(judged[system])
+            grid = np.arange(0.13, min(shares[-1], 0.95), 0.005)
+            lead = np.interp(grid, *ours) - np.interp(grid, shares, right)
+            near = (grid >= level[0]) & (grid <= level[1]) if level else np.zeros(len(grid), bool)
+            assert (lead[~near] >= 0).all() and (lead[near] > -0.005).all()
+
+
+def test_all_fitted_numbers_stand_on_the_last_page():
+    """21 in the table and four in the sentence beside it: together the 25 of the text."""
+    table = re.sub(r"<[^>]+>", " ", build.fitted())
+    assert len(re.findall(r"−?\d+\.\d\d", table)) == 2 * build.fitted_numbers(sums=True)
+    assert build.fitted_numbers() == build.fitted_numbers(sums=True) + 1 + 3 == 25
 
 
 def test_the_build_stops_when_an_output_says_something_else(tmp_path):

@@ -14,12 +14,16 @@ import drawings
 
 INSIDE = json.loads(Path("runs/v3_facts/inside.json").read_text())
 DRAWINGS = {
-    "architecture": drawings.architecture,
-    "compared": build.compared,
-    "inside": build.inside,
-    "through": drawings.through,
-    "space": build.space,
-    "noise": build.noise_chart,
+    f.__name__: f
+    for f in (
+        *(drawings.hard, drawings.outcomes, drawings.through, drawings.plan),
+        *(build.idea, build.architecture, build.explanations, build.road, build.rules),
+        *(build.rooms, build.states, build.future, build.chance, build.side),
+        *(build.compared, build.inside, build.space),
+        *(build.ranking, build.unmatched, build.tally, build.versions, build.forest),
+        *(build.curves, build.fates, build.by_case, build.over_time, build.noise_chart),
+        *(build.detector_chart, build.slopes, build.carried, build.exchange_chart),
+    )
 }
 
 
@@ -55,17 +59,19 @@ def test_the_comparison_with_a_does_not_change_between_the_moments():
 
 @pytest.mark.parametrize("name", DRAWINGS)
 def test_everything_drawn_lies_inside_the_picture(name):
-    picture = DRAWINGS[name]()
-    wide, high = map(float, re.match(r'<svg viewBox="0 0 (\d+) (\d+)"', picture).groups())
-    texts = re.findall(r'<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"', picture)
-    assert texts
-    for x, y, size in texts:
-        assert 0 <= float(x) <= wide
-        assert float(size) * 0.7 <= float(y) <= high
-    boxes = r'<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"'
-    for x, y, w, h in re.findall(boxes, picture):
-        assert -0.1 <= float(x) <= float(x) + float(w) <= wide + 0.1
-        assert -0.1 <= float(y) <= float(y) + float(h) <= high + 0.1
+    pictures = re.findall(r"<svg .*?</svg>", DRAWINGS[name](), flags=re.S)
+    assert pictures
+    for picture in pictures:
+        wide, high = map(float, re.match(r'<svg viewBox="0 0 (\d+) (\d+)"', picture).groups())
+        texts = re.findall(r'<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"', picture)
+        assert texts
+        for x, y, size in texts:
+            assert 0 <= float(x) <= wide
+            assert float(size) * 0.7 <= float(y) <= high
+        boxes = r'<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"'
+        for x, y, w, h in re.findall(boxes, picture):
+            assert -0.1 <= float(x) <= float(x) + float(w) <= wide + 0.1
+            assert -0.1 <= float(y) <= float(y) + float(h) <= high + 0.1
 
 
 def test_the_drawn_space_and_its_table_say_the_same():

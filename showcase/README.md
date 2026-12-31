@@ -62,7 +62,7 @@ For the mug the picture is mixed, [robot_mug_refit.jpg](robot_mug_refit.jpg): 28
 
 A learned look helps as well. Over all questions of both rooms, 76 and 72 of 120 best guesses are right as submitted, 87 and 80 with weights from the other room, and 94 and 84 with a learned look (DINOv2) on top.
 
-All this was tried after the test. It explains the result and is not one. The numbers for all questions are in the [report](../report/report.pdf), in [`runs/robot_synthetic_set/counts.md`](../runs/robot_synthetic_set/counts.md) (the test), and in `runs/robot_refit/` and `runs/robot_refit_looks/` (tried after it).
+All this was tried after the test. It explains the result and is not one. The counts for all questions are in the [report](../report/report.pdf) (section 7), in [`runs/robot_synthetic_set/counts.md`](../runs/robot_synthetic_set/counts.md) (the test), and in `runs/robot_refit/` and `runs/robot_refit_looks/` (tried after it).
 
 ## Try it
 

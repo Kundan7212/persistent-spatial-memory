@@ -4,6 +4,7 @@
 |---|---|---|
 | `runs/heldout_v3_3rscan`, `runs/heldout_v3_3rscan_extra` | **Second held-out test**, 20 real rooms, 1,200 queries, code of `freeze-v3`, run once | **Main result.** D45 |
 | `runs/heldout_v3_synthetic`, `runs/heldout_v3_synthetic_extra` | **Second held-out test**, 16 synthetic rooms, 960 queries, code of `freeze-v3`, run once | Main result of the second version on synthetic rooms. D44 |
+| `runs/heldout_v3_{3rscan,synthetic}_extra/no_look_alike.txt` | The questions of both tests above for which no look-alike had been seen | Counted after the test from the committed answers: `python report/extra.py without RUN_DIR`. D53 |
 | `runs/robot_synthetic_set`, `runs/robot_3rscan_set` | **Recordings of a robot** (ObChange), a kitchen and a living area, 120 questions each, code and settings of `freeze-v3`, run once | D52. The first is the main one, fixed before the run. Ours is not better than the simple methods. Counts per room, never pooled with other rooms |
 | `runs/robot_detector` | The same questions, with the boxes of OWLv2 instead of label boxes, run once | D52, rule 16 |
 | `runs/robot_refit` | The same questions, each room with weights and settings from the other robot room | Made after the run, reads the truth of the other room. Explains the result, is no test result |

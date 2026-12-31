@@ -417,3 +417,28 @@ Yes. It uses the 10 cm too, and I left it as it is. A mug that is gone from a co
 
 **How exact is the robot's own position?**
 Not very. Against the authors' reconstruction, a point one metre ahead is off by 1.1 cm in the kitchen (median) and by 6 cm at most, in the living area by 2.8 and 20 cm. I do not correct that for the systems, because a robot would not have a correction either. Only the boxes are placed with a corrected position; otherwise they would lie beside the things.
+
+## The report, page by page (15 pages, D53)
+One sentence for each page. If you can say these, you can lead somebody through the report.
+
+1. The task, the idea, and the main result: 81.1% right on real rooms where the required baseline gets 53.0%.
+2. Why boxes in single pictures are not enough, one real question of each type, and the work in the order it was done.
+3. What others do. One paper reproduced to the last digit. Its assumption "not matched means gone" fails out of sight: of 137 unmatched objects only 12 were shown to be gone. Three rules follow.
+4. The rooms, the two scores (right, and could anybody know?), what keeps the test honest, and the proof that no answer uses the future.
+5. The six systems with identical input, and the whole method in one picture.
+6. How two places are compared, why looks alone are not enough, and how whole stories are weighed.
+7. Where a thing is now: in view, remembered, or seen empty. How a chance becomes an answer or "unknown".
+8. What is remembered and what changes it. The first version, what was missing, the repair, and what each part is worth.
+9. The final test: first on real and on synthetic rooms, and what became of all questions.
+10. The same by type of question, by what happened to the object, by time, and by the state of the place.
+11. Worse input, learned features, and the boxes of a real detector.
+12. A robot's rooms, where most things are carried around: why the weights did not fit, and what helps.
+13. One case where ours and the alternative disagree, and four failures.
+14. The bonus: look-alikes exchanged, a match overturned. The cost, and the page to click on.
+15. How to check the numbers, the limits and what would come next, and the 25 fitted numbers.
+
+**"Where are the weaknesses?"**
+On page 15 in one table, each with what was measured and what I would do next, and on page 13 in four failures. Results that change what a claim means stand beside the claim, for example that no system was best in both robot rooms (page 12).
+
+**"Is it ahead everywhere?"**
+At 80% coverage on every type of question and after every length of time, yes. Not everywhere: on removed objects a rival map is ahead in both tests, and on synthetic rooms the HiPer-style map is level with it when about 60% must be answered.

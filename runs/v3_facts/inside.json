@@ -469,7 +469,14 @@
    "1": 0.0279
   },
   "explanations": 30,
-  "left": 1.0
+  "left": 1.0,
+  "last_seen": {
+   "box": 0.999,
+   "share": 0.624,
+   "doubt": 0.45,
+   "calibrated": 0.6195,
+   "threshold": 0.6536
+  }
  },
  {
   "t": 1008.333333,
@@ -990,6 +997,13 @@
    "0": 0.0031
   },
   "explanations": 94,
-  "left": 1.0
+  "left": 1.0,
+  "last_seen": {
+   "box": 0.999,
+   "share": 0.9938,
+   "doubt": 1.0,
+   "calibrated": 0.9383,
+   "threshold": 0.6536
+  }
  }
 ]

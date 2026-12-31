@@ -18,13 +18,13 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Learned features (DINOv2) for ours and both maps, development rooms | nobody gains measurably; ours stays 6.9 points (2.3 to 10.1) ahead of the HiPer-style map | `runs/v3_facts/features.txt`, D47 |
 | **Error found in the development tables, repaired** | three of 28 rooms had not been left out of the weights. All these tables made again; accuracy at 80% coverage changes by 0.1 to 0.2 points. Held-out tests not affected | `tests/test_left_out.py`, `runs/v3_clean_facts/`, D48 |
 | One threshold per question type, measured | repairs the main weakness only in part | `runs/v3_clean_facts/per_type.txt`, D49 |
-| Report rewritten for the reader | task and main result on page 1, a table of the assignment's criteria, cases as pictures, tables in an appendix; now 29 pages, 8 of them appendices | `report/report.pdf`, `python report/build.py` |
+| **Report in 15 pages, told in the order of the work** (31 December, evening) | 38 figures and 16 tables that explain themselves; limits in one table at the end; the titles of the result figures are checked against the saved results. The 29-page version is in the history (commit 295d2b0) | `report/report.pdf`, `python report/build.py`, D53 |
 | README | animation of the overturned match, results, ten minutes for a reviewer, the page of `psm serve` | `README.md` |
 | Numbers in the report and README checked by a test | equal to the saved outputs | `tests/test_report.py` |
 | **Architecture, matching space and spatial reasoning drawn** (31 December) | five drawings with the real numbers of one example; how well each comparison tells objects apart: look-alikes 65% by colours, 70% by learned features, 89% by all evidence | report section 4; `runs/v3_facts/space.txt`, `inside.json`, `tests/test_drawings.py`, D51 |
-| Other gaps in the report, filled (31 December) | what each compared system does, how exact the positions are, a chart of the noise tests, proof from GitHub that the method was frozen first, all fitted numbers | report sections 4, 5, 6, appendix F; `runs/freeze_on_github.txt` |
-| **A second kind of real data: recordings of a robot** (31 December) | kitchen and living area of ObChange (CC BY 4.0), 2,269 pictures, 240 questions, run once with everything frozen. **Ours is not better there than the simple methods:** 76 and 72 of 120 best guesses right; last sighting 84 and 60, HiPer-style map 76 and 77. Cause measured: 77% of what is found again had been moved, so nearness misleads. With weights from the other robot room: 87 and 80 (an explanation, no test) | `runs/robot_*`, D52, report section 5 and appendix G |
-| The same recordings with the boxes of a real detector, run once | everything gets worse: ours 72 and 52, HiPer-style map 69 and 60, last sighting 72 and 55; only 66 of 92 and 50 of 82 of our answers are right | `runs/robot_detector/`, D52, report section 6 |
+| Other gaps in the report, filled (31 December) | what each compared system does, how exact the positions are, a chart of the noise tests, proof from GitHub that the method was frozen first, all fitted numbers | report sections 3, 4, 6 and 7, last page; `runs/freeze_on_github.txt` |
+| **A second kind of real data: recordings of a robot** (31 December) | kitchen and living area of ObChange (CC BY 4.0), 2,269 pictures, 240 questions, run once with everything frozen. **Ours is not better there than the simple methods:** 76 and 72 of 120 best guesses right; last sighting 84 and 60, HiPer-style map 76 and 77. Cause measured: 77% of what is found again had been moved, so nearness misleads. With weights from the other robot room: 87 and 80 (an explanation, no test) | `runs/robot_*`, D52, report section 7 |
+| The same recordings with the boxes of a real detector, run once | everything gets worse: ours 72 and 52, HiPer-style map 69 and 60, last sighting 72 and 55; only 66 of 92 and 50 of 82 of our answers are right | `runs/robot_detector/`, D52, report section 7 |
 | **A learned look in the robot's rooms** (after the test) | there it helps a lot, unlike on 3RScan: with DINOv2 as one more input and weights from the other room ours gets 94 and 84, the HiPer-style map 94 and 78. Not in the submitted method, which is frozen | `runs/robot_refit_looks/`, `runs/robot_facts/matching.txt`, D52 rules 27 and 28 |
 | Clips and pictures of real data | a film of the project (2 min 23 s), two clips with every answer, every decision step by step, pictures in order of time, the matching space with real things, a page to step through, a small real clip that anyone can replay | `showcase/README.md`, `data_robot/`, `robot/showcase.sh` |
 
@@ -51,6 +51,16 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Style and types | clean |
 | Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
 | On GitHub | **not uploaded yet**: all commits since 29 December are on this computer only (`git log origin/main..main`) |
+
+## Checks on 31 December, after the new report
+| Check | Result |
+|---|---|
+| Whole test suite here, with all rooms, in independent parts that ran side by side | 254 tests passed, none skipped; among them causality on three real rooms of 3RScan and on the robot's kitchen, and the labels of all questions |
+| `report/build.py` | 15 pages, every page fits, every number found in its saved output |
+| All 15 pages looked at as pictures | one wrong row found in a chart and removed (Figure 11) |
+| `psm replay --small`, `robot/replay.py`, `psm overturn`, `records.py check`, `robot/table.py check` | all equal to the committed answers and tables |
+| Style and types | clean |
+| Code and settings since the freeze | `git diff freeze-v3 -- src configs scripts splits uv.lock` is empty |
 
 ## Corrected
 - **Development tables:** see above (D48).
@@ -79,12 +89,11 @@ Each repair would be another version and needs rooms that no version has seen.
 | 3 | Optional: answer `runs/hand_check/real/sheet_easy.html` yourself (10 real questions) without looking at `report/hand_check/`. Only then may the report say that a person checked labels | 24 Jan |
 | 4 | Say whether you can borrow a real depth device (neither Poco phone can record depth) | 9 Jan |
 | 5 | Decide whether any 3RScan picture goes in the report (now: none) | 24 Jan |
-| 6 | Read the report; practise `docs/DEFENSE_NOTES.md`, first the part "The second version" | 25-27 Jan |
+| 6 | Read the report; practise `docs/DEFENSE_NOTES.md`, first the parts "The report, page by page" and "The second version" | 25-27 Jan |
 | 7 | Invite the reviewers, submit | 28 Jan (deadline 30 Jan) |
 
 ## Next step
-1. You: tasks 1 and 1b, and say whether the new commits may be uploaded.
+1. You: read the new report (15 pages) and say what to change; tasks 1 and 1b; say whether the new commits may be uploaded.
 2. After the upload: look at the README on GitHub (do the moving picture and the film play?), and at the automatic tests.
 3. To decide: a next version with a learned look and weights that follow the room, the two things that failed on the robot recordings. It could be tested once on the three rooms of that data set that nobody has opened (office, big room, small room; the big room also has things that exist twice). It replaces the submitted version only if it is at least as good everywhere.
-4. You: read the report and say what to change.
-5. Then: the final PDF, reviewers invited, submission on 28 January.
+4. Then: the final PDF, reviewers invited, submission on 28 January.

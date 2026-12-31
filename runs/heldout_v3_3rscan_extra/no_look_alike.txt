@@ -1,0 +1,7 @@
+20 rooms, 10000 resamples of whole rooms
+
+## Accuracy at 80% coverage where no look-alike had been seen
+
+| Case | Questions | ours | persistence_map | greedy_map | last_sighting | ours minus persistence_map |
+| --- | --- | --- | --- | --- | --- | --- |
+| no_look_alike | 342 | 72.6% | 64.9% | 57.2% | 43.9% | +7.7 (+2.7 to +14.2) |
