@@ -69,6 +69,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Check | Result |
 |---|---|
 | Whole test suite here, with all rooms, in four parts side by side | 313 tests passed, none skipped |
+| Fresh copy of the committed files, no data: every step GitHub runs (with the environment of this computer) | 304 tests passed, 9 skipped because they need the rooms; replays, tables, style and types as here |
 | `ieee_paper/make.py` | 10 pages, no line too wide, all fonts embedded; every measured number found in its saved output |
 | `report/build.py` | 15 pages, every page fits, every number found in its saved output |
 | All pages of both looked at as pictures, both texts read from start to end | four statements were too strong and are corrected (D54) |
