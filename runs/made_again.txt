@@ -1,0 +1,40 @@
+The final tests made again from nothing on 2 January 2027, and compared with the saved ones.
+src, configs, scripts, splits and uv.lock are those of the tag freeze-v3.
+The lines below are the output of the commands; the results tables they also print are left out.
+
+$ python report/again.py synthetic
+equal: settings and weights
+equal: pictures, depth, camera and boxes
+equal: 960 questions
+equal: answers of latest_view
+equal: answers of last_sighting
+equal: answers of greedy_map
+equal: answers of persistence_map
+equal: answers of ours
+equal: answers of single_hypothesis
+equal: results table
+the whole final test came out as saved in runs/heldout_v3_synthetic
+exit 0 after 124 s
+
+$ python report/again.py 3rscan
+equal: settings and weights
+equal: pictures, depth, camera and boxes
+equal: 1200 questions
+equal: answers of latest_view
+equal: answers of last_sighting
+equal: answers of greedy_map
+equal: answers of persistence_map
+equal: answers of ours
+equal: answers of single_hypothesis
+equal: results table
+the whole final test came out as saved in runs/heldout_v3_3rscan
+exit 0 after 1112 s
+
+$ psm run --config robot/synthetic_set.yaml --data data/robot/rooms --out OUT
+$ cmp, for every file of answers, with runs/robot_synthetic_set
+predictions_greedy_map.jsonl equal
+predictions_last_sighting.jsonl equal
+predictions_latest_view.jsonl equal
+predictions_ours.jsonl equal
+predictions_persistence_map.jsonl equal
+predictions_single_hypothesis.jsonl equal
