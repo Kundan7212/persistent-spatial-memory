@@ -23,8 +23,9 @@ from pathlib import Path
 
 import numpy as np
 from cues import places
+from look import BLUE, EDGE, GREY, INK, LINE, NAVY, RED, SOFT, Page
 from PIL import Image
-from show import FAINT, FINE, INK, RED, SOFT, Page, called, crop, hue, whole
+from show import LAYOUTS, SOURCE, called, crop, framed, hue, whole
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "report"))
 from box_features import FEATURES
@@ -42,8 +43,8 @@ BY = {
     "other": "All, weights from the other room",
 }
 ROOMS = {"robot_kitchen": "Kitchen", "robot_living": "Living area"}
-BLUE, PLAIN, CUT = (11, 92, 173), (176, 182, 193), 54
-MAP = (52, 96, 780, 520)  # left, top, width, height
+PALE, CUT = (176, 186, 200), 56
+MAP = (48, 136, 784, 484)  # left, top, width, height
 SHOWN = ("025_mug", "024_bowl", "005_tomato_soup_can")  # whose colours are drawn below
 
 
@@ -104,7 +105,7 @@ def apart(at, size, rounds=400):
     return at
 
 
-def bars(page, color, left, top, wide=9, high=64):
+def bars(page, color, left, top, wide=8.5, high=64):
     """The 29 shares as square roots, in the colours they stand for."""
     for k, share in enumerate(np.sqrt(color / color.sum())):
         if k < HUES * SATS:
@@ -113,15 +114,16 @@ def bars(page, color, left, top, wide=9, high=64):
             tone = [(k - HUES * SATS + 0.5) / GREYS] * 3
         fill = tuple(round(255 * v) for v in tone)
         x, tall = left + wide * k, max(1.0, high * share)
-        page.box([x, top + high - tall, x + wide - 2, top + high], fill=fill)
-    page.line([(left, top + high), (left + wide * (HUES * SATS + GREYS), top + high)], PLAIN, 1)
+        page.box([x, top + high - tall, x + wide - 1.5, top + high], 1, fill=fill)
+    page.line([(left, top + high), (left + wide * (HUES * SATS + GREYS), top + high)], GREY, 1)
 
 
 def draw(data, name, told, out):
     book, owner, _ = places(data, name)
     frames = {f.frame_id: f for f in read_room(data / "obs" / name)[0]._frames}
     boxes = {(f, b.box_id): b for f, frame in frames.items() for b in frame.boxes}
-    stays, page = book.stays, Page(1280, 826)
+    stays = book.stays
+    page = Page(1280, 900, ((16, 68, 848, 644), (876, 68, 388, 644), (16, 724, 1248, 144)))
 
     def cutting(i):
         """The picture that shows the thing best at this place."""
@@ -140,62 +142,65 @@ def draw(data, name, told, out):
     things = sorted(set(owner), key=lambda n: min(s.start for s, o in zip(stays, owner) if o == n))  # noqa: B905
     tones = {n: hue(k + 1) for k, n in enumerate(things)}
 
-    page.text(24, 14, "The matching space of a real kitchen: near means alike in colour", 24)
+    page.title("The matching space of a real kitchen", "Near means alike in colour")
     words = f"{len(stays)} places from five visits. A line joins the places of one thing. The "
-    page.text(24, 46, words + "method gets neither names nor lines.", 16, SOFT)
+    page.text(32, 80, words + "method gets neither names nor lines.", 15, SOFT)
     for n in things:
         own = sorted((i for i, o in enumerate(owner) if o == n), key=lambda i: stays[i].start)
         if len(own) > 1:
             page.line([tuple(at[i]) for i in own], tones[n], 2.5)
     for i, s in enumerate(stays):
         x, y = at[i] - CUT / 2
-        page.paste(cutting(i), x, y, CUT, CUT)
-        page.box([x, y, x + CUT, y + CUT], outline=tones[owner[i]], width=FINE * 3)
-        page.tag(x, y, s.visit + 1, tones[owner[i]], 15)
+        framed(page, cutting(i), x, y, CUT, tones[owner[i]])
+        page.tag(x, y, s.visit + 1, tones[owner[i]], 17)
+    page.line([(32, 656), (848, 656)], LINE, 1)
     for k, n in enumerate(things):
-        x, y = 24 + 164 * (k % 5), 662 + 22 * (k // 5)
-        page.box([x, y + 2, x + 13, y + 15], fill=tones[n])
-        page.text(x + 19, y, called(n).removesuffix(" base"), 15, SOFT)
+        x, y = 32 + 164 * (k % 5), 663 + 22 * (k // 5)
+        page.ring(x + 6, y + 10, 6, fill=tones[n])
+        page.text(x + 19, y + 10, called(n).removesuffix(" base"), 15, INK, "lm")
 
-    x, y = 884, 84
-    page.text(x, y, "A thing is found on a later visit.", 18)
-    page.text(x, y + 24, "Is the best match the same thing?", 18)
+    x, y = 896, 84
+    page.text(x, y, "A thing is found on a later visit.", 18, face="half")
+    page.text(x, y + 24, "Is the best match the same thing?", 18, face="half")
     y += 64
     for room, (found, right) in told.items():
-        page.text(x, y, f"{ROOMS[room]}, {found} times", 16, SOFT)
+        wide = page.chip(x, y, ROOMS[room], NAVY, 13)
+        page.text(x + wide + 10, y + 11, f"found again {found} times", 15, SOFT, "lm")
         for k, (kind, words) in enumerate(BY.items()):
-            row = y + 26 + 40 * k
+            row = y + 30 + 38 * k
             page.text(x, row, words, 15)
-            page.box([x, row + 20, x + 300, row + 34], fill=FAINT)
-            fill = BLUE if kind == "other" else RED if kind == "submitted" else PLAIN
-            page.box([x, row + 20, x + 300 * right[kind] / found, row + 34], fill=fill)
-            page.text(x + 310, row + 27, f"{right[kind]}", 17, INK, "lm")
-        y += 238
+            fill = BLUE if kind == "other" else RED if kind == "submitted" else PALE
+            page.meter(x, row + 21, 300, right[kind] / found, fill, 11)
+            page.text(x + 312, row + 26, f"{right[kind]}", 17, INK, "lm", "half")
+        y += 234
+    page.line([(x, y + 2), (1244, y + 2)], LINE, 1)
     for words in (
-        "As submitted, nearness counts as much as",
-        "in rooms where most things stay. Here most",
-        "are carried away, so it misleads.",
+        "As submitted, nearness counts as much as in",
+        "rooms where most things stay. Here most are",
+        "carried away, so it misleads.",
     ):
-        page.text(x, y, words, 15, SOFT)
-        y += 20
+        y += 19
+        page.text(x, y - 8, words, 15, SOFT)
 
-    page.line([(24, 716), (1256, 716)], FAINT, 1)
-    words = "How a place becomes a point: the shares of 29 colours on its surface, drawn as square "
-    words += "roots. Distance: 0 is the same mix, 1 is nothing in common."
-    page.text(24, 724, words, 15, SOFT)
+    page.text(32, 733, "How a place becomes a point", 17, face="half")
+    words = "The shares of 29 colours on its surface, drawn as square roots. Distance: 0 is the "
+    words += "same mix, 1 is nothing in common."
+    page.text(266, 735, words, 15, SOFT)
     first = [
         min((i for i, o in enumerate(owner) if o == n), key=lambda i: stays[i].start) for n in SHOWN
     ]
     for k, i in enumerate(first):
-        x = 24 + 412 * k
-        page.paste(cutting(i), x, 752, 64, 64)
-        page.box([x, 752, x + 64, 816], outline=tones[owner[i]], width=FINE * 3)
-        bars(page, stays[i].color, x + 76, 752)
+        x = 32 + 412 * k
+        framed(page, cutting(i), x, 772, 80, tones[owner[i]])
+        bars(page, stays[i].color, x + 92, 782)
         if k:
             far = np.linalg.norm(points[i] - points[first[0]]) / np.sqrt(2)
-            page.text(x + 344, 766, f"{far:.2f}", 17)
-            page.text(x + 344, 786, "to the", 13, SOFT)
-            page.text(x + 344, 800, "mug", 13, SOFT)
+            page.text(x + 348, 781, f"{far:.2f}", 20, face="half")
+            page.text(x + 348, 808, "to the", 13, SOFT)
+            page.text(x + 348, 824, "mug", 13, SOFT)
+        if k < len(first) - 1:
+            page.line([(x + 402, 772), (x + 402, 852)], EDGE, 1)
+    page.text(1256, 875, SOURCE if name in LAYOUTS else "", 13, SOFT, "ra")
     page.done().save(out, quality=90, subsampling=0)
     print(f"{out}: {len(stays)} places, the plane keeps {kept:.0%} of their spread")
     return kept

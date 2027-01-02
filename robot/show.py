@@ -1,6 +1,6 @@
 """A real robot in a real kitchen: what the memory answers while the pictures come in.
 
-    python robot/show.py CONFIG DATA ROOM THING OUT [picture]
+    python robot/show.py CONFIG DATA ROOM THING OUT [picture] [again]
 
 THING is an object of the data set, such as 025_mug. Its first box is asked about ("where was it
 last seen?") after every later picture, from the pictures up to then and with the frozen settings.
@@ -10,7 +10,8 @@ boxes only, and gives numbers. Whether an answer is right is judged as in the ev
 Writes OUT.json (every answer), OUT_given.jpg (what the method gets at a moment), OUT_things.jpg
 (every thing once per visit), OUT.jpg (the whole story in one picture), OUT_frames.jpg (pictures in
 order of time), OUT_above.jpg (the counter after every visit), OUT_visits.mp4 (all visits side by
-side, without answers), OUT.mp4 and OUT.webp (shorter). With "picture" only OUT.jpg.
+side, without answers), OUT.mp4 and OUT.webp (shorter). With "picture" only OUT.jpg. With "again"
+nothing is asked: the answers saved in OUT.json are drawn once more.
 """
 
 import json
@@ -23,7 +24,8 @@ from pathlib import Path
 
 import numpy as np
 import video
-from PIL import Image, ImageDraw, ImageFont
+from look import AMBER, EDGE, FAINT, FINE, GREEN, GREY, HEAD, INK, NAVY, RED, SKY, SOFT, WASH, Page
+from PIL import Image
 
 from psm.cli import read_config, settings_of
 from psm.eval.evidence import RoomEvidence
@@ -40,54 +42,72 @@ from psm.schema import BoxRef, Question
 from psm.store import AsOfStore
 from psm.systems import UNSURE
 
-W, H, FINE = 1280, 800, 2  # drawn twice as large, then made smaller
-INK, SOFT, FAINT, RED = (31, 41, 55), (107, 114, 128), (229, 231, 235), (214, 39, 40)
+W, H = 1280, 800
 STATES = {  # what an answer can say about the place, its colour and its words
-    "observed_now": ((22, 128, 90), "in view now"),
+    "observed_now": (GREEN, "in view now"),
     "remembered": ((30, 80, 200), "remembered, not in view"),
-    "refuted": ((190, 110, 0), "seen empty since"),
-    "unknown": ((150, 156, 166), "says “unknown”"),
+    "refuted": (AMBER, "seen empty since"),
+    "unknown": (GREY, "says “unknown”"),
 }
 HUES = (  # one per object, in the order of their first sighting
     (30, 110, 190), (230, 130, 20), (20, 140, 110), (150, 80, 180), (170, 140, 0),
     (0, 150, 180), (200, 80, 140), (110, 120, 40), (90, 90, 200), (140, 90, 60),
 )  # fmt: skip
 PLAIN, YELLOW = (120, 126, 138), (255, 200, 0)
-CAMERA, STRIP = (24, 64, 480, 360), 752  # left, top, width, height; top of the row of answers
+CAMERA, STRIP = (24, 76, 456, 342), 751  # left, top, width, height; top of the row of answers
 STRIDE = 3  # every third picture is laid into the view from above
+SOURCE = "Pictures: E. Langer, ObChange, TU Wien, CC BY 4.0"
 
 
 @dataclass(frozen=True)
 class Layout:
     """How a room is drawn: where the parts of the page are, and what is seen from above."""
 
-    map: tuple[int, int, int, int]  # left, top, width, height
+    cards: tuple[tuple[int, int, int, int], ...]  # left, top, width, height
+    map: tuple[int, int, int, int]
     heights: tuple[float, float]  # metres above the floor that the view from above shows
-    evidence: tuple[int, int, int]  # left, top, size of the two cuttings
-    answer: tuple[int, int, int]  # left, top, length of the bar
-    reasons: tuple[int, int, int]  # left, top, where the second column begins
+    evidence: tuple[int, int, int, int, int]  # left, top, size, and the way to the second cutting
+    answer: tuple[int, int, int]  # left, top, right
+    sure: tuple[int, int, int]  # left, top, length of the bar
+    reasons: tuple[int, int, int]  # left, top, right
     words: str
     turned: bool  # lay the long side of the furniture level
 
 
 LAYOUTS = {
     "robot_kitchen": Layout(
-        (24, 440, 1232, 300),
-        (0.6, 1.35),
-        (528, 64, 166),
-        (900, 60, 330),
-        (528, 278, 290),
-        "the counter from above, from the robot’s own pictures",
-        True,
+        cards=(
+            (16, 68, 472, 358),
+            (500, 68, 330, 200),
+            (842, 68, 422, 200),
+            (500, 280, 764, 146),
+            (16, 438, 1248, 300),
+        ),
+        map=(24, 446, 1232, 284),
+        heights=(0.6, 1.35),
+        evidence=(512, 80, 148, 158, 0),
+        answer=(858, 78, 1250),
+        sure=(858, 194, 390),
+        reasons=(516, 290, 1250),
+        words="The counter from above, from the robot’s own pictures",
+        turned=True,
     ),
     "robot_living": Layout(
-        (640, 64, 616, 660),
-        (-0.05, 1.1),
-        (24, 442, 122),
-        (292, 438, 320),
-        (24, 612, 290),
-        "the room from above, from the robot’s own pictures",
-        False,
+        cards=(
+            (16, 68, 472, 358),
+            (500, 68, 164, 358),
+            (16, 438, 648, 140),
+            (16, 590, 648, 148),
+            (676, 68, 588, 670),
+        ),
+        map=(684, 76, 572, 654),
+        heights=(-0.05, 1.1),
+        evidence=(512, 80, 140, 0, 172),
+        answer=(32, 448, 650),
+        sure=(360, 500, 290),
+        reasons=(32, 600, 650),
+        words="The room from above, from the robot’s own pictures",
+        turned=False,
     ),
 }
 
@@ -263,58 +283,20 @@ class Above:
 # -- drawing ------------------------------------------------------------------------------------
 
 
-def font(size):
-    return ImageFont.load_default(FINE * size)
-
-
-class Page:
-    def __init__(self, wide=W, high=H):
-        self.size = wide, high
-        self.image = Image.new("RGB", (FINE * wide, FINE * high), "white")
-        self.pen = ImageDraw.Draw(self.image)
-
-    def text(self, x, y, words, size=15, fill=INK, anchor="la"):
-        self.pen.text((FINE * x, FINE * y), words, fill=fill, font=font(size), anchor=anchor)
-
-    def line(self, points, fill, width=2):
-        self.pen.line([(FINE * x, FINE * y) for x, y in points], fill=fill, width=int(FINE * width))
-
-    def box(self, corners, **style):
-        self.pen.rectangle([FINE * v for v in corners], **style)
-
-    def ring(self, x, y, radius, **style):
-        self.pen.ellipse(
-            [FINE * v for v in (x - radius, y - radius, x + radius, y + radius)], **style
-        )
-
-    def paste(self, picture, x, y, wide, high):
-        size = (round(FINE * wide), round(FINE * high))
-        self.image.paste(
-            picture.resize(size, Image.Resampling.BILINEAR), (round(FINE * x), round(FINE * y))
-        )
-
-    def tag(self, x, y, name, fill, high=20):
-        wide = max(high, 7 + 0.55 * high * len(str(name)))
-        self.box([x, y, x + wide, y + high], fill=fill)
-        self.text(x + wide / 2, y + high / 2, str(name), 0.72 * high, "white", "mm")
-
-    def done(self, size=None):
-        return self.image.resize(size or self.size, Image.Resampling.LANCZOS)
-
-
 def hue(number):
     return HUES[number - 1] if 1 <= number <= len(HUES) else PLAIN
 
 
-def camera(page, picture, boxes, left, top, wide):
-    scale = wide / picture.width
-    page.paste(picture, left, top, wide, scale * picture.height)
+def camera(page, picture, boxes, left, top, wide, radius=8):
+    """The camera picture with its boxes, and on each the name that the memory gave it."""
+    scale, high = wide / picture.width, max(12, min(22, wide / 20))
+    page.paste(picture, left, top, wide, scale * picture.height, radius)
     for x0, y0, x1, y1, name in sorted(boxes, key=lambda b: b[4] == "A"):
         color = RED if name == "A" else hue(name)
         at = [left + scale * x0, top + scale * y0, left + scale * x1, top + scale * y1]
-        page.box(at, outline=color, width=FINE * (4 if name == "A" else 2))
+        page.box(at, 3, outline=color, width=high / (6 if name == "A" else 9))
         if name:
-            page.tag(at[0], max(top, at[1] - 20), name, color)
+            page.tag(at[0], max(top, at[1] - high), name, color, high)
 
 
 def crop(picture, box, room=0.35):
@@ -324,64 +306,88 @@ def crop(picture, box, room=0.35):
     return picture.crop([round(v) for v in (x - half, y - half, x + half, y + half)])
 
 
-def from_above(page, above, picture, step, frame, left, top, wide, view=True):
+def framed(page, picture, x, y, size, color, width=3):
+    """A cutting in a coloured frame."""
+    page.paste(picture, x, y, size, size, 8)
+    page.box([x, y, x + size, y + size], 8, outline=color, width=width)
+
+
+def from_above(page, above, picture, step, frame, left, top, wide, view=True, marks=1.0):
     """The furniture from above with the places of A in order, the other objects, and the view."""
     scale = wide / above.wide
-    page.paste(picture, left, top, wide, scale * above.high)
-    corner, low, high = np.array([left, top]), (left, top), (left + wide, top + scale * above.high)
+    page.paste(picture, left, top, wide, scale * above.high, 8)
+    corner, edge = np.array([left, top]), (left, top, left + wide, top + scale * above.high)
 
     def put(xy):
         return corner + scale * above.spot(np.array(xy, float))
 
-    # what the camera sees of the level on which A stands, up to a little above the middle
-    k, pose = frame.k_color, frame.world_from_camera
-    w, h = 2 * k[0, 2], 2 * k[1, 2]
-    edges = np.array([[0, h, 1], [0, 0.42 * h, 1], [w, 0.42 * h, 1], [w, h, 1], [0, h, 1]])
-    rays = edges @ np.linalg.inv(k).T @ pose[:3, :3].T
-    ends = pose[:3, 3] + rays * ((step["at"][2] - pose[2, 3]) / rays[:, 2])[:, None]
     if view:
-        page.line([np.clip(put(p[:2]), low, high) for p in ends], YELLOW, 2)
+        # what the camera sees of the level on which A stands, up to a little above the middle
+        k, pose = frame.k_color, frame.world_from_camera
+        w, h = 2 * k[0, 2], 2 * k[1, 2]
+        edges = np.array([[0, h, 1], [0, 0.42 * h, 1], [w, 0.42 * h, 1], [w, h, 1]])
+        rays = edges @ np.linalg.inv(k).T @ pose[:3, :3].T
+        ends = pose[:3, 3] + rays * ((step["at"][2] - pose[2, 3]) / rays[:, 2])[:, None]
+        shape = [tuple(put(p[:2])) for p in ends]
+        page.veil(shape, YELLOW, 0.13, edge)
+        shape = [tuple(np.clip(p, edge[:2], edge[2:])) for p in shape]
+        page.line([*shape, shape[0]], YELLOW, 2)
+    r = 11 * marks
     for number, x, y, now, gone in step["others"]:
         (x, y), color = put([x, y]), hue(number)
-        page.ring(x, y, 11, fill=color if now else "white", outline=color, width=FINE * 3)
-        page.text(x, y, str(number), 12, "white" if now else color, "mm")
+        page.ring(x, y, r + 1.5, fill="white")
+        page.ring(x, y, r, fill=color if now else "white", outline=color, width=3 * marks)
+        page.text(x, y, str(number), 12 * marks, "white" if now else color, "mm", "bold")
         if gone:
-            page.line([(x - 11, y - 11), (x + 11, y + 11)], color, 3)
+            page.line([(x - r, y - r), (x + r, y + r)], color, 3 * marks)
     spots = [put(p[1:]) for p in step["path"]]
     for a, b in pairwise(spots):
         way = b - a
         length = np.hypot(*way)
-        if length < 34:
+        if length < 34 * marks:
             continue
-        a, b = a + 15 * way / length, b - 19 * way / length
-        side = np.array([-way[1], way[0]]) / length
-        page.line([a, b], RED, 3)
-        back = b - 11 * way / length
-        page.pen.polygon([tuple(FINE * p) for p in (b, back + 6 * side, back - 6 * side)], fill=RED)
+        a, b = a + 15 * marks * way / length, b - 20 * marks * way / length
+        side, back = np.array([-way[1], way[0]]) / length, b - 12 * marks * way / length
+        for color, more in (("white", 1.5), (RED, 0)):  # a white rim, so that it can be seen
+            page.line([a, back], color, 3 * marks + 2 * more)
+            head = (b + more * way / length, back + (7 * marks + more) * side)
+            head = (*head, back - (7 * marks + more) * side)
+            page.pen.polygon([tuple(FINE * p) for p in head], fill=color)
     for (visit, *_), (x, y) in list(zip(step["path"], spots, strict=True))[:-1]:
-        page.ring(x, y, 11, fill="white", outline=RED, width=FINE * 3)
-        page.text(x, y, str(visit + 1), 12, RED, "mm")
+        page.ring(x, y, r + 1.5, fill="white")
+        page.ring(x, y, r, fill="white", outline=RED, width=3 * marks)
+        page.text(x, y, str(visit + 1), 12 * marks, RED, "mm", "bold")
     x, y = spots[-1]
     now = step["state"] == "observed_now"
-    page.ring(x, y, 17, fill=RED if now else "white", outline=RED, width=FINE * 4)
-    page.text(x, y, "A", 17, "white" if now else RED, "mm")
+    page.ring(x, y, 18.5 * marks, fill="white")
+    page.ring(x, y, 17 * marks, fill=RED if now else "white", outline=RED, width=4 * marks)
+    page.text(x, y, "A", 17 * marks, "white" if now else RED, "mm", "bold")
 
 
-def strip(page, told, i, left, top, wide, high=16, size=13):
+def strip(page, told, i, left, top, wide, high=15, size=13):
     """All moments so far: what was said, and below it where the answer was wrong."""
-    steps, visits = told["steps"], sorted({s["visit"] for s in told["steps"]})
-    gap = 8
+    steps, visits, gap = told["steps"], sorted({s["visit"] for s in told["steps"]}), 8
     room = (wide - gap * (len(visits) - 1)) / len(steps)
-    for n, s in enumerate(steps):
-        x = left + room * n + gap * visits.index(s["visit"])
-        color = STATES[s["state"] if s["says"] else "unknown"][0] if n <= i else FAINT
-        page.box([x, top, x + room, top + high], fill=color)
-        if n <= i and s["says"] and not s["right"]:
-            page.box([x, top + high + 2, x + room, top + high + 7], fill=(220, 0, 0))
-        if n == i:
-            page.line([(x, top - 4), (x, top + high + 9)], INK, 2)
-        if n == 0 or s["visit"] != steps[n - 1]["visit"]:
-            page.text(x, top + high + 9, f"visit {s['visit'] + 1}", size, SOFT)
+    start = left
+    for v in visits:
+        mine = [n for n, s in enumerate(steps) if s["visit"] == v]
+        bar = Page(max(1, round(room * len(mine))), high, head=0)
+        bar.box([0, 0, *bar.size], fill=FAINT)
+        for k, n in enumerate(mine):
+            s, x = steps[n], start + room * k
+            if n <= i:
+                color = STATES[s["state"] if s["says"] else "unknown"][0]
+                bar.box([room * k, 0, room * (k + 1), high], fill=color)
+                if s["says"] and not s["right"]:
+                    page.box([x, top + high + 2, x + room, top + high + 6], fill=RED)
+        page.paste(bar.image, start, top, room * len(mine), high, 4)
+        if i in mine:
+            at = start + room * (mine.index(i) + 0.5)
+            page.line([(at, top - 3), (at, top + high + 8)], NAVY, 2)
+            page.ring(at, top - 4, 4.5, fill="white", outline=NAVY, width=2.5)
+        words = f"visit {v + 1}"
+        page.text(start, top + high + 9, words, size, INK if i in mine else SOFT)
+        start += room * len(mine) + gap
 
 
 def since(t):
@@ -395,72 +401,99 @@ def ago(seconds):
     return f"{seconds / 60:.0f} min ago" if seconds < 5400 else f"{seconds / 3600:.0f} h ago"
 
 
-def draw(told, i, picture, above, first, last, frame):
-    """The page after picture i. `first`, `last`: cuttings of A when asked and when last seen."""
-    page, s, look = Page(), told["steps"][i], LAYOUTS[told["room"]]
-    name = told["thing"].split("_", 1)[1].replace("_", " ")
-    start = told["steps"][0]["visit"] + 1
-    page.text(24, 14, f"“Where was A last seen?”   A is the {name} boxed in visit {start}", 24)
-    clock = f"visit {s['visit'] + 1}, {since(s['t'])} after the first picture"
-    left, top, wide, high = CAMERA
-    camera(page, picture, s["boxes"], left, top, wide)
-    page.box([left, top + high - 26, left + 8.2 * len(clock), top + high], fill=(0, 0, 0))
-    page.text(left + 8, top + high - 13, clock, 15, "white", "lm")
+def place(at, between=", "):
+    """The first two coordinates, as a reader writes them."""
+    return f"x = {at[0]:.2f} m{between}y = {at[1]:.2f} m".replace("-", "−")
 
-    x, y, size = look.evidence
-    for k, (cut, words) in enumerate(((first, "asked about this"), (last, "seen here last"))):
-        at = x + (size + 12) * k
-        page.paste(cut, at, y, size, size)
-        page.box([at, y, at + size, y + size], outline=RED, width=FINE * 3)
-        page.text(at, y + size + 6, words, 15, SOFT)
 
-    x, y, bar = look.answer
-    color, words = STATES[s["state"]]
-    page.text(x, y, "Answer", 15, SOFT)
+def progress(page, visits, now):
+    """In the header: one dot a visit, and which one it is."""
+    right, step = page.size[0] - 24, 26
+    words = f"visit {now + 1} of {len(visits)}"
+    wide, y = page.long(words, 15, "half"), HEAD / 2
+    page.text(right, y, words, 15, "white", "rm", "half")
+    first = right - wide - 18 - step * (len(visits) - 1)
+    page.line([(first, y), (first + step * (len(visits) - 1), y)], (88, 138, 200), 2)
+    for k, v in enumerate(visits):
+        fill = "white" if v == now else SKY if v < now else (28, 76, 140)
+        page.ring(first + step * k, y, 7 if v == now else 5, fill=fill, outline=SKY, width=1.5)
+
+
+def answered(page, s, look, limit):
+    """The answer of this moment: where, when, how sure, and whether that was enough to say it."""
+    x, y, right = look.answer
+    color, words = STATES[s["state"] if s["says"] else "unknown"]
+    page.head(x, y + 2, "ANSWER")
     if s["says"]:
+        page.chip(right, y, words, color, 13, anchor="r")
         when = "now" if s["state"] == "observed_now" else ago(s["t"] - s["seen"][1])
-        page.text(x, y + 18, "at x = {:.2f}, y = {:.2f} m".format(*s["at"]), 25)
-        page.text(x, y + 52, when, 25)
-        page.text(x, y + 88, words, 18, color)
+        page.text(x, y + 26, place(s["at"], ",  "), 27, INK, face="half")
+        page.text(x, y + 64, when, 21, SOFT)
     else:
-        page.text(x, y + 18, "unknown", 34, STATES["unknown"][0])
-        page.text(x, y + 64, "best guess: {:.2f}, {:.2f} m".format(*s["at"]), 17, SOFT)
-    page.text(x, y + 122, f"{s['confidence']:.0%} sure", 18)
-    page.box([x, y + 148, x + bar, y + 160], fill=FAINT)
-    fill = color if s["says"] else PLAIN
-    page.box([x, y + 148, x + bar * s["confidence"], y + 160], fill=fill)
-    limit = x + bar * told["limit"]
-    page.line([(limit, y + 143), (limit, y + 165)], INK, 2)
-    page.text(limit, y + 167, "answers above this", 12, SOFT, "ma")
+        page.chip(right, y, "not sure enough to say it", color, 13, anchor="r")
+        page.text(x, y + 20, "unknown", 33, GREY, face="half")
+        page.text(x, y + 66, "best guess: " + place(s["at"]), 16, SOFT)
+    x, y, bar = look.sure
+    page.text(x, y, f"{s['confidence']:.0%} sure", 17, INK, face="half")
+    page.meter(x, y + 30, bar, s["confidence"], color, 11, limit)
+    page.text(x + bar * limit, y + 49, f"answers above {limit:.0%}", 12, SOFT, "ma")
 
-    x, y, second = look.reasons
-    page.text(x, y, "Why", 15, SOFT)
-    page.text(x, y + 19, s["why"][0].upper() + s["why"][1:], 18)
+
+def reasons(page, told, i, look):
+    """Why, and whether it was right; the second is known only to the one who draws."""
+    s, (x, y, right) = told["steps"][i], look.reasons
+    page.head(x, y, "WHY")
+    page.text(x, y + 19, s["why"][0].upper() + s["why"][1:], 18, INK, face="half")
     visits = [v + 1 for v, *_ in s["path"]]
     many = ("place", "visit") if len(visits) == 1 else ("places", "visits")
     places = f"{len(visits)} {many[0]} taken for A so far, in {many[1]} "
-    page.text(x, y + 50, places + ", ".join(map(str, dict.fromkeys(visits))), 18)
-    page.text(x, y + 82, "Judged afterwards with the labels of the data set", 15, SOFT)
-    verdict, color = ("right", (22, 128, 90)) if s["right"] else ("wrong", (200, 0, 0))
+    page.text(x, y + 46, places + ", ".join(map(str, dict.fromkeys(visits))), 16, SOFT)
+    page.line([(x, y + 77), (right, y + 77)], EDGE, 1)
+    page.head(x, y + 84, "CHECKED AFTERWARDS WITH THE LABELS OF THE DATA SET")
+    page.sign(x + 10, y + 116, s["right"], 19)
     words = "The answer is " if s["says"] else "The guess would be "
-    page.text(x, y + 101, words + verdict, 18, color)
+    words, color = words + ("right" if s["right"] else "wrong"), GREEN if s["right"] else RED
+    page.text(x + 27, y + 115, words, 17, color, "lm", "half")
     given = [t["right"] for t in told["steps"][: i + 1] if t["says"]]
-    words = f"so far: {len(given)} of {i + 1} answered, {sum(given)} right"
-    page.text(x + second, y + 101, words, 18)
+    words = f"so far {len(given)} of {i + 1} answered, {sum(given)} right"
+    page.text(right, y + 115, words, 16, SOFT, "rm")
 
-    x, y, wide, _ = look.map
+
+def draw(told, i, picture, above, first, last, frame):
+    """The page after picture i. `first`, `last`: cuttings of A when asked and when last seen."""
+    s, look = told["steps"][i], LAYOUTS[told["room"]]
+    page, visits = Page(W, H, look.cards), sorted({s["visit"] for s in told["steps"]})
+    note = f"A is the {called(told['thing'])} boxed in visit {told['steps'][0]['visit'] + 1}. "
+    page.title("“Where was A last seen?”", note + "Asked again after every picture.")
+    progress(page, visits, s["visit"])
+
+    left, top, wide, high = CAMERA
+    camera(page, picture, s["boxes"], left, top, wide)
+    clock = f"{since(s['t'])} after the first picture"
+    page.glass(left + 8, top + high - 34, clock, 15)
+
+    x, y, size, across, down = look.evidence
+    for k, (cut, words) in enumerate(((first, "asked about this"), (last, "seen here last"))):
+        framed(page, cut, x + across * k, y + down * k, size, RED)
+        page.text(x + across * k + size / 2, y + down * k + size + 5, words, 14, SOFT, "ma")
+
+    answered(page, s, look, told["limit"])
+    reasons(page, told, i, look)
+    x, y, wide, high = look.map
     from_above(page, above, Image.fromarray(above.image), s, frame, x, y, wide)
-    page.text(x + wide, y - 3, look.words, 14, SOFT, "rd")
-    strip(page, told, i, 24, STRIP, 860)
-    legend(page, 908, STRIP)
+    page.glass(x + 8, y + high - 31, look.words, 13)
+    page.glass(x + wide - 8, y + 8, SOURCE, 11, share=0.5, anchor="r")
+    strip(page, told, i, 20, STRIP, 850)
+    legend(page, 890, STRIP - 3)
     return page.done()
 
 
-def legend(page, left, top, step=126, size=13):
-    for k, (color, words) in enumerate([*STATES.values(), ((220, 0, 0), "answer is wrong")]):
-        x, y = left + step * (k % 3), top + (size + 7) * (k // 3)
-        page.box([x, y + 2, x + size - 1, y + size + 1], fill=color)
-        page.text(x + size + 4, y, words.split(",")[0].removesuffix(" since"), size, SOFT)
+def legend(page, left, top, step=128, size=13, rows=2):
+    found = [*((c, w.split(",")[0].removesuffix(" since")) for c, w in STATES.values())]
+    for k, (color, words) in enumerate([*found, (RED, "answer is wrong")]):
+        x, y = left + step * (k // rows), top + (size + 9) * (k % rows)
+        page.ring(x + 6, y + 9, 6, fill=color)
+        page.text(x + 18, y + 9, words, size, INK, "lm")
 
 
 def moving(steps, frames):
@@ -506,9 +539,11 @@ def frames_of(told, data):
     return frames, {f.frame_id: f for f in frames}
 
 
-def saved(page, file):
-    page.done().save(file, quality=90, subsampling=0)
-    print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
+def saved(page, file, larger=1.0):
+    """`larger`: saved with more pixels, for pages with many small pictures."""
+    size = tuple(round(larger * v) for v in page.size)
+    page.done(size).save(file, quality=88, subsampling=0)
+    print(f"{file}: {size[0]} x {size[1]}, {file.stat().st_size / 1e6:.1f} MB")
 
 
 def far(depth, near, end):
@@ -524,43 +559,50 @@ def given(room, data, out, visits=3):
     """OUT_given.jpg: everything the method gets at a moment. From each of the first visits the
     picture with the most boxes."""
     frames, _ = frames_of({"room": room}, data)
-    wide, high, left = 400, 300, 24
+    wide, high, left, step = 400, 300, 28, 328
     chosen = [
         max((f for f in frames if f.visit == v), key=lambda f: len(f.boxes))
         for v in sorted({f.visit for f in frames})[:visits]
     ]
     readings = np.concatenate([d[d > 0] for f in chosen for d in [f.images()[1]]])
     near, end = np.round(np.percentile(readings, [1, 99]), 1)
-    sheet = Page(2 * wide + 420, 58 + len(chosen) * (high + 16) + 44)
-    sheet.text(left, 16, "What the method is given, moment by moment, and nothing else", 24)
+    below = 68 + len(chosen) * step
+    cards = [(16, 68 + step * v, 1248, 316) for v in range(len(chosen))]
+    sheet = Page(W, below + 40, cards)
+    sheet.title("What the method is given", "moment by moment, and nothing else")
     for v, f in enumerate(chosen):
-        top, second = 58 + v * (high + 16), left + wide + 12
+        top, second = 76 + v * step, left + wide + 12
         color, depth = f.images()
         camera(sheet, Image.fromarray(color), [[*b.xyxy, 0] for b in f.boxes], left, top, wide)
         for b in f.boxes:
             at = [left + wide / color.shape[1] * b.xyxy[0], top + high / color.shape[0] * b.xyxy[1]]
-            sheet.box([at[0], at[1] - 17, at[0] + 40, at[1]], fill=PLAIN)
-            sheet.text(at[0] + 20, at[1] - 8.5, b.box_id, 13, "white", "mm")
-        sheet.paste(far(depth, near, end), second, top, wide, high)
+            sheet.tag(at[0], max(top, at[1] - 17), b.box_id, PLAIN, 17)
+        sheet.paste(far(depth, near, end), second, top, wide, high, 8)
         eye, ahead = f.world_from_camera[:3, 3], f.world_from_camera[:3, 2]
-        down = np.degrees(np.arcsin(-ahead[2]))
+        down, x = np.degrees(np.arcsin(-ahead[2])), second + wide + 20
+        sheet.chip(x, top + 2, f"visit {f.visit + 1}", NAVY, 14)
         lines = (
-            (f"visit {f.visit + 1}", 20, INK),
-            (f"{f.t:.2f} s after the first picture", 17, INK),
-            ("the camera, as the robot believes it:", 15, SOFT),
-            ("at {:.2f}, {:.2f}, {:.2f} m".format(*eye), 17, INK),
-            (f"looking {down:.0f}° down", 17, INK),
-            ("boxes, with new names in every picture:", 15, SOFT),
-            *((", ".join(b.box_id for b in f.boxes[i : i + 5]), 17, INK) for i in (0, 5)),
+            ("TIME", f"{f.t:.2f} s after the first picture"),
+            ("CAMERA, AS THE ROBOT BELIEVES IT", "at {:.2f}, {:.2f}, {:.2f} m".format(*eye)),
+            ("", f"looking {down:.0f}° down"),
+            ("BOXES, WITH NEW NAMES IN EVERY PICTURE", ", ".join(b.box_id for b in f.boxes[:6])),
+            ("", ", ".join(b.box_id for b in f.boxes[6:12])),
         )
-        for n, (words, size, fill) in enumerate(lines):
-            sheet.text(second + wide + 16, top + 4 + 30 * n, words, size, fill)
-    y = 58 + len(chosen) * (high + 16)
-    sheet.text(left, y, "colour picture", 15, SOFT)
-    sheet.text(left + wide + 12, y, f"distance: {near:.1f} m", 15, SOFT)
+        y = top + 44
+        for head, words in lines:
+            if head:
+                sheet.head(x, y + 8, head)
+                y += 30
+            sheet.text(x, y, words, 18)
+            y += 26
+    sheet.text(left, below + 8, "colour picture with boxes", 15, SOFT)
+    x = left + wide + 12
+    sheet.text(x, below + 8, f"distance: {near:.1f} m", 15, SOFT)
     ramp = far(np.tile(np.linspace(near, end, 200), (12, 1)), near, end)
-    sheet.paste(ramp, left + wide + 126, y + 3, 150, 12)
-    sheet.text(left + wide + 284, y, f"{end:.1f} m,   grey: none", 15, SOFT)
+    x += sheet.long(f"distance: {near:.1f} m") + 8
+    sheet.paste(ramp, x, below + 13, 130, 12, 6)
+    sheet.text(x + 138, below + 8, f"{end:.1f} m,   grey: no reading", 15, SOFT)
+    sheet.text(W - 24, below + 8, SOURCE if room in LAYOUTS else "", 13, SOFT, "ra")
     saved(sheet, out.with_name(f"{out.name}_given.jpg"))
 
 
@@ -569,62 +611,90 @@ def called(name):
     return name.partition("_")[2].replace("_", " ").replace("cups", "cup") or name
 
 
-def things(room, data, out, cell=116, most=10):
-    """OUT_things.jpg: what has to be recognised again. Every thing once per visit, in its largest
-    box, away from the border if there is one. The names are for the reader: the method has none."""
-    frames, by_name = frames_of({"room": room}, data)
-    truth, best, begin = load_truth(data / "truth" / f"{room}.json"), {}, {}
+def largest(room, data):
+    """Frame and box that show a thing best in a visit, by name and visit: its largest box, away
+    from the border if there is one. In the order of the first boxes."""
+    frames, _ = frames_of({"room": room}, data)
+    truth, best = load_truth(data / "truth" / f"{room}.json"), {}
     for f in frames:
-        begin.setdefault(f.visit, f.t)
         for b in f.boxes:
             (x0, y0, x1, y1), k = b.xyxy, (truth.boxes[f.frame_id][b.box_id], f.visit)
             size = f.k_color[0, 2] * 2 - 6 > x1 and f.k_color[1, 2] * 2 - 6 > y1 > y0 > 3 < x0
             best[k] = max(best.get(k, ()), (size, (x1 - x0) * (y1 - y0), f.frame_id, b.xyxy))
+    return {k: (name, box) for k, (_, _, name, box) in best.items()}
+
+
+def things(room, data, out, cell=112, most=10):
+    """OUT_things.jpg: what has to be recognised again. Every thing once per visit. The names are
+    for the reader: the method has none."""
+    frames, by_name = frames_of({"room": room}, data)
+    truth, best = load_truth(data / "truth" / f"{room}.json"), largest(room, data)
+    begin = {f.visit: f.t for f in reversed(frames)}
+    begin = dict(sorted(begin.items()))
     names = list(dict.fromkeys(name for name, _ in best))  # in the order of their first box
-    rows, high = [names[i : i + most] for i in range(0, len(names), most)], len(begin) * cell + 36
-    sheet = Page(84 + cell * len(rows[0]) + 24, 56 + len(rows) * high)
-    sheet.text(24, 14, "What has to be recognised again: every thing once per visit", 24)
+    rows, high = [names[i : i + most] for i in range(0, len(names), most)], len(begin) * cell + 44
+    wide = 100 + cell * len(rows[0])
+    cards = [(16, 68 + r * (high + 12), wide, high) for r in range(len(rows))]
+    sheet = Page(wide + 32, 68 + len(rows) * (high + 12) + 28, cards)
+    sheet.title("What has to be recognised again", "every thing once per visit; names for you only")
     for r, row in enumerate(rows):
-        top = 56 + r * high
+        top = 68 + r * (high + 12)
         for v, t in begin.items():
-            sheet.text(24, top + 24 + cell * v + cell / 2, f"visit {v + 1}", 15, SOFT, "lm")
+            y = top + 36 + cell * v
+            sheet.chip(28, y + cell / 2 - 16, f"visit {v + 1}", NAVY, 13)
             for n, name in enumerate(row):
-                x, y = 84 + cell * n, top + 24 + cell * v
+                x = 110 + cell * n
                 if (name, v) in best:
-                    _, _, frame, box = best[name, v]
+                    frame, box = best[name, v]
                     picture = crop(Image.fromarray(by_name[frame].images()[0]), box, room=0.1)
-                    sheet.paste(picture, x, y, cell - 6, cell - 6)
+                    sheet.paste(picture, x, y, cell - 8, cell - 8, 8)
                 else:
                     words = "not there" if truth.objects[name].at(t) is None else "no box"
-                    sheet.text(x + cell / 2 - 3, y + cell / 2 - 3, words, 14, SOFT, "mm")
+                    sheet.box(
+                        [x, y, x + cell - 8, y + cell - 8], 8, fill=WASH, outline=EDGE, width=1
+                    )
+                    sheet.text(x + cell / 2 - 4, y + cell / 2 - 4, words, 14, SOFT, "mm")
         for n, name in enumerate(row):
-            sheet.text(84 + cell * n, top, called(name), 14)
-    saved(sheet, out.with_name(f"{out.name}_things.jpg"))
+            x = 110 + cell * n + cell / 2 - 4
+            sheet.text(x, top + 9, called(name), 14, INK, "ma", "half")
+    sheet.text(
+        sheet.size[0] - 24, sheet.size[1] - 28, SOURCE if room in LAYOUTS else "", 13, SOFT, "ra"
+    )
+    saved(sheet, out.with_name(f"{out.name}_things.jpg"), 1.6)
 
 
-BESIDE = """A robot passes by, three pictures a second.
-In between somebody moves things.
-
-Yellow: the boxes the method gets.
-They have no names, and some are missing.
-
-Pictures: ObChange, TU Wien, CC BY 4.0"""
+BESIDE = (
+    ("A robot passes by, three pictures a second.", INK, "half"),
+    ("In between somebody moves things.", INK, "half"),
+    ("", INK, "plain"),
+    ("Yellow: the boxes the method gets.", INK, "plain"),
+    ("They have no names, and some are missing.", INK, "plain"),
+    ("", INK, "plain"),
+    ("Pictures: E. Langer, ObChange, TU Wien,", SOFT, "plain"),
+    ("CC BY 4.0", SOFT, "plain"),
+)
+BOARD = (16, 68, 418, 364, 412, 352)  # left, top, steps to the next card, and its size
 
 
 def abreast(visits, share):
     """One picture of every visit, taken at the same share of its time, with its boxes."""
-    page, wide, high = Page(), 404, 303
-    page.text(24, 18, "The same furniture in every visit. What has changed?", 24)
+    left, top, across, down, wide, high = BOARD
+    cards = tuple((left + k % 3 * across, top + k // 3 * down, wide, high) for k in range(6))
+    page = Page(W, H, cards)
+    page.title("The same furniture in every visit", "What has changed?")
     for k, own in enumerate(visits):
-        f, x, y = own[round(share * (len(own) - 1))], 24 + k % 3 * 414, 70 + k // 3 * 347
-        color = f.images()[0]
-        page.paste(Image.fromarray(color), x, y, wide, high)
+        f, (x, y, *_) = own[round(share * (len(own) - 1))], cards[k]
+        color, x, y = f.images()[0], x + 8, y + 8
+        w, h = wide - 16, 0.75 * (wide - 16)
+        page.paste(Image.fromarray(color), x, y, w, h, 8)
         for b in f.boxes:
-            at = [wide / color.shape[1] * v + (x, y)[i % 2] for i, v in enumerate(b.xyxy)]
-            page.box(at, outline=YELLOW, width=FINE * 2)
-        page.text(x, y + high + 6, f"visit {k + 1}, {since(f.t)} after the first picture", 15)
-    for i, words in enumerate(BESIDE.split("\n")):
-        page.text(858, 421 + 27 * i, words, 17, INK if i < 6 else SOFT)
+            at = [w / color.shape[1] * v + (x, y)[i % 2] for i, v in enumerate(b.xyxy)]
+            page.box(at, 3, outline=YELLOW, width=2.5)
+        page.text(x + 4, y + h + 20, f"Visit {k + 1}", 17, INK, "lm", "half")
+        page.text(x + w - 4, y + h + 20, f"{since(f.t)} after the first picture", 15, SOFT, "rm")
+    x, y, *_ = cards[5]
+    for i, (words, color, face) in enumerate(BESIDE):
+        page.text(x + 24, y + 46 + 32 * i, words, 17, color, "la", face)
     return page.done()
 
 
@@ -647,82 +717,133 @@ def stills(told, data, out, columns=6):
     every box. OUT_above.jpg: the room from above at the end of every visit."""
     frames, by_name = frames_of(told, data)
     steps = [told["steps"][i] for i in moving(told["steps"], by_name)]
-    visits = sorted({s["visit"] for s in steps})
-    wide, high, side = 320, 240, 70
-    sheet = Page(side + columns * (wide + 8), len(visits) * (high + 30))
-    above = Above([f for f in frames if f.visit == 0], LAYOUTS[told["room"]])
-    size = above.wide + 12, above.high + 34
-    under = LAYOUTS[told["room"]].turned  # wide maps one under the other, others side by side
-    maps = Page(*((size[0], len(visits) * size[1]) if under else (len(visits) * size[0], size[1])))
+    visits, look = sorted({s["visit"] for s in steps}), LAYOUTS[told["room"]]
+    wide, row_high = (W - 32 - 16 - 6 * (columns - 1)) / columns, 210
+    sheet = Page(W, 68 + row_high * len(visits) + 24, [
+        (16, 68 + row_high * r, W - 32, row_high - 12) for r in range(len(visits))
+    ])  # fmt: skip
+    note = "A: the thing that is asked about. Numbers: what the memory takes for one thing"
+    sheet.title("How the pictures come in", note)
+    above = Above([f for f in frames if f.visit == 0], look)
+    if look.turned:  # wide maps one under the other, others side by side
+        size = above.wide, above.high
+        spots = [(24, 76 + (size[1] + 28) * r) for r in range(len(visits))]
+    else:
+        across = (W - 32 - 12 * (len(visits) - 1)) / len(visits)
+        size = across - 16, (across - 16) * above.high / above.wide
+        spots = [(24 + (across + 12) * r, 76) for r in range(len(visits))]
+    end = spots[-1][1] + size[1] + 8
+    cards = [(x - 8, y - 8, size[0] + 16, size[1] + 16) for x, y in spots]
+    maps = Page(W, end + 32, cards)
+    maps.title(f"Where the {called(told['thing'])} was, after every visit", look.words.lower())
     for row, v in enumerate(visits):
         mine = [s for s in steps if s["visit"] == v and s["boxes"]]
-        top = row * (high + 30)
-        sheet.text(0, top + high / 2, f"visit {v + 1}", 18, INK, "lm")
+        top = 76 + row * row_high
         for n, i in enumerate(np.linspace(0, len(mine) - 1, columns).round().astype(int)):
-            s, left = mine[i], side + n * (wide + 8)
+            s, left = mine[i], 24 + n * (wide + 6)
             picture = Image.fromarray(by_name[s["frame"]].images()[0])
-            camera(sheet, picture, s["boxes"], left, top, wide)
-            sheet.text(left, top + high + 3, since(s["t"]), 14, SOFT)
+            camera(sheet, picture, s["boxes"], left, top + 24, wide, 5)
+            sheet.text(left + wide - 2, top + 3, since(s["t"]), 13, SOFT, "ra")
+        sheet.text(26, top, f"Visit {v + 1}", 16, INK, face="half")
         for f in [f for f in frames if f.visit == v][::STRIDE]:
             above.add(f)
-        s = [s for s in told["steps"] if s["visit"] == v][-1]
-        left, top = (0, row * size[1]) if under else (row * size[0], 0)
-        maps.text(left, top + 2, f"after visit {v + 1}", 18)
+        s, (left, top) = [s for s in told["steps"] if s["visit"] == v][-1], spots[row]
         picture, frame = Image.fromarray(above.image), by_name[s["frame"]]
-        from_above(maps, above, picture, s, frame, left, top + 26, above.wide, view=False)
-    saved(sheet, out.with_name(f"{out.name}_frames.jpg"))
-    saved(maps, out.with_name(f"{out.name}_above.jpg"))
+        marks = 1.0 if look.turned else 0.62
+        from_above(maps, above, picture, s, frame, left, top, size[0], False, marks)
+        maps.chip(left + 8, top + 8, f"after visit {v + 1}", NAVY, 14)
+    for page in (sheet, maps):
+        page.text(W - 24, page.size[1] - 24, SOURCE, 13, SOFT, "ra")
+    saved(sheet, out.with_name(f"{out.name}_frames.jpg"), 1.6)
+    saved(maps, out.with_name(f"{out.name}_above.jpg"), 1.0 if look.turned else 1.6)
+
+
+def counted(told):
+    """How many answers were right, how many wrong, and how often it said "unknown"."""
+    said = [s["right"] for s in told["steps"] if s["says"]]
+    rest = len(told["steps"]) - len(said)
+    return (
+        (sum(said), "right", GREEN),
+        (len(said) - sum(said), "wrong", RED),
+        (rest, "“unknown”", GREY),
+    )
 
 
 def tally(told):
-    """How many answers were right, how many wrong, and how often it said "unknown"."""
-    said = [s["right"] for s in told["steps"] if s["says"]]
-    words = f"{len(told['steps'])} answers: {sum(said)} right, {len(said) - sum(said)} wrong, "
-    return words + f"{len(told['steps']) - len(said)} “unknown”"
+    counts = ", ".join(f"{number} {words}" for number, words, _ in counted(told))
+    return f"{len(told['steps'])} answers: {counts}"
 
 
 def summary(told, data, out):
     """OUT.jpg: A in every visit, its way through the room, and all answers in order of time."""
     frames, by_name = frames_of(told, data)
     steps, visits = told["steps"], sorted({s["visit"] for s in told["steps"]})
-    look = LAYOUTS[told["room"]]
-    across, gap = (len(visits), 10) if look.turned else (2, 14)
-    room = look.map[2] if look.turned else look.map[0] - 24 - 24
-    wide = (room - gap * (across - 1)) / across
-    step = 0.75 * wide + 54
-    below = 24 + step * -(-len(visits) // across)
-    left, top = (24, below) if look.turned else (look.map[0], 24)
-    end = max(below, top + look.map[3]) + 12
-    page = Page(W, round(end + 80))
-    for n, v in enumerate(visits):
+    look, gap = LAYOUTS[told["room"]], 12
+    if look.turned:  # the visits in a row, the map below
+        across, wide = len(visits), (W - 32 - gap * (len(visits) - 1)) / len(visits)
+    else:  # the visits in two columns and the count in the next cell, the map beside them
+        across, wide = 2, 270
+    high, rows = 0.75 * (wide - 16) + 68, -(-len(visits) // across)
+    cells = [
+        (16 + k % across * (wide + gap), 68 + k // across * (high + gap), wide, high)
+        for k in range(rows * across)
+    ]
+    below, scale = 68 + rows * (high + gap), look.map[3] / look.map[2]
+    if look.turned:
+        room = (16, below, W - 32, (W - 48) * scale + 16)
+        below += room[3] + gap
+    else:
+        left = 16 + across * (wide + gap)
+        room = (left, 68, W - 16 - left, below - gap - 68)
+    page = Page(W, below + 92 + 28, [*cells, room, (16, below, W - 32, 92)])
+    words = f"A is a {called(told['thing'])}: every visit, and all answers"
+    page.title("“Where was A last seen?”", told.get("note", words))
+    page.text(W - 24, HEAD / 2, tally(told), 16, "white", "rm", "half")
+    for v, (x, y, *_) in zip(visits, cells, strict=False):
         s = [s for s in steps if s["visit"] == v][-1]
-        x, y = 24 + n % across * (wide + gap), 24 + n // across * step
         found = by_name[s["view"][0]].visit == v
         name, box = s["view"] if found else (s["frame"], None)
         picture = Image.fromarray(by_name[name].images()[0])
-        camera(page, picture, [[*box, "A"]] if box else [], x, y, wide)
-        page.text(x, y + step - 50, f"Visit {v + 1}, {since(by_name[name].t)}", 18)
-        words = "found at" if found else "remembered at"
-        page.text(x, y + step - 28, "{} {:.2f}, {:.2f} m".format(words, *s["at"]), 17, SOFT)
+        camera(page, picture, [[*box, "A"]] if box else [], x + 8, y + 8, wide - 16)
+        y += 0.75 * (wide - 16) + 15
+        page.text(x + 12, y, f"Visit {v + 1}", 17, INK, face="half")
+        page.text(x + wide - 12, y + 2, since(by_name[name].t), 15, SOFT, "ra")
+        words = ("found at " if found else "remembered at ") + "{:.2f}, {:.2f} m".format(*s["at"])
+        page.text(x + 12, y + 24, words.replace("-", "−"), 15, SOFT)
+    for x, y, *_ in cells[len(visits) :][:1]:
+        page.head(x + 20, y + 18, f"ALL {len(steps):,} ANSWERS")
+        for k, (number, words, color) in enumerate(counted(told)):
+            page.ring(x + 28, y + 75 + 58 * k, 8, fill=color)
+            page.text(x + 48, y + 74 + 58 * k, f"{number}", 34, INK, "lm", "half")
+            page.text(x + 124, y + 78 + 58 * k, words, 19, SOFT, "lm")
     above = Above([f for f in frames if f.visit == 0], look)
     for f in [f for f in frames if f.visit == visits[-1]][::STRIDE]:
         above.add(f)
     picture, frame = Image.fromarray(above.image), by_name[steps[-1]["frame"]]
-    from_above(page, above, picture, steps[-1], frame, left, top, look.map[2], view=False)
-    strip(page, told, len(steps) - 1, 24, end, 770, size=17)
-    legend(page, 818, end, 152, 17)
-    page.text(24, end + 50, tally(told), 17)
-    saved(page, out.with_suffix(".jpg"))
+    wide = min(room[2] - 16, (room[3] - 16) / scale)
+    at = room[0] + (room[2] - wide) / 2, room[1] + (room[3] - wide * scale) / 2
+    from_above(page, above, picture, steps[-1], frame, *at, wide, False)
+    strip(page, told, len(steps) - 1, 30, below + 26, 800, 20, 15)
+    legend(page, 862, below + 16, 136, 14, 3)
+    page.text(W - 24, page.size[1] - 24, SOURCE, 13, SOFT, "ra")
+    saved(page, out.with_suffix(".jpg"), 1.5)
 
 
 def main(config, data, room, thing, out, *only):
+    tried = "robot_refit" in Path(config).parts  # other settings than those of the test
     config, data, out = read_config(Path(config)), Path(data), Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    told = story(config, data, room, thing)
+    if "again" in only:
+        told = json.loads(out.with_suffix(".json").read_text())
+    else:
+        told = story(config, data, room, thing)
+    if tried:
+        told["note"] = f"{called(thing)}; weights from the other robot room, tried after the test"
     print(f"{room}, {thing}: {tally(told)}")
-    if only:
+    if "picture" in only:
         return summary(told, data, out)
-    out.with_suffix(".json").write_text(json.dumps(told), newline="\n")
+    if "again" not in only:
+        out.with_suffix(".json").write_text(json.dumps(told), newline="\n")
     given(room, data, out)
     things(room, data, out)
     beside(room, data, out)
@@ -731,26 +852,31 @@ def main(config, data, room, thing, out, *only):
     clip(told, data, out)
 
 
+def drawn(told, data, chosen, folder):
+    """The pages of these moments, as files in order of time."""
+    jobs = [(told, data, v, chosen, Path(folder)) for v in {s["visit"] for s in told["steps"]}]
+    with ProcessPoolExecutor(3) as pool:
+        list(pool.map(pages, jobs))
+    return [Path(folder) / f"{i:05}.jpg" for i in chosen]
+
+
+def few(chosen, many=90):
+    """About so many of them, in even steps, with the last one."""
+    return [*chosen[:: max(1, len(chosen) // many)], chosen[-1]]
+
+
 def clip(told, data, out):
     """OUT.mp4 with every moment worth showing, and OUT.webp with about 90 of them."""
     steps, by_name = told["steps"], frames_of(told, data)[1]
-    chosen = moving(steps, by_name)
     with tempfile.TemporaryDirectory() as folder:
-        jobs = [(told, data, v, chosen, Path(folder)) for v in sorted({s["visit"] for s in steps})]
-        with ProcessPoolExecutor(4) as pool:
-            list(pool.map(pages, jobs))
-        drawn = [Path(folder) / f"{i:05}.jpg" for i in chosen]
-        shown, file = video.Stored([*drawn, *[drawn[-1]] * 25]), out.with_suffix(".mp4")
-        fps = 10 if len(drawn) < 700 else 20  # about a minute
+        files = drawn(told, data, moving(steps, by_name), folder)
+        shown, file = video.Stored([*files, *[files[-1]] * 25]), out.with_suffix(".mp4")
+        fps = 10 if len(files) < 700 else 20  # about a minute
         size = video.write(shown, file, fps, bitrate=1_000_000, wait=900)
-        print(f"{file}: {len(drawn)} of {len(steps)} moments, {size / 1e6:.1f} MB")
-        few = video.Stored([*drawn[:: max(1, len(drawn) // 90)], drawn[-1]])
-        few = [p.resize((960, 600), Image.Resampling.LANCZOS) for p in few]
-    wait, file = [200] * (len(few) - 1) + [3000], out.with_suffix(".webp")
-    few[0].save(
-        file, save_all=True, append_images=few[1:], duration=wait, loop=0, quality=70, method=4
-    )
-    print(f"{file}: {len(few)} pictures, {file.stat().st_size / 1e6:.1f} MB")
+        print(f"{file}: {len(files)} of {len(steps)} moments, {size / 1e6:.1f} MB")
+        size = (960, 600)
+        small = [p.resize(size, Image.Resampling.LANCZOS) for p in video.Stored(few(files))]
+    video.webp(small, [200] * (len(small) - 1) + [3000], out.with_suffix(".webp"), 70)
 
 
 if __name__ == "__main__":

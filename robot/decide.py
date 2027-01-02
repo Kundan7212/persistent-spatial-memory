@@ -1,6 +1,6 @@
 """How a decision is taken on real pictures: which earlier thing is this one, and why?
 
-    python robot/decide.py CONFIG DATA ROOM THING OUT
+    python robot/decide.py CONFIG DATA ROOM THING OUT [again]
 
 At the end of each visit the picture shows the place where THING stands now, the earlier things that
 the memory compares it with, what speaks for and against each (log-odds, as fitted before; more is
@@ -9,7 +9,8 @@ have stood at several places before: the one by which it is recognised is shown.
 take two of the earlier things for one, so the shares may add up to more than 100%. The labels
 choose which place is shown, give the names and say whether the decision is right; the method knows
 none of this.
-Writes OUT_decisions.jpg and OUT_decisions.json.
+Writes OUT_decisions.jpg and OUT_decisions.json. With "again" the saved decisions are drawn once
+more, and nothing is computed.
 """
 
 import json
@@ -19,19 +20,18 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+from look import EDGE, GREEN, GREY, INK, NAVY, RED, SOFT, Page
 from PIL import Image
 from show import (
-    FAINT,
-    FINE,
-    INK,
-    RED,
-    SOFT,
-    Page,
+    LAYOUTS,
+    SOURCE,
     called,
     crop,
+    framed,
     frames_of,
     hue,
     numbered,
+    place,
     since,
     whole,
 )
@@ -46,8 +46,9 @@ from psm.schema import BoxRef, Question
 from psm.store import AsOfStore
 
 MOST = 5  # things shown beside each other
-ROW, HEAD = 46, 62  # of the sheet: one earlier thing, and what stands above the first
-HIGH = ROW * MOST + 104  # one decision
+ROW, ABOVE = 46, 78  # of a card: one earlier thing, and what stands above the first
+HIGH = ABOVE + ROW * MOST + 54  # one decision
+TOP, STEP = 68, HIGH + 12  # where the first card begins, and the way to the next
 PARTS = {  # what is written over a column, and the inputs it sums
     "start": ["bias"],
     "colours": ["color"],
@@ -56,7 +57,7 @@ PARTS = {  # what is written over a column, and the inputs it sums
     "old place empty": ["left"],
 }
 COLUMNS = (*PARTS, "never moved")
-GREEN, PALE = (22, 128, 90), (190, 196, 206)
+PALE = (186, 196, 210)
 NAMES = (
     "The names, and “right” or “wrong”, are for the reader. The method sees boxes without names."
 )
@@ -146,65 +147,79 @@ def decisions(config, data, room, thing):
     return {"room": room, "thing": thing, "decisions": out}
 
 
+def signed(value):
+    """A number with its sign, as a reader writes it; a rounded zero has none."""
+    words = f"{value:+.1f}".replace("-", "−")
+    return "0.0" if words[1:] == "0.0" else words
+
+
 def draw(told, data, out):
-    """One band for every visit: the place now on the left, the earlier things on the right."""
+    """One card for every visit: the place now on the left, the earlier things on the right."""
     _, by_name = frames_of(told, data)
     show = lambda name: Image.fromarray(by_name[name].images()[0])  # noqa: E731
-    page = Page(1280, HIGH * len(told["decisions"]) + 34)
-    columns = [640 + 70 * k for k in range(len(COLUMNS))]
-    zero, scale = 1100, 9
-    for n, d in enumerate(told["decisions"]):
-        top = 12 + HIGH * n
-        page.paste(crop(show(d["view"][0]), d["view"][1]), 24, top + 30, 190, 190)
-        page.box([24, top + 30, 214, top + 220], outline=RED, width=FINE * 4)
-        words = f"Visit {d['visit'] + 1}, {since(d['t'])}: something stands at"
-        page.text(24, top, f"{words} x {d['at'][0]:.2f}, y {d['at'][1]:.2f} m. What is it?", 20)
+    cards = [(16, TOP + STEP * n, 1248, HIGH) for n in range(len(told["decisions"]))]
+    page = Page(1280, TOP + STEP * len(cards) + 26, cards)
+    page.title(
+        "How a decision is taken", "What speaks for and against every earlier thing, added up"
+    )
+    columns, zero, scale = [636 + 68 * k for k in range(len(COLUMNS))], 1092, 8.5
+    for d, (_, top, *_) in zip(told["decisions"], cards, strict=True):
+        framed(page, crop(show(d["view"][0]), d["view"][1]), 30, top + 48, 176, RED, 3.5)
+        words = f"Visit {d['visit'] + 1}, {since(d['t'])}: something stands here. What is it?"
+        page.text(30, top + 11, words, 19, INK, face="half")
+        page.text(118, top + 232, place(d["at"]), 14, SOFT, "ma")
         for x, part in zip(columns, COLUMNS, strict=True):
             first, _, second = part.rpartition(" ")
-            page.text(x, top + 24, first, 15, SOFT, "ra")
-            page.text(x, top + 40, second, 15, SOFT, "ra")
-        page.text(zero - 60, top + 40, "sum, log-odds", 15, SOFT)
-        page.text(1256, top + 40, "same thing", 15, SOFT, "ra")
-        page.line(
-            [(zero, top + HEAD - 2), (zero, top + HEAD + ROW * len(d["candidates"]))], FAINT, 1
-        )
+            page.text(x, top + 44, first, 13, SOFT, "ra")
+            page.text(x, top + 59, second, 13, SOFT, "ra")
+        page.text(zero, top + 59, "sum, log-odds", 13, SOFT, "ma")
+        page.text(1250, top + 59, "same thing", 13, SOFT, "ra")
         for i, c in enumerate(d["candidates"]):
-            y, color = top + HEAD + ROW * i, RED if c["name"] == "A" else hue(c["name"])
-            page.paste(crop(show(c["view"][0]), c["view"][1]), 250, y, 42, 42)
-            page.box([250, y, 292, y + 42], outline=color, width=FINE * 2)
-            page.tag(302, y + 11, c["name"], color)
+            y, color = top + ABOVE + ROW * i, RED if c["name"] == "A" else hue(c["name"])
+            if i % 2 == 0:
+                page.box([222, y, 1256, y + ROW], 6, fill=(244, 248, 252))
+            framed(page, crop(show(c["view"][0]), c["view"][1]), 230, y + 3, 40, color, 2)
+            page.tag(280, y + 13, c["name"], color)
             words = f"{called(c['really'])}, visit {c['visit'] + 1}, {c['metres']:.2f} m"
-            page.text(336, y + 21, words, 17, INK, "lm")
+            page.text(314, y + 23, words, 16, INK, "lm")
             for x, value in zip(columns, c["parts"].values(), strict=True):
-                page.text(x, y + 21, f"{value:+.1f}", 17, SOFT, "rm")
+                page.text(x, y + 23, signed(value), 16, SOFT, "rm")
             long = max(-7.0, min(7.0, c["odds"])) * scale
             fill = GREEN if long > 0 else PALE
-            page.box([min(zero, zero + long), y + 12, max(zero, zero + long), y + 30], fill=fill)
-            at, side = (zero + long + 6, "lm") if long > 0 else (zero + 6, "lm")
-            page.text(at, y + 21, f"{c['odds']:+.1f}", 17, INK, side)
-            page.text(1256, y + 21, f"{c['share']:.0%}", 19, INK, "rm")
+            page.box([min(zero, zero + long), y + 14, max(zero, zero + long), y + 32], 3, fill=fill)
+            at = zero + max(long, 0) + 7
+            page.text(at, y + 23, signed(c["odds"]), 16, INK, "lm", "half")
+            page.text(1250, y + 23, f"{c['share']:.0%}", 18, INK, "rm", "half")
+        foot = top + ABOVE + ROW * len(d["candidates"])
+        page.line([(zero, top + ABOVE), (zero, foot)], GREY, 1)
+        page.line([(222, foot + 5), (1256, foot + 5)], EDGE, 1)
         best = d["candidates"][0]
-        words = f"it is {best['name']}, by {best['share']:.0%} of the weight of "
+        words = f"It is {best['name']}, by {best['share']:.0%} of the weight of "
         words += f"{d['explanations']} explanations; something new: {d['new']:.0%}"
         if best["share"] < d["new"]:
-            words = f"something new, by {d['new']:.0%} of the weight of {d['explanations']} "
+            words = f"Something new, by {d['new']:.0%} of the weight of {d['explanations']} "
             words += f"explanations; {best['name']}: {best['share']:.0%}"
-        words, y = f"Decision: {words}.", top + HEAD + ROW * len(d["candidates"]) + 4
-        page.text(250, y, words, 19)
-        said, color = ("Right", GREEN) if d["right"] else ("Wrong", RED)
-        page.text(1256, y, said, 19, color, "ra")
-    page.text(24, page.size[1] - 26, NAMES, 15, SOFT)
+        wide = page.chip(230, foot + 14, "Decision", NAVY, 14)
+        page.text(230 + wide + 12, foot + 26, words, 18, INK, "lm", "half")
+        said = "right" if d["right"] else "wrong"
+        page.text(1250, foot + 26, said, 18, GREEN if d["right"] else RED, "rm", "half")
+        page.sign(1250 - page.long(said, 18, "half") - 16, foot + 26, d["right"], 20)
+    y = page.size[1] - 30
+    page.text(24, y, NAMES, 14, SOFT)
+    page.text(1256, y, SOURCE if told["room"] in LAYOUTS else "", 13, SOFT, "ra")
     file = out.with_name(f"{out.name}_decisions.jpg")
     page.done().save(file, quality=90, subsampling=0)
     print(f"{file}: {page.size[0]} x {page.size[1]}, {file.stat().st_size / 1e6:.1f} MB")
 
 
-def main(config, data, room, thing, out):
+def main(config, data, room, thing, out, *again):
     data, out = Path(data), Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    file = out.with_name(f"{out.name}_decisions.json")
+    if again:
+        return draw(json.loads(file.read_text()), data, out)
     told = decisions(read_config(Path(config)), data, room, thing)
-    text = json.dumps(told, indent=1) + "\n"
-    out.with_name(f"{out.name}_decisions.json").write_text(text, newline="\n")
+    file.write_text(json.dumps(told, indent=1) + "\n", newline="\n")
     draw(told, data, out)
 
 

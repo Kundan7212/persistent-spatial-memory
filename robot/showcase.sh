@@ -32,10 +32,13 @@ for name in robot_mug robot_can robot_cup robot_mug_refit robot_can_refit; do
   echo "$name: $(head -n 1 data/robot/clips/$name.txt)"
 done > runs/robot_facts/clips.txt
 
-# The small clip that can be replayed, a page to step through, and a picture of `psm serve`
+# The small clip that can be replayed, the pages to step through, with a picture of each, the page
+# on which one can ask, and the match that new pictures overturn
 $python robot/replay.py cut $frozen $rooms robot_kitchen
-$python report/viewer.py data_robot/config.yaml data_robot robot_kitchen_q094
-cp runs/explain/robot_kitchen_q094.html showcase/robot_replay.html
-$python report/screen.py data_robot/config.yaml data_robot robot_kitchen_q053 showcase/robot_ask.jpg
+$python report/viewer.py showcase
+$python report/screen.py replays
+$python report/screen.py data_robot robot_kitchen_q053 showcase/robot_ask.jpg
+$python report/animate.py
+$python report/readme.py banner results alike  # the three pictures of README.md
 
-$python report/film.py
+$python report/film.py  # also writes the buttons in showcase/index.html that jump to its parts

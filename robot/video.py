@@ -1,4 +1,5 @@
-"""Make an MP4 clip from pictures, without a video program: Chrome encodes, this file packs.
+"""Make a clip from pictures: an animated WebP, or an MP4 without a video program. For the MP4
+Chrome encodes, and this file packs.
 
 Chrome, which also prints the report, opens a page from this computer without a window, encodes
 every picture as H.264 and hands the pieces back. They are then written as an ordinary MP4 file.
@@ -136,6 +137,17 @@ def pack(pieces: list[tuple[bool, bytes]], about: bytes, size: tuple[int, int], 
     kind = atom(b"ftyp", b"isom", struct.pack(">I", 512), b"isomiso2avc1mp41")
     start = len(kind) + len(describe(0)) + 8
     return kind + describe(start) + atom(b"mdat", *(d for _, d in pieces))
+
+
+def webp(pictures: list[Image.Image], wait: list[int], out: Path, quality: int) -> None:
+    """The pictures as an animated WebP, which GitHub plays inside a page (it plays no MP4).
+    `wait`: for how many milliseconds each is shown."""
+    first, *rest = pictures
+    first.save(
+        out, save_all=True, append_images=rest, duration=wait, loop=0, quality=quality, method=4
+    )
+    size, long = out.stat().st_size / 1e6, sum(wait) / 1000
+    print(f"{out}: {len(pictures)} pictures, {size:.1f} MB, {long:.0f} s")
 
 
 def write(pictures, out: Path, fps: int, bitrate: int = 4_000_000, wait: float = 300) -> int:

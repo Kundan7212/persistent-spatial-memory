@@ -6,6 +6,7 @@ and the page says whether the answer stays the same when those later frames do n
 Pages of 3RScan rooms contain its images, so they go to runs/explain/, which git ignores.
 Usage: python report/viewer.py                               two examples from committed clips
        python report/viewer.py CONFIG DATA_DIR QUERY_ID      any question of any data folder
+       python report/viewer.py showcase                      the three pages in showcase/
 """
 
 import base64
@@ -29,7 +30,12 @@ from psm.schema import parse_question
 from psm.store import AsOfStore, ObservationLog
 
 OUT, PAGE = Path("runs/explain"), Path(__file__).with_name("viewer.html")
+ROBOT = Path("data_robot")
 MOST = 150  # steps shown; longer recordings are thinned out
+SOURCES = {  # by the beginning of the room's name
+    "robot": "Pictures: Edith Langer, ObChange, TU Wien, CC BY 4.0",
+    "syn": "A synthetic room, made by this project",
+}
 ASKED = {
     "same_object": "Do box A and box B show the same object?",
     "left_right": "Is A left or right of B along the room's x-axis now?",
@@ -140,6 +146,7 @@ def collect(config, data, query_id):
         "refs": {k: r.frame_id for k, r in zip("AB", refs, strict=False)},
         "steps": steps,
         "pictures": pictures,
+        "source": next((w for k, w in SOURCES.items() if question.room.startswith(k)), "3RScan"),
     }
 
 
@@ -153,11 +160,23 @@ def write(found, out):
     print(f"{found['id']}: {found['steps'][found['asked']]['answer']}. Open {out}")
 
 
-if __name__ == "__main__":
-    if len(sys.argv) == 1:
-        jobs = [(SMALL, "syn_dev_00_q015"), (OVERTURNED, "overturned")]
-        jobs = [(read_config(d / "config.yaml"), d, q) for d, q in jobs]
+def main(*asked):
+    jobs = [
+        (SMALL, "syn_dev_00_q015", "replay_seen_empty"),
+        (OVERTURNED, "overturned", "replay_overturned"),
+    ]
+    if asked == ("showcase",):
+        for data, query_id, name in [*jobs, (ROBOT, "robot_kitchen_q094", "robot_replay")]:
+            found = collect(read_config(data / "config.yaml"), data, query_id)
+            write(found, Path("showcase") / f"{name}.html")
+    elif asked:
+        config, data, query_id = asked
+        write(collect(read_config(Path(config)), Path(data), query_id), OUT / f"{query_id}.html")
     else:
-        jobs = [(read_config(Path(sys.argv[1])), Path(sys.argv[2]), sys.argv[3])]
-    for config, data, query_id in jobs:
-        write(collect(config, data, query_id), OUT / f"{query_id}.html")
+        for data, query_id, _ in jobs:
+            found = collect(read_config(data / "config.yaml"), data, query_id)
+            write(found, OUT / f"{query_id}.html")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

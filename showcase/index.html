@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Persistent spatial memory: film, replays, clips</title>
+<style>
+:root{--ink:#111f35;--soft:#58677e;--line:#e3eaf3;--edge:#d6e0ed;--wash:#ecf2f9;--navy:#092042;--blue:#1758a6;--sky:#96c4f6;
+--good:#16805a;--bad:#c92a2a;--none:#7d8aa0;--shade:0 1px 2px rgba(9,32,66,.06),0 10px 28px rgba(9,32,66,.11)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+header{color:#fff;padding:54px 0 170px;background:
+ radial-gradient(circle at 92% 112%,transparent 0 150px,rgba(255,255,255,.10) 151px 153px,transparent 154px 240px,rgba(255,255,255,.08) 241px 243px,transparent 244px 330px,rgba(255,255,255,.06) 331px 333px,transparent 334px 420px,rgba(255,255,255,.05) 421px 423px,transparent 424px),
+ linear-gradient(100deg,var(--navy),#0f3a72 55%,var(--blue))}
+.in{max-width:1180px;margin:0 auto;padding:0 24px}
+.kicker{margin:0 0 10px;color:var(--sky);font-weight:600;display:flex;align-items:center;gap:12px}
+h1{font-size:46px;line-height:1.1;margin:0 0 14px;letter-spacing:-.02em;font-weight:680}
+header p.lead{font-size:20px;color:#d5e6fa;max-width:760px;margin:0 0 22px}
+nav{display:flex;flex-wrap:wrap;gap:10px}
+nav a{color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;background:rgba(255,255,255,.14);border-radius:99px;padding:8px 16px;transition:background .15s}
+nav a:hover{background:rgba(255,255,255,.28)}
+main.in{margin-top:-130px;padding-bottom:50px}
+.card{background:#fff;border:1px solid var(--edge);border-radius:16px;box-shadow:var(--shade);overflow:hidden}
+.film{display:grid;grid-template-columns:minmax(0,1fr) 310px}
+.film .words{padding:26px 26px 20px}
+video{display:block;width:100%;height:auto;background:#0c1a30}
+.two video{aspect-ratio:16/10;object-fit:cover;object-position:left top}
+h2{font-size:28px;letter-spacing:-.01em;margin:54px 0 6px}
+h2+p{margin:0 0 20px;color:var(--soft);max-width:820px}
+h3{font-size:19px;margin:0 0 6px}
+.words{padding:18px 20px 20px}
+.words p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.jump{display:grid;gap:2px;margin:12px -10px 0}
+.jump button{all:unset;cursor:pointer;display:flex;gap:12px;padding:6px 10px;border-radius:8px;font-size:15px;color:var(--ink)}
+.jump button:hover{background:var(--wash)}
+.jump b{color:var(--blue);font-variant-numeric:tabular-nums;min-width:34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+a.card{color:inherit;text-decoration:none;display:flex;flex-direction:column;transition:transform .16s,box-shadow .16s}
+a.card:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(9,32,66,.08),0 18px 40px rgba(9,32,66,.18)}
+a.card img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-bottom:1px solid var(--line)}
+.go{margin-top:auto;color:var(--blue);font-weight:650;font-size:15px}
+button.pic{all:unset;cursor:zoom-in;display:block;width:100%;box-sizing:border-box}
+button.pic img{display:block;width:100%;height:250px;object-fit:cover;object-position:left top;border-bottom:1px solid var(--line)}
+button:focus-visible,a:focus-visible{outline:3px solid #7fb2ef;outline-offset:2px}
+.count{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 8px}
+.count i{display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft)}
+.key b{color:var(--ink)}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+code{font:600 13.5px Consolas,ui-monospace,monospace;background:#eef4fb;border:1px solid var(--edge);border-radius:7px;padding:2px 7px}
+pre{margin:14px 0 0;background:#0c1a30;color:#d5e6fa;border-radius:12px;padding:16px 18px;overflow-x:auto;font:14px/1.7 Consolas,ui-monospace,monospace}
+dialog{border:0;padding:0;background:none;max-width:96vw;max-height:96vh}
+dialog::backdrop{background:rgba(6,18,38,.86)}
+dialog img{display:block;max-width:96vw;max-height:94vh;border-radius:10px;cursor:zoom-out}
+footer{border-top:1px solid var(--edge);margin-top:56px;padding-top:18px;color:var(--soft);font-size:14px}
+@media(max-width:900px){.film,.two,.three{grid-template-columns:1fr}h1{font-size:34px}header{padding-top:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<header><div class="in">
+  <p class="kicker"><svg width="96" height="18" viewBox="0 0 96 18" aria-hidden="true"><path d="M9 9H87" stroke="#5f93cf" stroke-width="2.5"/><circle cx="9" cy="9" r="6" fill="#96c4f6"/><circle cx="48" cy="9" r="6" fill="#96c4f6"/><circle cx="87" cy="9" r="8" fill="#fff"/></svg>Film, replays and clips</p>
+  <h1>Persistent spatial memory</h1>
+  <p class="lead">A camera visits a room several times, and things are moved in between. Is this the same thing as before? Where was it last seen? Every answer here is the method’s own, right or wrong, and uses only the pictures up to that moment.</p>
+  <nav><a href="#replays">Step through an answer</a><a href="#robot">A real robot, five visits</a><a href="#why">How it decides</a><a href="#after">What helps where it fails</a><a href="#ask">Ask it yourself</a></nav>
+</div></header>
+<main class="in">
+<section class="card film">
+  <video id="film" controls preload="metadata" poster="film.jpg"><source src="film.mp4" type="video/mp4"></video>
+  <div class="words"><h3>The film</h3><p>The whole project, without sound. Every number and chart in it is taken from the saved results by a script.</p>
+    <div class="jump"><!--parts-->
+    <button data-at="0"><b>0:00</b>The question</button>
+    <button data-at="22.6"><b>0:22</b>A real robot</button>
+    <button data-at="53.2"><b>0:53</b>How a decision is taken</button>
+    <button data-at="69.2"><b>1:09</b>Look-alikes</button>
+    <button data-at="83.7"><b>1:23</b>New pictures overturn a match</button>
+    <button data-at="109.5"><b>1:49</b>The method</button>
+    <button data-at="118.5"><b>1:58</b>Results</button>
+    <button data-at="141.5"><b>2:21</b>Limits</button>
+    <button data-at="150.5"><b>2:30</b>Try it</button>
+    <!--/parts--></div></div>
+</section>
+
+<h2 id="replays">Step through an answer</h2>
+<p>One question, asked again after every picture. Move the slider, press play, or use the arrow keys: the answer, how sure it is, why, the pictures it relies on, and the map of what is remembered.</p>
+<div class="three">
+  <a class="card" href="robot_replay.html"><img src="robot_replay.jpg" alt="Replay page of the real kitchen"><div class="words"><h3>A real kitchen</h3><p>“Where was the mug last seen?” A red plate has just come into view and could be it, so the answer is “unknown”. Later: the mug in the sink, and a red bowl taken for it.</p><span class="go">Open the replay →</span></div></a>
+  <a class="card" href="replay_overturned.html"><img src="replay_overturned.jpg" alt="Replay page of the overturned match"><div class="words"><h3>A match is overturned</h3><p>“Same object?” goes from “same” to “unknown” to “different” while new pictures come in. A synthetic room.</p><span class="go">Open the replay →</span></div></a>
+  <a class="card" href="replay_seen_empty.html"><img src="replay_seen_empty.jpg" alt="Replay page of a place that is seen empty"><div class="words"><h3>Remembered is not current</h3><p>“Left or right?” Both places are only remembered, so it says “unknown”, and one of them turns out to be empty. A synthetic room.</p><span class="go">Open the replay →</span></div></a>
+</div>
+
+<h2 id="robot">A real robot, five visits</h2>
+<p>A robot passes the same furniture five times, and in between somebody moves things. After every picture the same question: where was A last seen? Which thing is followed was fixed before the method had answered anything.</p>
+<div class="two">
+  <div class="card"><video controls preload="none" poster="robot_mug.jpg"><source src="robot_mug.mp4" type="video/mp4"></video><div class="words"><h3>The mug in the kitchen</h3><p>Found again in the sink. In visit 4 it takes a red bowl for the mug, and has the mug again at the end.</p>
+    <div class="count" aria-hidden="true"><i style="flex:165;background:var(--good)"></i><i style="flex:66;background:var(--bad)"></i><i style="flex:405;background:#c3ccd9"></i></div>
+    <div class="key"><span style="--c:var(--good)"><b>165</b> right</span><span style="--c:var(--bad)"><b>66</b> wrong</span><span style="--c:#c3ccd9"><b>405</b> “unknown”</span></div></div></div>
+  <div class="card"><video controls preload="none" poster="robot_can.jpg"><source src="robot_can.mp4" type="video/mp4"></video><div class="words"><h3>The chips can in the living area</h3><p>The harder room, and here the method does badly: most things are carried around between the visits.</p>
+    <div class="count" aria-hidden="true"><i style="flex:462;background:var(--good)"></i><i style="flex:590;background:var(--bad)"></i><i style="flex:392;background:#c3ccd9"></i></div>
+    <div class="key"><span style="--c:var(--good)"><b>462</b> right</span><span style="--c:var(--bad)"><b>590</b> wrong</span><span style="--c:#c3ccd9"><b>392</b> “unknown”</span></div></div></div>
+</div>
+
+<h2 id="why">How it decides</h2>
+<p>Click a picture to see it in full size.</p>
+<div class="three">
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_mug_given.jpg" alt="Colour picture, distances, time, camera and nameless boxes of three moments"></button><div class="words"><h3>What it is given</h3><p>Colour, depth, time, the camera’s pose and calibration, and boxes without names. Nothing else.</p></div></div>
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_mug_things.jpg" alt="Every thing of the kitchen once per visit"></button><div class="words"><h3>What it has to recognise</h3><p>Every thing once per visit: dark and bright, upright and upside down.</p></div></div>
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_mug_decisions.jpg" alt="Every earlier thing and what speaks for and against it"></button><div class="words"><h3>What speaks for each</h3><p>Every earlier thing is a candidate. The evidence is added up, as log-odds.</p></div></div>
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_space.jpg" alt="All places of the kitchen, near means alike in colour"></button><div class="words"><h3>The matching space</h3><p>Near means alike in colour. The red mug, bowl and plate lie close together.</p></div></div>
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_mug_frames.jpg" alt="Six pictures of each visit with the numbers the memory gives"></button><div class="words"><h3>Picture by picture</h3><p>What the memory takes for one and the same thing has one number.</p></div></div>
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_mug_above.jpg" alt="The counter from above after every visit"></button><div class="words"><h3>The counter from above</h3><p>After every visit: where things are remembered, and the way of the mug.</p></div></div>
+</div>
+
+<h2 id="after">What helps where it fails</h2>
+<p>Tried after the test, to find the cause; no test result. The method had learned its weights in rooms where most things stay. With weights learned in the other room of this robot, and nothing else changed:</p>
+<div class="two">
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_can_refit.jpg" alt="The chips can with the weights from the other room"></button><div class="words"><h3>The chips can</h3>
+    <div class="count" aria-hidden="true"><i style="flex:572;background:var(--good)"></i><i style="flex:3;background:var(--bad)"></i><i style="flex:869;background:#c3ccd9"></i></div>
+    <div class="key"><span style="--c:var(--good)"><b>572</b> right</span><span style="--c:var(--bad)"><b>3</b> wrong</span><span style="--c:#c3ccd9"><b>869</b> “unknown”</span></div></div></div>
+  <div class="card"><button class="pic"><img loading="lazy" src="robot_mug_refit.jpg" alt="The mug with the weights from the other room"></button><div class="words"><h3>The mug</h3>
+    <div class="count" aria-hidden="true"><i style="flex:282;background:var(--good)"></i><i style="flex:106;background:var(--bad)"></i><i style="flex:248;background:#c3ccd9"></i></div>
+    <div class="key"><span style="--c:var(--good)"><b>282</b> right</span><span style="--c:var(--bad)"><b>106</b> wrong</span><span style="--c:#c3ccd9"><b>248</b> “unknown”</span></div></div></div>
+</div>
+
+<h2 id="ask">Ask it yourself</h2>
+<p>Choose a moment, click two boxes, ask. The answer comes from the same program as in the test.</p>
+<div class="card film">
+  <button class="pic"><img style="height:auto" loading="lazy" src="robot_ask.jpg" alt="The page on which one can ask one's own questions"></button>
+  <div class="words"><h3>Two commands</h3><pre>uv sync --locked
+uv run python report/ask.py</pre><p style="margin-top:14px">Then open <code>127.0.0.1:8000</code>. It starts with the real kitchen and six example questions.</p></div>
+</div>
+
+<footer>Robot pictures: Edith Langer, <i>ObChange</i>, TU Wien, doi 10.48436/y3ggy-hxp10, licence CC BY 4.0. Changed: three pictures per second, boxes, numbers and texts drawn, views from above put together from the depth pictures. Everything here is made by scripts (<code>robot/showcase.sh</code>).</footer>
+</main>
+<dialog id="large"><img alt=""></dialog>
+<script>
+const large = document.getElementById('large'), picture = large.querySelector('img');
+for (const b of document.querySelectorAll('button.pic')) b.onclick = () => {
+  const from = b.querySelector('img');
+  picture.src = from.src; picture.alt = from.alt; large.showModal();
+};
+large.onclick = () => large.close();
+const film = document.getElementById('film');
+for (const b of document.querySelectorAll('[data-at]')) b.onclick = () => {
+  film.currentTime = b.dataset.at; film.play();
+};
+</script>
+</html>
