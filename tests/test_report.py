@@ -137,7 +137,8 @@ def test_the_readme_says_what_the_held_out_runs_say():
     )
     twice = f"{answered[0]} of the questions against {answered[1]}, and more of them right: "
     twins = [build.mistake("real_test", s) for s in ("ours", "last_sighting")]
-    swapped = f"links {twins[0]} of the look-alike pairs wrongly, the rivals {twins[1]} and more"
+    others = f"last sighting and the two maps {twins[1]} and more"
+    swapped = f"links {twins[0]} of the look-alike pairs wrongly, {others}"
     noise = f"at most {build.worst_noise()} points"
     one, many = (build.mistake("synthetic_dev", s) for s in ("single_hypothesis", "ours"))
     best = f"{one} of the pairs in synthetic development rooms would be linked wrongly, not {many}"

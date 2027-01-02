@@ -844,7 +844,6 @@ def commands():
     return in_words(
         ["Command", "What it does"],
         [
-            (code.format("uv sync --locked"), "Installs the pinned packages"),
             (
                 code.format("uv run psm replay --small"),
                 "Runs a small clip again and compares every answer and the results table",
@@ -861,6 +860,10 @@ def commands():
             (
                 code.format("uv run python report/records.py check"),
                 "Writes the results tables of all main runs again, with their intervals",
+            ),
+            (
+                code.format("uv run python report/again.py"),
+                "Makes the whole synthetic final test again, from nothing, and compares it",
             ),
         ],
         (84,),
