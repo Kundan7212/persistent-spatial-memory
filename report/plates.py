@@ -488,7 +488,7 @@ def architecture(pictures, first, moment, found, shares, answers, colors, bins):
         out.append(story(moment, left + 1.5, y2 + 39, 58, moved, 6.6).drawn())
         out.append(say(left + 5, y2 + 87, title, 6.8, SOFT))
         out.append(say(left + 57, y2 + 87, share, 7.6, INK, "end", 700))
-    words = "Each sorts all places into objects; the weights add up to 1."
+    words = "Each sorts places into objects; the weights add up to 1."
     out.append(say(x + 101, y2 + 105, words, 6.8, SOFT, "middle"))
 
     # 7: answer.
@@ -502,7 +502,7 @@ def architecture(pictures, first, moment, found, shares, answers, colors, bins):
         rows(
             x + 8,
             y2 + 88.5,
-            "with the pictures that prove it, a reason,|and the state of each place;|"
+            "with the pictures that prove it, a reason,|and for places also their state;|"
             "not sure enough: “unknown”",
             **note,
         )

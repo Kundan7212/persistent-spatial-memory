@@ -221,7 +221,7 @@ def decision():
     for n, d in enumerate(found[:2]):
         page = titled("How a decision is taken", "What speaks for and against, added up")
         page.text(40, 92, "Every earlier thing is a candidate.", 27, INK, face="half")
-        words = f"{d['compared']} are compared. {d['explanations']} explanations of all places "
+        words = f"{d['compared']} are compared. {d['explanations']} explanations of what belongs "
         page.text(40, 136, words + "together are weighed, not only this pair.", 21, SOFT)
         top = decide.TOP + decide.STEP * n - 8
         put(page, whole.crop((0, top, whole.width, top + decide.HIGH + 16)), 0, 200, WIDE)

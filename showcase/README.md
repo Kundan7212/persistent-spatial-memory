@@ -6,7 +6,7 @@
 
 </div>
 
-Everything here is made by scripts from recorded data (`bash robot/showcase.sh`). No scene was staged. The answers are the method's own, right or wrong. Which thing is followed was fixed before the method had answered anything: the one with the most different places in each room ([`docs/DECISIONS.md`](../docs/DECISIONS.md), D52).
+Everything here is made by scripts (`bash robot/showcase.sh`): from the recorded pictures of a robot and, for two of the replays and parts of the film, from rendered rooms. No scene was staged for a clip. The answers are the method's own, right or wrong. Which thing is followed was fixed before the method had answered anything: the one with the most different places in each room ([`docs/DECISIONS.md`](../docs/DECISIONS.md), D52).
 
 **After cloning, open [`index.html`](index.html) in a browser.** It has the film with a button for each part, the clips, the replays and the pictures on one page, and needs no network. The sharper MP4 versions are beside the clips; GitHub does not play them, so download them: [film](film.mp4?raw=true), [mug](robot_mug.mp4?raw=true), [chips can](robot_can.mp4?raw=true).
 
@@ -36,7 +36,7 @@ Every place where something stood becomes a point: the shares of 29 colours on i
 
 ### How a decision is taken
 
-Something stands in a new place. Is it one of the earlier things, or a new one? What speaks for and against each is added up, as log-odds, and 100 explanations of all places together are weighed. One explanation can take two of the earlier things for one, so the last column may add up to more than 100%.
+Something stands in a new place. Is it one of the earlier things, or a new one? What speaks for and against each is added up, as log-odds, and up to 100 explanations of what belongs together are weighed. One explanation can take two of the earlier things for one, so the last column may add up to more than 100%.
 
 ![Every earlier thing it was compared with, and what speaks for and against each](robot_mug_decisions.jpg)
 
@@ -54,7 +54,7 @@ How each decision was taken: [robot_can_decisions.jpg](robot_can_decisions.jpg).
 
 ## Why it does badly there, and what helps
 
-The method had learned how much colour, size and distance count in rooms where most things stay. Here three quarters of the places found in a later visit belong to something that was moved, so distance says nothing. With weights learned in the *other* room of this robot, and nothing else changed, the can is found again on the last two visits: 572 answers right, 3 wrong, 869 "unknown".
+The method had learned how much colour, size and distance count in rooms where most things stay. Here three quarters of the places found in a later visit belong to something that was moved, so distance says next to nothing. With weights learned in the *other* room of this robot, and nothing else changed, the can is found again on the last two visits: 572 answers right, 3 wrong, 869 "unknown".
 
 ![The same question about the chips can, with the weights from the other room](robot_can_refit.jpg)
 
@@ -71,7 +71,7 @@ All this was tried after the test. It explains the result and is not one. The co
 | [`replay_overturned.html`](replay_overturned.html) | [`replay_seen_empty.html`](replay_seen_empty.html) | [`robot_replay.html`](robot_replay.html) |
 |---|---|---|
 | ![Replay of an overturned match](replay_overturned.jpg) | ![Replay of a place that is seen empty](replay_seen_empty.jpg) | ![Replay in the real kitchen](robot_replay.jpg) |
-| New pictures overturn a match the method was 98% sure of | An old place is looked through, and counts as empty | The mug in the real kitchen. It uses the small clip in `data_robot/`, which has fewer pictures, so its answers can differ from the film |
+| New pictures overturn a match the method was 98% sure of (rendered room) | An old place is looked through, and counts as empty (rendered room) | The mug in the real kitchen. It uses the small clip in `data_robot/`, which has fewer pictures, so its answers can differ from the film |
 
 **Your own questions.** `uv run python report/ask.py`, then http://127.0.0.1:8000. Choose a moment, click two boxes, ask:
 

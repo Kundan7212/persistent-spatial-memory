@@ -141,7 +141,7 @@ The first version says "unknown" more often there. That makes its given answers 
 That about 85% of answers with that confidence were right on development rooms. Each system's own confidence goes through a small fitted curve. I check it on rooms the curve never saw: on the held-out rooms of the second test the average gap between confidence and truth (ECE) is 0.06, on real and on synthetic ones.
 
 **How did you choose when to say "unknown"?**
-I wrote the rule first: the lowest threshold at which at least 90% of the given answers are right, on rooms left out of the fit. Every system gets its own threshold by the same rule.
+I wrote the rule first: the lowest threshold at which at least 90% of the given answers are right, on rooms left out of the fit. Every system gets its own threshold by the same rule. In real rooms two systems reach 90% at no threshold, the ConceptGraphs-style map and latest view. For this case the protocol names a second rule, also written first: the threshold with the most right answers after taking off twice the wrong ones. That is why the ConceptGraphs-style map answers 52.9% there with only 76.2% right.
 
 **Your method answers only 55% of the real questions. Is that useful?**
 It is the price of being right about 90% of the time. 35% of the real test questions cannot be settled from the frames at all. It still leaves a third of the answerable ones unanswered, which I report as a weakness. (The first version answered 37% and left half of them.)
@@ -238,7 +238,7 @@ That was my worry too, and I expected the lead to shrink. It hardly does: agains
 Yes, one thing I had not planned to look at. If my method is not told that a visit is still, features bring it from 79.3% to 82.3%, as far as that knowledge does. So with learned features it may not need to be told.
 
 **How do you tell a remembered place from a current one?**
-Each place has a state. "In view now": the newest frame shows it. "Remembered": it was seen before and nobody has looked since. "Seen empty": at least two later frames looked through the spot. In the second test the object really was there in 80% of the real places "in view now", in 65% of the remembered ones, and in none of the 4 "seen empty" ones (synthetic: none of 16). After "seen empty" I never say left or right. In the first test "seen empty" was right in 14 of 17 real and all 48 synthetic cases.
+Each place has a state. "In view now": the newest frame shows it. "Remembered": it was seen before, and since then it was out of view, hidden, or missed by the detector. "Seen empty": at least two later frames looked through the spot. In the second test the object really was there in 80% of the real places "in view now", in 65% of the remembered ones, and in none of the 4 "seen empty" ones (synthetic: none of 16). After "seen empty" I never say left or right. In the first test "seen empty" was right in 14 of 17 real and all 48 synthetic cases.
 
 **Is "in view now" always right?**
 No, in 80% of the real cases of the second test (74% in the first). Of its 14 misses, my method took another object for it in 6, and in 8 it was the right object but the place was off.
@@ -277,7 +277,7 @@ No: 80.7% against 82.0% for the best single pair. They help the answers: with on
 In words, what the section "Method" of the paper and Table 6 of the report write as formulas:
 1. *Match score:* a weighted sum of the differences between two places, plus a constant. There are three such sums: same visit, still there, moved. Each gives the log-odds that both places show one object in that way. Between two visits it may have stayed or moved, so these two odds are added.
 2. *How the weights are learned:* for every place, one choice among all earlier objects and "a new one". The chance of a choice is its score, exponentiated, divided by the sum over all choices. The weights make the true choices as likely as possible.
-3. *Explanations:* one explanation sorts all places into objects. Its weight is the exponential of the sum of its scores. I keep the 100 best and divide by their sum.
+3. *Explanations:* one explanation sorts the places that matter into objects: those asked about, what could be the same, and what else those could be. Its weight is the exponential of the sum of its scores. I keep the 100 best and divide by their sum.
 4. *Same object:* add up the weights of all explanations in which A and B are one object.
 5. *Left or right:* take the likeliest pair of last places. The distance along x, divided by the error of both positions, gives the chance that A is left (the normal distribution).
 6. *Answer or not:* a fitted curve turns this into the chance of being right. Below the threshold the answer is "unknown".
@@ -330,7 +330,7 @@ Among the surest half of 801 real pairs, mine gets a link wrong in 1.4%, the HiP
 No, and I do not say that. I beat a map that I built from its published rules. The real system might do better.
 
 **Your boxes come from the dataset's labels. Does it work with a real detector?**
-Not well yet, and I tested it. With OWLv2's boxes on the development rooms my accuracy at 80% coverage falls from 82.1% to 64.2%. The HiPer-style map falls too, from 72.6% to 60.4%, and I cannot say any more that mine is better (3.8 points, -1.4 to 8.3).
+Not well yet, and I tested it. With OWLv2's boxes on the development rooms my accuracy at 80% coverage falls from 82.1% to 64.2%. The HiPer-style map falls too, from 72.6% to 60.4%, and I cannot say any more that mine is better (3.8 points, -1.4 to 8.3). Keeping several explanations brings nothing with such boxes: with one it is 64.9%.
 
 **Why does it fall so much?**
 The detector boxes things and their parts: a cabinet and its drawers, a bed and its pillows, a desk twice. Two thirds of its boxes lie inside another box. My method believes that two boxes in one frame are two things. With clean boxes that is good evidence, with these it is wrong. One object is called two in 76 of 240 questions instead of 30.
@@ -395,7 +395,7 @@ Mine is not better there than the simple methods. Best guesses right of 120, kit
 I measured it afterwards. Of everything found on a later visit, 77% had been moved. In the rooms where the 25 weights were learned it was 31% and 13%. There, "it stands close to the old place" is good evidence. In this kitchen it says nothing: a coin would do as well (AUC 0.52). Colour is the best cue here (0.86), but the weights still let nearness count. So a mug is taken for the plate that lay nearby.
 
 **So the method is wrong?**
-What it learned does not fit; the way it works seems to hold. To see that, I answered each room with weights learned in the other room of the same robot, and gave the rival maps the best settings from there as well. Mine then gets 87 and 80, HiPer-style 78 and 69, last sighting 84 and 60. Say at once: I did that because the test had gone badly, it uses labels of the same robot, and two rooms prove little. It explains, it is not a test.
+What it learned does not fit; the way it works seems to hold. To see that, I answered each room with weights learned in the other room of the same robot, and gave the two maps the best settings from there as well. Mine then gets 87 and 80, HiPer-style 78 and 69, last sighting 84 and 60. Say at once: I did that because the test had gone badly, it uses labels of the same robot, and two rooms prove little. It explains, it is not a test.
 
 **Would a learned look have helped there?**
 Yes, a lot, and I say so openly. With DINOv2 as one more input, and weights from the other room, mine gets 94 and 84, and 87 of 91 and 80 of 87 of its answers are right. The HiPer-style map gains even more: 94 in the kitchen, level with mine, and 78 in the living area. I had decided against learned features on 3RScan, where nobody gained. That was right for those rooms and is wrong for rooms like these. It was tried after the test, so it too explains and is not a test.
@@ -450,7 +450,7 @@ One sentence for each page. If you can say these, you can lead somebody through 
 On page 15 in one table, each with what was measured and what I would do next, and on page 13 in four failures. Results that change what a claim means stand beside the claim, for example that no system was best in both robot rooms (page 12).
 
 **"Is it ahead everywhere?"**
-At 80% coverage it is ahead of all rivals on every type of question and after every length of time. Not everywhere: on removed objects a rival map is ahead in both tests. On synthetic rooms the ConceptGraphs-style map is also ahead on new objects (89% against 84%) and by less than a point where something looks alike, and the HiPer-style map is level with mine when about 60% must be answered. And my own variant with one explanation is ahead after two or more visits on synthetic rooms (59% against 54%), where only a third of the questions can be settled at all, and by 0.3 points within a visit on real ones. The report says so under Figure 23.
+At 80% coverage it is ahead of last sighting and both maps on every type of question and after every length of time. Not everywhere: on removed objects one of the two maps is ahead in both tests. On synthetic rooms the ConceptGraphs-style map is also ahead on new objects (89% against 84%) and by less than a point where something looks alike, and the HiPer-style map is level with mine when about 60% must be answered. And my own variant with one explanation is ahead after two or more visits on synthetic rooms (59% against 54%), where only a third of the questions can be settled at all, by 0.3 points within a visit on real ones, on new objects in real rooms (89% against 87%, only 59 questions), and by 0.4 and 1.3 points on removed ones. The report says so under Figures 22 and 23.
 
 **"Where do the numbers in the README come from?"**
 From the saved answers. A script (`report/readme.py`) writes the 14 tables and the words of the banner, and a test (`tests/test_readme.py`) fails if one of them differs from the saved outputs, if a link leads nowhere, or if a command named there is not run on GitHub as well.

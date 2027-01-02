@@ -1,0 +1,10 @@
+## Accuracy at 80% coverage by case, all six systems
+
+| Case | Questions | ours | single_hypothesis | persistence_map | greedy_map | last_sighting | latest_view |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| moved | 417 | 72.5% | 64.9% | 65.3% | 53.1% | 58.3% | - |
+| appeared | 360 | 84.4% | 78.8% | 82.6% | 89.2% | 74.0% | - |
+| removed | 292 | 56.5% | 57.8% | 50.9% | 68.5% | 49.2% | - |
+| look_alike | 645 | 73.8% | 68.2% | 67.1% | 74.4% | 62.4% | - |
+| missed_detection | 633 | 79.8% | 74.3% | 73.3% | 73.3% | 64.4% | - |
+| no_look_alike | 315 | 97.6% | 92.9% | 90.1% | 77.8% | 71.0% | - |

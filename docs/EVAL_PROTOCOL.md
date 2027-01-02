@@ -170,7 +170,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 - **Confidence threshold.** The lowest threshold whose leave-one-room-out selective accuracy is at least 90%. If no threshold reaches that, report it and use the one with the best (correct minus 2 x wrong) per query.
 - Baselines get their own threshold by the same rule.
 - Confidences are calibrated first, per system and question type, by the same procedure for all (D27). Tables on development rooms always use curves and thresholds fitted on the other rooms. So do the matching weights of our method. In the tables made before `freeze-v3` that failed for three of the 28 rooms; found and repaired after both tests (D48).
-- Both values go into `configs/frozen.yaml` before the freeze tag. The tolerance is the same in all versions. The thresholds of the rivals and baselines are the same in `freeze-v2` and `freeze-v3`, those of our two versions are fitted again by the same rule.
+- Both values go into `configs/frozen.yaml` before the freeze tag. The tolerance is the same in all versions. The thresholds of the two maps and the baselines are the same in `freeze-v2` and `freeze-v3`, those of our two versions are fitted again by the same rule.
 
 ## 11. Causality checks
 

@@ -7,9 +7,11 @@ tables:  by case, the baselines as built, outdated places, what disagreements ar
          well "unknown" is used when all systems answer equally often.
 without: the questions for which no look-alike had been seen, from the committed answers alone.
 types:   the same comparison for each type of question, from the committed answers alone (D54).
+cases:   by case for all six systems, our variant with one explanation included, from the committed
+         answers alone (D55).
 Usage: python report/extra.py answers raw|not_told CONFIG DATA_DIR OUT_DIR
        python report/extra.py tables CONFIG DATA_DIR RUN_DIR RAW_RUN > FILE
-       python report/extra.py without|types RUN_DIR > FILE
+       python report/extra.py without|types|cases RUN_DIR > FILE
 """
 
 import json
@@ -124,6 +126,24 @@ def compared(run, heading, parts):
         print(f"| {p} | {count} | {cells} | {gap[0]:+.1f} ({low:+.1f} to {high:+.1f}) |")
 
 
+def every_system(run):
+    """By case for all six systems. The tables above leave out our own variant and latest view."""
+    from records import load
+
+    judged = load(run)
+    tags = {q["query_id"]: q["case_tags"] for q in read_jsonl(run / "queries.jsonl")}
+    names = ("ours", "single_hypothesis", *SHOWN[1:], "latest_view")
+    print("## Accuracy at 80% coverage by case, all six systems\n")
+    print("| Case | Questions | " + " | ".join(names) + " |")
+    print("| --- " * (len(names) + 2) + "|")
+    parts = {c: lambda r, c=c: c in tags[r.query_id] for c in CASES}
+    parts["no_look_alike"] = lambda r: not r.ambiguous
+    for c, belongs in parts.items():
+        kept = {s: [r for r in judged[s] if belongs(r)] for s in names}
+        cells = " | ".join(percent(accuracy_at(kept[s], 0.8)) for s in names)
+        print(f"| {c} | {len(kept['ours'])} | {cells} |")
+
+
 def equal_share(judged):
     """Every system answers its surest share of the questions. Is "unknown" said where the frames
     cannot settle the question, and not where they can?"""
@@ -231,6 +251,8 @@ if __name__ == "__main__":
         types = ("same_object", "left_right", "last_seen")
         parts = {t: lambda r, t=t: r.type == t for t in types}
         compared(Path(sys.argv[2]), "by type of question", parts)
+    elif sys.argv[1] == "cases":
+        every_system(Path(sys.argv[2]))
     else:
         config, data, run, raw = read_config(Path(sys.argv[2])), *map(Path, sys.argv[3:6])
         queries, judged = (

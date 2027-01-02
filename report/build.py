@@ -206,9 +206,9 @@ def mistake(rooms, system, gap=False):
     return f"{a:.1f} points ({c:.1f} to {b:.1f})".replace("-", "−")
 
 
-def ours_with(boxes, column):
-    """Ours with one kind of boxes in the detector test."""
-    return cell(DETECTOR, column, "| Boxes | System", Boxes=boxes, System="ours")
+def ours_with(boxes, column, system="ours"):
+    """Ours, or its version with one explanation, with one kind of boxes in the detector test."""
+    return cell(DETECTOR, column, "| Boxes | System", Boxes=boxes, System=system)
 
 
 def detected(boxes, column, heading="| Boxes | Frames"):
@@ -317,12 +317,27 @@ def noise_leads():
     return f"{min(gaps):.1f} and {max(gaps):.1f}"
 
 
-def label_calls(tier):
+def label_calls(run):
     """How far, at most, the correct “unknown” of ours moves if a rule behind the labels is
-    reversed, in development rooms."""
-    rows = [r for r in rows_of(CLEAN / f"labels_{tier}.txt") if r["System"] == "ours"]
+    reversed."""
+    rows = [r for r in rows_of(RUNS / run / "labels.txt") if r["System"] == "ours"]
     values = [100 * share(r["Correct 'unknown'"]) for r in rows]
     return f"{max(abs(v - values[0]) for v in values[1:]):.0f}"
+
+
+def by_the_old_rule(run):
+    """Ours at 80% coverage if “last seen” is judged as before D19, by the distance to the centre.
+    The texts say that it is first by that rule as well, so this is checked."""
+    rows = rows_of(RUNS / run / "table.md", "## 'Last seen' judged")
+    at_80 = {r["System"]: r["At 80%, old"] for r in rows if r["Part"] == "all questions"}
+    reached = {s: share(v) for s, v in at_80.items() if v.endswith("%")}
+    assert max(reached, key=reached.get) == "ours"
+    return at_80["ours"]
+
+
+def alone_by_case(more, case):
+    """Our version with one explanation, right at 80% coverage where this had happened."""
+    return by_case_value(more / "cases_every_system.txt", case, "single_hypothesis")
 
 
 def by_gap(run, how_long, system="ours"):
@@ -594,6 +609,18 @@ def reproduction():
 # -- tables in words -------------------------------------------------------------------------
 
 
+def out_of_reach():
+    """The systems that no threshold brings to 90%, and what the protocol does with them."""
+    saved = read(FACTS / "decision_3rscan.txt") + read(FACTS / "decision_synthetic.txt")
+    names = [line.split(":")[0] for line in saved.splitlines() if "out of reach" in line]
+    if names != ["greedy_map", "latest_view"]:
+        raise SystemExit(f"FAILED: 90% is out of reach for {names}")
+    return (
+        "In real rooms the ConceptGraphs-style map and latest view reach that at no threshold; "
+        "theirs is the one with the most right answers after taking off twice the wrong ones."
+    )
+
+
 def in_words(head, rows, widths=()):
     """A table of texts, all to the left. `widths`: of the first columns, in mm."""
     sizes = [f' style="width:{w}mm"' for w in widths] + [""] * (len(head) - len(widths))
@@ -662,7 +689,7 @@ def survey():
                 "Overlap and semantic features",
                 "Assumed still there",
                 "No",
-                "Its matching rule, as a rival",
+                "Its matching rule, to compare with",
             ),
             (
                 "Out of Sight, Not Out of Mind [3]",
@@ -683,7 +710,7 @@ def survey():
                 "Looks and distance",
                 "Doubted only if the spot was visible",
                 "Probability",
-                "Its matching rule and its fading belief, as the strongest rival",
+                "Its matching rule and its fading belief, as the strongest system to compare with",
             ),
             (
                 "SafeVantage (2026) [6]",
@@ -697,7 +724,7 @@ def survey():
                 "All evidence, up to 100 explanations",
                 "In view now, remembered, or seen empty",
                 "Every answer",
-                "Both of these, carried through to every answer, and measured",
+                "Both of these, carried through to the answers, and measured",
             ),
         ],
         (37, 33, 38, 20),
@@ -768,7 +795,7 @@ def evidence():
             (
                 "Boxes of one visit on one surface",
                 "One place, one object",
-                "More exact with every picture",
+                "Every picture adds to its surface",
             ),
             ("Two boxes in one picture", "Two objects, for certain", "–"),
             (
@@ -784,12 +811,12 @@ def evidence():
             (
                 "Depth passes through the old place",
                 "A similar thing elsewhere is now likelier the same",
-                "Seen empty: no longer given as its location",
+                "Seen empty: still “last seen”, never “now”",
             ),
             (
                 "Old place hidden, or only the box missing",
                 "Nothing changes",
-                "Remembered: given with less confidence",
+                "Remembered: less sure “now” in later visits",
             ),
             ("Only boxes cut off by the picture’s edge", "Size counts as a lower limit", "–"),
         ],

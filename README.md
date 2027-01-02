@@ -21,7 +21,7 @@ A camera visits a room several times. In between, things are moved, taken away o
 | Is A **left or right** of B now, along the room's x-axis? | `left`, `right` or `unknown` |
 | Where and when was A **last seen**? | a position, a time and a frame, or `unknown` |
 
-Every answer names its confidence, the frames behind it, and whether each place is in view now, only remembered, or has been seen empty.
+Every answer comes with its confidence and the frames behind it. Where places are asked for, it also says whether each one is in view now, only remembered, or has been seen empty.
 
 ## On real pictures
 
@@ -49,7 +49,7 @@ Every answer names its confidence, the frames behind it, and whether each place 
 | Criterion | What you find here | See for yourself |
 |---|---|---|
 | **[Research depth](#research-depth)**<br>The reproduced result leads to a design decision | Table 2 of *Living Scenes* came out as published, to the last digit. The same matcher in real rooms then showed that "no match" does not mean "gone". Three rules of the design follow from that | [`repro/living_scenes/`](repro/living_scenes/README.md), [`docs/SURVEY.md`](docs/SURVEY.md), report section 2 |
-| **[System design](#system-design)**<br>A remembered position is not a current one | Every answer says which of the two it rests on. A place counts as empty only if later depth went through it | `uv run psm explain …`, [`src/psm/memory/`](src/psm/memory), report section 4 |
+| **[System design](#system-design)**<br>A remembered position is not a current one | Every answer about a place says which of the two it rests on. A place counts as empty only if later depth went through it | `uv run psm explain …`, [`src/psm/memory/`](src/psm/memory), report section 4 |
 | **[Evaluation rigor](#evaluation-rigor)**<br>Hard cases and unseen rooms, accuracy with coverage | 36 rooms that no version had used, 2,160 questions, run once. Six systems on identical input, by question type, by hard case, and at equal coverage | `uv run python report/records.py check`, [`docs/EVAL_PROTOCOL.md`](docs/EVAL_PROTOCOL.md), report sections 3, 6, 7 and 8 |
 | **[Reproducibility](#reproducibility)**<br>Replay a question, see its evidence, make the table again | One command for each, on a laptop CPU, each done in seconds. No weights, no data to download. The whole synthetic final test can be made again from nothing, and comes out as saved | `uv run psm replay --small`, `uv run python report/again.py`, report section 10 |
 | **[Bonus](#bonus)**<br>Exchanged look-alikes, and a match that is overturned | After a new visit in real rooms 1.4% of the look-alike pairs are linked wrongly, with last sighting 23.5%. A wrong match held at 98% is taken back when new pictures come in | `uv run psm overturn`, report section 9 |
@@ -79,13 +79,13 @@ Every answer names its confidence, the frames behind it, and whether each place 
 
 <!--/rules-->
 
-Before that I read 13 published systems at their source and compared what each does with an object that nobody is looking at: [`docs/SURVEY.md`](docs/SURVEY.md). To tell "I looked and it was empty" from "I did not look", and to decline an answer, are published ideas. What this work adds is that both are carried through to every answer, and measured.
+Before that I read 13 published systems at their source and compared what each does with an object that nobody is looking at: [`docs/SURVEY.md`](docs/SURVEY.md). To tell "I looked and it was empty" from "I did not look", and to decline an answer, are published ideas. What this work adds is that both are carried through to the answers, and measured.
 
 ## System design
 
 ![Architecture in seven steps. Posed pictures enter, those later than the question are locked out. Then: see, remember places, compare them, look again through old places, weigh up to 100 explanations, answer or say "unknown"](report/figures/architecture.png)
 
-Boxes and depth become *places*: one surface, at one spot, in one visit. Places are compared, the 100 best explanations of the whole room are weighed against each other, and the answer follows from them, or "unknown". All of it is worked out again for every question, so a new picture can overturn a match while an old answer stays as it was. There is no neural network in it, only 25 fitted numbers.
+Boxes and depth become *places*: one surface, at one spot, in one visit. Places are compared. An explanation sorts those that matter for the question into objects; the 100 best are weighed against each other, and the answer follows from them, or "unknown". The explanations are worked out again for every question, so a new picture can overturn a match while an old answer stays as it was. There is no neural network in it; the matching rests on 25 fitted numbers.
 
 ### A remembered position is not a current one
 
@@ -95,13 +95,13 @@ Boxes and depth become *places*: one surface, at one spot, in one visit. Places 
 | --- | --- | :-: | :-: |
 | **In view now**<br>`observed_now` | The newest picture shows it | 57 of 71 (80.3%) | 92 of 120 (76.7%) |
 | **Remembered**<br>`remembered` | Seen there before. Since then hidden, missed or out of view | 195 of 301 (64.8%) | 76 of 184 (41.3%) |
-| **Seen empty**<br>`refuted` | Later depth went through the place. It is no longer given | 0 of 4 (0.0%) | 0 of 16 (0.0%) |
+| **Seen empty**<br>`refuted` | Later depth went through the place. Still the answer to “last seen”, never to “now” | 0 of 4 (0.0%) | 0 of 16 (0.0%) |
 
 <!--/states-->
 
-*Final test, all "last seen" questions for which a place was found, best guesses included; places whose truth was not recorded do not count. Seen empty means: in two later pictures more than 80% of the depth readings at the old surface lie 10 cm or more behind it.*
+*Final test, all "last seen" questions for which a place was found, best guesses included; places whose truth was not recorded do not count. Seen empty takes two later pictures in which more than 80% of the depth readings at the old surface lie 10 cm or more behind it.*
 
-One saved answer, on real pictures: is the mug (A) left or right of the pudding box (B), which is out of view? Right, and that is true. All other systems say "unknown" here.
+One saved answer, from the small clip of the robot's kitchen that comes with the code: is the mug (A) left or right of the pudding box (B), which is out of view? Right, and that is true. On this clip all other systems say "unknown".
 
 <!--answer-->
 
@@ -126,8 +126,8 @@ One saved answer, on real pictures: is the mug (A) left or right of the pudding 
 | Two boxes in one picture | Two objects, for certain | |
 | A similar thing at the old place, later | Most likely the same object | In view now |
 | A similar thing somewhere else | The same one, moved, or another: both stay open | The old place is doubted until this is settled |
-| Depth that goes through the old place | A similar thing elsewhere is now likelier the same | Seen empty: no longer given as its location |
-| The old place hidden, or only the box missing | Nothing changes | Remembered, with less confidence |
+| Depth that goes through the old place | A similar thing elsewhere is now likelier the same | Seen empty: still where it was last seen, never where it is now |
+| The old place hidden, or only the box missing | Nothing changes | Remembered: less sure of "now" in a later visit |
 
 ### Assumptions and settings
 
@@ -135,7 +135,7 @@ One saved answer, on real pictures: is the mug (A) left or right of the pudding 
 
 | Setting or assumption | Value | Why, and how it was chosen |
 | --- | --- | --- |
-| **Position tolerance** of “last seen” | At most 5 cm outside the object's true box, and the right time | On development rooms, with the true identities, so it does not depend on our matching |
+| **Position tolerance** of “last seen” | At most 5 cm outside the object's true box, and the right time | On development rooms, with the true identities, so it does not depend on our matching. By the rule before it, 25 cm from the centre, ours is first in the final test as well: 77.9% in real rooms, 79.3% in synthetic ones |
 | **Confidence threshold** of ours | 0.77 in real rooms, 0.65 in synthetic ones | The lowest at which 90% of the given answers are right on development rooms. Every system has its own, by the same rule |
 | Two boxes in one picture | Two things | True for boxes made from labels. A detector boxes a thing and its parts |
 | One visit of 3RScan | Nothing moves in it | It is one still scan. Results without this knowledge stand beside the others |
@@ -151,7 +151,7 @@ One saved answer, on real pictures: is the mug (A) left or right of the pudding 
 
 The two bins are exactly alike, so no picture of B alone can settle this, with or without a network. What settles it is a bin at A's old place. So a place is described by what can be measured: its surface, size, height, 29 colour shares, and whether it was seen empty later. On real development rooms a pair of one object beats a pair of two look-alikes 65% of the time by colours, 70% by learned features (DINOv2), and 89% by all evidence.
 
-Pairs can contradict each other, so whole explanations are weighed, not pairs. With only the best explanation, 29.6% of the pairs in synthetic development rooms would be linked wrongly, not 11.3%. How one decision is taken, number by number: [for the mug](showcase/robot_mug_decisions.jpg), and [the colours as a space](showcase/robot_space.jpg).
+Pairs can contradict each other, so whole explanations are weighed, not pairs. With only the best explanation, 29.6% of the look-alike pairs in synthetic rooms made for this question would be linked wrongly after a new visit, not 11.3%. How one decision is taken, number by number: [for the mug](showcase/robot_mug_decisions.jpg), and [the colours as a space](showcase/robot_space.jpg).
 
 ## Evaluation rigor
 
@@ -177,7 +177,7 @@ GitHub's own log confirms that the frozen version was there before the real test
 *80% coverage: every system has to answer the 80% of the questions it is surest of. (max …): it has a guess for that share at most, so 80% is not reached. The two maps are built here after the published rules of [HiPer](https://arxiv.org/abs/2611.07662) and [ConceptGraphs](https://arxiv.org/abs/2309.16650); they are not those systems.*
 
 - **First on every type of question** at these 80%, in real and in synthetic rooms. In synthetic rooms the lead over the HiPer-style map is certain only for "same object?", 7.1 points (3.5 to 12.2); for "left or right" it is 2.0 points (−3.1 to 6.6), for "last seen" 2.0 points (−5.1 to 9.8).
-- **Twice as many answers as the next best map** in real rooms, 54.8% of the questions against 26.2%, and more of them right: 89.2% against 86.3%.
+- **Twice as many answers as the HiPer-style map** in real rooms, 54.8% of the questions against 26.2%, and more of them right: 89.2% against 86.3%. The ConceptGraphs-style map answers almost as many, 52.9%, but only 76.2% of its answers are right.
 - **Look-alikes:** after a new visit in real rooms it links 1.4% of the look-alike pairs wrongly, last sighting and the two maps 23.5% and more.
 - **Worse input costs little:** missed boxes, loose box edges, wrong poses and noisy depth cost at most 4.2 points (synthetic development rooms).
 - **The lead was checked.** In real rooms only ours is told that nothing moves during a visit. Without that it is 3.1 points (1.0 to 5.6) ahead of the HiPer-style map. Learned features do not close the gap either: with DINOv2 instead of colours, on development rooms, that map does not gain measurably, and ours, without them, stays 6.9 points (2.3 to 10.1) ahead. With both advantages taken away at once the lead is not certain: 4.0 points (−1.0 to 8.7).
@@ -186,16 +186,16 @@ GitHub's own log confirms that the frozen version was there before the real test
 
 <!--kinds-real-->
 
-| Right at 80% coverage | Questions | **Ours** | HiPer-style map | ConceptGraphs-style map | Last sighting |
-| --- | :-: | :-: | :-: | :-: | :-: |
-| Same object? | 400 | **92.2%** | 86.1% | 79.4% | 78.4% |
-| Left or right now? | 400 | **78.4%** | 73.8% | (max 75%) | 55.9% |
-| Where and when last seen? | 400 | **75.6%** | 66.2% | 53.8% | 16.9% |
-| … with a look-alike in the room | 858 | **84.9%** | 82.8% | 72.6% | 56.4% |
-| … about something that was moved | 494 | **83.8%** | 78.0% | 66.3% | 55.4% |
-| … with missed detections | 936 | **82.6%** | 78.5% | 69.6% | 53.2% |
-| … about something new | 59 | **87.3%** | not reached | not reached | not reached |
-| … about something taken away | 172 | 40.7% | **44.8%** | 41.4% | 32.4% |
+| Right at 80% coverage | Questions | **Ours** | Ours, one explanation | HiPer-style map | ConceptGraphs-style map | Last sighting |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: |
+| Same object? | 400 | **92.2%** | 90.0% | 86.1% | 79.4% | 78.4% |
+| Left or right now? | 400 | **78.4%** | 77.8% | 73.8% | (max 75%) | 55.9% |
+| Where and when last seen? | 400 | **75.6%** | 70.0% | 66.2% | 53.8% | 16.9% |
+| … with a look-alike in the room | 858 | **84.9%** | 83.5% | 82.8% | 72.6% | 56.4% |
+| … about something that was moved | 494 | **83.8%** | 81.2% | 78.0% | 66.3% | 55.4% |
+| … with missed detections | 936 | **82.6%** | 80.4% | 78.5% | 69.6% | 53.2% |
+| … about something new | 59 | 87.3% | **89.4%** | not reached | not reached | not reached |
+| … about something taken away | 172 | 40.7% | 41.1% | **44.8%** | 41.4% | 32.4% |
 
 <!--/kinds-real-->
 
@@ -204,20 +204,22 @@ GitHub's own log confirms that the frozen version was there before the real test
 
 <!--kinds-synthetic-->
 
-| Right at 80% coverage | Questions | **Ours** | HiPer-style map | ConceptGraphs-style map | Last sighting |
-| --- | :-: | :-: | :-: | :-: | :-: |
-| Same object? | 320 | **96.1%** | 89.0% | 87.1% | 79.3% |
-| Left or right now? | 320 | **55.9%** | 53.9% | 53.5% | 48.0% |
-| Where and when last seen? | 320 | **80.9%** | 78.9% | 71.9% | 63.7% |
-| … with a look-alike in the room | 645 | 73.8% | 67.1% | **74.4%** | 62.4% |
-| … about something that was moved | 417 | **72.5%** | 65.3% | 53.1% | 58.3% |
-| … with missed detections | 633 | **79.8%** | 73.3% | 73.3% | 64.4% |
-| … about something new | 360 | 84.4% | 82.6% | **89.2%** | 74.0% |
-| … about something taken away | 292 | 56.5% | 50.9% | **68.5%** | 49.2% |
+| Right at 80% coverage | Questions | **Ours** | Ours, one explanation | HiPer-style map | ConceptGraphs-style map | Last sighting |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: |
+| Same object? | 320 | **96.1%** | 88.7% | 89.0% | 87.1% | 79.3% |
+| Left or right now? | 320 | **55.9%** | 51.6% | 53.9% | 53.5% | 48.0% |
+| Where and when last seen? | 320 | **80.9%** | 68.1% | 78.9% | 71.9% | 63.7% |
+| … with a look-alike in the room | 645 | 73.8% | 68.2% | 67.1% | **74.4%** | 62.4% |
+| … about something that was moved | 417 | **72.5%** | 64.9% | 65.3% | 53.1% | 58.3% |
+| … with missed detections | 633 | **79.8%** | 74.3% | 73.3% | 73.3% | 64.4% |
+| … about something new | 360 | 84.4% | 78.8% | 82.6% | **89.2%** | 74.0% |
+| … about something taken away | 292 | 56.5% | 57.8% | 50.9% | **68.5%** | 49.2% |
 
 <!--/kinds-synthetic-->
 
 </details>
+
+*Latest view reaches 80% in none of these rows. On something new in real rooms, and on something taken away in both, our own variant with one explanation is ahead of ours.*
 
 ### When each system decides itself when to say "unknown"
 
@@ -232,7 +234,7 @@ GitHub's own log confirms that the frozen version was there before the real test
 | Last sighting | 0.1% | 100.0% | 100.0% | 36.4% | 81.7% | 89.0% |
 | Latest view | 0.8% | 40.0% | 98.1% | 14.9% | 83.9% | 96.6% |
 
-*Each threshold was chosen on development rooms, so that 90% of the given answers are right. In the final test ours came to 89.2% in real rooms and to 85.2% in synthetic ones, with their new shapes and colours. Correct “unknown”: of the questions that nobody can settle, the share that was declined.*
+*Each threshold is the lowest at which 90% of the given answers were right on development rooms. In real rooms the ConceptGraphs-style map and latest view reach that at no threshold; theirs is the one with the most right answers after taking off twice the wrong ones. In the final test ours came to 89.2% in real rooms and to 85.2% in synthetic ones, with their new shapes and colours. Correct “unknown”: of the questions that nobody can settle, the share that was declined.*
 
 <!--/own-->
 
@@ -244,7 +246,7 @@ All reasoning code reads the pictures through one door, `AsOfStore.view(t)`, whi
 
 <!--opposite-->
 
-The alternative is the same method with only its single best explanation, which it never takes back. The two respond differently to 630 of the 1,200 real questions, and ours is right in 559 of them, mostly because only ours is sure enough to give the answer. In 15 synthetic questions they say the opposite: ours is right in 12, the alternative in 2. The first of these:
+The alternative is the same method, but it keeps only the single best explanation at every step. The two respond differently to 630 of the 1,200 real questions, and ours is right in 559 of them, mostly because only ours is sure enough to give the answer. In 15 synthetic questions they say the opposite: ours is right in 12, the alternative in 2. The first of these:
 
 ![Four pictures of two visits with barrel A in the first and barrel B in the second](report/figures/opposite_ours.jpg)
 
@@ -302,7 +304,7 @@ uv run python report/records.py check
 | `psm overturn` | Shows a match that is taken back, then asks the old question again | `The old answer is byte-identical.` | 5 s |
 | `records.py check` | Writes the results tables of all main runs again from the saved answers, intervals included | `written again, equal` for each run | 16 s |
 
-*Times from two fresh copies on the laptop of this work (Intel i5-13420H), the longer of the two. The same commands, and the tests, run on GitHub after every push; the few tests that need pictures of 3RScan are skipped there.*
+*Times from two fresh copies on the laptop of this work (Intel i5-13420H), the longer of the two. In a third one, with the memory full of other programs, the five after the installation took two minutes together instead of 46 seconds. The same commands, and the tests, run on GitHub after every push; the few tests that need pictures of 3RScan are skipped there.*
 
 ### The whole final test, from nothing
 
@@ -404,7 +406,7 @@ The same for `living`. The whole recordings are 16 GB; the script takes three mo
 
 ![The answer to "do these boxes show the same object?" goes from "same" to "unknown" to "different" as new pictures come in](showcase/overturned.webp)
 
-*The method was 98% sure of a wrong match. Later pictures show both racks apart, and the match is taken back. Asked again for the earlier moment, it still gives the old answer, byte for byte: later pictures never change it. Synthetic clip, found by a search over all rooms and not staged. Run it with `uv run psm overturn`.*
+*The method was 98% sure of a wrong match. Later pictures show both racks apart, and the match is taken back. Asked again for the earlier moment, it still gives the old answer, byte for byte: later pictures never change it. Synthetic clip, found by searching the synthetic development rooms, not staged. Run it with `uv run psm overturn`.*
 
 ### How often do two look-alikes exchange identities?
 
@@ -426,8 +428,9 @@ The same for `living`. The whole recordings are 16 GB; the script takes three mo
 
 | Limit | What was measured | Next step |
 |---|---|---|
-| The real boxes come from 3RScan's labels, with errors added | With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%, and its lead is no longer certain. It takes a thing and a box on a part of it for two things | Outlines instead of boxes, and "A is a part of B" |
+| The real boxes come from 3RScan's labels, with errors added | With the boxes of a real detector (OWLv2, development rooms) ours falls from 82.1% to 64.2%. Its lead over the maps is no longer certain, and several explanations bring nothing there: with one it has 64.9%. It takes a thing and a box on a part of it for two things | Outlines instead of boxes, and "A is a part of B" |
 | One confidence threshold serves all types of question | "Left or right" gets the boldest answers: in synthetic rooms 72.4% of them are right, although 90% was asked for over all types together. One threshold per type would repair that only in part | Confidence in whether the pictures can settle a question at all |
+| Whether the pictures can settle a question is decided by rules of my own, three of them judgement calls. No person has checked these labels yet | Reversing one rule moves the correct "unknown" of ours in the final test by up to 8 points (real) and 21 (synthetic). Which answers are right does not depend on them | Labels checked by people |
 | The weights belong to a kind of room | The robot's rooms, below | Weights that follow how much is carried around, and a learned look as one more input |
 
 **The robot's rooms.** Two rooms, 120 questions in each, run once with everything frozen. No system was best in both; ours was 8 and 5 answers behind the best.
@@ -437,13 +440,14 @@ The same for `living`. The whole recordings are 16 GB; the script takes three mo
 | Best guesses right, of 120 | Kitchen<br>as submitted | Living area<br>as submitted | Kitchen<br>learned in the other room | Living area<br>learned in the other room | Kitchen<br>and a learned look | Living area<br>and a learned look |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | **Ours** | 76 | 72 | 87 | 80 | 94 | 84 |
+| Ours, with only the best explanation | 75 | 68 | 88 | 78 | 92 | 84 |
 | Map built from HiPer's published rules | 76 | 77 | 78 | 69 | 94 | 78 |
 | Map built from ConceptGraphs' published rules | 73 | 62 | 71 | 64 | 72 | 59 |
 | Last sighting | 84 | 60 | 84 | 60 | 84 | 60 |
 
 <!--/robot-->
 
-In these rooms 77% of the places found in a later visit belong to something that has been moved. Where the method had learned its weights it is 13% (real) and 31% (synthetic). So it trusts nearness too much, and linked 35 of these 62 places to another thing. The columns after the first two were tried after the test, to find the cause. With weights from the other robot room (the two maps got their settings from there as well, last sighting has nothing to learn) ours is ahead of the other three in both rooms. With DINOv2 as one more input, ours gets 94 and 84 and the HiPer-style map 94 and 78, so a learned look is the first thing I would add now; on 3RScan the same features had improved nothing, and the method was frozen without them. These columns explain the result and are no test result, and two rooms allow no intervals.
+In these rooms 77% of the places found in a later visit belong to something that has been moved. Where the method had learned its weights it is 13% (real) and 31% (synthetic). So it trusts nearness too much, and linked 35 of these 62 places to another thing. The columns after the first two were tried after the test, to find the cause. With weights from the other robot room (the two maps got their settings from there as well, last sighting has nothing to learn) ours is ahead of last sighting and both maps in both rooms. With DINOv2 as one more input, ours gets 94 and 84 and the HiPer-style map 94 and 78, so a learned look is the first thing I would add now; on 3RScan the same features had improved nothing, and the method was frozen without them. These columns explain the result and are no test result, and two rooms allow no intervals.
 
 **This is the second version.** The first was tested once on other rooms: 79.1% real and 74.6% synthetic, against 76.0% and 74.6% for the HiPer-style map, and in synthetic rooms it was clearly worse on moved objects. The cause was found on development rooms, repaired, and tested once on new rooms. The two tests may not be subtracted from each other.
 

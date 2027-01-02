@@ -89,6 +89,12 @@ def dev(tier, key):
     return pct(DEV[tier], "ours", key), pct(OLD_DEV[tier], "ours", key)
 
 
+def one_more(run, how_long):
+    """How many points PSM with one explanation is ahead of PSM, by time since the last box."""
+    alone, ours = (build.by_gap(run, how_long, s) for s in ("single_hypothesis", "ours"))
+    return f"{100 * (build.share(alone) - build.share(ours)):.1f}"
+
+
 def gap(run, how_long, column, system="ours"):
     """A system, ours if none is named, by how long ago the object was last boxed."""
     return percent(build.share(cell(RUNS / run / "gap.txt", column, Gap=how_long, System=system)))
@@ -140,8 +146,8 @@ def numbers():
         "syn.cannot": percent(metric(SYNTHETIC, "ours", "unanswerable_share")),
         "real.n": f"{build.count(REAL):,}",
         "syn.n": str(build.count(SYNTHETIC)),
-        "labels.real": build.label_calls("3rscan"),
-        "labels.syn": build.label_calls("synthetic"),
+        "labels.real": build.label_calls(REAL),
+        "labels.syn": build.label_calls(SYNTHETIC),
         "check.syn": seen(
             "26 of 29", "report/hand_check/result.txt", "29 questions, answerable or not: 26 agree"
         ),
@@ -184,6 +190,7 @@ def numbers():
         ),
         "stale.cg": seen("92 of 298", REAL_MORE / "extra.txt", "| greedy_map | 298 | 92 | 66 |"),
         "gap.real.near": gap(REAL, "same visit", "At 80%"),
+        "gap.real.near.one": one_more(REAL, "same visit"),
         "gap.real.far": gap(REAL, "2 or more visits later", "At 80%"),
         "gap.syn.far.can": gap(SYNTHETIC, "2 or more visits later", "Answerable"),
         "gap.syn.far": gap(SYNTHETIC, "2 or more visits later", "At 80%"),
@@ -210,10 +217,12 @@ def numbers():
         "one.lead": lead(FACTS / "detector_compare.txt", "persistence_map", "Boxes: single"),
         "det.right": build.ours_with("detector", "Right"),
         "det.at": build.ours_with("detector", "At 80%"),
+        "det.one": build.ours_with("detector", "At 80%", "single_hypothesis"),
         "det.inside": build.detected("detector", "Lie inside another box"),
         "det.ceiling": build.trial("Ceiling: one box per thing, grouped by the truth", "At 80%"),
         "robot.main": build.both("ours", "main"),
         "robot.refit": build.both("ours", "refit"),
+        "robot.refit.one": build.both("single_hypothesis", "refit"),
         "robot.looks": build.both("ours", "looks"),
         "robot.moved": moved_again("Robot, two rooms"),
         "syn.moved": moved_again("Synthetic, 16 development rooms"),

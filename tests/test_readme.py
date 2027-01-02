@@ -42,7 +42,7 @@ def test_the_numbers_outside_the_tables_are_those_of_the_saved_outputs():
     assert f"{rooms[0]} real rooms (3RScan) and {rooms[1]} synthetic ones" in README
     told = f"{sum(rooms)} rooms that no version had used, {sum(map(len, asked)):,} questions"
     assert told in README and f"final_test-{sum(rooms)}_unseen_rooms" in README
-    assert f"only {build.fitted_numbers()} fitted numbers" in README
+    assert f"the matching rests on {build.fitted_numbers()} fitted numbers" in README
     assert f"Report (PDF, {build.written()[1]} pages)" in README
     ours, other = (build.mistake("real_test", s) for s in ("ours", "last_sighting"))
     pairs = f"{ours} of the look-alike pairs are linked wrongly, with last sighting {other}"
@@ -53,6 +53,8 @@ def test_the_numbers_outside_the_tables_are_those_of_the_saved_outputs():
         f'"same object?", {same}; for "left or right" it is {side}, for "last seen" {seen}'
         in README
     )
+    calls = [build.label_calls(run) for run in (build.REAL, build.SYNTHETIC)]
+    assert "by up to {} points (real) and {} (synthetic). Which".format(*calls) in README
     cues = build.rows_of(build.ROBOT_CUES, "| Rooms | The thing")
     robot, made, real = ([r for r in cues if r["Rooms"].startswith(x)] for x in ("Ro", "Sy", "Re"))
     moved = [

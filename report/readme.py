@@ -128,7 +128,10 @@ def states():
     told = {
         "observed_now": ("In view now", "The newest picture shows it"),
         "remembered": ("Remembered", "Seen there before. Since then hidden, missed or out of view"),
-        "refuted": ("Seen empty", "Later depth went through the place. It is no longer given"),
+        "refuted": (
+            "Seen empty",
+            "Later depth went through the place. Still the answer to “last seen”, never to “now”",
+        ),
     }
     rows = []
     for state, (words, meaning) in told.items():
@@ -148,6 +151,7 @@ def settings():
     frozen = yaml.safe_load(build.read("configs/frozen.yaml"))
     real, made = (frozen["confidence_threshold"][k]["ours"] for k in ("3rscan", "synthetic"))
     silent = build.seen("34 of 960", build.SYNTHETIC_MORE / "notes.txt", "34 of 960:")
+    before = [build.by_the_old_rule(run) for run in (build.REAL, build.SYNTHETIC)]
     return table(
         ["Setting or assumption", "Value", "Why, and how it was chosen"],
         [
@@ -156,7 +160,8 @@ def settings():
                 f"At most {100 * frozen['position_tolerance_m']:.0f} cm outside the object's true "
                 "box, and the right time",
                 "On development rooms, with the true identities, so it does not depend on our "
-                "matching",
+                "matching. By the rule before it, 25 cm from the centre, ours is first in the "
+                f"final test as well: {before[0]} in real rooms, {before[1]} in synthetic ones",
             ],
             [
                 "**Confidence threshold** of ours",
@@ -211,7 +216,7 @@ def kinds(which):
     given["last_seen"] = "Where and when last seen?"
     rows = []
     for kind, words in given.items():
-        values = [build.pct(run, s, "accuracy_at_80", kind) for s in build.FOUR]
+        values = [build.pct(run, s, "accuracy_at_80", kind) for s in SIX[:-1]]
         rows.append([words, f"{build.count(run, kind)}", *best(values)])
     told = {
         "look_alike": "… with a look-alike in the room",
@@ -220,13 +225,12 @@ def kinds(which):
         "appeared": "… about something new",
         "removed": "… about something taken away",
     }
-    saved = build.rows_of(more / "extra.txt", "## Accuracy at 80% coverage by case")
+    saved = build.rows_of(more / "cases_every_system.txt")
     for case, words in told.items():
         (row,) = [r for r in saved if r["Case"] == case]
-        values = [row[s].replace("-", "not reached") for s in build.FOUR]
+        values = [row[s].replace("-", "not reached") for s in SIX[:-1]]
         rows.append([words, row["Questions"], *best(values)])
-    head = ["Questions", "**Ours**", "HiPer-style map", "ConceptGraphs-style map"]
-    return table(["Right at 80% coverage", *head, "Last sighting"], rows)
+    return table(["Right at 80% coverage", "Questions", *(SHORT[s] for s in SIX[:-1])], rows)
 
 
 def own():
@@ -241,15 +245,16 @@ def own():
     right = [build.pct(run, "ours", "selective_accuracy") for run, _ in BOTH]
     return (
         f"{table(['At its own threshold', *head], rows)}\n\n"
-        "*Each threshold was chosen on development rooms, so that 90% of the given answers are "
-        f"right. In the final test ours came to {right[0]} in real rooms and to {right[1]} in "
-        "synthetic ones, with their new shapes and colours. Correct “unknown”: of the questions "
-        "that nobody can settle, the share that was declined.*"
+        "*Each threshold is the lowest at which 90% of the given answers were right on "
+        f"development rooms. {build.out_of_reach()} In the final test ours came to {right[0]} in "
+        f"real rooms and to {right[1]} in synthetic ones, with their new shapes and colours. "
+        "Correct “unknown”: of the questions that nobody can settle, the share that was "
+        "declined.*"
     )
 
 
 def opposite():
-    """Ours against the same method with one explanation only, which it never takes back."""
+    """Ours against the same method that keeps only the best explanation at every step."""
     more, count = build.SYNTHETIC_MORE / "opposite.txt", build.opposite
     other = build.seen("630", build.REAL_MORE / "extra.txt", "630 questions; in 608 both")
     right = "of the 630 different answers, ours is right in 559"
@@ -257,8 +262,8 @@ def opposite():
     ours = build.seen("96%", more, "ours: different 0.96")
     alone = build.seen("92%", more, "single_hypothesis: same 0.92")
     return (
-        "The alternative is the same method with only its single best explanation, which it never "
-        f"takes back. The two respond differently to {other} of the {build.count(build.REAL):,} "
+        "The alternative is the same method, but it keeps only the single best explanation at "
+        f"every step. The two respond differently to {other} of the {build.count(build.REAL):,} "
         f"real questions, and ours is right in {right} of them, mostly because only ours is sure "
         f"enough to give the answer. In {count('Synthetic', 'Opposite answers')} synthetic "
         f"questions they say the opposite: ours is right in {count('Synthetic', 'Ours right')}, "
@@ -385,7 +390,7 @@ def wrong(path, gap, system, total):
 def robot():
     """The robot's rooms: as submitted, and what was tried afterwards to find the cause."""
     rows = []
-    for system in build.FOUR:
+    for system in SIX[:-1]:
         cells = [
             build.robot(room, system, "right", run, "{}")
             for run in ("main", "refit", "looks")

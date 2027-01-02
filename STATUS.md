@@ -7,7 +7,7 @@ Last updated: 2027-01-02. **Submitted method: the second version, tag `freeze-v3
 |---|---|---|
 | 1. Survey and reproduction | done: Table 2 of Living Scenes reproduced exactly, and one assumption measured that breaks when things move out of sight | report section 2, `docs/SURVEY.md`, `repro/living_scenes/` |
 | 2. Room visits and test cases | done: 3RScan, synthetic rooms, and recordings of a robot; rooms for the final test set aside first | report section 3, `splits/`, `docs/EVAL_PROTOCOL.md` |
-| 3. System | done: three types of question, each answer with confidence, frames and state, or "unknown" | report section 4, `src/psm/` |
+| 3. System | done: three types of question, each answer with confidence and frames, and for places also their state, or "unknown" | report section 4, `src/psm/` |
 | 4. Testing | done: both baselines and two stronger maps, accuracy with coverage, 80% coverage, causality, disagreements, four failures | report sections 6 to 8, `runs/heldout_v3_*` |
 | 5. Repository | done: pinned packages, replay, scoring, records, splits, small replay on a laptop CPU | `README.md`, `.github/workflows/ci.yml` |
 | Bonus 1 and 2 | done: exchanged look-alikes after short and long gaps; a replay in which new evidence overturns a match | report section 9 |
@@ -42,13 +42,15 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 ## Checks on 2 January 2027
 | Check | Result |
 |---|---|
-| All 340 tests in the project folder, where the rooms of 3RScan are present | all passed |
-| The same in a fresh copy from git, without 3RScan | 331 passed, 9 skipped because they need rooms that are not there; style, format and types without a finding |
-| In that copy, the README's commands for a laptop (`uv` was installed already), the page to ask on and the HTTP lines | each gives what the README says; the six commands for a laptop take 58 seconds together |
+| All 343 tests in the project folder, where the rooms of 3RScan are present | all passed |
+| The same in a new clone from git, without 3RScan, with the commands of the automatic check on GitHub | 334 passed, 9 skipped because they need rooms that are not there; style, format and types without a finding; every replay equal to the saved answers |
+| In an earlier fresh copy of the same day, the README's commands for a laptop (`uv` was installed already), the page to ask on and the HTTP lines | each gives what the README says; the six commands for a laptop take 58 seconds together, and about two minutes in the new clone, when the memory was full of other programs |
 | In that copy, the synthetic final test and the synthetic development rooms, made again from nothing | every answer and both tables equal the saved ones; about two minutes each |
 | In the project folder, both final tests and the one on the robot's recordings, made again | every answer equal (`runs/made_again.txt`) |
 | The report, built again in that copy | 15 pages with the same text |
+| 17 further tables of both final tests (intervals, cases, types of question, time gaps, places, label rules and others), worked out again from the saved answers | all equal |
 | Every sentence with a number in the report, read against the saved file it comes from | four were true only in part and are now exact (D55) |
+| Every sentence with "every", "never", "only" or "all", and every comparison ("first", "most", "ahead"), in README, report, paper, film and gallery, read against code and saved answers | about twenty said too much, and three comparisons had left out our own variant with one explanation; all are exact now (D55) |
 | Method, settings and splits against the tag `freeze-v3` | no difference |
 | The whole history in git | no data of 3RScan, no weights, no secret, no assignment PDF (`tests/test_repository.py`) |
 
@@ -59,7 +61,12 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 - Several explanations: 4.7 points without calibration, 0.9 with it in the first version (not certain), 3.6 in the second (certain) (D28, D48).
 - One label rule used places that no picture had shown; corrected before any held-out room was opened (D35).
 - The list of requirements named a search of the whole history for files that may not be shared. It had been done by hand, but not by the automatic checks. Now it is a test (`tests/test_repository.py`, D55).
-- The report gave the effect of the label rules only for real development rooms (at most 3 points of correct "unknown"); on synthetic ones it is up to 19. It also said that the required baselines answer almost nothing, which is true in the real rooms only (D55).
+- The report gave the effect of the label rules only for real development rooms (at most 3 points of correct "unknown"). In the final test it is up to 8 points on real rooms and 21 on synthetic ones. It also said that the required baselines answer almost nothing, which is true in the real rooms only (D55).
+- README, paper and film said that an explanation covers the whole room. It covers the places that matter for the question (D55).
+- In real rooms two systems, the ConceptGraphs-style map and latest view, reach 90% right answers at no threshold and got the second rule of the protocol. This stood in the log of decisions only. Report, paper and README say it now (D55).
+- A place seen empty was said to be "no longer given". It is never used for "left or right now?", but it stays the right answer to "last seen", with this state (D55).
+- About twenty sentences said "every", "never" or "all" where it was not quite so, and are exact now. No number of a result changed (D55).
+- Several explanations do not pay everywhere. Our variant with one explanation is ahead of ours on new objects in real rooms (89.4% against 87.3%) and on removed ones in both tests, and level with a detector's boxes (64.9% against 64.2%). The tables by case had left it out; README, report and paper say it now (D55).
 
 ## Open problems
 - **Not ready for a real detector.** It takes a thing and its part, boxed in one frame, for two things.
@@ -76,4 +83,4 @@ Each repair would be another version and needs rooms that no version has seen.
 Invite the reviewers on GitHub, and submit the link with the PDF.
 
 ## Next step for the method
-A version with a learned look and weights that follow the room, the two things that failed on the robot recordings. It could be tested once on the three rooms of that data set that nobody has opened (office, big room, small room; the big room also has things that exist twice).
+A version with a learned look and weights that follow the room, the two things that failed on the robot recordings. It could be tested once on the three rooms of that data set whose pictures nobody has opened (office, big room, small room; the big room also has things that exist twice).

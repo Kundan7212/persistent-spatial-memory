@@ -1,15 +1,21 @@
 """The report must say what the saved outputs say."""
 
+import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pytest
 import yaml
 
+from psm.calibrate import calibrated
+from psm.memory.system import REFUTED
+
 sys.path.insert(0, "report")
 import build
+import extra
 
 
 def test_every_number_in_the_report_comes_from_a_saved_output():
@@ -44,17 +50,18 @@ def test_the_sections_named_in_the_text_and_in_the_notes_exist():
 
 
 def test_the_titles_of_the_figures_say_what_the_final_tests_show():
-    """Ours is ahead of every rival by type of question, by time, and with its “unknown” up to 70%
-    answered. By case a map is ahead on removed objects in both tests, and in synthetic rooms on new
-    ones and, just, on those with a look-alike."""
+    """Ours is ahead of every other system by type of question, and of the baselines and both maps
+    by time and with its “unknown” up to 70% answered. By case a map is ahead on removed objects in
+    both tests, and in synthetic rooms on new ones and, just, on those with a look-alike."""
     rivals = [s for s in build.FOUR if s != "ours"]
-    other_way = []  # where our own variant with one explanation is ahead, named in the caption
+    other_way, cases_too = [], []  # where our variant with one explanation is ahead: in captions
     ahead = lambda row: all(row["ours"] > row[s] for s in rivals if s in row)  # noqa: E731
     behind = []
     for run, more in ((build.REAL, build.REAL_MORE), (build.SYNTHETIC, build.SYNTHETIC_MORE)):
         for kind in ("same_object", "left_right", "last_seen"):
             row = {s: build.metric(run, s, "accuracy_at_80", kind) for s in build.FOUR}
             assert ahead({s: v for s, v in row.items() if v is not None})
+            assert row["ours"] > build.metric(run, "single_hypothesis", "accuracy_at_80", kind)
         by_time = build.rows_of(build.RUNS / run / "gap.txt")
         for gap in {r["Gap"] for r in by_time}:
             row = {r["System"]: build.share(r["At 80%"]) for r in by_time if r["Gap"] == gap}
@@ -63,20 +70,26 @@ def test_the_titles_of_the_figures_say_what_the_final_tests_show():
         equal = build.rows_of(more / "extra.txt", "## At an equal share of answers")
         for part in ("40%", "50%", "60%", "70%"):
             rows = [r for r in equal if r["Share answered"] == part]
-            assert ahead({r["System"]: build.share(r["Correct 'unknown'"]) for r in rows})
+            unknown = {r["System"]: build.share(r["Correct 'unknown'"]) for r in rows}
+            assert ahead(unknown) and unknown["ours"] > unknown["single_hypothesis"]
         cases = build.rows_of(more / "extra.txt", "## Accuracy at 80% coverage by case")
         given = {
             r["Case"]: {s: build.share(r[s]) for s in build.FOUR if r[s] != "-"} for r in cases
         }
         behind.append({case for case, row in given.items() if not ahead(row)})
         assert "moved" not in behind[-1] and "missed_detection" not in behind[-1]
-        errs = {s: build.metric(run, s, "aurc") for s in build.FOUR}
+        every = build.rows_of(more / "cases_every_system.txt")
+        own = {r["Case"]: [build.share(r[s]) for s in ("single_hypothesis", "ours")] for r in every}
+        cases_too += [(run, case) for case, (one, ours) in own.items() if one > ours]
+        errs = {s: build.metric(run, s, "aurc") for s in (*build.FOUR, "single_hypothesis")}
         assert min(errs, key=errs.get) == "ours"
         (alone,) = build.rows_of(more / "no_look_alike.txt")
         assert ahead({s: build.share(alone[s]) for s in build.FOUR})
     assert behind == [{"removed"}, {"removed", "appeared", "look_alike"}]
     late = "2 or more visits later"
     assert set(other_way) == {(build.REAL, "same visit"), (build.SYNTHETIC, late)}
+    removed = {(build.REAL, "removed"), (build.SYNTHETIC, "removed")}
+    assert set(cases_too) == {(build.REAL, "appeared")} | removed
     for room in ("kitchen", "living"):  # with what the other robot room teaches ours is first
         assert ahead({s: int(build.robot(room, s, "right", "refit", "{}")) for s in build.FOUR})
     for tier in ("synthetic", "3rscan"):  # the leads named for worse input are those over the best
@@ -92,6 +105,20 @@ def test_the_questions_without_look_alikes_match_what_the_runs_had_saved():
         for system in build.FOUR:
             saved = build.pct(run, system, "accuracy_at_80", "no look-alike seen")
             assert row[system] == saved
+
+
+@pytest.mark.parametrize("run", [build.REAL, build.SYNTHETIC])
+def test_the_table_by_case_holds_all_six_systems_and_follows_from_the_saved_answers(run, capsys):
+    saved = build.RUNS / f"{run}_extra"
+    extra.every_system(build.RUNS / run)
+    again = capsys.readouterr().out
+    assert again == (saved / "cases_every_system.txt").read_text(encoding="utf-8")
+    table = {r["Case"]: r for r in build.rows_of(saved / "cases_every_system.txt")}
+    assert set(build.load(build.RUNS / run)) <= set(table["moved"])
+    assert all(r["latest_view"] == "-" for r in table.values())  # the README says it reaches none
+    before = build.rows_of(saved / "extra.txt", "## Accuracy at 80% coverage by case")
+    for row in (*before, *build.rows_of(saved / "no_look_alike.txt")):
+        assert all(table[row["Case"]][s] == row[s] for s in ("Questions", *build.FOUR))
 
 
 def test_ours_is_ahead_or_level_at_nearly_every_share_of_answers():
@@ -133,6 +160,8 @@ def test_the_readme_says_what_the_held_out_runs_say():
     alone = build.lead(build.REAL_MORE / "compare_not_told.txt", "persistence_map")
     weak = build.pct(build.SYNTHETIC, "ours", "selective_accuracy", "left_right")
     boxes = [build.ours_with(kind, "At 80%") for kind in ("usual", "detector")]
+    alone_there = build.ours_with("detector", "At 80%", "single_hypothesis")
+    boxes.append(f"bring nothing there: with one it has {alone_there}")
     learned = [build.looks_gap(s, "persistence_map_features") for s in ("ours", "ours_not_told")]
     answered, right = (
         [build.pct(build.REAL, s, key) for s in ("ours", "persistence_map")]
@@ -144,15 +173,34 @@ def test_the_readme_says_what_the_held_out_runs_say():
     swapped = f"links {twins[0]} of the look-alike pairs wrongly, {others}"
     noise = f"at most {build.worst_noise()} points"
     one, many = (build.mistake("synthetic_dev", s) for s in ("single_hypothesis", "ours"))
-    best = f"{one} of the pairs in synthetic development rooms would be linked wrongly, not {many}"
+    best = f"{one} of the look-alike pairs in synthetic rooms made for this question would be "
+    best += f"linked wrongly after a new visit, not {many}"
     said = (alone, weak, *learned, *boxes, f"{twice}{' against '.join(right)}", swapped, noise)
     assert all(words in readme for words in (*said, best))
+
+
+def test_a_place_seen_empty_is_still_last_seen_there_but_never_now():
+    """README, report and notes say so. By the frozen curves, and in every saved run of ours."""
+    for tier in ("3rscan", "synthetic"):
+        own = json.loads(build.read(f"configs/decision_{tier}.json"))["ours"]
+        most = calibrated(own["curves"], "left_right", "place_seen_empty", REFUTED)
+        assert most < own["threshold"]
+    given = Counter()
+    for path in sorted(build.RUNS.glob("*/predictions_ours.jsonl")):
+        for line in build.read(path).splitlines():
+            answer = json.loads(line)
+            states = answer.get("location_status") or {}
+            if "refuted" in states.values() and answer["value"] != "unknown":
+                assert list(states) == ["a"]  # one place: the question was "last seen?"
+                given[path.parent.name] += 1
+    assert (given[build.REAL], given[build.SYNTHETIC]) == (0, 14)
 
 
 def test_the_readme_says_what_the_robot_runs_say():
     readme = Path("README.md").read_text(encoding="utf-8")
     names = {
         "ours": "**Ours**",
+        "single_hypothesis": "Ours, with only the best explanation",
         "persistence_map": "Map built from HiPer's published rules",
         "greedy_map": "Map built from ConceptGraphs' published rules",
         "last_sighting": "Last sighting",

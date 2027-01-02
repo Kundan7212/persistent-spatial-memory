@@ -158,7 +158,8 @@ def rows():
                 "·",
                 TEXT("new objects"),
             ),
-            "All links added up, less a cost for every new object. The 100 best stay.",
+            "All links added up, less a cost for every object new after the first visit. "
+            "The 100 best stay.",
         ),
         (
             "Left or right",

@@ -92,12 +92,12 @@ def opening():
         ),
         (
             f"{build.more_answers(REAL, 'persistence_map')}×",
-            "as many answers as|the strongest rival,|and more often right",
+            "as many answers as|the HiPer-style map,|and more often right",
         ),
         (
             build.mistake("real_test", "ours"),
-            "of look-alike pairs|confused (the rivals:|"
-            f"{build.mistake('real_test', 'last_sighting')} and more)",
+            "of look-alike pairs|confused|"
+            f"(baseline: {build.mistake('real_test', 'last_sighting')})",
         ),
         (
             str(build.fitted_numbers()),
@@ -673,7 +673,7 @@ def chance():
         (f"+{build.example_gap()} s", "a bin stands there"),
     )
     found, lines = [], []
-    # Each reason has a curve of its own: a look-alike seen later, or the thing still stands there.
+    # One curve, shifted by the reason: a look-alike seen later, or the thing still stands there.
     for m, when, reason in zip(
         build.moments(), whens, ("later_lookalike", "last_stay"), strict=True
     ):
