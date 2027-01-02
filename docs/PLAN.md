@@ -1,6 +1,6 @@
 # Plan (approved at Gate 0, 2026-12-26)
 
-> **Kept as it was written at the start.** What was built instead of what was planned, and why, is in `docs/DECISIONS.md`; where the project stands is in `STATUS.md`.
+> **Kept as it was written at the start.** What was built instead of what was planned, and why, is in `docs/DECISIONS.md`; where the project stands is in `STATUS.md`. "The brief" is the outline this project started from; it is not part of this repository.
 
 First written 2026-12-26. Revised the same day after two changes: 3RScan access is available, and the deadline is 2027-01-30. That is **36 calendar days including today and deadline day**, against the brief's 28. Nothing required is cut any more. Target submission is **28 January**, leaving two spare days.
 

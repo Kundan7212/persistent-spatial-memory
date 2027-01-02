@@ -1,6 +1,6 @@
 # Source check (Phase 0)
 
-All checked on 2026-12-26. "Read" means I read the relevant parts of the paper or code itself. "Abstract" means only the abstract page. "Search only" means it appeared in a search summary and is **unverified**.
+All checked on 2026-12-26. "Read" means I read the relevant parts of the paper or code itself. "Abstract" means only the abstract page. "Search only" means it appeared in a search summary and is **unverified**. "The brief" is the outline this project started from; it is not part of this repository.
 
 ## 1. 3RScan
 

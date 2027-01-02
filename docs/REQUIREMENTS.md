@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Source: `docs/assignment.pdf` (3 pages, read in full on 2026-12-26). The PDF is authoritative; the brief is second.
+Source: `docs/assignment.pdf` (3 pages, read in full on 2026-12-26). The PDF is authoritative; the brief is second. "The brief" is the outline this project started from; it is not part of this repository.
 Status values: `done` (only with evidence produced by a command), `by hand` (an action on GitHub, done at submission), `not met`.
 Checked row by row against the PDF on 2026-12-27 for the first version (`freeze-v2`), again on 2026-12-29 against the rewritten report, and on 2027-01-02 in the last audit (D55), when every file and command named here was looked up as well. Page 1 of the report has a table with the four criteria of the PDF. The evidence below is that of the second version (`freeze-v3`); the files of the first one are in `runs/heldout_3rscan` and `runs/heldout_synthetic`.
 

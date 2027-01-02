@@ -1,6 +1,6 @@
 # Decision log
 
-Newest last. D3 to D11 were approved at Gate 0, and D12 at Gate 1, both on 2026-12-26.
+Newest last. D3 to D11 were approved at Gate 0, and D12 at Gate 1, both on 2026-12-26. "The brief" is the outline this project started from; it is not part of this repository.
 
 ## D1. Plan for 16 days, not 28 (2026-12-26, **replaced by D7**)
 - **Why:** the deadline is 2027-01-10. The brief's phases need 28 days.

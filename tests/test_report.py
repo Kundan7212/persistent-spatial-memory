@@ -43,8 +43,8 @@ def test_the_sections_named_in_the_text_and_in_the_notes_exist():
     sections = {int(n) for n in re.findall(r'<h2 data-nav="[^"]+"><i>(\d+)</i>', text)}
     assert sections == set(range(1, 12))
     assert {int(n) for n in re.findall(r"[Ss]ection (\d+)", text)} <= sections
-    for path in ("README.md", "STATUS.md", "docs/REQUIREMENTS.md", "docs/DEFENSE_NOTES.md"):
-        words = Path(path).read_text(encoding="utf-8")
+    for path in (Path("README.md"), Path("STATUS.md"), *Path("docs").glob("*.md")):
+        words = path.read_text(encoding="utf-8")
         named = re.findall(r"[Rr]eport,? sections? ([\d, and]+)", words)
         assert {int(n) for part in named for n in re.findall(r"\d+", part)} <= sections
 
