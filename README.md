@@ -296,13 +296,13 @@ uv run python report/records.py check
 | Command | What it does | What you should see | Time |
 |---|---|---|---|
 | `uv sync --locked` | Installs the pinned packages | `Installed … packages` | 18 s, and the first time a download of about 75 MB |
-| `psm replay --small` | Answers every question of a small synthetic clip again, with all six systems | `replay matches the committed answers and table exactly` | 7 s |
-| `robot/replay.py` | The same with real pictures of the kitchen | `7 files are equal: every answer and the table, on real robot pictures` | 11 s |
+| `psm replay --small` | Answers every question of a small synthetic clip again, with all six systems | `replay matches the committed answers and table exactly` | 10 s |
+| `robot/replay.py` | The same with real pictures of the kitchen | `7 files are equal: every answer and the table, on real robot pictures` | 12 s |
 | `psm explain …` | Replays one question from nothing and draws the frames behind each answer into `runs/explain/` | `equals the saved answer: True` for each system | 3 s |
-| `psm overturn` | Shows a match that is taken back, then asks the old question again | `The old answer is byte-identical.` | 3 s |
-| `records.py check` | Writes the results tables of all main runs again from the saved answers, intervals included | `written again, equal` for each run | 13 s |
+| `psm overturn` | Shows a match that is taken back, then asks the old question again | `The old answer is byte-identical.` | 5 s |
+| `records.py check` | Writes the results tables of all main runs again from the saved answers, intervals included | `written again, equal` for each run | 16 s |
 
-*Times from a fresh copy on the laptop of this work (Intel i5-13420H). The same commands, and the tests, run on GitHub after every push; the few tests that need pictures of 3RScan are skipped there.*
+*Times from two fresh copies on the laptop of this work (Intel i5-13420H), the longer of the two. The same commands, and the tests, run on GitHub after every push; the few tests that need pictures of 3RScan are skipped there.*
 
 ### The whole final test, from nothing
 
