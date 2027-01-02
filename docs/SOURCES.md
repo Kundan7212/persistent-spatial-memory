@@ -101,7 +101,7 @@ HiPer's 23 and our metadata count of 96 validation removals differ. I do not kno
 | Sensors | Accelerometer, proximity, compass. **No gyroscope listed** ([GSMArena](https://www.gsmarena.com/xiaomi_poco_m2-10434.php)) |
 | Depth camera | "2 MP depth", f/2.4. No source describes it as time-of-flight |
 
-You can confirm the gyroscope with any sensor-test app.
+Any sensor-test app could confirm the gyroscope.
 
 ## Classic references (bibliographic record checked on Crossref or arXiv, not read)
 

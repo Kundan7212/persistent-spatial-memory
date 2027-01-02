@@ -1,6 +1,8 @@
 # Plan (approved at Gate 0, 2026-12-26)
 
-First written 2026-12-26. Revised the same day after two changes from you: 3RScan access is available, and the deadline is 2027-01-30. That is **36 calendar days including today and deadline day**, against the brief's 28. Nothing required is cut any more. Target submission is **28 January**, leaving two spare days.
+> **Kept as it was written at the start.** What was built instead of what was planned, and why, is in `docs/DECISIONS.md`; where the project stands is in `STATUS.md`.
+
+First written 2026-12-26. Revised the same day after two changes: 3RScan access is available, and the deadline is 2027-01-30. That is **36 calendar days including today and deadline day**, against the brief's 28. Nothing required is cut any more. Target submission is **28 January**, leaving two spare days.
 
 ## 1. This machine (measured 2026-12-26)
 
@@ -39,12 +41,12 @@ ObChange is now a small addition, not a second benchmark. The two held-out ObCha
 
 | Phase | Dates | Work | Gate |
 |---|---|---|---|
-| 0 | 26 Dec | Plan, sources, data check | **Gate 0:** you approve this plan and the held-out rule |
+| 0 | 26 Dec | Plan, sources, data check | **Gate 0:** approval of this plan and the held-out rule |
 | 1 | 27 Dec - 2 Jan | Locked environment, CI, frame schema, `AsOfStore`, causality tests; synthetic generator, labels, scorer; both baselines. Overnight: development rooms | **Gate 1 (2 Jan):** one command runs ingest, query, score on CPU; causality tests pass |
 | 2 | 3 - 8 Jan | 3RScan adapter; survey; Living Scenes reproduction and diagnostic; ObChange check | **Gate 2 (8 Jan):** our number beside the paper's; design decision written |
 | 3 | 9 - 15 Jan | Geometry, association, K-best hypotheses, visibility, memory states, three question handlers, evidence frames | **Gate 3 (15 Jan):** all questions answered on development rooms |
 | 4 | 16 - 21 Jan | Calibration, ablations, robustness, B1, B2, disagreement case; choose tolerance and threshold. Overnight: held-out archives, not opened | **Gate 4 (21 Jan):** tag `freeze-v1` |
-| 5 | 22 - 28 Jan | 22: held-out run, once. 23: failure analysis. 24-25: report. 26: clean clone. 27: hostile review, fixes, quiz you. 28: submit | Final checks in the brief, section 9 |
+| 5 | 22 - 28 Jan | 22: held-out run, once. 23: failure analysis. 24-25: report. 26: clean clone. 27: hostile review, fixes, practice questions. 28: submit | Final checks in the brief, section 9 |
 | - | 29 - 30 Jan | Spare | - |
 
 Extras from the brief only after Gate 4, and only if Phase 5 is on time. The first would be the timeline viewer.

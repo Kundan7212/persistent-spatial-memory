@@ -1,6 +1,6 @@
 # Decision log
 
-Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both on 2026-12-26.
+Newest last. D3 to D11 were approved at Gate 0, and D12 at Gate 1, both on 2026-12-26.
 
 ## D1. Plan for 16 days, not 28 (2026-12-26, **replaced by D7**)
 - **Why:** the deadline is 2027-01-10. The brief's phases need 28 days.
@@ -33,12 +33,12 @@ Newest last. D3 to D11 were approved by you at Gate 0, and D12 at Gate 1, both o
 - **Consequence:** main accuracy uses world truth, which no labelling rule of ours can influence. Support labels feed the abstention metrics only.
 
 ## D7. Plan for 36 days (2026-12-26, approved at Gate 0)
-- **Why:** you moved the deadline from 2027-01-10 to 2027-01-30.
+- **Why:** the deadline moved from 2027-01-10 to 2027-01-30.
 - **Choice:** the brief's five phases at close to full length, target submission 28 January, two spare days.
 - **Consequence:** nothing required is cut. Extras still wait for Gate 4.
 
 ## D8. 3RScan is the main real dataset; ObChange shrinks to one clip (2026-12-26, approved at Gate 0)
-- **Evidence:** you report having completed the access form and received the official script. I read the script before using any of it, and fetched two train visits directly with a hash-logging downloader. The script asks for no token. I have not seen a separate approval email.
+- **Evidence:** the access form was completed and the official script received; no separate approval email has been seen. The script was read before any of it was used, and two train visits were fetched directly with a hash-logging downloader. The script asks for no token.
 - **Choice:** 3RScan carries the real-data claim. ObChange is used only for a clip that reviewers may legally replay.
 - **Rejected:** ObChange as a second held-out benchmark: 11 to 13 GB for two rooms.
 - **Consequence:** 3RScan data, including images, still stays out of the repository.
@@ -562,6 +562,19 @@ Going through the assignment once more showed that some work was not visible. Me
 - **Replaced:** `report/charts.py` and `report/drawings.py` by `graphs.py`, `sketches.py`, `plates.py`, `scene.py`, `letters.py`, `formulas.py` and `shown.py`. The paper uses the same drawings.
 - **Found and repaired:** `report/film.py` had not run since commit a9f4067, because it called a drawing that had changed. The film is rendered again with the new drawings and names the paper at its end.
 - **Tests:** `tests/test_paper.py` (form, numbers, drawings, and every statement that is made in words), `tests/test_drawings.py` (no words on other words, none outside the picture), `tests/test_report.py` (which cases a map leads, for each test).
+- **Unchanged:** method, settings, all saved answers.
+
+## D55. The README in the order of the criteria, one look for clips and pages, and a last audit (2027-01-02)
+- **Why:** the repository was read once more as a reviewer would read it, with a fresh copy on this computer and one from GitHub. Everything ran. But the README told the work in the order in which it was done, its clips were MP4 files, which GitHub does not play, and the pages looked plain.
+- **README:** in the order of the criteria, each with its evidence and its command. `report/readme.py` writes its 14 tables and the words of its banner from the saved outputs, and `tests/test_readme.py` compares them, follows every link of every page, and checks that the commands named there run on GitHub as well.
+- **One look** (`robot/look.py`, `report/viewer.html`, `report/ask.css`) for the clips, the pictures, the film, the replays and the page to ask on. New: `showcase/index.html`, a page with all of them that needs no network; three replays to step through instead of one; the film and the overturned match as WebP, which GitHub plays.
+- **The page to ask on** is `python report/ask.py`. It lays the new look and six example questions over the page of `psm serve`, which stays as it was, because `src/` is frozen. Server and answers are the same (`tests/test_ask.py`).
+- **No new result.** The clips show the same answers, and the counts in `runs/robot_facts/clips.txt` did not change.
+- **The final tests were made again from nothing** (`report/again.py`, `runs/made_again.txt`), to check that they can be reproduced: 16 synthetic and 20 real rooms, where pictures, questions, the answers of all six systems and the tables came out equal, file for file, and the 240 questions in the robot's two rooms, where all answers came out equal. Nothing was chosen or changed after it.
+- **Found and corrected:**
+  - The list of requirements said that the automatic checks search the whole history for files that may not be shared. It had been done by hand only. Now it is a test (`tests/test_repository.py`).
+  - Failure 4 was explained with a confidence below the threshold. It is above it (0.67 against 0.65). The answer was held back because the calibration took the guess for more likely wrong than right, and such a guess is never given (`decide` in `src/psm/calibrate.py`).
+  - The same list said that every `run.json` names 0 MB of GPU memory. Those without a measured cost name nothing; no GPU was used for any run.
 - **Unchanged:** method, settings, all saved answers.
 
 ## Dead ends and bugs worth remembering (Phase 3)

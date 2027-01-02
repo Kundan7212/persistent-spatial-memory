@@ -1,8 +1,8 @@
 # Evaluation protocol (approved at Gate 0, 2026-12-26; scoring of positions changed at Gate 2, D19)
 
-Written 2026-12-26, before any method code exists. Revised the same day after checking real 3RScan files (`runs/2026-12-26_3rscan_probe/`); changes are in `docs/DECISIONS.md` D7 to D11. It becomes binding when approved. Any later change is logged in `docs/DECISIONS.md` with its reason, and every system is rerun.
+Written 2026-12-26, before any method code exists. Revised the same day after checking real 3RScan files (`runs/2026-12-26_3rscan_probe/`); changes are in `docs/DECISIONS.md` D7 to D11. It has been binding since its approval. Any later change is logged in `docs/DECISIONS.md` with its reason, and every system is rerun.
 
-Numbers marked **[proposed]** are design choices made now. Nothing in this file is a result.
+Numbers marked **[our choice]** are not given by the assignment; they are design choices of this project. Nothing in this file is a result.
 
 ## 1. What we are testing
 
@@ -28,7 +28,7 @@ Reported separately. Never pooled into one headline number.
 | B | Own captures | Only if a real depth device is borrowed | Yes |
 | C | Synthetic generator | Controlled experiments, bonus B1, CPU replay. **Not evidence about real rooms** | Yes |
 
-Boxes are made by projecting labelled 3D objects into each frame, then degrading them. **[proposed]** defaults: a box needs at least 400 visible pixels (3RScan: 250 on its smaller depth image, D17) and at least 30% of the object unoccluded; each edge gets Gaussian jitter of 5% of the box side; 10% of boxes are dropped, half of them in short bursts. Box IDs are random per frame. The system never sees an instance ID, a class label from ground truth, or a visibility value.
+Boxes are made by projecting labelled 3D objects into each frame, then degrading them. **[our choice]** defaults: a box needs at least 400 visible pixels (3RScan: 250 on its smaller depth image, D17) and at least 30% of the object unoccluded; each edge gets Gaussian jitter of 5% of the box side; 10% of boxes are dropped, half of them in short bursts. Box IDs are random per frame. The system never sees an instance ID, a class label from ground truth, or a visibility value.
 
 **Time.** Synthetic and ObChange frames have timestamps in seconds. 3RScan has only a frame number within each visit, so there "time" is the pair (visit, frame number), and every rule below that uses seconds has a frame version. Median camera motion was about 10 cm and 10 degrees per frame in the two visits checked.
 
@@ -36,7 +36,7 @@ Boxes are made by projecting labelled 3D objects into each frame, then degrading
 
 **3RScan.** Metadata totals (computed from the public `3RScan.json`, no scan opened): 47 validation rooms. 27 have 3-6 scans, no scan on the official "partial" list, and an alignment for every rescan. Of those 27, 11 have annotated look-alikes and moves, 9 have removals, and only 4 have all three.
 
-Rule **[proposed]**, run by a script nobody edits afterwards:
+Rule **[our choice]**, run by a script nobody edits afterwards:
 1. Eligible: validation rooms meeting the three conditions above.
 2. Strata: (S1) look-alike + moved + removed; (S2) look-alike + moved; (S3) removed, no look-alike; (S4) the rest.
 3. Inside each stratum, sort by `SHA-256("psm-heldout-v1" + reference_scan_id)`.
@@ -60,7 +60,7 @@ Split files and their hashes are committed before method development starts. Hel
 
 One JSON line each: `query_id, tier, room, t, type, box_a {frame_id, box_id}, box_b, case_tags`. Both boxes have timestamp <= `t`. Truth and support labels are stored in a separate file that only the scorer opens.
 
-Case tags, one or more per query: `camera_motion, missed_detection, look_alike, moved, appeared, removed`. Queries are drawn with a fixed seed, at most 20 per type per room **[proposed]**, each pick serving the case picked least so far. "Same object?" pairs are drawn as 30% same object after a move, 30% look-alikes, 25% same object unmoved, 15% different looks, and mostly across a gap. The mix is chosen to be hard; it is not an estimate of how often each situation occurs. A counts table is printed with every results table. Empty or thin cells are shown, not hidden.
+Case tags, one or more per query: `camera_motion, missed_detection, look_alike, moved, appeared, removed`. Queries are drawn with a fixed seed, at most 20 per type per room **[our choice]**, each pick serving the case picked least so far. "Same object?" pairs are drawn as 30% same object after a move, 30% look-alikes, 25% same object unmoved, 15% different looks, and mostly across a gap. The mix is chosen to be hard; it is not an estimate of how often each situation occurs. A counts table is printed with every results table. Empty or thin cells are shown, not hidden.
 
 ## 5. What counts as correct (world truth)
 
@@ -68,7 +68,7 @@ Case tags, one or more per query: `camera_motion, missed_detection, look_alike, 
 |---|---|
 | Q1 same object? | Answer equals whether the two boxes come from the same physical object |
 | Q2 left or right now? | Sign of `x_A(t) - x_B(t)` is right. If A or B is no longer in the room at `t`, no answer is correct |
-| Q3 where and when last seen? | Both parts right: the cited last-sighting frame is within 1 s (3RScan: same visit and within 3 frames **[proposed]**) of the true last box of A at or before `t`, **and** the position is inside A's true box at that moment or at most 5 cm outside it (D19). The old rule, 0.25 m from the centre, is reported beside it |
+| Q3 where and when last seen? | Both parts right: the cited last-sighting frame is within 1 s (3RScan: same visit and within 3 frames **[our choice]**) of the true last box of A at or before `t`, **and** the position is inside A's true box at that moment or at most 5 cm outside it (D19). The old rule, 0.25 m from the centre, is reported beside it |
 
 - `x` is the x-axis of the room frame, fixed by the first visit.
 - Q3 also reports the two parts separately, and the position error in full (median, 90th, 95th percentile).
@@ -83,7 +83,7 @@ Labels are computed by script from true identities plus camera geometry. **Guidi
 
 | Code | Rule |
 |---|---|
-| I1 Chain | Sightings of an object at most 1 s apart (3RScan: 3 frames **[proposed]**) are one unbroken chain |
+| I1 Chain | Sightings of an object at most 1 s apart (3RScan: 3 frames **[our choice]**) are one unbroken chain |
 | I2 Together | Two boxes in one frame are different objects |
 | I3 Looks | Objects with clearly different looks are different objects |
 | I4 Stay | An object found where one with the same look was left is the same object, and it stayed there in between, unless the spot was seen empty meanwhile. This is **assumption S**: identical objects are not silently swapped |
@@ -157,7 +157,7 @@ All receive the same frames, boxes, descriptors, seed and confidence-calibration
 ## 9. Bonus definitions
 
 **B1, identity exchange.** Two bins from one look-alike family are both boxed before a gap, both unseen during it, and both boxed after it. A **swap** is when the system answers, and links each bin to the other. A **half swap** (one wrong link) is counted separately.
-- Short gap: 2-10 s within one visit. Long gap: a new visit. **[proposed]** The short-gap test is synthetic only, since 3RScan has no clock.
+- Short gap: 2-10 s within one visit. Long gap: a new visit. **[our choice]** The short-gap test is synthetic only, since 3RScan has no clock.
 - At least 200 pairs per gap length in synthetic data. At a true rate near 10% that gives roughly +/- 4 points.
 - Same coverage: rank by confidence within each gap length and compare both at 80%, or at the highest coverage both reach.
 - Real look-alike pairs are reported separately, with counts.
@@ -192,5 +192,7 @@ One run per version, on rooms no version has used before: `freeze-v2` on its 20 
 **Written down before the second run.** Main comparison: accuracy at 80% coverage on real rooms, ours against `persistence_map`, `greedy_map` and `last_sighting`, with 95% intervals over rooms. (1) A lead over `persistence_map` as a method is claimed only if the interval is above zero also for ours **without** the knowledge that a visit is still. (2) The weakness on moved synthetic objects counts as repaired only if ours is not below `persistence_map` there. (3) Whatever comes out is reported, also if it is worse than on the first rooms.
 
 One run after the freeze, all systems together, by `scripts/heldout_run.sh`. It was written before the freeze and refuses a second run or changed code. Outputs are saved per query and every table is generated from them. Any rerun is logged with its reason and both results are kept.
+
+**Made again on 2 January 2027** (`report/again.py`), to check that the tests of `freeze-v3` can be reproduced. Both were made from nothing, with the frozen settings: rooms, pictures, questions, answers, tables. Every part came out equal, file for file (`runs/made_again.txt`), so there is no second result to report. Nothing was chosen or changed after it.
 
 After it, `report/heldout_extra.sh` adds the tables declared in D33 (by case, baselines as built, wider stale count, ours without the still-visit knowledge). They were added after the freeze and before any held-out room was opened, and change no answer.

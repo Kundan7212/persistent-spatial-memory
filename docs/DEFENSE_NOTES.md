@@ -452,6 +452,12 @@ On page 15 in one table, each with what was measured and what I would do next, a
 **"Is it ahead everywhere?"**
 At 80% coverage it is ahead of all rivals on every type of question and after every length of time. Not everywhere: on removed objects a rival map is ahead in both tests. On synthetic rooms the ConceptGraphs-style map is also ahead on new objects (89% against 84%) and by less than a point where something looks alike, and the HiPer-style map is level with mine when about 60% must be answered. And my own variant with one explanation is ahead after two or more visits on synthetic rooms (59% against 54%), where only a third of the questions can be settled at all.
 
+**"Where do the numbers in the README come from?"**
+From the saved answers. A script (`report/readme.py`) writes the 14 tables and the words of the banner, and a test (`tests/test_readme.py`) fails if one of them differs from the saved outputs, if a link leads nowhere, or if a command named there is not run on GitHub as well.
+
+**"Is the page to ask on the same system, or something made for the show?"**
+The same. It is the page of `psm serve` in a better look with six example questions. The server behind it and its answers are unchanged, and a test compares the six answers with the saved ones, byte for byte except for the sentence in words.
+
 **"There is a paper too. Is it published?"**
 No. It is the same work in the form of an IEEE conference paper, 10 pages, and nobody has reviewed it. Its numbers come from the same saved results, and a test compares them. The acknowledgment says how AI was used, because IEEE asks for that.
 

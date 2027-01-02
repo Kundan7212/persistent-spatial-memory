@@ -1,8 +1,8 @@
 # Requirements traceability
 
 Source: `docs/assignment.pdf` (3 pages, read in full on 2026-12-26). The PDF is authoritative; the brief is second.
-Status values: `done` (only with evidence produced by a command), `waiting for you`, `not met`.
-Checked row by row against the PDF on 2026-12-27 for the first version (`freeze-v2`), and again on 2026-12-29 against the rewritten report. Page 1 of the report has a table with the four criteria of the PDF. The evidence below is that of the second version (`freeze-v3`); the files of the first one are in `runs/heldout_3rscan` and `runs/heldout_synthetic`.
+Status values: `done` (only with evidence produced by a command), `by hand` (an action on GitHub, done at submission), `not met`.
+Checked row by row against the PDF on 2026-12-27 for the first version (`freeze-v2`), again on 2026-12-29 against the rewritten report, and on 2027-01-02 in the last audit (D55), when every file and command named here was looked up as well. Page 1 of the report has a table with the four criteria of the PDF. The evidence below is that of the second version (`freeze-v3`); the files of the first one are in `runs/heldout_3rscan` and `runs/heldout_synthetic`.
 
 ## Required items
 
@@ -28,7 +28,7 @@ Checked row by row against the PDF on 2026-12-27 for the first version (`freeze-
 | R18 | Git repo: pinned dependencies, replay and scoring commands, query records, held-out splits (5) | `pyproject.toml`, `uv.lock`, `README.md`, `report/records.py`, `runs/*/queries.jsonl` | CI installs from the lock file and writes the main tables again from the records | See README | CI log | done |
 | R19 | Small CPU replay, and a check that no answer cites a future frame (5) | `data_small/`, `psm.runner.cited_too_late` | CI runs both; a test shows the check catches a planted future frame | `psm replay --small` | CI log | done |
 | R20 | Documented matching assumptions, position tolerance, confidence threshold; last two chosen on development cases (5) | `docs/ASSUMPTIONS.md`, `configs/frozen.yaml` | `tests/test_frozen.py`; the held-out script refuses to run without the tag | `git show freeze-v3` | `configs/frozen.yaml`, `docs/ASSUMPTIONS.md`, D19, D27 | done |
-| R21 | PDF report, per-query predictions, evidence frames, settings, runtime, peak GPU memory if used (submission) | `report/`, `runs/` | The results in the report are looked up in the saved outputs while it is built; `tests/test_report.py`. Claims in `docs/CLAIMS.md` | `python report/build.py` | `report/report.pdf`. Your reading is still open | done |
+| R21 | PDF report, per-query predictions, evidence frames, settings, runtime, peak GPU memory if used (submission) | `report/`, `runs/` | The results in the report are looked up in the saved outputs while it is built; `tests/test_report.py`. Claims in `docs/CLAIMS.md` | `python report/build.py` | `report/report.pdf` | done |
 
 ## Items in the PDF that the brief's table missed
 
@@ -37,15 +37,15 @@ Checked row by row against the PDF on 2026-12-27 for the first version (`freeze-
 | R22 | The method distinguishes a **remembered** position from a **current** position supported by evidence (System Design criterion) | Every location answer carries a state: `observed_now`, `remembered` or `refuted`. Each is compared with the truth in `runs/heldout_*_extra/places.txt` (`report/places.py`); report sections 4 and 6; the map in `python report/viewer.py` | done |
 | R23 | The reproduced result **informs a design decision or exposes a limitation** (Research Depth criterion) | `docs/DECISIONS.md` D21 links diagnostic -> design choice; D28 measures each choice | done |
 | R24 | Accuracy and coverage **reported together**, on ambiguous cases and held-out rooms (Evaluation Rigor criterion) | No accuracy is printed without its coverage; table broken down by ambiguous / not ambiguous | done |
-| R25 | A reviewer can **replay one query, inspect its evidence**, and regenerate the results table (Reproducibility criterion) | `psm explain <query_id>` writes the answer, reasons and evidence frames; `python report/viewer.py` shows them as a page; `python report/records.py check` writes the results tables again | done |
+| R25 | A reviewer can **replay one query, inspect its evidence**, and regenerate the results table (Reproducibility criterion) | `psm explain <query_id>` writes the answer, reasons and evidence frames; `python report/viewer.py` shows them as a page to step through, three are ready in `showcase/`; `python report/ask.py` answers new questions; `python report/records.py check` writes the results tables again from the records, and `python report/again.py` makes the whole synthetic final test again from nothing | done |
 | R26 | Baseline runs on **CPU without weights** (page 3) | CI installs no deep-learning package and runs both baselines | done |
-| R27 | One GPU with up to 16 GB; frozen features at most 4 GPU hours (page 3) | No GPU used at all; `peak_gpu_memory_mb` is 0 in every `run.json` | done |
-| R28 | Repository link **with reviewer access** (submission) | Reviewers invited; needs their GitHub usernames | waiting for you |
+| R27 | One GPU with up to 16 GB; frozen features at most 4 GPU hours (page 3) | No GPU used at all, neither for the method nor for the checks with DINOv2 and OWLv2; the cost measured in the runs (`cost` in `run.json`) names 0 MB of GPU memory | done |
+| R28 | Repository link **with reviewer access** (submission) | Reviewers are invited on GitHub | by hand |
 | R29 | Work individually (page 3) | The last page of the report states the use of AI tools | done |
 
 ## Bonus
 
-| ID | Requirement | Planned evidence | Status |
+| ID | Requirement | Evidence | Status |
 |----|----|----|----|
 | B1 | How often two look-alike bins exchange identities after short and long gaps, at the same answer coverage | `runs/v3_facts/exchange_synthetic.txt`, `runs/heldout_v3_3rscan/exchange.txt`, `runs/v3_facts/pair_mistakes.txt`, D30, D45; definitions in `docs/EVAL_PROTOCOL.md` section 9; report section 9 | done |
 | B2 | A replay in which new evidence correctly overturns an earlier match | `psm overturn`, `data_small/overturned/`, `tests/test_overturn.py` | done |
@@ -57,4 +57,4 @@ Checked row by row against the PDF on 2026-12-27 for the first version (`freeze-
 | S1 | Only the scorer reads ground truth | Test fails if any module outside `eval/` imports or opens ground truth |
 | S2 | Reasoning code reads observations only through `AsOfStore.view(t)` | Import test plus a store that raises on any read after t |
 | S3 | Held-out rooms evaluated once, after the freeze tag | Run log records commit, tag and time; any rerun is logged with its reason |
-| S4 | No dataset, weights, secrets or assignment PDF in git history | `git log --all --name-only` scan in CI |
+| S4 | No dataset, weights, secrets or assignment PDF in git history | `tests/test_repository.py` looks through every path of the whole history, and for secrets in every file; runs in CI |
