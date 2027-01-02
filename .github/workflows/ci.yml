@@ -8,6 +8,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tests/test_repository.py looks through the whole history
       - run: python3 -m pip install --user uv==0.14.0
       - run: python3 -m uv sync --locked
       - run: python3 -m uv run ruff check .
@@ -16,6 +18,7 @@ jobs:
       - run: python3 -m uv run pytest
       - run: python3 -m uv run psm replay --small
       - run: python3 -m uv run python robot/replay.py
+      - run: python3 -m uv run psm explain robot_kitchen_q053 --data data_robot --run data_robot/expected
       - run: python3 -m uv run psm overturn
       - run: python3 -m uv run python report/records.py check
       - run: python3 -m uv run python robot/table.py check
