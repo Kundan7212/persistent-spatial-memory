@@ -39,6 +39,18 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | Both final tests made again from nothing, on 2 January 2027 | equal in every picture, question, answer and table: 960 synthetic questions in two minutes, 1,200 real ones in 19. The answers to the robot's 240 questions came out equal as well | `runs/made_again.txt`, `report/again.py`, D55 |
 | README for the reviewer | in the order of the criteria, each with its evidence and its command; tables written from the saved outputs | `README.md`, `report/readme.py`, `tests/test_readme.py`, D55 |
 
+## Checks on 2 January 2027
+| Check | Result |
+|---|---|
+| All 340 tests in the project folder, where the rooms of 3RScan are present | all passed |
+| The same in a fresh copy from git, without 3RScan | 331 passed, 9 skipped because they need rooms that are not there; style, format and types without a finding |
+| In that copy, the README's commands for a laptop (`uv` was installed already), the page to ask on and the HTTP lines | each gives what the README says; the six commands for a laptop take 58 seconds together |
+| In that copy, the synthetic final test and the synthetic development rooms, made again from nothing | every answer and both tables equal the saved ones; about two minutes each |
+| In the project folder, both final tests and the one on the robot's recordings, made again | every answer equal (`runs/made_again.txt`) |
+| The report, built again in that copy | 15 pages with the same text |
+| Method, settings and splits against the tag `freeze-v3` | no difference |
+| The whole history in git | no data of 3RScan, no weights, no secret, no assignment PDF (`tests/test_repository.py`) |
+
 ## Corrected
 - **Development tables:** see above (D48).
 - "At an equal number of answers the two versions say *unknown* equally well" was wrong for real rooms. The second declines fewer of the unanswerable questions there (-9.2 points, -15.1 to -2.3) (D38, D49).
