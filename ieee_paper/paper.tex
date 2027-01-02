@@ -532,11 +532,12 @@ Rooms and questions were chosen to be hard, so the numbers are no estimate of an
 \para{Questions and labels.} Twenty of each type per room: \N{real.n} real and \N{syn.n} synthetic
 ones in the final test. \N{real.cannot} and \N{syn.cannot} of them cannot be settled by anyone.
 ``Last seen'' is right if time and place are, the place at most 5~cm outside the object's true box.
-Reversing any of the three judgement calls behind the second label moves our share of correct
-``unknown'' by at most \N{labels} points. The labels were checked blind, not by a person, but by the
+Reversing any of the three judgement calls behind the second label moves our correct ``unknown'' by
+up to \N{labels.real} points in real and \N{labels.syn} in synthetic development rooms, but no accuracy.
+The labels were checked blind, not by a person, but by the
 AI model that also wrote the label code (Claude). From the pictures alone it judged whether they
 settle the question, and agreed with \N{check.syn} synthetic and \N{check.real} real labels. It
-uncovered one wrong rule, corrected before any test room was opened.
+uncovered one wrong rule, corrected before any test.
 
 \begin{table*}[t]
 \caption{Final test in rooms that no version had used. Every system at its own threshold, except the
@@ -554,7 +555,7 @@ without it favour systems that answer little.}}
 
 \para{Protocol.} Rooms were fixed from the room list alone, a version was frozen by a git tag, then
 run once. The first version went through such a test and lagged behind on moved objects; the repair
-\eqref{eq:choice} was developed on development rooms and tested in 36 new ones. This paper reports
+\eqref{eq:choice} was made on development rooms and tested in 36 new ones. This paper reports
 that final test.\footnote{GitHub's log confirms ``tag first, then run'' for three of the four runs;
 the tag for the synthetic part of the final test arrived \N{late} after its start.} All intervals are
 95\% bootstrap intervals over 10,000 resamples of whole rooms, paired between systems. A script reads
@@ -628,8 +629,8 @@ that had moved unseen, against \N{stale.hiper} and \N{stale.cg} for the two maps
 
 It also leads its rivals however long ago an object was last boxed (Fig.~\ref{fig:times}). In real rooms PSM is
 right in \N{gap.real.near} within a visit and in \N{gap.real.far} after two or more. After two visits
-in synthetic rooms only \N{gap.syn.far.can} of the questions can still be settled, and every system is
-close to one half.
+in synthetic rooms only \N{gap.syn.far.can} of the questions can still be settled. Every system in the figure
+is then close to one half, and PSM with one explanation is ahead of PSM, \N{gap.syn.far.one} against \N{gap.syn.far}.
 
 \begin{figure}[t]
 \includegraphics[width=\columnwidth]{figures/times}

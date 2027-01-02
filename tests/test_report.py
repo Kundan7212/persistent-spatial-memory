@@ -48,6 +48,7 @@ def test_the_titles_of_the_figures_say_what_the_final_tests_show():
     answered. By case a map is ahead on removed objects in both tests, and in synthetic rooms on new
     ones and, just, on those with a look-alike."""
     rivals = [s for s in build.FOUR if s != "ours"]
+    other_way = []  # where our own variant with one explanation is ahead, named in the caption
     ahead = lambda row: all(row["ours"] > row[s] for s in rivals if s in row)  # noqa: E731
     behind = []
     for run, more in ((build.REAL, build.REAL_MORE), (build.SYNTHETIC, build.SYNTHETIC_MORE)):
@@ -56,9 +57,9 @@ def test_the_titles_of_the_figures_say_what_the_final_tests_show():
             assert ahead({s: v for s, v in row.items() if v is not None})
         by_time = build.rows_of(build.RUNS / run / "gap.txt")
         for gap in {r["Gap"] for r in by_time}:
-            assert ahead(
-                {r["System"]: build.share(r["At 80%"]) for r in by_time if r["Gap"] == gap}
-            )
+            row = {r["System"]: build.share(r["At 80%"]) for r in by_time if r["Gap"] == gap}
+            assert ahead(row)
+            other_way += [(run, gap)] * (row["single_hypothesis"] > row["ours"])
         equal = build.rows_of(more / "extra.txt", "## At an equal share of answers")
         for part in ("40%", "50%", "60%", "70%"):
             rows = [r for r in equal if r["Share answered"] == part]
@@ -74,6 +75,8 @@ def test_the_titles_of_the_figures_say_what_the_final_tests_show():
         (alone,) = build.rows_of(more / "no_look_alike.txt")
         assert ahead({s: build.share(alone[s]) for s in build.FOUR})
     assert behind == [{"removed"}, {"removed", "appeared", "look_alike"}]
+    late = "2 or more visits later"
+    assert set(other_way) == {(build.REAL, "same visit"), (build.SYNTHETIC, late)}
     for room in ("kitchen", "living"):  # with what the other robot room teaches ours is first
         assert ahead({s: int(build.robot(room, s, "right", "refit", "{}")) for s in build.FOUR})
     for tier in ("synthetic", "3rscan"):  # the leads named for worse input are those over the best

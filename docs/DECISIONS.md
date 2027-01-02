@@ -575,6 +575,11 @@ Going through the assignment once more showed that some work was not visible. Me
   - The list of requirements said that the automatic checks search the whole history for files that may not be shared. It had been done by hand only. Now it is a test (`tests/test_repository.py`).
   - Failure 4 was explained with a confidence below the threshold. It is above it (0.67 against 0.65). The answer was held back because the calibration took the guess for more likely wrong than right, and such a guess is never given (`decide` in `src/psm/calibrate.py`).
   - The same list said that every `run.json` names 0 MB of GPU memory. Those without a measured cost name nothing; no GPU was used for any run.
+- **The report read once more, every sentence with a number against its saved file. Four were true only in part:**
+  - Reversing a judgement call behind the labels moves the correct "unknown" by "at most 3 points": on real development rooms (65.5% to 62.5%). On synthetic ones it is up to 19 (63.0% to 44.2%, `runs/v3_clean_facts/labels_synthetic.txt`). Report and paper name both now.
+  - "The 90% rule lets the required baselines answer almost nothing": in the real rooms (0.1% and 0.8%). In the synthetic ones they answer 36.4% and 14.9%.
+  - "Ahead of its rivals however long ago" left out our own variant with one explanation, which is ahead in two of the seven groups (D54). The caption names them now, and `tests/test_report.py` counts them.
+  - As the next step for weak looks the report named only a learned look, although two pages before it calls knowing the kind of a thing the most promising input. Both are named now.
 - **Unchanged:** method, settings, all saved answers.
 
 ## Dead ends and bugs worth remembering (Phase 3)

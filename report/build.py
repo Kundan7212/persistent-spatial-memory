@@ -317,11 +317,17 @@ def noise_leads():
     return f"{min(gaps):.1f} and {max(gaps):.1f}"
 
 
-def label_calls():
-    """How far the correct “unknown” of ours moves if a rule behind the labels is reversed."""
-    rows = [r for r in rows_of(CLEAN / "labels_3rscan.txt") if r["System"] == "ours"]
+def label_calls(tier):
+    """How far, at most, the correct “unknown” of ours moves if a rule behind the labels is
+    reversed, in development rooms."""
+    rows = [r for r in rows_of(CLEAN / f"labels_{tier}.txt") if r["System"] == "ours"]
     values = [100 * share(r["Correct 'unknown'"]) for r in rows]
     return f"{max(abs(v - values[0]) for v in values[1:]):.0f}"
+
+
+def by_gap(run, how_long, system="ours"):
+    """Right at 80% coverage, for questions about an object last boxed that long ago."""
+    return cell(RUNS / run / "gap.txt", "At 80%", Gap=how_long, System=system)
 
 
 def as_built(system, column):
@@ -896,7 +902,7 @@ def limits():
             (
                 "<b>Looks are colours and size only,</b> no kinds and no learned features",
                 f"Knowing kinds: {kinds} on 3RScan. DINOv2: a gain only in the robot’s rooms",
-                "A learned look as one more part of the sum, fitted with the others",
+                "The kind and a learned look as further parts of the sum, fitted with the others",
             ),
             (
                 "<b>One threshold for three types of question.</b> “Left or right” gets the "

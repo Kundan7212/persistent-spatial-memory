@@ -48,6 +48,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 | In that copy, the synthetic final test and the synthetic development rooms, made again from nothing | every answer and both tables equal the saved ones; about two minutes each |
 | In the project folder, both final tests and the one on the robot's recordings, made again | every answer equal (`runs/made_again.txt`) |
 | The report, built again in that copy | 15 pages with the same text |
+| Every sentence with a number in the report, read against the saved file it comes from | four were true only in part and are now exact (D55) |
 | Method, settings and splits against the tag `freeze-v3` | no difference |
 | The whole history in git | no data of 3RScan, no weights, no secret, no assignment PDF (`tests/test_repository.py`) |
 
@@ -58,6 +59,7 @@ At its own threshold: 54.8% of the real questions answered, 89.2% of the answers
 - Several explanations: 4.7 points without calibration, 0.9 with it in the first version (not certain), 3.6 in the second (certain) (D28, D48).
 - One label rule used places that no picture had shown; corrected before any held-out room was opened (D35).
 - The list of requirements named a search of the whole history for files that may not be shared. It had been done by hand, but not by the automatic checks. Now it is a test (`tests/test_repository.py`, D55).
+- The report gave the effect of the label rules only for real development rooms (at most 3 points of correct "unknown"); on synthetic ones it is up to 19. It also said that the required baselines answer almost nothing, which is true in the real rooms only (D55).
 
 ## Open problems
 - **Not ready for a real detector.** It takes a thing and its part, boxed in one frame, for two things.

@@ -89,9 +89,9 @@ def dev(tier, key):
     return pct(DEV[tier], "ours", key), pct(OLD_DEV[tier], "ours", key)
 
 
-def gap(run, how_long, column):
-    """Ours by how long ago the object was last boxed."""
-    return percent(build.share(cell(RUNS / run / "gap.txt", column, Gap=how_long, System="ours")))
+def gap(run, how_long, column, system="ours"):
+    """A system, ours if none is named, by how long ago the object was last boxed."""
+    return percent(build.share(cell(RUNS / run / "gap.txt", column, Gap=how_long, System=system)))
 
 
 def moved_again(rooms):
@@ -140,7 +140,8 @@ def numbers():
         "syn.cannot": percent(metric(SYNTHETIC, "ours", "unanswerable_share")),
         "real.n": f"{build.count(REAL):,}",
         "syn.n": str(build.count(SYNTHETIC)),
-        "labels": build.label_calls(),
+        "labels.real": build.label_calls("3rscan"),
+        "labels.syn": build.label_calls("synthetic"),
         "check.syn": seen(
             "26 of 29", "report/hand_check/result.txt", "29 questions, answerable or not: 26 agree"
         ),
@@ -185,6 +186,8 @@ def numbers():
         "gap.real.near": gap(REAL, "same visit", "At 80%"),
         "gap.real.far": gap(REAL, "2 or more visits later", "At 80%"),
         "gap.syn.far.can": gap(SYNTHETIC, "2 or more visits later", "Answerable"),
+        "gap.syn.far": gap(SYNTHETIC, "2 or more visits later", "At 80%"),
+        "gap.syn.far.one": gap(SYNTHETIC, "2 or more visits later", "At 80%", "single_hypothesis"),
         "taken.back.wrong": str(build.overturned("wrong")),
         "taken.back.right": str(build.overturned("right")),
         # Look-alikes.
